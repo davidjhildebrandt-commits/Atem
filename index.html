@@ -110,7 +110,7 @@
   /* ---------- Modal / Summary ---------- */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:20}
   .modal.on{display:flex}
-  .box{background:#2b2b2b;border-radius:20px;padding:22px 20px 18px;width:100%;max-width:340px;text-align:center}
+  .box{background:#2b2b2b;border-radius:20px;padding:22px 20px 18px;width:100%;max-width:340px;text-align:center;max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain}
   .box h3{margin:0 0 6px;font-weight:500;font-size:20px}
   .box p{margin:0 0 18px;color:#cfcfcf;font-size:14px;line-height:1.45}
   .pbtn{display:block;width:100%;padding:13px;border-radius:12px;background:var(--bar);color:#fff;font-weight:500;margin-bottom:10px}
@@ -126,6 +126,94 @@
   .seg{display:flex;background:#1f1f1f;border-radius:12px;padding:3px}
   .seg button{flex:1;padding:9px 0;border-radius:9px;font-size:14px;color:#bbb}
   .seg button.on{background:var(--bar);color:#fff}
+</style>
+<style>
+/* ---------- Intervall-Timer (EMOM/HIIT) ---------- */
+.startCard.hiit{background:linear-gradient(140deg,#5a2230,#2a1418)}
+.startCard.hiit p{color:#e6c3c9}
+.startCard.hiit .startBtn{color:#5a2230}
+#timer{--g:#4be39a;--gb:#1f3a30;--r:#ff4d6d;--rb:#3d2229;--y:#ffd257;--yb:#3b3522;--b:#7f8cff;--bb:#262a45;--tc:#2b2b30;--top1:#ff8a4c;--top2:#e8265e;overflow-y:auto;font-variant-numeric:tabular-nums;background:var(--bg)}
+#timer>*{flex:none}
+#timer{overflow-x:hidden}
+#timer *{min-width:0}
+#timer input{-webkit-user-select:text;user-select:text}
+#timer .top{position:relative;padding:calc(env(safe-area-inset-top) + 10px) 16px 74px;background:linear-gradient(150deg,var(--top1),var(--top2));transition:background .4s;color:#141414;text-align:center}
+#timer .top[data-p=work],#timer .top[data-p=done]{--top1:#5ef0a8;--top2:#13b06d}
+#timer .top[data-p=rest]{--top1:#ff8a8a;--top2:#e8265e}
+#timer .top[data-p=rr]{--top1:#ffe27a;--top2:#f0a81c}
+#timer .top[data-p=prep]{--top1:#a9b2ff;--top2:#5964e8}
+#timer .tbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+#timer .tbar h1{font-size:20px;margin:0;font-weight:600;opacity:.85}
+#timer .ic{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
+#timer .ic:active{background:#0002}
+#timer.run #t-home{visibility:hidden}
+#timer .phase{font-size:21px;font-weight:700;min-height:28px;margin-top:6px}
+#timer .ringw{position:relative;width:min(78vw,330px);aspect-ratio:1;margin:6px auto 0}
+#timer .ringw svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#timer .ringw circle{fill:none;stroke-width:7}
+#timer .ringw .bgc{stroke:#0000001f}
+#timer .ringw .fg{stroke:#141414;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+#timer .mid{position:absolute;inset:0;display:grid;place-content:center;gap:2px}
+#timer .time{font-size:clamp(64px,22vw,104px);font-weight:800;line-height:1;letter-spacing:-.02em}
+#timer .exn{font-size:clamp(20px,6vw,26px);font-weight:700;line-height:1.15;padding:0 28px;text-wrap:balance}
+#timer .sub{white-space:pre-line;font-size:14px;font-weight:600;opacity:.75;line-height:1.35;padding:0 34px}
+#timer .play{position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);width:96px;height:96px;border-radius:50%;background:#111;box-shadow:0 0 0 8px var(--bg),0 10px 30px #0006;display:grid;place-items:center;z-index:2}
+#timer .play:active{transform:translateX(-50%) scale(.95)}
+#timer .play svg{width:40px;height:40px;fill:var(--top2)}
+#timer .panel{padding:66px 16px calc(env(safe-area-inset-bottom) + 24px);max-width:560px;width:100%;margin:0 auto;display:grid;gap:12px}
+#timer .setup{display:grid;gap:12px}
+#timer .row{display:flex;align-items:center;gap:14px;padding:0 18px;min-height:64px;border-radius:16px;background:var(--tc);width:100%;text-align:left}
+#timer .row:active{filter:brightness(1.2)}
+#timer .row .l{flex:1;font-size:19px;font-weight:500}
+#timer .row .v{font-size:26px;font-weight:600}
+#timer .row svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#timer .w{background:var(--gb)}#timer .w svg,#timer .w .v{color:var(--g)}
+#timer .p{background:var(--rb)}#timer .p svg,#timer .p .v{color:var(--r)}
+#timer .u .v,#timer .u svg{color:var(--mute)}
+#timer .k{background:var(--bb)}#timer .k svg,#timer .k .v{color:var(--b)}
+#timer .rp{background:var(--yb)}#timer .rp svg,#timer .rp .v{color:var(--y)}
+#timer .load{background:#38383e;min-height:56px}#timer .load .l{font-size:17px}
+#timer .exs,#timer .q{background:var(--tc);border-radius:16px;padding:6px 12px 10px}
+#timer .exs h2,#timer .q h2{font-size:14px;font-weight:500;color:var(--mute);margin:8px 6px}
+#timer .ex{display:flex;align-items:center;gap:8px;padding:4px 0}
+#timer .ex b{width:26px;text-align:center;color:var(--mute);font-weight:600}
+#timer .ex input{flex:1;width:0;height:46px;border-radius:10px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);padding:0 12px;font:inherit;font-size:16px}
+#timer .ex input:focus{outline:2px solid var(--b);border-color:transparent}
+#timer .chip{height:46px;width:46px;flex:none;padding:0;font-size:20px!important;border-radius:10px;background:#1c1c1c;color:var(--mute);font-size:13px;font-weight:500;white-space:nowrap;border:1px solid #ffffff1a}
+#timer .chip[aria-pressed=true]{background:var(--yb);color:var(--y);border-color:#ffd25755}
+#timer .tog{display:flex;gap:10px}
+#timer .tog button{flex:1;min-height:48px;border-radius:12px;background:var(--tc);color:var(--mute);font-weight:500;font-size:15px}
+#timer .tog button[aria-pressed=true]{color:var(--txt);background:#3a3a42}
+#timer .tnote{font-size:13px;color:var(--mute);text-align:center;margin:4px 8px 0}
+#timer .runinfo{display:none;gap:12px}
+#timer.run .setup{display:none}#timer.run .runinfo{display:grid}
+#timer .ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#timer .ctl button{min-height:58px;border-radius:14px;background:var(--tc);font-weight:600;font-size:16px}
+#timer .q{max-height:46vh;overflow:auto;position:relative}
+#timer .qi{display:flex;justify-content:space-between;gap:10px;padding:10px 6px;border-top:1px solid #ffffff10;font-size:16px}
+#timer .qi.now{font-weight:700}#timer .qi.past{opacity:.35}
+#timer .qi span:last-child{white-space:nowrap}
+#timer .dw{color:var(--g)}#timer .dr{color:var(--r)}#timer .dy{color:var(--y)}
+#timer .sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:30}
+#timer .sheet.on{display:flex}
+#timer .sh{background:#262626;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:86vh;overflow:auto}
+#timer .sh h3{margin:0 0 14px;font-size:20px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+#timer .sh h3 button{width:44px;height:44px;font-size:26px;color:var(--mute)}
+#timer .step{display:flex;align-items:center;justify-content:center;gap:10px}
+#timer .step button{width:64px;height:64px;border-radius:50%;background:var(--tc);font-size:22px;font-weight:600}
+#timer .big{font-size:58px;font-weight:800;min-width:170px;text-align:center}
+#timer .fine{display:flex;justify-content:center;gap:10px;margin-top:12px}
+#timer .fine button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--tc);color:var(--mute);font-weight:500}
+#timer .ok{width:100%;min-height:54px;border-radius:14px;background:var(--txt);color:#111;font-weight:700;font-size:17px;margin-top:18px}
+#timer .li{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#timer .li .pick{flex:1;text-align:left;min-height:58px;border-radius:14px;background:var(--tc);padding:8px 14px}
+#timer .li .pick small{display:block;color:var(--mute);font-size:13px}
+#timer .li .del{width:48px;height:58px;border-radius:14px;background:var(--rb);color:var(--r);font-size:20px}
+#timer .save{display:flex;gap:8px;margin-top:14px}
+#timer .save input{flex:1;height:52px;border-radius:12px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);padding:0 12px;font:inherit;font-size:16px}
+#timer .save button{padding:0 18px;border-radius:12px;background:var(--b);color:#111;font-weight:700}
+#timer :focus-visible{outline:2px solid var(--b);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#timer *{transition:none!important}}
 </style>
 </head>
 <body>
@@ -169,6 +257,15 @@
         <h2>Eisbaden</h2>
         <p id="iceCardSub">Stoppe deine Zeit im kalten Wasser.</p>
         <button class="startBtn" id="iceStart">Timer öffnen</button>
+      </div>
+    </div>
+
+    <div class="startCard hiit">
+      <svg class="mini" viewBox="0 0 24 24" fill="none" stroke="#ff8a8a" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4M12 2v3"/></svg>
+      <div>
+        <h2>Intervall-Timer</h2>
+        <p>EMOM &amp; HIIT mit Sprachansagen.</p>
+        <button class="startBtn" id="openTimer">Timer öffnen</button>
       </div>
     </div>
 
@@ -258,6 +355,52 @@
       <button class="iceBtn" id="iceBtn">Start</button>
     </div>
   </div>
+</section>
+
+<!-- ================= INTERVALL-TIMER ================= -->
+<section id="timer" class="screen">
+  <header class="top" id="t-top">
+    <div class="tbar">
+      <button class="ic" id="t-home" aria-label="Zurück zu Atem"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1>Intervall-Timer</h1>
+      <button class="ic" id="t-openLoad" aria-label="Training laden"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+    <div class="phase" id="t-phase">Bereit</div>
+    <div class="ringw">
+      <svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="45"/><circle class="fg" id="t-ring" cx="50" cy="50" r="45" stroke-dasharray="282.74" stroke-dashoffset="0"/></svg>
+      <div class="mid"><div class="time" id="t-time">00:00</div><div class="exn" id="t-exn"></div><div class="sub" id="t-sub"></div></div>
+    </div>
+    <button class="play" id="t-play" aria-label="Start"><svg viewBox="0 0 24 24" id="t-pico"><path d="M8 5v14l11-7z"/></svg></button>
+  </header>
+  <main class="panel">
+    <div class="setup">
+      <button class="row load" data-open="load"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="l">Vorheriges Training laden</span><span style="font-size:22px;color:var(--mute)">»</span></button>
+      <button class="row w" data-edit="work"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg><span class="l">Belastung</span><span class="v" id="t-v-work"></span></button>
+      <button class="row p" data-edit="rest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg><span class="l">Pause</span><span class="v" id="t-v-rest"></span></button>
+      <button class="row u" data-edit="count"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M13 6l-4 7h4l-2 5 5-8h-4z" fill="currentColor"/></svg><span class="l">Übungen</span><span class="v" id="t-v-count"></span></button>
+      <button class="row k" data-edit="rounds"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span class="l">Runden</span><span class="v" id="t-v-rounds"></span></button>
+      <button class="row rp" data-edit="roundRest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="l">Rundenpause</span><span class="v" id="t-v-roundRest"></span></button>
+      <div class="exs"><h2>Übungen (werden angesagt) · ⇄ = Seitenwechsel zur Hälfte</h2><div id="t-exlist"></div></div>
+      <div class="tog"><button id="t-tVoice" aria-pressed="true">Sprache</button><button id="t-tBeep" aria-pressed="true">Töne</button><button id="t-tPrep" aria-pressed="true">10 s Vorlauf</button></div>
+      <p class="tnote">Bildschirm bleibt während des Trainings an. Stummschalter am iPhone aus, damit du die Töne hörst.</p>
+    </div>
+    <div class="runinfo">
+      <div class="ctl"><button id="t-back">⏮ Zurück</button><button id="t-pause2">Pause</button><button id="t-next">Weiter ⏭</button></div>
+      <div class="q" id="t-queue"></div>
+      <button class="row" id="t-stop" style="justify-content:center;color:var(--r);font-weight:600">Training beenden</button>
+    </div>
+  </main>
+  <div class="sheet" id="t-sEdit"><div class="sh">
+    <h3><span id="t-eTitle"></span><button data-close aria-label="Schließen">×</button></h3>
+    <div class="step"><button id="t-eMinus">−</button><div class="big" id="t-eVal"></div><button id="t-ePlus">+</button></div>
+    <div class="fine" id="t-eFine"></div>
+    <button class="ok" data-close>Fertig</button>
+  </div></div>
+  <div class="sheet" id="t-sLoad"><div class="sh">
+    <h3>Training laden<button data-close aria-label="Schließen">×</button></h3>
+    <div id="t-loadList"></div>
+    <div class="save"><input id="t-saveName" placeholder="Aktuelles speichern als …" maxlength="40"><button id="t-saveBtn">Speichern</button></div>
+  </div></div>
 </section>
 
 <div class="modal" id="iceM">
@@ -729,6 +872,192 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 paintSettings(); renderCal();
 if (ice.start) openIce();
 })();
+</script>
+<script>
+/* ================= Intervall-Timer (EMOM/HIIT) ================= */
+{
+const PRESETS=[
+ {name:"Samstag EMOM (Calisthenics)",work:35,rest:25,rounds:5,roundRest:0,ex:[{n:"Chin Ups, 4 bis 6"},{n:"Dips und Push-ups, je 5 bis 8"},{n:"Walking Lunges, 16 Schritte"},{n:"Side Plank, 20 bis 25 Sekunden je Seite",sw:1}]},
+ {name:"Park HIIT",work:40,rest:50,rounds:3,roundRest:0,ex:[{n:"Jump Squats"},{n:"Burpees"},{n:"High Knees"}]}
+];
+const T=document.getElementById("timer");
+const $=id=>document.getElementById("t-"+id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let cfg=store.get("emom.cfg",clone(PRESETS[0]));
+let opt=store.get("emom.opt",{voice:true,beep:true,prep:true});
+const save=()=>{store.set("emom.cfg",cfg);store.set("emom.opt",opt)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const short=n=>n.split(",")[0].trim();
+
+/* ---------- Ablauf ---------- */
+function build(){
+ const seg=[],E=cfg.ex.length;
+ if(opt.prep)seg.push({t:"prep",d:10,i:0,r:1});
+ for(let r=1;r<=cfg.rounds;r++)for(let i=0;i<E;i++){
+  seg.push({t:"work",d:cfg.work,i,r});
+  const last=r===cfg.rounds&&i===E-1;
+  if(last)break;
+  if(i===E-1&&cfg.roundRest>0)seg.push({t:"rr",d:cfg.roundRest,i:0,r:r+1});
+  else if(cfg.rest>0)seg.push({t:"rest",d:cfg.rest,i:(i+1)%E,r:i===E-1?r+1:r});
+ }
+ return seg;
+}
+const total=s=>s.filter(x=>x.t!=="prep").reduce((a,x)=>a+x.d,0);
+
+/* ---------- Audio + Sprache ---------- */
+let ac=null,voice=null;
+function pickVoice(){const v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));voice=v.find(v=>/anna|helena|petra|markus/i.test(v.name))||v.find(v=>v.localService)||v[0]||null}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.addEventListener("voiceschanged",pickVoice)}
+function say(t,interrupt){
+ if(!opt.voice||!("speechSynthesis" in window))return;
+ if(interrupt)speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";if(voice)u.voice=voice;u.rate=1.05;speechSynthesis.speak(u);
+}
+function beep(f,len){
+ if(!opt.beep||!ac)return;
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+ o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.05);
+}
+function unlock(){
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}
+}
+let lock=null;
+async function wake(on){try{if(on&&"wakeLock" in navigator&&!lock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null)}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&run&&!run.paused)wake(true)});
+
+/* ---------- Timer ---------- */
+let run=null,iv=null;
+function start(){
+ unlock();
+ const seg=build();if(!seg.length)return;
+ run={seg,k:0,t0:performance.now(),paused:false,pAt:0,lastSec:null};
+ T.classList.add("run");wake(true);
+ enter();iv=setInterval(tick,100);tick();
+}
+function enter(){
+ const s=run.seg[run.k],ex=cfg.ex[s.i]||{n:"Übung"},E=cfg.ex.length;
+ run.lastSec=null;run.sw=false;
+ const nm=short(ex.n);
+ if(s.t==="prep")say("Mach dich bereit. Erste Übung: "+nm,true);
+ else if(s.t==="work"){beep(1320,.45);
+  let p="";if(s.i===0&&s.r>1)p=(s.r===cfg.rounds?"Letzte Runde. ":"Runde "+s.r+". ");
+  say(p+"Los! "+nm,false)}
+ else if(s.t==="rest"){beep(660,.45);say("Pause. Nächste Übung: "+(s.i===0?(s.r===cfg.rounds?"letzte Runde, ":"Runde "+s.r+", "):"")+ex.n,false)}
+ else if(s.t==="rr"){beep(660,.45);say("Rundenpause. Danach "+(s.r===cfg.rounds?"letzte Runde":"Runde "+s.r)+" mit "+ex.n,false)}
+ renderQueue();
+}
+function elapsed(){return((run.paused?run.pAt:performance.now())-run.t0)/1000}
+function tick(){
+ if(!run)return;
+ let s=run.seg[run.k],e=elapsed();
+ while(e>=s.d){run.t0+=s.d*1000;run.k++;
+  if(run.k>=run.seg.length)return finish();
+  s=run.seg[run.k];e=elapsed();enter()}
+ const rem=s.d-e,sec=Math.ceil(rem);
+ if(sec!==run.lastSec){run.lastSec=sec;
+  if(sec<=3&&sec>=1&&s.d>4){beep(880,.15);say(String(sec),true)}
+  const ex=cfg.ex[s.i];
+  if(s.t==="work"&&ex&&ex.sw&&!run.sw&&sec===Math.ceil(s.d/2)&&s.d>=10){run.sw=true;beep(1100,.2);say("Seite wechseln!",true)}
+  if((s.t==="rest"||s.t==="rr")&&sec===10&&s.d>=20)say("Noch 10 Sekunden",false);
+ }
+ paint(s,rem);
+}
+function paint(s,rem){
+ const ex=cfg.ex[s.i]||{n:""},lab={prep:"Gleich geht's los",work:"Belastung",rest:"Pause",rr:"Rundenpause"}[s.t];
+ $("top").dataset.p=s.t;$("phase").textContent=run.paused?"Angehalten":lab;
+ $("time").textContent=mmss(Math.ceil(rem));
+ $("exn").textContent=(s.t==="work"?"":"Nächste: ")+short(ex.n);
+ const left=run.seg.slice(run.k+1).filter(x=>x.t!=="prep").reduce((a,x)=>a+x.d,0)+(s.t==="prep"?0:rem);
+ $("sub").textContent="Runde "+s.r+"/"+cfg.rounds+" · Übung "+(s.i+1)+"/"+cfg.ex.length+"\nnoch "+mmss(left)+" gesamt";
+ $("ring").style.strokeDashoffset=282.74*(1-rem/s.d);
+}
+function finish(){
+ clearInterval(iv);iv=null;beep(1320,.8);say("Geschafft! Training beendet. Stark gemacht.",true);
+ run=null;wake(false);T.classList.remove("run");
+ $("top").dataset.p="done";$("phase").textContent="Geschafft!";
+ $("time").textContent="00:00";$("exn").textContent="Training beendet";$("sub").textContent="";$("ring").style.strokeDashoffset=0;
+ setPlay(false);setTimeout(()=>{if(!run)idle()},6000);
+}
+function stop(){clearInterval(iv);iv=null;run=null;wake(false);if("speechSynthesis" in window)speechSynthesis.cancel();T.classList.remove("run");idle()}
+function togglePause(){
+ if(!run)return start(),setPlay(true);
+ if(run.paused){run.t0+=performance.now()-run.pAt;run.paused=false;say("Weiter",true);wake(true)}
+ else{run.pAt=performance.now();run.paused=true;say("Angehalten",true)}
+ setPlay(!run.paused);tick();
+}
+function jump(d){
+ if(!run)return;const n=run.k+d;
+ if(n<0)return;if(n>=run.seg.length)return finish();
+ run.k=n;run.t0=run.paused?run.pAt:performance.now();enter();tick();
+}
+function setPlay(playing){$("pico").innerHTML=playing?'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>':'<path d="M8 5v14l11-7z"/>';$("play").setAttribute("aria-label",playing?"Pause":"Start");$("pause2").textContent=playing?"Pause":"Weiter"}
+function renderQueue(){
+ const cls={work:"dw",rest:"dr",rr:"dy",prep:"dr"},nm={prep:"Vorlauf",rest:"Pause",rr:"Rundenpause"};
+ $("queue").innerHTML='<h2>Ablauf</h2>'+run.seg.map((s,k)=>'<div class="qi '+(k<run.k?"past":k===run.k?"now":"")+'"'+(k===run.k?' id="t-qnow"':"")+'><span>'+(s.t==="work"?"R"+s.r+" · "+esc(short(cfg.ex[s.i].n)):nm[s.t])+'</span><span class="'+cls[s.t]+'">'+mmss(s.d)+'</span></div>').join("");
+ const q=$("qnow"),box=$("queue");if(q)box.scrollTop=Math.max(0,q.offsetTop-box.clientHeight/3);
+}
+
+/* ---------- Einstellungen ---------- */
+function idle(){
+ $("top").dataset.p="";$("phase").textContent=cfg.name||"Bereit";
+ $("time").textContent=mmss(total(build()));$("exn").textContent="";$("sub").textContent=cfg.rounds+" Runden · "+cfg.ex.length+" Übungen";
+ $("ring").style.strokeDashoffset=0;setPlay(false);
+}
+function render(){
+ $("v-work").textContent=mmss(cfg.work);$("v-rest").textContent=mmss(cfg.rest);$("v-count").textContent=cfg.ex.length;
+ $("v-rounds").textContent=cfg.rounds+"×";$("v-roundRest").textContent=mmss(cfg.roundRest);
+ $("exlist").innerHTML=cfg.ex.map((x,i)=>'<div class="ex"><b>'+(i+1)+'</b><input data-i="'+i+'" value="'+esc(x.n)+'" aria-label="Übung '+(i+1)+'"><button class="chip" data-sw="'+i+'" aria-pressed="'+!!x.sw+'" aria-label="Seitenwechsel ansagen" title="Seitenwechsel zur Hälfte ansagen">⇄</button></div>').join("");
+ [["tVoice","voice"],["tBeep","beep"],["tPrep","prep"]].forEach(([id,k])=>$(id).setAttribute("aria-pressed",opt[k]));
+ if(!run)idle();save();
+}
+$("exlist").addEventListener("input",e=>{const i=e.target.dataset.i;if(i!=null){cfg.ex[i].n=e.target.value;save();}});
+$("exlist").addEventListener("click",e=>{const b=e.target.closest("[data-sw]");if(b){const x=cfg.ex[b.dataset.sw];x.sw=x.sw?0:1;render()}});
+[["tVoice","voice"],["tBeep","beep"],["tPrep","prep"]].forEach(([id,k])=>$(id).onclick=()=>{opt[k]=!opt[k];render()});
+
+const ED={work:["Belastung",5,600,"t"],rest:["Pause",0,600,"t"],roundRest:["Rundenpause",0,900,"t"],rounds:["Runden",1,50,"n"],count:["Übungen",1,20,"n"]};
+let ek=null;
+const getV=k=>k==="count"?cfg.ex.length:cfg[k];
+function setV(k,v){const lo=ED[k][1],hi=ED[k][2];v=Math.min(hi,Math.max(lo,v));
+ if(k==="count"){while(cfg.ex.length<v)cfg.ex.push({n:"Übung "+(cfg.ex.length+1)});cfg.ex.length=v}else cfg[k]=v;
+ $("eVal").textContent=ED[k][3]==="t"?mmss(v):v;render()}
+function openEdit(k){ek=k;const d=ED[k];$("eTitle").textContent=d[0];
+ $("eFine").innerHTML=d[3]==="t"?[-60,-1,1,60].map(x=>'<button data-d="'+x+'">'+(x>0?"+":"−")+(Math.abs(x)===60?"1 min":"1 s")+'</button>').join(""):"";
+ setV(k,getV(k));$("sEdit").classList.add("on")}
+$("eMinus").onclick=()=>setV(ek,getV(ek)-(ED[ek][3]==="t"?5:1));
+$("ePlus").onclick=()=>setV(ek,getV(ek)+(ED[ek][3]==="t"?5:1));
+$("eFine").onclick=e=>{const b=e.target.closest("[data-d]");if(b)setV(ek,getV(ek)+ +b.dataset.d)};
+T.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
+
+function listLoad(){
+ const mine=store.get("emom.saved",[]);
+ const item=(c,src,i)=>'<div class="li"><button class="pick" data-src="'+src+'" data-i="'+i+'">'+esc(c.name)+'<small>'+mmss(c.work)+' / '+mmss(c.rest)+' · '+c.ex.length+' Übungen · '+c.rounds+' Runden'+(src==="p"?" · Vorlage":"")+'</small></button>'+(src==="m"?'<button class="del" data-del="'+i+'" aria-label="Löschen">×</button>':"")+'</div>';
+ $("loadList").innerHTML=PRESETS.map((c,i)=>item(c,"p",i)).join("")+mine.map((c,i)=>item(c,"m",i)).join("");
+}
+$("loadList").onclick=e=>{
+ const d=e.target.closest("[data-del]");
+ if(d){const m=store.get("emom.saved",[]);m.splice(+d.dataset.del,1);store.set("emom.saved",m);return listLoad()}
+ const p=e.target.closest(".pick");if(!p)return;
+ const src=p.dataset.src==="p"?PRESETS:store.get("emom.saved",[]);cfg=clone(src[+p.dataset.i]);
+ $("sLoad").classList.remove("on");render();
+};
+$("saveBtn").onclick=()=>{const n=$("saveName").value.trim()||("Training "+new Date().toLocaleDateString("de-DE"));
+ const m=store.get("emom.saved",[]).filter(x=>x.name!==n);const c=clone(cfg);c.name=n;cfg.name=n;m.unshift(c);store.set("emom.saved",m);$("saveName").value="";listLoad();render()};
+const openLoad=()=>{if(run)return;listLoad();$("sLoad").classList.add("on")};
+$("openLoad").onclick=openLoad;T.querySelector("[data-open=load]").onclick=openLoad;
+T.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s||e.target.closest("[data-close]"))s.classList.remove("on")}));
+
+$("play").onclick=()=>{if(!run){start();setPlay(true)}else togglePause()};
+$("pause2").onclick=togglePause;$("stop").onclick=stop;$("back").onclick=()=>jump(-1);$("next").onclick=()=>jump(1);
+render();
+function showTimer(on){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===(on?"timer":"home")));if(on)T.scrollTop=0}
+document.getElementById("openTimer").onclick=()=>showTimer(true);
+$("home").onclick=()=>{if(!run)showTimer(false)};
+if(location.hash==="#timer")showTimer(true);
+}
 </script>
 </body>
 </html>
