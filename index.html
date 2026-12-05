@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0e3a3d">
+<title>Atem</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Atem">
+<style>
+  :root{
+    --bg:#1f1f1f; --bar:#0e3a3d; --card:#2a2a2a; --card2:#333; --txt:#f4f1ec; --mute:#9a9a9a;
+    --org:#f08a24; --org2:#e2551d; --cream:#fff3dc; --teal:#5b9a9c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Rounded',system-ui,sans-serif;overscroll-behavior:none}
+  body{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .screen{position:fixed;inset:0;display:none;flex-direction:column}
+  .screen.on{display:flex}
+
+  /* ---------- Home ---------- */
+  #home{overflow-y:auto}
+  .homeWrap{max-width:520px;width:100%;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 28px)}
+  .hello{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .hello h1{font-size:28px;font-weight:500;margin:0;letter-spacing:.2px}
+  .iconBtn{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center}
+  .iconBtn svg{width:20px;height:20px;stroke:var(--txt)}
+  .startCard{background:linear-gradient(140deg,#123f42,#0b2c2e);border-radius:22px;padding:22px;display:flex;align-items:center;gap:18px;margin-bottom:18px}
+  .startCard .mini{width:74px;height:74px;flex:none}
+  .startCard h2{margin:0 0 4px;font-size:19px;font-weight:500}
+  .startCard p{margin:0;color:#b9cfcf;font-size:14px}
+  .startBtn{margin-top:12px;background:#fff;color:#0e3a3d;font-weight:600;padding:10px 22px;border-radius:999px;font-size:15px}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+  .stat{background:var(--card);border-radius:16px;padding:12px 12px 10px}
+  .stat b{display:block;font-size:24px;font-weight:500;color:var(--org)}
+  .stat span{font-size:12px;color:var(--mute)}
+
+  .cal{background:var(--card);border-radius:22px;padding:16px 14px 14px}
+  .calHead{display:flex;align-items:center;justify-content:space-between;margin:0 4px 12px}
+  .calHead h3{margin:0;font-size:18px;font-weight:500}
+  .calHead .nav{display:flex;gap:6px}
+  .calHead .nav button{width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center}
+  .calHead .nav svg{width:16px;height:16px;stroke:var(--txt)}
+  .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .dow div{text-align:center;font-size:11px;color:var(--mute);padding-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+  .day{aspect-ratio:1;position:relative;display:grid;place-items:center;font-size:14px;border-radius:12px;color:#ddd}
+  .day.empty{visibility:hidden}
+  .day.future{color:#555}
+  .day .hx{position:absolute;inset:8%;opacity:0}
+  .day.done .hx{opacity:1}
+  .day.done span{position:relative;color:#6b2a0b;font-weight:600}
+  .day.today{box-shadow:inset 0 0 0 1.5px var(--teal)}
+  .day.sel{background:#3a3a3a}
+  .day .multi{position:absolute;bottom:3px;right:5px;font-size:9px;color:#fff;font-weight:600;z-index:1}
+  .legend{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:12px;color:var(--mute)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+  .dayDetail{background:var(--card);border-radius:18px;padding:16px;margin-top:12px}
+  .dayDetail h4{margin:0 0 10px;font-size:15px;font-weight:500}
+  .sess{border-top:1px solid #3a3a3a;padding:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .sess:first-of-type{border-top:0}
+  .sess .t{font-size:14px}
+  .sess .r{font-size:12px;color:var(--mute);margin-top:3px;line-height:1.5}
+  .sess .del{font-size:12px;color:#d77;padding:4px 8px}
+  .ghost{margin-top:8px;font-size:14px;padding:9px 14px;border-radius:12px;background:var(--card2)}
+  .note{font-size:12px;color:var(--mute);text-align:center;margin-top:14px;min-height:1em}
+
+  /* ---------- Session ---------- */
+  #session{background:var(--bg)}
+  .bar{background:var(--bar);padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;justify-content:center;position:relative}
+  .bar .round{font-weight:500;font-size:16px;letter-spacing:.3px}
+  .bar .fin{position:absolute;right:14px;bottom:9px;background:#fff;color:#111;font-size:13px;font-weight:500;padding:6px 14px;border-radius:8px}
+  .bar .back{position:absolute;left:14px;bottom:9px;width:32px;height:32px;display:grid;place-items:center}
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8vh 20px calc(env(safe-area-inset-bottom) + 6vh)}
+  .stage h2{margin:0;font-size:22px;font-weight:500;text-align:center;min-height:1.3em}
+  .orb{width:min(78vw,52vh,420px);aspect-ratio:1;position:relative;display:grid;place-items:center}
+  .orb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .hint{text-align:center;font-size:13px;color:var(--mute);line-height:1.6}
+  .hint b{display:block;color:var(--txt);font-weight:500;font-size:14px;margin-bottom:2px}
+  #breathNum{font-weight:200;fill:#f08a24}
+  #timeTxt{font-weight:500;fill:#fff;letter-spacing:1px}
+  .fadeIn{animation:fi .45s ease}
+  @keyframes fi{from{opacity:0}to{opacity:1}}
+
+  /* ---------- Modal / Summary ---------- */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:20}
+  .modal.on{display:flex}
+  .box{background:#2b2b2b;border-radius:20px;padding:22px 20px 18px;width:100%;max-width:340px;text-align:center}
+  .box h3{margin:0 0 6px;font-weight:500;font-size:20px}
+  .box p{margin:0 0 18px;color:#cfcfcf;font-size:14px;line-height:1.45}
+  .pbtn{display:block;width:100%;padding:13px;border-radius:12px;background:var(--bar);color:#fff;font-weight:500;margin-bottom:10px}
+  .sbtn{display:block;width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;color:#fff;font-weight:500}
+  .sumList{margin:4px 0 18px;text-align:left}
+  .sumRow{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid #3a3a3a;font-size:15px}
+  .sumRow b{font-weight:500;color:var(--org)}
+  .sumRow.best b{color:#ffd28a}
+
+  /* settings */
+  .set{text-align:left;margin-bottom:16px}
+  .set label{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
+  .seg{display:flex;background:#1f1f1f;border-radius:12px;padding:3px}
+  .seg button{flex:1;padding:9px 0;border-radius:9px;font-size:14px;color:#bbb}
+  .seg button.on{background:var(--bar);color:#fff}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gOuter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f28a2e"/><stop offset="1" stop-color="#c8361a"/></linearGradient>
+    <linearGradient id="gMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6a54a"/><stop offset="1" stop-color="#e0662a"/></linearGradient>
+    <linearGradient id="gRing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd08a"/><stop offset="1" stop-color="#f2a35a"/></linearGradient>
+    <linearGradient id="gCream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#fbe2bd"/></linearGradient>
+    <linearGradient id="gTeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f4f50"/><stop offset="1" stop-color="#6aa9aa"/></linearGradient>
+  </defs>
+</svg>
+
+<!-- ================= HOME ================= -->
+<section id="home" class="screen on">
+  <div class="homeWrap">
+    <div class="hello">
+      <h1>Atem</h1>
+      <button class="iconBtn" id="openSettings" aria-label="Einstellungen">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </div>
+
+    <div class="startCard">
+      <svg class="mini" viewBox="-110 -110 220 220" id="miniHex"></svg>
+      <div>
+        <h2 id="startTitle">4 Runden · 40 Atemzüge</h2>
+        <p>Atmen, halten, erholen.</p>
+        <button class="startBtn" id="startBtn">Übung starten</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="stMonth">0</b><span>Tage im Monat</span></div>
+      <div class="stat"><b id="stStreak">0</b><span>Tage in Folge</span></div>
+      <div class="stat"><b id="stBest">–</b><span>Bestes Halten</span></div>
+    </div>
+
+    <div class="cal">
+      <div class="calHead">
+        <h3 id="monthLabel">Monat</h3>
+        <div class="nav">
+          <button id="prevM" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button id="nextM" aria-label="Nächster Monat"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="dow"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
+      <div class="grid" id="grid"></div>
+      <div class="legend"><span><i style="background:#f08a24"></i>Geatmet</span><span><i style="box-shadow:inset 0 0 0 1.5px #5b9a9c"></i>Heute</span></div>
+    </div>
+
+    <div class="dayDetail" id="dayDetail" style="display:none"></div>
+    <div class="note" id="syncNote"></div>
+  </div>
+</section>
+
+<!-- ================= SESSION ================= -->
+<section id="session" class="screen">
+  <div class="bar">
+    <span class="round" id="roundLbl">Runde 1 / 4</span>
+    <button class="fin" id="finBtn">Beenden</button>
+  </div>
+  <div class="stage" id="stage">
+    <h2 id="phaseTitle">Atme 40 Mal tief</h2>
+    <div class="orb">
+      <svg viewBox="-110 -110 220 220" id="orbSvg">
+        <!-- breathing hex -->
+        <g id="breathG">
+          <path id="hOuter" fill="url(#gOuter)"/>
+          <path id="hMid" fill="url(#gMid)"/>
+          <path id="hRing" fill="url(#gRing)"/>
+          <path id="hCream" fill="url(#gCream)"/>
+          <text id="breathNum" x="0" y="0" text-anchor="middle" dominant-baseline="central"></text>
+        </g>
+        <!-- hold hex -->
+        <g id="holdG" style="display:none">
+          <path id="hHold" fill="#232323" stroke="url(#gTeal)" stroke-width="7"/>
+          <g transform="translate(0,-46)" stroke="#9cc6c6" stroke-width="2.6" fill="none" stroke-linecap="round">
+            <path d="M-11 -5h13a4 4 0 1 0-4-4"/><path d="M-13 1h20a4.5 4.5 0 1 1-4.5 4.5"/><path d="M-9 7h7"/>
+          </g>
+          <text id="timeTxt" x="0" y="6" text-anchor="middle" dominant-baseline="central" font-size="40">00:00</text>
+        </g>
+      </svg>
+    </div>
+    <div class="hint" id="hint">Zweimal tippen, um in die Retention zu gehen.</div>
+  </div>
+</section>
+
+<!-- ================= MODALS ================= -->
+<div class="modal" id="confirmM">
+  <div class="box">
+    <h3>Übung beenden</h3>
+    <p>Bist du sicher, dass du die Übung beenden möchtest?</p>
+    <button class="pbtn" id="yesBtn">Ja</button>
+    <button class="sbtn" id="noBtn">Nein</button>
+  </div>
+</div>
+
+<div class="modal" id="sumM">
+  <div class="box">
+    <h3 id="sumTitle">Gut gemacht</h3>
+    <p id="sumSub">Deine Haltezeiten</p>
+    <div class="sumList" id="sumList"></div>
+    <button class="pbtn" id="sumOk">Fertig</button>
+  </div>
+</div>
+
+<div class="modal" id="setM">
+  <div class="box">
+    <h3>Einstellungen</h3>
+    <div class="set">
+      <label>Runden</label>
+      <div class="seg" data-k="rounds"><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+      <label>Atemzüge pro Runde</label>
+      <div class="seg" data-k="breaths"><button data-v="30">30</button><button data-v="35">35</button><button data-v="40">40</button></div>
+      <label>Atemtempo</label>
+      <div class="seg" data-k="tempo"><button data-v="4">Langsam</button><button data-v="3.3">Normal</button><button data-v="2.6">Schnell</button></div>
+      <label>Erholungsatem halten</label>
+      <div class="seg" data-k="recover"><button data-v="10">10 s</button><button data-v="15">15 s</button><button data-v="20">20 s</button></div>
+      <label>Töne</label>
+      <div class="seg" data-k="sound"><button data-v="1">An</button><button data-v="0">Aus</button></div>
+    </div>
+    <div class="set"><label>Daten</label>
+      <div class="seg"><button id="expBtn">Backup speichern</button><button id="impBtn">Backup laden</button></div>
+      <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+    </div>
+    <button class="pbtn" id="setOk">Fertig</button>
+  </div>
+</div>
+
+<script>
+(() => {
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const fmt = s => pad(Math.floor(s / 60)) + ":" + pad(Math.floor(s % 60));
+const dkey = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const lsGet = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+// rounded pointy-top hexagon path
+function hexPath(r, rad) {
+  rad = rad == null ? r * 0.16 : rad;
+  const pts = [];
+  for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i - 90); pts.push([r * Math.cos(a), r * Math.sin(a)]); }
+  let d = "";
+  for (let i = 0; i < 6; i++) {
+    const p = pts[i], prev = pts[(i + 5) % 6], next = pts[(i + 1) % 6];
+    const v1 = [prev[0] - p[0], prev[1] - p[1]], v2 = [next[0] - p[0], next[1] - p[1]];
+    const l1 = Math.hypot(...v1), l2 = Math.hypot(...v2);
+    const a = [p[0] + v1[0] / l1 * rad, p[1] + v1[1] / l1 * rad];
+    const b = [p[0] + v2[0] / l2 * rad, p[1] + v2[1] / l2 * rad];
+    d += (i ? "L" : "M") + a[0].toFixed(2) + " " + a[1].toFixed(2) + "Q" + p[0].toFixed(2) + " " + p[1].toFixed(2) + " " + b[0].toFixed(2) + " " + b[1].toFixed(2);
+  }
+  return d + "Z";
+}
+
+/* ================= settings ================= */
+const DEF = { rounds: 4, breaths: 40, tempo: 3.3, recover: 15, sound: 1 };
+let S = Object.assign({}, DEF, lsGet("atem.settings", {}));
+function paintSettings() {
+  document.querySelectorAll(".seg").forEach(seg => {
+    seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", String(S[seg.dataset.k]) === b.dataset.v));
+  });
+  $("startTitle").textContent = S.rounds + " Runden · " + S.breaths + " Atemzüge";
+}
+document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  S[seg.dataset.k] = Number(b.dataset.v); lsSet("atem.settings", S); paintSettings();
+}));
+$("openSettings").onclick = () => $("setM").classList.add("on");
+$("setOk").onclick = () => $("setM").classList.remove("on");
+
+/* ================= data store ================= */
+// days: { "YYYY-MM-DD": { sessions: [ {id, t, rounds:[sec..], manual?} ] } }
+let days = lsGet("atem.days", {});
+const col = null;
+const writeQ = {};           // one write at a time per doc
+function saveDay(key) {
+  lsSet("atem.days", days);
+  if (!col) return;
+  const run = async () => {
+    const body = days[key];
+    try {
+      if (!body || !body.sessions.length) await col.doc(key).delete();
+      else await col.doc(key).set({ sessions: body.sessions });
+    } catch (e) { setNote("Speichern online fehlgeschlagen – lokal gesichert."); }
+  };
+  writeQ[key] = (writeQ[key] || Promise.resolve()).then(run);
+}
+function setNote(t) { $("syncNote").textContent = t; }
+
+setNote("Wird auf diesem Gerät gespeichert. Sichere ab und zu ein Backup (Einstellungen).");
+
+/* ================= calendar ================= */
+const MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+let view = new Date(); view.setDate(1);
+let selKey = null;
+const hexSmall = hexPath(46, 9);
+
+function isDone(k) { return days[k] && days[k].sessions && days[k].sessions.length > 0; }
+
+function renderCal() {
+  const y = view.getFullYear(), m = view.getMonth();
+  $("monthLabel").textContent = MONTHS[m] + " " + y;
+  const grid = $("grid"); grid.textContent = "";
+  const first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+  const todayK = dkey(new Date()), now = new Date();
+  for (let i = 0; i < lead; i++) { const e = document.createElement("div"); e.className = "day empty"; grid.appendChild(e); }
+  let monthCount = 0, best = 0;
+  for (let d = 1; d <= n; d++) {
+    const k = y + "-" + pad(m + 1) + "-" + pad(d);
+    const el = document.createElement("button"); el.className = "day";
+    const done = isDone(k);
+    if (done) { el.classList.add("done"); monthCount++; days[k].sessions.forEach(s => (s.rounds || []).forEach(r => best = Math.max(best, r))); }
+    if (k === todayK) el.classList.add("today");
+    if (new Date(y, m, d) > now) el.classList.add("future");
+    if (k === selKey) el.classList.add("sel");
+    el.innerHTML = '<svg class="hx" viewBox="-50 -50 100 100"><path d="' + hexSmall + '" fill="url(#gOuter)"/><path d="' + hexPath(34, 7) + '" fill="url(#gRing)"/></svg><span>' + d + '</span>';
+    if (done && days[k].sessions.length > 1) { const mm = document.createElement("i"); mm.className = "multi"; mm.textContent = "×" + days[k].sessions.length; el.appendChild(mm); }
+    el.onclick = () => { selKey = selKey === k ? null : k; renderCal(); };
+    grid.appendChild(el);
+  }
+  $("stMonth").textContent = monthCount;
+  $("stBest").textContent = best ? fmt(best) : "–";
+  $("stStreak").textContent = streak();
+  renderDetail();
+}
+function streak() {
+  const d = new Date(); let c = 0;
+  if (!isDone(dkey(d))) d.setDate(d.getDate() - 1);   // today not yet done → count from yesterday
+  while (isDone(dkey(d))) { c++; d.setDate(d.getDate() - 1); }
+  return c;
+}
+function renderDetail() {
+  const box = $("dayDetail");
+  if (!selKey) { box.style.display = "none"; return; }
+  box.style.display = "block"; box.textContent = "";
+  const [y, m, d] = selKey.split("-").map(Number);
+  const h = document.createElement("h4");
+  h.textContent = new Date(y, m - 1, d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  box.appendChild(h);
+  const list = (days[selKey] && days[selKey].sessions) || [];
+  if (!list.length) { const p = document.createElement("div"); p.className = "r"; p.style.color = "#9a9a9a"; p.style.fontSize = "14px"; p.textContent = "An diesem Tag keine Übung."; box.appendChild(p); }
+  list.forEach((s, i) => {
+    const row = document.createElement("div"); row.className = "sess";
+    const left = document.createElement("div");
+    const t = document.createElement("div"); t.className = "t";
+    t.textContent = s.manual ? "Manuell eingetragen" : (new Date(s.t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr · " + (s.rounds || []).length + ((s.rounds || []).length === 1 ? " Runde" : " Runden"));
+    left.appendChild(t);
+    if (s.rounds && s.rounds.length) { const r = document.createElement("div"); r.className = "r"; r.textContent = s.rounds.map((x, j) => "R" + (j + 1) + " " + fmt(x)).join("  ·  "); left.appendChild(r); }
+    const del = document.createElement("button"); del.className = "del"; del.textContent = "Löschen";
+    del.onclick = () => { days[selKey].sessions.splice(i, 1); if (!days[selKey].sessions.length) delete days[selKey]; saveDay(selKey); renderCal(); };
+    row.appendChild(left); row.appendChild(del); box.appendChild(row);
+  });
+  const [yy, mm2, dd] = selKey.split("-").map(Number);
+  if (new Date(yy, mm2 - 1, dd) <= new Date()) {
+    const add = document.createElement("button"); add.className = "ghost"; add.textContent = "+ Als erledigt eintragen";
+    add.onclick = () => { addSession(selKey, { id: rid(), t: Date.now(), rounds: [], manual: true }); renderCal(); };
+    box.appendChild(add);
+  }
+}
+function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function addSession(k, s) { if (!days[k]) days[k] = { sessions: [] }; days[k].sessions.push(s); saveDay(k); }
+$("prevM").onclick = () => { view.setMonth(view.getMonth() - 1); renderCal(); };
+$("nextM").onclick = () => { view.setMonth(view.getMonth() + 1); renderCal(); };
+
+/* mini hex on start card */
+$("miniHex").innerHTML = '<path d="' + hexPath(100) + '" fill="url(#gOuter)"/><path d="' + hexPath(80) + '" fill="url(#gMid)"/><path d="' + hexPath(62) + '" fill="url(#gRing)"/><path d="' + hexPath(50) + '" fill="url(#gCream)"/>';
+
+/* ================= audio ================= */
+let ac = null;
+function audio() { if (!S.sound) return null; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } return ac; }
+function breathSound(inhale, dur) {
+  const a = audio(); if (!a) return;
+  const len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(); src.buffer = buf;
+  const f = a.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 0.8;
+  const g = a.createGain(), t = a.currentTime;
+  f.frequency.setValueAtTime(inhale ? 500 : 1100, t); f.frequency.linearRampToValueAtTime(inhale ? 1100 : 450, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + dur * 0.35); g.gain.linearRampToValueAtTime(0, t + dur);
+  src.connect(f); f.connect(g); g.connect(a.destination); src.start(t); src.stop(t + dur);
+}
+function chime(freq) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime;
+  [1, 2.01].forEach((m, i) => {
+    const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = freq * m;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(i ? 0.03 : 0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 2.3);
+  });
+}
+
+/* ================= wake lock ================= */
+let wl = null;
+async function lockOn() { try { if (navigator.wakeLock) wl = await navigator.wakeLock.request("screen"); } catch (e) {} }
+function lockOff() { try { wl && wl.release(); } catch (e) {} wl = null; }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && st.phase !== "idle") lockOn(); });
+
+/* ================= session engine ================= */
+const st = { phase: "idle", round: 1, breath: 0, t0: 0, holds: [], sid: null, dayKey: null, raf: 0, lastCycle: -1, recEnd: 0 };
+const el = { outer: $("hOuter"), mid: $("hMid"), ring: $("hRing"), cream: $("hCream"), num: $("breathNum"), bG: $("breathG"), hG: $("holdG"), time: $("timeTxt") };
+$("hHold").setAttribute("d", hexPath(92, 16));
+
+const ease = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+
+function drawBreath(p, n) {
+  // p: 0 (tiny) .. 1 (full)
+  const s = 0.045 + 0.955 * p;
+  const R = 100 * s;
+  el.outer.setAttribute("d", hexPath(R));
+  el.mid.setAttribute("d", hexPath(R * (0.74 + 0.20 * p)));
+  el.ring.setAttribute("d", hexPath(R * (0.55 + 0.38 * p)));
+  const cr = R * (0.38 + 0.53 * p);
+  el.cream.setAttribute("d", hexPath(cr));
+  if (n && s > 0.18) { el.num.textContent = n; el.num.setAttribute("font-size", (cr * 0.95).toFixed(1)); el.num.style.opacity = Math.min(1, (s - 0.18) * 4); }
+  else el.num.textContent = "";
+}
+
+function setBar() { $("roundLbl").textContent = "Runde " + st.round + " / " + S.rounds; }
+
+function startSession() {
+  audio();
+  st.round = 1; st.holds = []; st.sid = rid(); st.startT = Date.now(); st.dayKey = dkey(new Date());
+  show("session"); lockOn();
+  startBreathing();
+}
+function startBreathing() {
+  st.phase = "breath"; st.breath = 0; st.lastCycle = -1; st.t0 = performance.now();
+  setBar();
+  $("phaseTitle").textContent = "Atme " + S.breaths + " Mal tief";
+  $("hint").innerHTML = "Zweimal tippen, um in die Retention zu gehen.";
+  el.bG.style.display = ""; el.hG.style.display = "none";
+  loop();
+}
+function startHold() {
+  st.phase = "hold"; st.t0 = performance.now();
+  chime(392);
+  $("phaseTitle").textContent = "Ausatmen und halten";
+  const prev = st.holds.length ? fmt(st.holds[st.holds.length - 1]) : null;
+  $("hint").innerHTML = (prev ? "<b>Vorherige Runde: " + prev + "</b>" : "") + "Zweimal tippen für den Erholungsatemzug.";
+  el.bG.style.display = "none"; el.hG.style.display = ""; el.time.setAttribute("font-size", "40");
+  $("stage").classList.remove("fadeIn"); void $("stage").offsetWidth; $("stage").classList.add("fadeIn");
+}
+function startRecover() {
+  const held = (performance.now() - st.t0) / 1000;
+  st.holds.push(Math.round(held));
+  recordProgress();
+  st.phase = "recover"; st.t0 = performance.now(); st.recEnd = st.t0 + S.recover * 1000;
+  breathSound(true, 1.6);
+  $("phaseTitle").textContent = "Tief einatmen und halten";
+  $("hint").innerHTML = "Halte die Luft, bis der Timer abläuft.";
+}
+function endRecover() {
+  chime(523);
+  if (st.round >= S.rounds) { finish(true); return; }
+  st.round++; startBreathing();
+}
+
+function loop() {
+  cancelAnimationFrame(st.raf);
+  const tick = now => {
+    if (st.phase === "breath") {
+      const T = S.tempo * 1000, el_ = now - st.t0;
+      const cyc = Math.floor(el_ / T), f = (el_ % T) / T;
+      if (cyc >= S.breaths) { drawBreath(0, 0); startHold(); }
+      else {
+        if (cyc !== st.lastCycle) { st.lastCycle = cyc; st.breath = cyc + 1; breathSound(true, T * 0.45 / 1000); }
+        // inhale 45%, hold 8%, exhale 40%, rest 7%
+        let p;
+        if (f < 0.45) p = ease(f / 0.45);
+        else if (f < 0.53) p = 1;
+        else if (f < 0.93) { if (st._ex !== cyc) { st._ex = cyc; breathSound(false, T * 0.4 / 1000); } p = 1 - ease((f - 0.53) / 0.40); }
+        else p = 0;
+        drawBreath(p, st.breath);
+      }
+    } else if (st.phase === "hold") {
+      el.time.textContent = fmt((now - st.t0) / 1000);
+    } else if (st.phase === "recover") {
+      const left = Math.max(0, Math.ceil((st.recEnd - now) / 1000));
+      el.time.textContent = fmt(left);
+      if (now >= st.recEnd) { endRecover(); }
+    } else return;
+    st.raf = requestAnimationFrame(tick);
+  };
+  st.raf = requestAnimationFrame(tick);
+}
+
+function recordProgress() {
+  // save after every completed retention so nothing is lost
+  const k = st.dayKey;
+  if (!days[k]) days[k] = { sessions: [] };
+  const list = days[k].sessions, i = list.findIndex(s => s.id === st.sid);
+  const rec = { id: st.sid, t: st.startT, rounds: st.holds.slice() };
+  if (i >= 0) list[i] = rec; else list.push(rec);
+  saveDay(k);
+}
+
+function finish(completed) {
+  cancelAnimationFrame(st.raf);
+  // a retention still running counts if it lasted >5s
+  if (st.phase === "hold") { const h = Math.round((performance.now() - st.t0) / 1000); if (h > 5) { st.holds.push(h); recordProgress(); } }
+  st.phase = "idle"; lockOff();
+  show("home"); renderCal();
+  if (!st.holds.length) return;
+  const best = Math.max(...st.holds);
+  $("sumTitle").textContent = completed ? "Gut gemacht" : "Übung beendet";
+  $("sumSub").textContent = "Heute im Kalender eingetragen. Deine Haltezeiten:";
+  const L = $("sumList"); L.textContent = "";
+  st.holds.forEach((h, i) => {
+    const r = document.createElement("div"); r.className = "sumRow" + (h === best && st.holds.length > 1 ? " best" : "");
+    const a = document.createElement("span"); a.textContent = "Runde " + (i + 1);
+    const b = document.createElement("b"); b.textContent = fmt(h);
+    r.appendChild(a); r.appendChild(b); L.appendChild(r);
+  });
+  $("sumM").classList.add("on");
+}
+
+/* double tap */
+let lastTap = 0;
+$("stage").addEventListener("pointerdown", e => {
+  const now = performance.now();
+  if (now - lastTap < 380) {
+    lastTap = 0;
+    if (st.phase === "breath") { drawBreath(0, 0); startHold(); }
+    else if (st.phase === "hold") startRecover();
+  } else lastTap = now;
+});
+
+$("startBtn").onclick = startSession;
+$("finBtn").onclick = () => $("confirmM").classList.add("on");
+$("noBtn").onclick = () => $("confirmM").classList.remove("on");
+$("yesBtn").onclick = () => { $("confirmM").classList.remove("on"); finish(false); };
+$("sumOk").onclick = () => { $("sumM").classList.remove("on"); };
+
+function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); }
+
+/* backup */
+$("expBtn").onclick = async () => {
+  const data = JSON.stringify({ app: "atem", v: 1, days }, null, 1);
+  const name = "atem-backup-" + dkey(new Date()) + ".json";
+  const file = new File([data], name, { type: "application/json" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+$("impBtn").onclick = () => $("impFile").click();
+$("impFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); const src = j.days || j; let n = 0;
+    Object.keys(src).forEach(k => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !src[k] || !Array.isArray(src[k].sessions)) return;
+      if (!days[k]) days[k] = { sessions: [] };
+      const ids = new Set(days[k].sessions.map(s => s.id));
+      src[k].sessions.forEach(s => { if (s && !ids.has(s.id)) { days[k].sessions.push({ id: String(s.id || rid()), t: Number(s.t) || Date.now(), rounds: (s.rounds || []).map(Number).filter(x => x >= 0), manual: !!s.manual }); n++; } });
+    });
+    lsSet("atem.days", days); renderCal(); setNote(n + " Einträge importiert.");
+  } catch (err) { setNote("Backup konnte nicht gelesen werden."); }
+  e.target.value = "";
+};
+
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
+paintSettings(); renderCal();
+})();
+</script>
+</body>
+</html>
