@@ -59,6 +59,24 @@
   .day.today{box-shadow:inset 0 0 0 1.5px var(--teal)}
   .day.sel{background:#3a3a3a}
   .day .multi{position:absolute;bottom:3px;right:5px;font-size:9px;color:#fff;font-weight:600;z-index:1}
+  .startCard.ice{background:linear-gradient(140deg,#133650,#0a1e31)}
+  .startCard.ice p{color:#b4cde0}
+  .startCard.ice .startBtn{color:#0b2a44}
+  .stats.ice .stat b{color:#7cc8f5}
+  .secLbl{font-size:13px;color:var(--mute);margin:0 4px 8px}
+  .day .icd{position:absolute;bottom:3px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#4fb6ff;box-shadow:0 0 0 1.5px #2a2a2a;z-index:2}
+  .sess .t .ib{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4fb6ff;margin-right:7px;vertical-align:1px}
+  .sess .t .ob{display:inline-block;width:8px;height:8px;border-radius:2px;background:#f08a24;margin-right:7px;vertical-align:1px}
+  .bar.ice{background:#0b2a44}
+  .iceStage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7vh 20px calc(env(safe-area-inset-bottom) + 4vh)}
+  .iceStage h2{margin:0;font-size:22px;font-weight:500;text-align:center}
+  .iceBtn{width:100%;max-width:360px;height:68px;border-radius:20px;background:#fff;color:#0b2a44;font-size:20px;font-weight:600}
+  .iceBtn.stop{background:#4fb6ff;color:#06233a}
+  .iceSub{font-size:14px;color:var(--mute);text-align:center;margin:10px 0 18px;min-height:1.3em}
+  .stepper{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 18px}
+  .stepper button{width:48px;height:48px;border-radius:14px;background:#1f1f1f;font-size:24px}
+  .stepper b{font-size:26px;font-weight:500;min-width:110px;color:#7cc8f5}
+  .bigT{font-size:46px;font-weight:300;color:#7cc8f5;margin:2px 0 10px;letter-spacing:1px}
   .legend{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:12px;color:var(--mute)}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 
@@ -118,6 +136,10 @@
     <linearGradient id="gMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6a54a"/><stop offset="1" stop-color="#e0662a"/></linearGradient>
     <linearGradient id="gRing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd08a"/><stop offset="1" stop-color="#f2a35a"/></linearGradient>
     <linearGradient id="gCream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#fbe2bd"/></linearGradient>
+    <linearGradient id="gIceO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc2ff"/><stop offset="1" stop-color="#1f6fb2"/></linearGradient>
+    <linearGradient id="gIceM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ad8ff"/><stop offset="1" stop-color="#4a9fdc"/></linearGradient>
+    <linearGradient id="gIceC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset="1" stop-color="#cfeaff"/></linearGradient>
+    <linearGradient id="gIceS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b5b80"/><stop offset="1" stop-color="#7cc8f5"/></linearGradient>
     <linearGradient id="gTeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f4f50"/><stop offset="1" stop-color="#6aa9aa"/></linearGradient>
   </defs>
 </svg>
@@ -141,10 +163,26 @@
       </div>
     </div>
 
+    <div class="startCard ice">
+      <svg class="mini" viewBox="-110 -110 220 220" id="miniIce"></svg>
+      <div>
+        <h2>Eisbaden</h2>
+        <p id="iceCardSub">Stoppe deine Zeit im kalten Wasser.</p>
+        <button class="startBtn" id="iceStart">Timer öffnen</button>
+      </div>
+    </div>
+
+    <div class="secLbl">Atmen</div>
     <div class="stats">
       <div class="stat"><b id="stMonth">0</b><span>Tage im Monat</span></div>
       <div class="stat"><b id="stStreak">0</b><span>Tage in Folge</span></div>
       <div class="stat"><b id="stBest">–</b><span>Bestes Halten</span></div>
+    </div>
+    <div class="secLbl">Eisbaden</div>
+    <div class="stats ice">
+      <div class="stat"><b id="stIce">0</b><span>Eisbäder im Monat</span></div>
+      <div class="stat"><b id="stIceBest">–</b><span>Längstes Eisbad</span></div>
+      <div class="stat"><b id="stIceSum">–</b><span>Gesamt im Monat</span></div>
     </div>
 
     <div class="cal">
@@ -157,7 +195,7 @@
       </div>
       <div class="dow"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
       <div class="grid" id="grid"></div>
-      <div class="legend"><span><i style="background:#f08a24"></i>Geatmet</span><span><i style="box-shadow:inset 0 0 0 1.5px #5b9a9c"></i>Heute</span></div>
+      <div class="legend"><span><i style="background:#f08a24"></i>Geatmet</span><span><i style="background:#4fb6ff;border-radius:50%"></i>Eisbad</span><span><i style="box-shadow:inset 0 0 0 1.5px #5b9a9c"></i>Heute</span></div>
     </div>
 
     <div class="dayDetail" id="dayDetail" style="display:none"></div>
@@ -196,6 +234,42 @@
     <div class="hint" id="hint">Zweimal tippen, um in die Retention zu gehen.</div>
   </div>
 </section>
+
+<!-- ================= ICE ================= -->
+<section id="iceScreen" class="screen">
+  <div class="bar ice">
+    <span class="round">Eisbaden</span>
+    <button class="fin" id="iceClose">Schließen</button>
+  </div>
+  <div class="iceStage">
+    <h2 id="iceTitle">Bereit fürs Eis?</h2>
+    <div class="orb">
+      <svg viewBox="-110 -110 220 220">
+        <path id="iceHex" fill="#1d2630" stroke="url(#gIceS)" stroke-width="7"/>
+        <g transform="translate(0,-48)" stroke="#9fd6f7" stroke-width="2.6" stroke-linecap="round">
+          <path d="M0 -11v22M-9.5 -5.5l19 11M-9.5 5.5l19 -11"/>
+        </g>
+        <text id="iceTime" x="0" y="6" text-anchor="middle" dominant-baseline="central" font-size="40" font-weight="500" fill="#fff" letter-spacing="1">00:00</text>
+        <text id="iceMin" x="0" y="44" text-anchor="middle" font-size="11" fill="#9fb7c8"></text>
+      </svg>
+    </div>
+    <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+      <div class="iceSub" id="iceSub"></div>
+      <button class="iceBtn" id="iceBtn">Start</button>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="iceM">
+  <div class="box">
+    <h3>Eisbad geschafft</h3>
+    <div class="bigT" id="iceResult">00:00</div>
+    <p style="margin-bottom:6px">Wassertemperatur</p>
+    <div class="stepper"><button id="tMinus">−</button><b id="tVal">–</b><button id="tPlus">+</button></div>
+    <button class="pbtn" id="iceSave" style="background:#0b2a44">Im Kalender speichern</button>
+    <button class="sbtn" id="iceDiscard">Verwerfen</button>
+  </div>
+</div>
 
 <!-- ================= MODALS ================= -->
 <div class="modal" id="confirmM">
@@ -293,7 +367,7 @@ function saveDay(key) {
   const run = async () => {
     const body = days[key];
     try {
-      if (!body || !body.sessions.length) await col.doc(key).delete();
+      if (!body || (!body.sessions.length && !(body.ice || []).length)) await col.doc(key).delete();
       else await col.doc(key).set({ sessions: body.sessions });
     } catch (e) { setNote("Speichern online fehlgeschlagen – lokal gesichert."); }
   };
@@ -310,6 +384,10 @@ let selKey = null;
 const hexSmall = hexPath(46, 9);
 
 function isDone(k) { return days[k] && days[k].sessions && days[k].sessions.length > 0; }
+function iceOf(k) { return (days[k] && days[k].ice) || []; }
+function dayObj(k) { if (!days[k]) days[k] = { sessions: [], ice: [] }; if (!days[k].sessions) days[k].sessions = []; if (!days[k].ice) days[k].ice = []; return days[k]; }
+function cleanDay(k) { const d = days[k]; if (d && !(d.sessions || []).length && !(d.ice || []).length) delete days[k]; }
+const tFmt = ts => new Date(ts).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr";
 
 function renderCal() {
   const y = view.getFullYear(), m = view.getMonth();
@@ -318,23 +396,28 @@ function renderCal() {
   const first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
   const todayK = dkey(new Date()), now = new Date();
   for (let i = 0; i < lead; i++) { const e = document.createElement("div"); e.className = "day empty"; grid.appendChild(e); }
-  let monthCount = 0, best = 0;
+  let monthCount = 0, best = 0, iceN = 0, iceBest = 0, iceSum = 0;
   for (let d = 1; d <= n; d++) {
     const k = y + "-" + pad(m + 1) + "-" + pad(d);
     const el = document.createElement("button"); el.className = "day";
-    const done = isDone(k);
+    const done = isDone(k), ice = iceOf(k);
     if (done) { el.classList.add("done"); monthCount++; days[k].sessions.forEach(s => (s.rounds || []).forEach(r => best = Math.max(best, r))); }
+    ice.forEach(e => { iceN++; iceSum += e.sec || 0; iceBest = Math.max(iceBest, e.sec || 0); });
     if (k === todayK) el.classList.add("today");
     if (new Date(y, m, d) > now) el.classList.add("future");
     if (k === selKey) el.classList.add("sel");
     el.innerHTML = '<svg class="hx" viewBox="-50 -50 100 100"><path d="' + hexSmall + '" fill="url(#gOuter)"/><path d="' + hexPath(34, 7) + '" fill="url(#gRing)"/></svg><span>' + d + '</span>';
     if (done && days[k].sessions.length > 1) { const mm = document.createElement("i"); mm.className = "multi"; mm.textContent = "×" + days[k].sessions.length; el.appendChild(mm); }
+    if (ice.length) { const dot = document.createElement("i"); dot.className = "icd"; el.appendChild(dot); }
     el.onclick = () => { selKey = selKey === k ? null : k; renderCal(); };
     grid.appendChild(el);
   }
   $("stMonth").textContent = monthCount;
   $("stBest").textContent = best ? fmt(best) : "–";
   $("stStreak").textContent = streak();
+  $("stIce").textContent = iceN;
+  $("stIceBest").textContent = iceBest ? fmt(iceBest) : "–";
+  $("stIceSum").textContent = iceSum ? fmt(iceSum) : "–";
   renderDetail();
 }
 function streak() {
@@ -343,36 +426,45 @@ function streak() {
   while (isDone(dkey(d))) { c++; d.setDate(d.getDate() - 1); }
   return c;
 }
+function mkRow(label, sub, onDel, dotCls) {
+  const row = document.createElement("div"); row.className = "sess";
+  const left = document.createElement("div");
+  const t = document.createElement("div"); t.className = "t";
+  const dot = document.createElement("i"); dot.className = dotCls; t.appendChild(dot);
+  t.appendChild(document.createTextNode(label)); left.appendChild(t);
+  if (sub) { const r = document.createElement("div"); r.className = "r"; r.textContent = sub; left.appendChild(r); }
+  const del = document.createElement("button"); del.className = "del"; del.textContent = "Löschen"; del.onclick = onDel;
+  row.appendChild(left); row.appendChild(del); return row;
+}
 function renderDetail() {
   const box = $("dayDetail");
   if (!selKey) { box.style.display = "none"; return; }
   box.style.display = "block"; box.textContent = "";
-  const [y, m, d] = selKey.split("-").map(Number);
+  const k = selKey;
+  const [y, m, d] = k.split("-").map(Number);
   const h = document.createElement("h4");
   h.textContent = new Date(y, m - 1, d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
   box.appendChild(h);
-  const list = (days[selKey] && days[selKey].sessions) || [];
-  if (!list.length) { const p = document.createElement("div"); p.className = "r"; p.style.color = "#9a9a9a"; p.style.fontSize = "14px"; p.textContent = "An diesem Tag keine Übung."; box.appendChild(p); }
+  const list = (days[k] && days[k].sessions) || [], ice = iceOf(k);
+  if (!list.length && !ice.length) { const p = document.createElement("div"); p.className = "r"; p.style.color = "#9a9a9a"; p.style.fontSize = "14px"; p.textContent = "An diesem Tag nichts eingetragen."; box.appendChild(p); }
   list.forEach((s, i) => {
-    const row = document.createElement("div"); row.className = "sess";
-    const left = document.createElement("div");
-    const t = document.createElement("div"); t.className = "t";
-    t.textContent = s.manual ? "Manuell eingetragen" : (new Date(s.t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr · " + (s.rounds || []).length + ((s.rounds || []).length === 1 ? " Runde" : " Runden"));
-    left.appendChild(t);
-    if (s.rounds && s.rounds.length) { const r = document.createElement("div"); r.className = "r"; r.textContent = s.rounds.map((x, j) => "R" + (j + 1) + " " + fmt(x)).join("  ·  "); left.appendChild(r); }
-    const del = document.createElement("button"); del.className = "del"; del.textContent = "Löschen";
-    del.onclick = () => { days[selKey].sessions.splice(i, 1); if (!days[selKey].sessions.length) delete days[selKey]; saveDay(selKey); renderCal(); };
-    row.appendChild(left); row.appendChild(del); box.appendChild(row);
+    const n = (s.rounds || []).length;
+    const label = s.manual ? "Atmen · manuell eingetragen" : ("Atmen · " + tFmt(s.t) + " · " + n + (n === 1 ? " Runde" : " Runden"));
+    const sub = n ? s.rounds.map((x, j) => "R" + (j + 1) + " " + fmt(x)).join("  ·  ") : "";
+    box.appendChild(mkRow(label, sub, () => { days[k].sessions.splice(i, 1); cleanDay(k); saveDay(k); renderCal(); }, "ob"));
   });
-  const [yy, mm2, dd] = selKey.split("-").map(Number);
-  if (new Date(yy, mm2 - 1, dd) <= new Date()) {
-    const add = document.createElement("button"); add.className = "ghost"; add.textContent = "+ Als erledigt eintragen";
-    add.onclick = () => { addSession(selKey, { id: rid(), t: Date.now(), rounds: [], manual: true }); renderCal(); };
+  ice.forEach((e, i) => {
+    const sub = "Dauer " + fmt(e.sec) + (e.temp != null ? "  ·  " + e.temp + " °C" : "");
+    box.appendChild(mkRow("Eisbad · " + tFmt(e.t), sub, () => { days[k].ice.splice(i, 1); cleanDay(k); saveDay(k); renderCal(); }, "ib"));
+  });
+  if (new Date(y, m - 1, d) <= new Date()) {
+    const add = document.createElement("button"); add.className = "ghost"; add.textContent = "+ Atmen als erledigt eintragen";
+    add.onclick = () => { addSession(k, { id: rid(), t: Date.now(), rounds: [], manual: true }); renderCal(); };
     box.appendChild(add);
   }
 }
 function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-function addSession(k, s) { if (!days[k]) days[k] = { sessions: [] }; days[k].sessions.push(s); saveDay(k); }
+function addSession(k, s) { dayObj(k).sessions.push(s); saveDay(k); }
 $("prevM").onclick = () => { view.setMonth(view.getMonth() - 1); renderCal(); };
 $("nextM").onclick = () => { view.setMonth(view.getMonth() + 1); renderCal(); };
 
@@ -501,7 +593,7 @@ function loop() {
 function recordProgress() {
   // save after every completed retention so nothing is lost
   const k = st.dayKey;
-  if (!days[k]) days[k] = { sessions: [] };
+  dayObj(k);
   const list = days[k].sessions, i = list.findIndex(s => s.id === st.sid);
   const rec = { id: st.sid, t: st.startT, rounds: st.holds.slice() };
   if (i >= 0) list[i] = rec; else list.push(rec);
@@ -561,8 +653,11 @@ $("impFile").onchange = async e => {
   try {
     const j = JSON.parse(await f.text()); const src = j.days || j; let n = 0;
     Object.keys(src).forEach(k => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !src[k] || !Array.isArray(src[k].sessions)) return;
-      if (!days[k]) days[k] = { sessions: [] };
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !src[k]) return;
+      dayObj(k);
+      const iids = new Set(days[k].ice.map(s => s.id));
+      (Array.isArray(src[k].ice) ? src[k].ice : []).forEach(s => { if (s && !iids.has(s.id)) { days[k].ice.push({ id: String(s.id || rid()), t: Number(s.t) || Date.now(), sec: Math.max(0, Number(s.sec) || 0), temp: (s.temp == null || isNaN(Number(s.temp))) ? null : Number(s.temp) }); n++; } });
+      if (!Array.isArray(src[k].sessions)) { cleanDay(k); return; }
       const ids = new Set(days[k].sessions.map(s => s.id));
       src[k].sessions.forEach(s => { if (s && !ids.has(s.id)) { days[k].sessions.push({ id: String(s.id || rid()), t: Number(s.t) || Date.now(), rounds: (s.rounds || []).map(Number).filter(x => x >= 0), manual: !!s.manual }); n++; } });
     });
@@ -574,7 +669,65 @@ $("impFile").onchange = async e => {
 if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
+/* ================= ice bath ================= */
+$("miniIce").innerHTML = '<path d="' + hexPath(100) + '" fill="url(#gIceO)"/><path d="' + hexPath(80) + '" fill="url(#gIceM)"/><path d="' + hexPath(58) + '" fill="url(#gIceC)"/>' +
+  '<g stroke="#2a6fa8" stroke-width="5" stroke-linecap="round"><path d="M0 -30v60M-26 -15l52 30M-26 15l52 -30"/></g>';
+$("iceHex").setAttribute("d", hexPath(92, 16));
+const ice = { start: lsGet("atem.iceRun", null), raf: 0, lastMin: 0, sec: 0, temp: lsGet("atem.iceTemp", 5) };
+function lastIce() {
+  const ks = Object.keys(days).filter(k => iceOf(k).length).sort();
+  if (!ks.length) return null; const l = iceOf(ks[ks.length - 1]); return l[l.length - 1];
+}
+function iceIdle() {
+  cancelAnimationFrame(ice.raf);
+  $("iceTitle").textContent = "Bereit fürs Eis?";
+  $("iceTime").textContent = "00:00"; $("iceMin").textContent = "";
+  const l = lastIce();
+  $("iceSub").textContent = l ? "Letztes Eisbad: " + fmt(l.sec) + (l.temp != null ? " bei " + l.temp + " °C" : "") : "Tippe auf Start, wenn du ins Wasser gehst.";
+  $("iceBtn").textContent = "Start"; $("iceBtn").classList.remove("stop");
+  $("iceClose").style.display = "";
+}
+function iceTick() {
+  const s = Math.floor((Date.now() - ice.start) / 1000);
+  $("iceTime").textContent = fmt(s);
+  const mins = Math.floor(s / 60);
+  $("iceMin").textContent = mins ? mins + (mins === 1 ? " Minute geschafft" : " Minuten geschafft") : "";
+  if (mins > ice.lastMin) { ice.lastMin = mins; chime(660); }
+  ice.raf = requestAnimationFrame(iceTick);
+}
+function iceRun() {
+  $("iceTitle").textContent = "Ruhig atmen";
+  $("iceSub").textContent = "Jede volle Minute ertönt ein Ton.";
+  $("iceBtn").textContent = "Stopp"; $("iceBtn").classList.add("stop");
+  $("iceClose").style.display = "none";
+  ice.lastMin = Math.floor((Date.now() - ice.start) / 1000 / 60);
+  lockOn(); cancelAnimationFrame(ice.raf); iceTick();
+}
+function openIce() { show("iceScreen"); if (ice.start) iceRun(); else iceIdle(); }
+$("iceStart").onclick = openIce;
+$("iceClose").onclick = () => { iceIdle(); show("home"); };
+$("iceBtn").onclick = () => {
+  if (!ice.start) { audio(); ice.start = Date.now(); lsSet("atem.iceRun", ice.start); chime(523); iceRun(); return; }
+  cancelAnimationFrame(ice.raf); lockOff();
+  ice.sec = Math.floor((Date.now() - ice.start) / 1000);
+  $("iceResult").textContent = fmt(ice.sec); paintTemp();
+  $("iceM").classList.add("on");
+};
+function paintTemp() { $("tVal").textContent = ice.temp == null ? "–" : ice.temp + " °C"; }
+$("tMinus").onclick = () => { ice.temp = ice.temp == null ? 5 : Math.max(-2, ice.temp - 1); paintTemp(); };
+$("tPlus").onclick = () => { ice.temp = ice.temp == null ? 5 : Math.min(25, ice.temp + 1); paintTemp(); };
+function iceReset() { ice.start = null; try { localStorage.removeItem("atem.iceRun"); } catch (e) {} $("iceM").classList.remove("on"); }
+$("iceSave").onclick = () => {
+  const k = dkey(new Date(ice.start));
+  dayObj(k).ice.push({ id: rid(), t: ice.start, sec: ice.sec, temp: ice.temp });
+  lsSet("atem.iceTemp", ice.temp); saveDay(k);
+  iceReset(); show("home"); selKey = k; view = new Date(); view.setDate(1); renderCal();
+};
+$("iceDiscard").onclick = () => { iceReset(); iceIdle(); };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ice.start) lockOn(); });
+
 paintSettings(); renderCal();
+if (ice.start) openIce();
 })();
 </script>
 </body>
