@@ -196,6 +196,23 @@
   .q .txt{display:block;width:100%;margin-top:8px;height:46px;border-radius:12px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);padding:0 12px;font:16px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
   .q .txt:focus{outline:2px solid var(--org);border-color:transparent}
   .wk .hd .sick{display:block;font-size:11px;line-height:1}
+  .fold:not(.open) > :not(.fh){display:none}
+  .fold:not(.open) .fh{margin-bottom:0}
+  .fold .fh{cursor:pointer}
+  .fold .fh .chev{width:28px;height:28px;display:grid;place-items:center;flex:none;transition:transform .2s}
+  .fold.open .fh .chev{transform:rotate(180deg)}
+  .fold .fh .chev svg{width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .fold .wkHead h3{font-size:15px;color:#cfcfcf}
+  .sess .acts{display:flex;gap:2px;flex:none}
+  .sess .edt{font-size:13px;color:#ccc;padding:8px 10px;min-height:40px}
+  .edRow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #3a3a3a}
+  .edRow:first-child{border-top:0}
+  .edRow .lb{flex:1;font-size:14px;color:#cfcfcf}
+  .mmss{display:flex;align-items:center;gap:4px;font-size:18px}
+  .mmss input{width:54px;height:42px;border-radius:10px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);text-align:center;font:600 18px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+  .mmss input:focus{outline:2px solid var(--org);border-color:transparent}
+  .edRow .x{width:36px;height:36px;border-radius:50%;background:#3a3a3a;color:#e88;font-size:18px}
+  .edAdd{margin-top:8px;width:100%;min-height:42px;border-radius:12px;background:#3a3a3a;font-size:14px}
   .info{display:none}
   .showinfo .info{display:block}
   .ib{width:28px;height:28px;border-radius:50%;border:1.5px solid #777;color:#bbb;font:italic 600 14px Georgia,serif;display:inline-grid;place-items:center;flex:none;margin-left:8px}
@@ -465,7 +482,7 @@
   </header>
   <main class="panel">
     <div class="card hist" style="margin:0">
-      <h3><span>Diese Woche</span><small>je 1× pro Woche</small></h3>
+      <h3><span>Diese Woche</span><small>1× pro Woche</small></h3>
       <div id="ivWeek"></div>
       <div id="ivList" style="margin-top:6px"></div>
     </div>
@@ -511,12 +528,8 @@
       <div class="lgd" style="margin-top:12px"><span><i style="background:var(--s-energy)"></i>Energie</span><span><i style="background:var(--s-mood)"></i>Stimmung</span></div>
       <div class="bchart" id="ovMood"></div>
     </div>
-    <div class="card">
-      <h3><span>Immunsystem</span><small>aus dem Check-in</small></h3>
-      <div class="stats" style="margin-bottom:8px"><div class="stat" style="background:#333"><b id="imm30">0</b><span>Krank, letzte 30 Tage</span></div><div class="stat" style="background:#333"><b id="imm365">0</b><span>Krank, letzte 12 Monate</span></div><div class="stat" style="background:#333"><b id="immSince">–</b><span>Tage seit zuletzt krank</span></div></div>
-      <div id="immList"></div>
-    </div>
-    <div class="card">
+    <div class="card fold" data-fold="month">
+      <h3 class="fh"><span>Check-in-Verlauf</span><small>pro Monat</small></h3>
       <div class="wkHead">
         <h3 id="moLabel">Check-in-Verlauf</h3>
         <div class="nav">
@@ -529,14 +542,19 @@
       <button class="tblToggle" id="moTblBtn">Als Tabelle anzeigen</button>
       <div id="moTbl" style="display:none"></div>
     </div>
-    <div class="card">
-      <h3><span>Was dir gut tut</span><small>alle Daten</small></h3>
+    <div class="card fold" data-fold="effect">
+      <h3 class="fh"><span>Was dir gut tut</span><small>alle Daten</small></h3>
       <div class="muted info" style="margin-bottom:6px">Ø Energie und Stimmung an Tagen mit und ohne Habit (bewertet im Check-in am Morgen danach).</div>
       <div id="ovEffect"></div>
     </div>
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
       <div id="ovCons"></div>
+    </div>
+    <div class="card">
+      <h3><span>Immunsystem</span><small>aus dem Check-in</small></h3>
+      <div class="stats" style="margin-bottom:8px"><div class="stat" style="background:#333"><b id="imm30">0</b><span>Krank, letzte 30 Tage</span></div><div class="stat" style="background:#333"><b id="imm365">0</b><span>Krank, letzte 12 Monate</span></div><div class="stat" style="background:#333"><b id="immSince">–</b><span>Tage seit zuletzt krank</span></div></div>
+      <div id="immList"></div>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -641,12 +659,21 @@
   </div>
 </div>
 
+<div class="modal" id="editM">
+  <div class="box">
+    <h3 id="edTitle">Eintrag bearbeiten</h3>
+    <p id="edSub"></p>
+    <div id="edBody" style="text-align:left"></div>
+    <button class="pbtn" id="edSave" style="margin-top:14px">Speichern</button>
+    <button class="sbtn" id="edCancel">Abbrechen</button>
+  </div>
+</div>
+
 <div class="modal" id="trainM">
   <div class="box">
     <h3 id="trTitle">Training geschafft</h3>
-    <p id="trSub">Als welches Training eintragen?</p>
-    <button class="pbtn" id="trHiit" style="background:var(--c-hiit)">HIIT eintragen</button>
-    <button class="pbtn" id="trEmom" style="background:var(--c-emom)">EMOM eintragen</button>
+    <p id="trSub">Als HIIT &amp; EMOM eintragen?</p>
+    <button class="pbtn" id="trHiit" style="background:var(--c-hiit)">Eintragen</button>
     <button class="sbtn" id="trNo">Nicht eintragen</button>
   </div>
 </div>
@@ -773,8 +800,7 @@ const HABITS = [
   { id: "infrarot", name: "Infrarottherapie", short: "Infrarot", freq: "day", color: "var(--c-infra)", small: true, has: d => d.small.some(x => x.h === "infrarot") },
   { id: "lesen", name: "Lesen 10 Seiten", short: "Lesen", freq: "day", color: "var(--c-read)", small: true, has: d => d.small.some(x => x.h === "lesen") },
   { id: "journal", name: "Journalen", short: "Journal", freq: "day", color: "var(--c-journal)", small: true, has: d => d.small.some(x => x.h === "journal") },
-  { id: "hiit", name: "HIIT", freq: "week", color: "var(--c-hiit)", tab: "timer", has: d => d.train.some(x => x.kind === "hiit") },
-  { id: "emom", name: "EMOM", freq: "week", color: "var(--c-emom)", tab: "timer", has: d => d.train.some(x => x.kind === "emom") },
+  { id: "train", name: "HIIT & EMOM", short: "HIIT/EMOM", freq: "week", color: "var(--c-hiit)", tab: "timer", has: d => d.train.length > 0 },
 ];
 const H = id => HABITS.find(h => h.id === id);
 const doneOn = (h, k) => !!days[k] && h.has(D(k));
@@ -832,10 +858,10 @@ function showOverlay(id) {
 
 /* ================= daily check-in ================= */
 const QS = [
+  { k: "sleep", q: "Wie hast du geschlafen?", lo: "sehr schlecht", hi: "sehr gut", short: "Schlaf" },
   { k: "wake", q: "Wie leicht fiel dir das Aufstehen?", lo: "sehr schwer", hi: "sehr leicht", short: "Aufstehen" },
   { k: "energy", q: "Wie war deine Energie gestern?", lo: "sehr niedrig", hi: "sehr hoch", short: "Energie" },
   { k: "mood", q: "Wie war deine Stimmung gestern?", lo: "sehr schlecht", hi: "sehr gut", short: "Stimmung" },
-  { k: "sleep", q: "Wie hast du geschlafen?", lo: "sehr schlecht", hi: "sehr gut", short: "Schlaf" },
 ];
 const YN = [
   { k: "alc", q: "Hast du gestern Alkohol getrunken?", short: "Alkohol" },
@@ -970,6 +996,73 @@ function entriesOf(list, n) {
   return out.slice(0, n);
 }
 const dayLbl = k => k === todayK() ? "Heute" : k === dkey(addDays(new Date(), -1)) ? "Gestern" : kdate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+function acts(onEdit, del) { const a = mk("div", "acts"), b = mk("button", "edt", "Bearbeiten"); b.addEventListener("click", onEdit); a.appendChild(b); a.appendChild(del); return a; }
+/* edit a recorded entry (Atem session or cold unit) */
+let ed = null;   // {k, list, id, rounds?, sec?, type?, temp?}
+function mmssInput(sec, onChange) {
+  const w = mk("div", "mmss"), m = mk("input"), sp = mk("span", "", ":"), se = mk("input");
+  [m, se].forEach(i => { i.type = "text"; i.inputMode = "numeric"; i.maxLength = 2; i.autocomplete = "off"; });
+  m.value = Math.floor(sec / 60); se.value = pad(Math.floor(sec % 60));
+  m.setAttribute("aria-label", "Minuten"); se.setAttribute("aria-label", "Sekunden");
+  const upd = () => { const mm = parseInt(m.value, 10) || 0, ss = Math.min(59, parseInt(se.value, 10) || 0); onChange(mm * 60 + ss); };
+  m.addEventListener("input", upd); se.addEventListener("input", upd);
+  se.addEventListener("blur", () => { se.value = pad(Math.min(59, parseInt(se.value, 10) || 0)); });
+  w.appendChild(m); w.appendChild(sp); w.appendChild(se); return w;
+}
+function openEdit(k, list, id) {
+  const x = D(k)[list].find(e => e.id === id); if (!x) return;
+  ed = { k, list, id };
+  if (list === "sessions") ed.rounds = (x.rounds || []).slice();
+  else { ed.sec = x.sec || 0; ed.type = x.type === "Eisbad" ? "Eisbad" : "Dusche"; ed.temp = x.temp != null ? x.temp : lsGet("atem.iceTemp", 5); }
+  $("edTitle").textContent = list === "sessions" ? "Atemübung bearbeiten" : "Cold Exposure bearbeiten";
+  $("edSub").textContent = dayLbl(k) + (x.manual ? " · manuell eingetragen" : " · " + new Date(x.t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr");
+  paintEdit(); $("editM").classList.add("on");
+}
+function paintEdit() {
+  const B = $("edBody"); B.textContent = "";
+  if (ed.list === "sessions") {
+    B.appendChild(mk("div", "muted", "Retention pro Runde (Minuten : Sekunden)"));
+    const box = mk("div"); box.style.marginTop = "6px";
+    ed.rounds.forEach((r, i) => {
+      const row = mk("div", "edRow"); row.appendChild(mk("span", "lb", "Runde " + (i + 1)));
+      row.appendChild(mmssInput(r, v => { ed.rounds[i] = v; }));
+      const x = mk("button", "x", "×"); x.setAttribute("aria-label", "Runde " + (i + 1) + " entfernen");
+      x.addEventListener("click", () => { ed.rounds.splice(i, 1); paintEdit(); }); row.appendChild(x);
+      box.appendChild(row);
+    });
+    if (!ed.rounds.length) box.appendChild(mk("div", "muted", "Keine Runden. Ohne Runden zählt die Übung als manuell erledigt."));
+    B.appendChild(box);
+    const add = mk("button", "edAdd", "+ Runde"); add.addEventListener("click", () => { ed.rounds.push(ed.rounds.length ? ed.rounds[ed.rounds.length - 1] : 60); paintEdit(); }); B.appendChild(add);
+  } else {
+    const set = mk("div", "set"); set.style.marginBottom = "0";
+    set.appendChild(mk("label", "", "Art"));
+    const seg = mk("div", "seg");
+    [["Eisbad", "Eisbad"], ["Dusche", "Kalte Dusche"]].forEach(([v, t]) => { const b = mk("button", ed.type === v ? "on" : "", t); b.addEventListener("click", () => { ed.type = v; paintEdit(); }); seg.appendChild(b); });
+    set.appendChild(seg);
+    set.appendChild(mk("label", "", "Dauer (Minuten : Sekunden)"));
+    set.appendChild(mmssInput(ed.sec, v => { ed.sec = v; }));
+    if (ed.type === "Eisbad") {
+      set.appendChild(mk("label", "", "Wassertemperatur"));
+      const st = mk("div", "stepper"); st.style.justifyContent = "flex-start";
+      const mi = mk("button", "", "−"), v = mk("div", "v", ed.temp + " °C"), pl = mk("button", "", "+");
+      v.style.fontSize = "24px"; v.style.minWidth = "90px";
+      mi.addEventListener("click", () => { ed.temp = Math.max(-2, ed.temp - 1); v.textContent = ed.temp + " °C"; });
+      pl.addEventListener("click", () => { ed.temp = Math.min(25, ed.temp + 1); v.textContent = ed.temp + " °C"; });
+      st.appendChild(mi); st.appendChild(v); st.appendChild(pl); set.appendChild(st);
+    }
+    B.appendChild(set);
+  }
+}
+on("edCancel", () => { $("editM").classList.remove("on"); ed = null; });
+on("edSave", () => {
+  if (!ed) return; const e = ed; ed = null; $("editM").classList.remove("on");
+  edit(e.k, d => {
+    const x = d[e.list].find(y => y.id === e.id); if (!x) return;
+    if (e.list === "sessions") { x.rounds = e.rounds.filter(r => r > 0); x.manual = !x.rounds.length; }
+    else { x.sec = e.sec; x.type = e.type; if (e.type === "Eisbad") x.temp = e.temp; else delete x.temp; }
+    x.edited = Date.now();
+  });
+});
 function removeEntry(k, list, id) { edit(k, d => { d[list] = d[list].filter(x => x.id !== id); }); }
 
 function holdStats(k) {
@@ -1004,7 +1097,7 @@ function renderAtem() {
     left.appendChild(mk("div", "t", dayLbl(k) + " · " + (x.manual ? "manuell eingetragen" : new Date(x.t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr")));
     if (x.rounds && x.rounds.length) left.appendChild(mk("div", "r", x.rounds.map((r, j) => "R" + (j + 1) + " " + fmt(r)).join("  ·  ")));
     const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(k, "sessions", x.id));
-    row.appendChild(left); row.appendChild(del); L.appendChild(row);
+    row.appendChild(left); row.appendChild(acts(() => openEdit(k, "sessions", x.id), del)); L.appendChild(row);
   });
   $("atManual").style.display = doneOn(h, tk) ? "none" : "";
 }
@@ -1069,12 +1162,12 @@ function barChart(box, o) {
 }
 function habitGrid(box, keys, cl) {
   CL = cl;
-  const n = keys.length, pw = CW - CL - CR, slot = pw / n, RH = 16, T = 2, Hh = T + HABITS.length * RH + 2;
+  const n = keys.length, pw = CW - CL - CR, slot = pw / n, RH = 27, T = 2, Hh = T + HABITS.length * RH + 2;
   let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" style="height:auto" role="img" aria-label="Erledigte Habits der letzten 30 Tage">';
   s += '<rect class="xh" y="0" height="' + Hh + '" fill="#ffffff14" style="display:none"/>';
   HABITS.forEach((h, r) => {
     const y = T + r * RH;
-    s += '<text class="ax" x="0" y="' + (y + 9) + '" style="font-size:11px;fill:#cfcfcf">' + esc(h.short || h.name) + '</text>';
+    s += '<text class="ax" x="0" y="' + (y + 16) + '" style="font-size:12px;fill:#cfcfcf">' + esc(h.short || h.name) + '</text>';
     keys.forEach((k, i) => {
       const done = doneOn(h, k), wk = !done && h.freq === "week" && weekDone(h, monday(kdate(k)));
       s += '<rect x="' + (CL + slot * i + 0.6).toFixed(2) + '" y="' + (y + 1) + '" width="' + (slot - 1.2).toFixed(2) + '" height="' + (RH - 3) + '" rx="1.6" fill="' + (done ? h.color : wk ? "#3e3e3e" : "#333") + '"/>';
@@ -1086,9 +1179,9 @@ function habitGrid(box, keys, cl) {
 }
 function lineChart(box, o) {
   CL = o.cl || 30;
-  const Hh = 110, T = 8, B = 18, ph = Hh - T - B, keys = o.keys, n = keys.length, pw = CW - CL - CR, slot = pw / n;
+  const Hh = o.h || 110, T = 8, B = 18, ph = Hh - T - B, keys = o.keys, n = keys.length, pw = CW - CL - CR, slot = pw / n;
   const X = i => CL + slot * (i + .5), Y = v => T + ph - (v - 1) / 4 * ph;
-  let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" style="height:110px" role="img" aria-label="' + esc(o.label || "Liniendiagramm") + '">';
+  let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" style="height:auto" role="img" aria-label="' + esc(o.label || "Liniendiagramm") + '">';
   for (let v = 1; v <= 5; v += 2) s += '<line class="gl" x1="' + CL + '" x2="' + (CW - CR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (CL - 4) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + v + '</text>';
   s += '<rect class="xh" y="' + T + '" height="' + ph + '" fill="#ffffff10" style="display:none"/>';
   const vals = keys.map(k => o.series.map(se => se.val(k)));
@@ -1174,7 +1267,7 @@ function renderKalt() {
     left.appendChild(mk("div", "t", dayLbl(k) + " · " + (x.type === "Eisbad" ? "Eisbad" : x.type === "Dusche" ? "Kalte Dusche" : (x.type || "Kälte"))));
     left.appendChild(mk("div", "r", (x.sec ? fmtMS(x.sec) + " min" : "ohne Dauer") + (x.type === "Eisbad" && x.temp != null ? " · " + x.temp + " °C" : "")));
     const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(k, "cold", x.id));
-    row.appendChild(left); row.appendChild(del); L.appendChild(row);
+    row.appendChild(left); row.appendChild(acts(() => openEdit(k, "cold", x.id), del)); L.appendChild(row);
   });
 }
 on("cdType", e => { const b = e.target.closest("button"); if (!b) return; cType = b.dataset.v; lsSet("atem.coldType", cType); renderKalt(); });
@@ -1222,9 +1315,9 @@ function renderOverview() {
   const score = Math.round(pcs.reduce((a, b) => a + b, 0) / pcs.length);
   $("ovScore").textContent = score + " %";
   // habits per day (stacked) + energy/mood
-  habitGrid($("ovHabits"), keys, 50);
+  habitGrid($("ovHabits"), keys, 66);
   const nextCi = k => D(dkey(addDays(kdate(k), 1))).checkin;
-  lineChart($("ovMood"), { keys, cl: 50, label: "Energie und Stimmung", series: [
+  lineChart($("ovMood"), { h: 190, keys, cl: 66, label: "Energie und Stimmung", series: [
     { name: "Energie", color: "var(--s-energy)", val: k => { const c = nextCi(k); return c ? c.energy : null; } },
     { name: "Stimmung", color: "var(--s-mood)", val: k => { const c = nextCi(k); return c ? c.mood : null; } } ] });
   // effects
@@ -1270,22 +1363,20 @@ let trPending = null;
 window.HT_offerTraining = info => {
   trPending = info;
   $("trTitle").textContent = info.completed ? "Training geschafft" : "Training beendet";
-  $("trSub").textContent = (info.name ? info.name + " · " : "") + fmtMS(info.dur) + " min. Als welches Training eintragen?";
-  const em = /emom/i.test(info.name || ""), hb = $("trHiit"), eb = $("trEmom");
-  if (em) hb.parentNode.insertBefore(eb, hb); else eb.parentNode.insertBefore(hb, eb);
+  $("trSub").textContent = (info.name ? info.name + " · " : "") + fmtMS(info.dur) + " min. Als HIIT & EMOM eintragen?";
   $("trainM").classList.add("on");
 };
+const trainLbl = x => x.kind === "emom" ? "EMOM" : x.kind === "hiit" ? "HIIT" : "HIIT & EMOM";
 function logTrain(kind) {
   const info = trPending || { dur: 0 }; trPending = null;
   $("trainM").classList.remove("on");
   edit(todayK(), d => d.train.push({ id: rid(), t: Date.now(), kind, name: info.name || "", sec: Math.round(info.dur || 0), manual: !!info.manual }));
 }
-on("trHiit", () => logTrain("hiit"));
-on("trEmom", () => logTrain("emom"));
+on("trHiit", () => logTrain("train"));
 on("trNo", () => { trPending = null; $("trainM").classList.remove("on"); });
 function renderIntervall() {
   const W = $("ivWeek"); W.textContent = ""; const m = monday(new Date());
-  ["hiit", "emom"].forEach(id => {
+  ["train"].forEach(id => {
     const h = H(id), done = weekDone(h, m), s = streakOf(h);
     const row = mk("div", "hrow");
     const ck = mk("span", "chk" + (done ? " on" : "")); ck.innerHTML = CHECK; if (done) ck.style.background = h.color; row.appendChild(ck);
@@ -1297,7 +1388,7 @@ function renderIntervall() {
   const L = $("ivList"); L.textContent = "";
   entriesOf("train", 4).forEach(({ k, x }) => {
     const row = mk("div", "sess"), left = mk("div");
-    left.appendChild(mk("div", "t", dayLbl(k) + " · " + (x.kind === "emom" ? "EMOM" : "HIIT")));
+    left.appendChild(mk("div", "t", dayLbl(k) + " · " + trainLbl(x)));
     left.appendChild(mk("div", "r", (x.name ? x.name + " · " : "") + (x.sec ? fmtMS(x.sec) + " min" : "manuell eingetragen")));
     const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(k, "train", x.id));
     row.appendChild(left); row.appendChild(del); L.appendChild(row);
@@ -1359,7 +1450,7 @@ function renderDay() {
           if (h.id === "atem") x.sessions.push({ id: rid(), t: Date.now(), rounds: [], manual: true });
           if (h.id === "kalt") x.cold.push({ id: rid(), t: Date.now(), sec: 0, type: cType });
           if (h.small) x.small.push({ id: rid(), h: h.id, t: Date.now() });
-          if (h.id === "hiit" || h.id === "emom") x.train.push({ id: rid(), t: Date.now(), kind: h.id, name: "", sec: 0, manual: true });
+          if (h.id === "train") x.train.push({ id: rid(), t: Date.now(), kind: "train", name: "", sec: 0, manual: true });
         });
       });
       hd.appendChild(add);
@@ -1373,7 +1464,7 @@ function renderDay() {
     if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + " Runden · bestes Halten " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
     if (h.id === "kalt") d.cold.forEach(s => item((s.type === "Dusche" ? "Kalte Dusche" : (s.type || "Kälte")) + (s.sec ? " · " + fmtMS(s.sec) + " min" : ""), () => removeEntry(k, "cold", s.id)));
     if (h.small) d.small.filter(s => s.h === h.id).forEach(s => item("erledigt", () => removeEntry(k, "small", s.id)));
-    if (h.id === "hiit" || h.id === "emom") d.train.filter(s => s.kind === h.id).forEach(s => item((s.name || h.name) + (s.sec ? " · " + fmtMS(s.sec) + " min" : " · manuell"), () => removeEntry(k, "train", s.id)));
+    if (h.id === "train") d.train.forEach(s => item((s.name || trainLbl(s)) + (s.sec ? " · " + fmtMS(s.sec) + " min" : " · manuell"), () => removeEntry(k, "train", s.id)));
     B.appendChild(sec);
   });
 }
@@ -1437,6 +1528,14 @@ on("moNext", () => { if (!$("moNext").disabled) { moView.setMonth(moView.getMont
 on("moTblBtn", () => { tblOpen = !tblOpen; renderMonth(); });
 
 /* explanations stay hidden behind an (i) button in the card header */
+document.querySelectorAll(".fold").forEach(card => {
+  const key = "atem.fold." + card.dataset.fold, h = card.querySelector(".fh");
+  const chev = mk("span", "chev"); chev.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'; h.appendChild(chev);
+  h.setAttribute("role", "button"); h.tabIndex = 0;
+  const set = o => { card.classList.toggle("open", o); h.setAttribute("aria-expanded", o ? "true" : "false"); };
+  set(!!lsGet(key, false));
+  h.addEventListener("click", e => { if (e.target.closest(".ib")) return; const o = !card.classList.contains("open"); set(o); lsSet(key, o); if (o) renderAll(); });
+});
 document.querySelectorAll(".info").forEach(inf => {
   const card = inf.closest(".card"); if (!card || card.querySelector(".ib")) return;
   const head = card.querySelector(".wkHead .nav") || card.querySelector("h3 small") || card.querySelector("h3");
