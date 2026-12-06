@@ -723,7 +723,16 @@ $("impFile").addEventListener("change", async e => {
   } catch (err) { $("impNote").textContent = "Backup konnte nicht gelesen werden."; }
   e.target.value = "";
 });
-if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {}));
+  // when a new version takes over, reload once so it shows right away (not while a session or timer runs)
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloaded || st.phase !== "idle" || cw || (window.HT_timerRunning && window.HT_timerRunning())) return;
+    reloaded = true; location.reload();
+  });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
+}
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
 /* ================= habits & streaks ================= */
