@@ -197,6 +197,10 @@
   .q .txt{display:block;width:100%;margin-top:8px;height:46px;border-radius:12px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);padding:0 12px;font:16px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
   .q .txt:focus{outline:2px solid var(--org);border-color:transparent}
   .wk .hd .sick{display:block;font-size:11px;line-height:1}
+  .viewSeg{margin-bottom:12px;background:var(--card)}
+  .viewSeg button{min-height:40px}
+  /* keep scrolled content from running under the translucent iOS status bar */
+  .sbcover::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:14;pointer-events:none}
   .dsec{text-align:left;border-top:1px solid #3a3a3a;padding:10px 0}
   .dsec:first-of-type{border-top:0}
   .dsec .dh{display:flex;align-items:center;gap:8px;font-size:15px;justify-content:space-between}
@@ -352,9 +356,21 @@
       <h3><span>Check-in erledigt</span><button class="ghost" id="ciEdit" style="min-height:36px;padding:6px 12px">Bearbeiten</button></h3>
       <div id="ciValues"></div>
     </div>
-    <div class="card">
+    <div class="seg viewSeg" id="ciView"><button data-v="today">Heute</button><button data-v="week">Woche</button></div>
+    <div class="card" id="todayCard">
       <h3><span>Heute</span><small id="todayCount"></small></h3>
       <div id="todayList"></div>
+    </div>
+    <div class="card" id="weekCard" style="display:none">
+      <div class="wkHead">
+        <h3 id="wkLabel">Diese Woche</h3>
+        <div class="nav">
+          <button id="wkPrev" aria-label="Vorherige Woche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button id="wkNext" aria-label="Nächste Woche"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="wk" id="wkGrid"></div>
+      <div class="wkSum muted">Tippe auf einen Tag, um Einträge zu sehen, nachzutragen oder zu löschen.</div>
     </div>
     <div class="note" id="syncNote"></div>
   </div>
@@ -507,17 +523,6 @@
       <div id="immList"></div>
     </div>
     <div class="streaks" id="streaks"></div>
-    <div class="card">
-      <div class="wkHead">
-        <h3 id="wkLabel">Diese Woche</h3>
-        <div class="nav">
-          <button id="wkPrev" aria-label="Vorherige Woche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button id="wkNext" aria-label="Nächste Woche"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
-      </div>
-      <div class="wk" id="wkGrid"></div>
-      <div class="wkSum muted">Tippe auf einen Tag, um Einträge zu sehen, nachzutragen oder zu löschen.</div>
-    </div>
     <div class="card">
       <div class="wkHead">
         <h3 id="moLabel">Check-in-Verlauf</h3>
@@ -796,7 +801,15 @@ const unit = (h, n) => h.freq === "day" ? (n === 1 ? "Tag" : "Tage") : (n === 1 
 
 /* ================= tabs ================= */
 let curTab = "tab-checkin";
+let ciView = lsGet("atem.ciView", "today");
+function paintCiView() {
+  $("todayCard").style.display = ciView === "week" ? "none" : "";
+  $("weekCard").style.display = ciView === "week" ? "" : "none";
+  $("ciView").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === ciView));
+}
+on("ciView", e => { const b = e.target.closest("button"); if (!b) return; ciView = b.dataset.v; lsSet("atem.ciView", ciView); paintCiView(); });
 function showTab(id) {
+  document.documentElement.classList.toggle("sbcover", id !== "timer");
   curTab = id;
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
   document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
@@ -809,6 +822,7 @@ document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("cli
   showTab(b.dataset.tab);
 }));
 function showOverlay(id) {
+  document.documentElement.classList.remove("sbcover");
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
   $("tabbar").classList.add("hide");
 }
@@ -1580,7 +1594,7 @@ on("sumOk", closeSum); $("sumOk").addEventListener("pointerup", closeSum);
 ["sumM", "setM", "dayM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "dayM") dayK = null; } }));
 
 /* ================= start ================= */
-paintSettings(); paintCold();
+paintSettings(); paintCold(); paintCiView();
 renderAll();
 if (location.hash === "#timer") showTab("timer");
 else if (D(todayK()).checkin) showTab(lsGet("atem.lastTab", "tab-checkin"));
