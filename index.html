@@ -17,7 +17,7 @@
     --bg:#1f1f1f; --bar:#0e3a3d; --card:#2a2a2a; --card2:#333; --txt:#f4f1ec; --mute:#9a9a9a;
     --org:#f08a24; --org2:#e2551d; --cream:#fff3dc; --teal:#5b9a9c;
     --c-checkin:#25a46c; --c-atem:#d9731a; --c-kalt:#3a9fd6; --c-hiit:#e2557a; --c-emom:#9a7ee6; --c-infra:#eb6263; --c-journal:#00a888; --c-read:#d28e05;
-    --tabh:52px; --vgap:0px; --tabpad:max(env(safe-area-inset-bottom) - 12px, 6px);
+    --tabh:52px; --tabpad:max(env(safe-area-inset-bottom) - 12px, 6px);
     --s-max:#9a7ee6; --s-avg:#d9731a; --s-ice:#2f7fd0; --s-shower:#22a6a0; --s-energy:#d9731a; --s-mood:#9a7ee6;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -25,11 +25,12 @@
   body{touch-action:manipulation;-webkit-user-select:none;user-select:none}
   button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   button:disabled{opacity:.4;cursor:default}
-  .screen{position:fixed;inset:0;bottom:calc(-1 * var(--vgap));display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .screen.on{display:flex}
   .screen>*{flex:none}
   .wrap{max-width:560px;width:100%;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 16px 0}
   .tabspace{height:calc(var(--tabh) + var(--tabpad) + 20px)}
+  html.shortvp{--tabpad:2px}
   .hello{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px}
   .hello h1{font-size:28px;font-weight:500;margin:0;letter-spacing:.2px}
   .hello .dt{font-size:14px;color:var(--mute);margin-top:2px}
@@ -45,7 +46,7 @@
   .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 
   /* ---------- Tab bar ---------- */
-  .tabbar{position:fixed;left:0;right:0;bottom:calc(-1 * var(--vgap));z-index:15;background:rgba(24,24,24,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid #ffffff12;padding:0 4px var(--tabpad);display:flex;justify-content:center}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--bg);border-top:1px solid #ffffff14;padding:0 4px var(--tabpad);display:flex;justify-content:center}
   .tabbar.hide{display:none}
   .tabbar .in{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:560px}
   .tabbar button{height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8a8a8a;font-size:11px;font-weight:500;position:relative}
@@ -171,7 +172,7 @@
   @keyframes fi{from{opacity:0}to{opacity:1}}
 
   /* ---------- Modal / Sheets ---------- */
-  .modal{position:fixed;inset:0;bottom:calc(-1 * var(--vgap));background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
   .modal.on{display:flex}
   .box{background:#2b2b2b;border-radius:20px;padding:22px 20px 18px;width:100%;max-width:360px;text-align:center;max-height:90vh;overflow:auto}
   .box h3{margin:0 0 6px;font-weight:500;font-size:20px}
@@ -290,7 +291,7 @@
 #timer .qi.now{font-weight:700}#timer .qi.past{opacity:.35}
 #timer .qi span:last-child{white-space:nowrap}
 #timer .dw{color:var(--g)}#timer .dr{color:var(--r)}#timer .dy{color:var(--y)}
-#timer .sheet{position:fixed;inset:0;bottom:calc(-1 * var(--vgap));background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:30}
+#timer .sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:30}
 #timer .sheet.on{display:flex}
 #timer .sh{background:#262626;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:86vh;overflow:auto}
 #timer .sh h3{margin:0 0 14px;font-size:20px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
@@ -312,14 +313,14 @@
 @media (prefers-reduced-motion:reduce){#timer *{transition:none!important}}
 </style>
 <script>
-/* iOS home-screen apps with a translucent status bar sometimes get a layout area that ends above the
-   bottom of the screen, leaving an empty strip under the tab bar. Measure it and stretch the layout down. */
+/* iOS home-screen apps (iOS 26) can give the page less height than the screen: the bottom strip is
+   then drawn by iOS in the page colour, outside the page, and already covers the home indicator.
+   In that case the tab bar needs no extra bottom padding. */
 (function () {
   function fit() {
-    var gap = 0;
     var standalone = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-    if (standalone && window.innerHeight > window.innerWidth) gap = Math.max(0, Math.min(80, screen.height - window.innerHeight));
-    document.documentElement.style.setProperty("--vgap", gap + "px");
+    var short = standalone && window.innerHeight > window.innerWidth && screen.height - window.innerHeight > 20;
+    document.documentElement.classList.toggle("shortvp", !!short);
   }
   fit(); window.addEventListener("resize", fit); window.addEventListener("orientationchange", function () { setTimeout(fit, 300); });
 })();
