@@ -48,7 +48,7 @@
   /* ---------- Tab bar ---------- */
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--bg);border-top:1px solid #ffffff14;padding:0 4px var(--tabpad);display:flex;justify-content:center}
   .tabbar.hide{display:none}
-  .tabbar .in{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:560px}
+  .tabbar .in{display:grid;grid-template-columns:repeat(6,1fr);width:100%;max-width:560px}
   .tabbar button{height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8a8a8a;font-size:11px;font-weight:500;position:relative}
   .tabbar button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .tabbar button.on{color:var(--txt)}
@@ -169,6 +169,61 @@
   #timeTxt{font-weight:500;fill:#fff;letter-spacing:1px}
   .fadeIn{animation:fi .45s ease}
   @keyframes fi{from{opacity:0}to{opacity:1}}
+
+
+  /* ---------- Fasten ---------- */
+  .fSeg{margin-bottom:14px}
+  .fTop{border-radius:22px;padding:18px 18px 16px;text-align:center;margin-bottom:14px;background:linear-gradient(150deg,#4a2810,#24140a)}
+  .fTop.w{background:linear-gradient(150deg,#173f57,#0b1f2e)}
+  .fRingW{position:relative;width:min(230px,62vw);aspect-ratio:1;margin:4px auto 10px}
+  .fRingW svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .fRingW circle{fill:none;stroke-width:9;stroke-linecap:round}
+  .fRingW .rb{stroke:#ffffff17}
+  .fRingW .rf{stroke:var(--org);transition:stroke-dashoffset .6s}
+  .fTop.w .fRingW .rf{stroke:#6cc3e8}
+  .fRingW.eat .rf{stroke:#ffcf8a}
+  .fRingW .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 18px}
+  .fRingW .lb{font-size:13px;color:#e8c9a8;min-height:1.2em}
+  .fTop.w .fRingW .lb{color:#b6d3ea}
+  .fRingW .tm{font-size:clamp(34px,11vw,44px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1;margin:2px 0}
+  .fRingW .sb{font-size:13px;color:#ffffffb0;line-height:1.3}
+  .fTop .fInfo{font-size:14px;color:#ffffffc8;line-height:1.45;min-height:1.4em}
+  .fTop .fInfo b{color:#fff;font-weight:600}
+  .fTop .row2{display:flex;gap:10px;margin-top:14px}
+  .fTop .row2 button{flex:1;min-height:52px;border-radius:14px;font-weight:600;font-size:16px}
+  .fTop .go{background:linear-gradient(140deg,#f08a24,#e2551d);color:#1b0a02}
+  .fTop.w .go{background:#fff;color:#0c2840}
+  .fTop .sec{background:#ffffff1c;color:#fff}
+  .fTop .lnk{font-size:13px;color:#ffffffa0;text-decoration:underline;padding:10px 4px 0;min-height:36px}
+  .fGoal{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .fGoal button{background:#1f1f1f;border-radius:10px;min-height:46px;font-size:14px;font-weight:600;color:#ccc;line-height:1.1}
+  .fGoal button small{display:block;font-size:10px;font-weight:400;color:var(--mute);margin-top:2px}
+  .fGoal button.on{background:var(--org);color:#1b0a02}
+  .fGoal button.on small{color:#1b0a02b0}
+  .fTl .r{display:grid;grid-template-columns:52px 1fr 50px;gap:8px;align-items:center;min-height:30px}
+  .fTl .d{font-size:12px;color:var(--mute);white-space:nowrap}
+  .fTl .d.today{color:var(--org);font-weight:600}
+  .fTl .fBar{position:relative;height:14px;border-radius:7px;background:#1c1c1c;overflow:hidden}
+  .fTl .fBar i{position:absolute;top:0;bottom:0}
+  .fTl .fBar i.f{background:#5b9a9c88}
+  .fTl .fBar i.e{background:var(--org);border-radius:4px}
+  .fTl .fBar i.n{background:#fff;width:2px;margin-left:-1px;opacity:.7}
+  .fTl .v{font-size:12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .fTl .ax{display:grid;grid-template-columns:52px 1fr 50px;gap:8px;font-size:10px;color:var(--mute);margin-top:4px}
+  .fTl .ax div{display:flex;justify-content:space-between}
+  .fPh{display:flex;gap:12px;padding:10px 0;border-top:1px solid #ffffff10;align-items:flex-start}
+  .fPh:first-child{border-top:0}
+  .fPh .h{flex:none;width:46px;font-size:13px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;padding-top:1px}
+  .fPh .t b{display:block;font-size:15px;font-weight:500}
+  .fPh .t span{font-size:13px;color:var(--mute);line-height:1.4}
+  .fPh.done .h{color:#6cc3e8}
+  .fPh.now{background:#6cc3e814;border-radius:12px;padding:10px 8px;margin:0 -8px}
+  .fPh.now .h{color:#6cc3e8}
+  .fPh.now .t b::after{content:" · jetzt";font-size:12px;color:#6cc3e8;font-weight:600}
+  .fIn{display:block;width:100%;height:46px;border-radius:12px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);padding:0 12px;font:16px -apple-system,system-ui,sans-serif;-webkit-appearance:none;appearance:none;text-align:left}
+  .fIn:focus{outline:2px solid var(--org);border-color:transparent}
+  .fErr{color:#ff7a8a;font-size:13px;min-height:1.2em;margin-top:8px}
+  .fRules p{margin:0 0 10px;font-size:14px;line-height:1.5;color:#d6d6d6}
 
   /* ---------- Modal / Sheets ---------- */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
@@ -715,6 +770,81 @@
   <div class="tabspace"></div>
 </section>
 
+<!-- ================= TAB: FASTEN ================= -->
+<section id="tab-fast" class="screen">
+  <div class="wrap">
+    <div class="hello"><div><h1>Fasten</h1><div class="dt" id="fDt"></div></div></div>
+    <div class="seg fSeg" id="fSub"><button data-v="if">Intervallfasten</button><button data-v="water">Wasserfasten</button></div>
+
+    <div id="fIF">
+      <div class="fTop" id="fTopIF">
+        <div class="fRingW" id="fRingIF"><svg viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="52"/><circle class="rf" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/></svg>
+          <div class="mid"><div class="lb"></div><div class="tm">0:00</div><div class="sb"></div></div></div>
+        <div class="fInfo" id="fInfoIF"></div>
+        <div class="row2"><button class="go" id="fGoIF">Fasten starten</button><button class="sec" id="fAltIF">Andere Zeit</button></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="fStreak">0</b><span>Tage in Folge</span><small class="sub2" id="fBest"></small></div>
+        <div class="stat"><b id="fAvgF">–</b><span>Ø Fasten</span><small class="sub2">letzte 7 Tage</small></div>
+        <div class="stat"><b id="fAvgE">–</b><span>Ø Essfenster</span><small class="sub2">letzte 7 Tage</small></div>
+      </div>
+      <div class="card">
+        <h3><span>Ziel</span><small id="fGoalSub"></small></h3>
+        <div class="muted info" style="margin-bottom:10px">Stunden Fasten : Stunden Essfenster. Ein Tag zählt für die Serie, wenn an diesem Tag ein Fasten mit mindestens dem Ziel endet, das beim Start galt (Wasserfasten zählt immer). „Fasten starten“ tippst du nach der letzten Mahlzeit, „Fasten beenden“ bei der ersten. Daraus ergibt sich dein Essfenster.</div>
+        <div class="fGoal" id="fGoal"></div>
+      </div>
+      <div class="card">
+        <h3><span>Essfenster</span><small>letzte 14 Tage</small></h3>
+        <div class="muted info" style="margin-bottom:10px">Jede Zeile ist ein Tag von 0 bis 24 Uhr. Orange: Essfenster (erste bis letzte Mahlzeit). Türkis: Fasten. Rechts die Länge des Essfensters.</div>
+        <div class="fTl" id="fTl"></div>
+        <div class="lgd" style="margin-top:10px"><span><i style="background:var(--org)"></i>Essfenster</span><span><i style="background:#5b9a9c88"></i>Fasten</span></div>
+      </div>
+      <div class="card">
+        <h3><span>Letzte Fastenzeiten</span></h3>
+        <div id="fListIF"></div>
+        <button class="ghost full" id="fAddIF" style="margin-top:8px">+ Fasten nachtragen</button>
+      </div>
+    </div>
+
+    <div id="fW" style="display:none">
+      <div class="fTop w" id="fTopW">
+        <div class="fRingW" id="fRingW"><svg viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="52"/><circle class="rf" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/></svg>
+          <div class="mid"><div class="lb"></div><div class="tm">0:00</div><div class="sb"></div></div></div>
+        <div id="fWGoalW"><div class="muted" style="color:#b6d3ea;margin-bottom:6px">Ziel</div><div class="fGoal" id="fWGoal" style="grid-template-columns:repeat(6,1fr)"></div></div>
+        <div class="fInfo" id="fInfoW"></div>
+        <div class="row2"><button class="go" id="fGoW">Starten</button><button class="sec" id="fAltW">Andere Zeit</button></div>
+        <button class="lnk" id="fEdW" style="display:none">Beginn ändern</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="fWN">0</b><span>Wasserfasten</span><small class="sub2">insgesamt</small></div>
+        <div class="stat"><b id="fWMax">–</b><span>Längstes</span><small class="sub2" id="fWMaxSub"></small></div>
+        <div class="stat"><b id="fWLast">–</b><span>Zuletzt</span><small class="sub2" id="fWLastSub"></small></div>
+      </div>
+      <div class="card">
+        <h3><span>Phasen</span><small>Richtwerte</small></h3>
+        <div class="muted info" style="margin-bottom:8px">Grobe Orientierung, gezählt ab der letzten Mahlzeit. Wann welche Umstellung passiert, hängt stark von Ernährung, Bewegung und Stoffwechsel ab, und die Forschung zu einzelnen Zeitpunkten (z. B. Autophagie beim Menschen) ist noch dünn.</div>
+        <div id="fPh"></div>
+      </div>
+      <div class="card">
+        <h3><span>Verlauf</span></h3>
+        <div id="fListW"></div>
+        <button class="ghost full" id="fAddW" style="margin-top:8px">+ Wasserfasten nachtragen</button>
+      </div>
+      <div class="card fold" data-fold="fastsafe">
+        <h3 class="fh"><span>Sicher fasten</span><small>bitte lesen</small></h3>
+        <div class="fRules">
+          <p><b>Trinken:</b> 2,5–3 l Wasser am Tag, dazu ungesüßter Tee oder schwarzer Kaffee, wenn du ihn verträgst.</p>
+          <p><b>Elektrolyte</b> ab etwa 24 h: Natrium (eine Prise Salz ins Wasser oder Brühe ohne Einlage), Kalium und Magnesium. Kopfschmerzen, Krämpfe und Schwindel kommen meist vom Salzmangel.</p>
+          <p><b>Abbrechen</b> bei Herzrasen, starkem Schwindel, Verwirrtheit oder Ohnmachtsgefühl. Kein hartes Training, Eisbad nur kurz und nicht allein.</p>
+          <p><b>Ärztlich abklären</b> vor Fasten über 72 h, bei Medikamenten (Blutdruck, Diabetes), Untergewicht oder Essstörungen in der Vorgeschichte.</p>
+          <p><b>Fasten brechen:</b> klein anfangen, z. B. Brühe, gedünstetes Gemüse, Eier. Je länger das Fasten, desto langsamer: ab 3 Tagen einen ganzen Tag lang leichte, kleine Mahlzeiten.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tabspace"></div>
+</section>
+
 <!-- ================= TAB: STATISTIK ================= -->
 <section id="tab-stats" class="screen">
   <div class="wrap">
@@ -794,6 +924,7 @@
   <button data-tab="tab-atem"><svg viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>Atem</button>
   <button data-tab="tab-kalt"><svg viewBox="0 0 24 24"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>Kälte</button>
   <button data-tab="tab-gym"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Training<i class="badge" id="gBadge" style="display:none"></i></button>
+  <button data-tab="tab-fast"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M10 2h4M12 13l3 2"/></svg>Fasten<i class="badge" id="fBadge" style="display:none"></i></button>
   <button data-tab="tab-stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistik</button>
 </div></nav>
 
@@ -944,6 +1075,22 @@
   </div>
 </div>
 
+<div class="modal" id="fEdM">
+  <div class="box">
+    <h3 id="fEdT">Fasten bearbeiten</h3>
+    <p id="fEdP" style="margin-bottom:6px"></p>
+    <div class="set" style="margin-bottom:10px">
+      <div id="fEdKindW"><label>Art</label><div class="seg" id="fEdKind"><button data-v="if">Intervallfasten</button><button data-v="water">Wasserfasten</button></div></div>
+      <div id="fEdStartW"><label>Beginn (nach der letzten Mahlzeit)</label><input type="datetime-local" class="fIn" id="fEdStart"></div>
+      <div id="fEdEndW"><label>Ende (erste Mahlzeit)</label><input type="datetime-local" class="fIn" id="fEdEnd"></div>
+      <div id="fEdKgW"><label>Gewicht in kg (optional)</label><input type="text" inputmode="decimal" class="fIn" id="fEdKg" placeholder="z. B. 78,4"></div>
+      <div class="fErr" id="fEdErr"></div>
+    </div>
+    <button class="pbtn org" id="fEdOk">Speichern</button>
+    <button class="sbtn" id="fEdNo">Abbrechen</button>
+  </div>
+</div>
+
 <div class="modal" id="gAskM" style="z-index:60">
   <div class="box">
     <div id="gAskI" style="font-size:34px;min-height:0"></div>
@@ -994,16 +1141,16 @@ function hexPath(r, rad) {
 /* ================= data store =================
    days: { "YYYY-MM-DD": { sessions:[atem], cold:[...], train:[...], checkin:{...}|null } }
    (old versions stored only `sessions`; those days keep working) */
-const LISTS = ["sessions", "cold", "train", "small", "gym"];
+const LISTS = ["sessions", "cold", "train", "small", "gym", "fast"];
 function norm(v) {
   v = v || {};
   const cold = Array.isArray(v.cold) ? v.cold.slice() : [];
   // older versions of this app kept ice baths in `ice` ({id,t,sec,temp}); they become cold entries of type Eisbad
   if (Array.isArray(v.ice)) v.ice.forEach(x => { if (x && !cold.some(c => c.id === String(x.id))) cold.push({ id: String(x.id || rid()), t: Number(x.t) || 0, sec: Math.max(0, Number(x.sec) || 0), type: "Eisbad", temp: x.temp == null || isNaN(Number(x.temp)) ? null : Number(x.temp) }); });
   return { sessions: Array.isArray(v.sessions) ? v.sessions.slice() : [], cold,
-           train: Array.isArray(v.train) ? v.train.slice() : [], small: Array.isArray(v.small) ? v.small.slice() : [], gym: Array.isArray(v.gym) ? v.gym.slice() : [], checkin: v.checkin && typeof v.checkin === "object" ? v.checkin : null };
+           train: Array.isArray(v.train) ? v.train.slice() : [], small: Array.isArray(v.small) ? v.small.slice() : [], gym: Array.isArray(v.gym) ? v.gym.slice() : [], fast: Array.isArray(v.fast) ? v.fast.slice() : [], checkin: v.checkin && typeof v.checkin === "object" ? v.checkin : null };
 }
-const isEmpty = d => !d || (!d.sessions.length && !d.cold.length && !d.train.length && !d.small.length && !d.gym.length && !d.checkin);
+const isEmpty = d => !d || (!d.sessions.length && !d.cold.length && !d.train.length && !d.small.length && !d.gym.length && !d.fast.length && !d.checkin);
 function mergeDay(a, b) {
   a = norm(a); b = norm(b); const out = norm(b);
   LISTS.forEach(L => { const ids = new Set(b[L].map(x => x.id)); a[L].forEach(x => { if (!ids.has(x.id)) out[L].push(x); }); });
@@ -1026,7 +1173,7 @@ setNote("");
 
 /* backup */
 on("expBtn", async () => {
-  const data = JSON.stringify({ app: "atem", v: 2, days }, null, 1);
+  const data = JSON.stringify({ app: "atem", v: 2, days, fastActive: lsGet("atem.fastActive", null) }, null, 1);
   const name = "habits-backup-" + dkey(new Date()) + ".json";
   const file = new File([data], name, { type: "application/json" });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e.name === "AbortError") return; }
@@ -1043,6 +1190,7 @@ $("impFile").addEventListener("change", async e => {
       n += LISTS.reduce((a, L) => a + m[L].length - before[L].length, 0) + (m.checkin && !before.checkin ? 1 : 0);
       days[k] = m; saveDay(k);
     });
+    if (j.fastActive && j.fastActive.start && !FA) { FA = j.fastActive; faSave(); n++; }
     renderAll(); $("impNote").textContent = n + " Einträge importiert.";
   } catch (err) { $("impNote").textContent = "Backup konnte nicht gelesen werden."; }
   e.target.value = "";
@@ -1817,7 +1965,7 @@ document.querySelectorAll(".info").forEach(inf => {
 });
 on("t-info", () => $("timer").classList.toggle("showinfo"));
 function renderAll() {
-  renderCheckin(); renderAtem(); renderKalt(); renderIntervall(); renderGym(); renderOverview(); renderImmune(); renderWeek(); renderMonth();
+  renderCheckin(); renderAtem(); renderKalt(); renderIntervall(); renderGym(); renderFast(); renderOverview(); renderImmune(); renderWeek(); renderMonth();
   if (dayK && $("dayM").classList.contains("on")) renderDay();
 }
 
@@ -2491,6 +2639,284 @@ if (lsGet("atem.strongV", 0) < 2) {
     if (!j) return; importStrong(j); lsSet("atem.strongV", 2); renderAll();
   }).catch(() => {});
 }
+
+/* ================= Fasten =================
+   Finished fasts live in days[day of the end].fast = [{id, kind:"if"|"water", t:start, end, goal:h, w?:[{t,kg}]}],
+   so backup, import and merge work like every other list. The running fast is atem.fastActive {kind, start, goal, w}. */
+const HR = 36e5, CIRC = 326.73;
+const FGOALS = [[12, "12:12"], [14, "14:10"], [16, "16:8"], [18, "18:6"], [20, "20:4"], [23, "OMAD"]];
+const WGOALS = [[24, "24 h"], [36, "36 h"], [48, "2 Tage"], [72, "3 Tage"], [120, "5 Tage"], [168, "7 Tage"]];
+const PHASES = [
+  [0, "Verdauung", "Blutzucker und Insulin sinken nach der letzten Mahlzeit."],
+  [12, "Glykogen leert sich", "Die Zuckerspeicher in der Leber gehen zur Neige, der Körper nutzt mehr Fett."],
+  [18, "Fettverbrennung", "Die Leber bildet mehr Ketone, Fett wird zur Hauptenergiequelle."],
+  [24, "Ketose", "Ketone versorgen zunehmend Gehirn und Muskeln. Die Autophagie (Zellrecycling) nimmt wahrscheinlich zu."],
+  [48, "Tiefe Ketose", "Hunger lässt bei vielen nach. Das Wachstumshormon steigt, was Muskeln schützt."],
+  [72, "Umbau", "Insulin ist sehr niedrig, der Körper hat sich weitgehend auf Fett umgestellt. Ab hier ärztlich begleiten lassen."],
+  [120, "Langzeitfasten", "Nur mit ärztlicher Begleitung. Auf Elektrolyte achten und sanft wieder anfangen zu essen."]
+];
+let fGoal = lsGet("atem.fastGoal", 16), wGoal = lsGet("atem.waterGoal", 72), fSub = lsGet("atem.fastSub", "if");
+let FA = lsGet("atem.fastActive", null);   // running fast
+const faSave = () => lsSet("atem.fastActive", FA);
+const hT = ms => { const m = Math.max(0, Math.floor(ms / 6e4)); return Math.floor(m / 60) + ":" + pad(m % 60); };
+const hmsT = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 3600) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); };
+const clk = t => new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+const dtLbl = t => dayLbl(dkey(new Date(t))) + ", " + clk(t);
+const longT = ms => { const h = Math.floor(ms / HR); return h >= 48 ? Math.floor(h / 24) + " Tage" + (h % 24 ? " " + (h % 24) + " h" : "") : hT(ms) + " h"; };
+const kgT2 = v => String(Math.round(v * 10) / 10).replace(".", ",");
+const dS = k => kdate(k).getTime(), dE = k => addDays(kdate(k), 1).getTime();
+function fastsAll(withActive) {
+  const out = [];
+  Object.keys(days).forEach(k => D(k).fast.forEach(x => out.push(Object.assign({ k }, x))));
+  if (withActive && FA) out.push({ kind: FA.kind, t: FA.start, end: Date.now(), goal: FA.goal, active: true });
+  return out.sort((a, b) => a.t - b.t);
+}
+const needH = f => f.kind === "water" ? 12 : (f.goal || fGoal);
+function fastOK(k, L) {
+  const s = dS(k), e = dE(k);
+  return L.some(f => (f.end >= s && f.end < e && f.end - f.t >= needH(f) * HR) || (f.t <= s && f.end >= e));
+}
+function fStreak(L) {
+  let d = new Date(); if (!fastOK(dkey(d), L)) d = addDays(d, -1);
+  let c = 0; while (c < 3650 && fastOK(dkey(d), L)) { c++; d = addDays(d, -1); } return c;
+}
+function fBest(L) {
+  if (!L.length) return 0;
+  let d = kdate(dkey(new Date(L[0].t))), best = 0, run = 0; const end = new Date();
+  while (d <= end) { run = fastOK(dkey(d), L) ? run + 1 : 0; best = Math.max(best, run); d = addDays(d, 1); }
+  return best;
+}
+// eating periods: gaps between consecutive fasts (last meal → first meal), longer gaps count as not tracked
+const EAT_MAX = 20 * HR;
+function eatPeriods(L) {
+  const out = [];
+  for (let i = 1; i < L.length; i++) { const a = L[i - 1].end, b = L[i].t; if (b > a && b - a <= EAT_MAX) out.push([a, b]); }
+  const last = L[L.length - 1];
+  if (last && !last.active && !FA && Date.now() - last.end <= EAT_MAX) out.push([last.end, Date.now(), true]);
+  return out;
+}
+function eatWin(k, P) {   // first and last meal of the day
+  const s = dS(k), e = dE(k), inDay = P.filter(p => p[1] > s && p[0] < e);
+  if (!inDay.length) return null;
+  const a = Math.max(s, inDay[0][0]), b = Math.min(e, inDay[inDay.length - 1][1]);
+  return { a, b, len: b - a, open: !!inDay[inDay.length - 1][2] };
+}
+function ring(id, p, eat) {
+  const w = $(id); w.classList.toggle("eat", !!eat);
+  w.querySelector(".rf").setAttribute("stroke-dashoffset", (CIRC * (1 - Math.max(0, Math.min(1, p)))).toFixed(1));
+  w.querySelector(".rf").style.opacity = p > 0.002 ? 1 : 0;
+}
+function ringTxt(id, lb, tm, sb) { const m = $(id).querySelector(".mid"); m.children[0].textContent = lb; m.children[1].textContent = tm; m.children[2].textContent = sb; }
+function phaseAt(h) { let i = 0; PHASES.forEach((p, j) => { if (h >= p[0]) i = j; }); return i; }
+
+function paintFastTop() {
+  const now = Date.now(), L = fastsAll(false), last = L[L.length - 1];
+  // ---- Intervallfasten
+  let info = "";
+  if (FA && FA.kind === "if") {
+    const el = now - FA.start, g = FA.goal * HR;
+    ring("fRingIF", el / g); ringTxt("fRingIF", "Du fastest", hmsT(el), el < g ? "Ziel " + FA.goal + " h um " + clk(FA.start + g) : "Ziel erreicht 🎉");
+    info = "Seit <b>" + esc(dtLbl(FA.start)) + "</b>" + (el < g ? " · noch " + hT(g - el) + " h" : " · " + hT(el - g) + " h über dem Ziel");
+    $("fGoIF").textContent = "Fasten beenden"; $("fAltIF").textContent = "Beginn ändern"; $("fAltIF").style.display = "";
+  } else if (FA) {
+    const el = now - FA.start;
+    ring("fRingIF", el / (FA.goal * HR)); ringTxt("fRingIF", "Wasserfasten", hT(el) + " h", "läuft seit " + dtLbl(FA.start));
+    info = "Das Wasserfasten zählt auch für deine Serie.";
+    $("fGoIF").textContent = "Zum Wasserfasten"; $("fAltIF").style.display = "none";
+  } else {
+    const open = last && now - last.end <= EAT_MAX, eatH = 24 - fGoal;
+    if (open) {
+      const el = now - last.end;
+      ring("fRingIF", el / (eatH * HR), true); ringTxt("fRingIF", "Essfenster offen", hmsT(el), "seit " + clk(last.end));
+      info = el < eatH * HR ? "Bei " + FGOALS.find(x => x[0] === fGoal)[1] + " schließt es gegen <b>" + clk(last.end + eatH * HR) + "</b>" : "Länger offen als dein Ziel (" + eatH + " h)";
+    } else {
+      ring("fRingIF", 0, true); ringTxt("fRingIF", "Kein Fasten aktiv", "–", "");
+      info = "Tippe nach deiner letzten Mahlzeit auf „Fasten starten“.";
+    }
+    $("fGoIF").textContent = "Fasten starten"; $("fAltIF").textContent = "Andere Zeit"; $("fAltIF").style.display = "";
+  }
+  $("fInfoIF").innerHTML = info;
+  // ---- Wasserfasten
+  const wOn = FA && FA.kind === "water";
+  $("fWGoalW").style.display = wOn ? "none" : ""; $("fEdW").style.display = wOn ? "" : "none";
+  if (wOn) {
+    const el = now - FA.start, h = el / HR, g = FA.goal * HR, ph = PHASES[phaseAt(h)], nx = PHASES[phaseAt(h) + 1];
+    ring("fRingW", el / g); ringTxt("fRingW", "Tag " + (Math.floor(h / 24) + 1) + " · " + ph[1], hmsT(el), el < g ? "Ziel " + longT(g) : "Ziel erreicht 🎉");
+    const w = FA.w || [];
+    info = (el < g ? "Ziel erreicht am <b>" + esc(dtLbl(FA.start + g)) + "</b>" : "<b>" + hT(el - g) + " h</b> über dem Ziel") + (nx ? "<br>Nächste Phase: " + esc(nx[1]) + " in " + hT(nx[0] * HR - el) + " h" : "");
+    if (w.length) info += "<br>Gewicht " + kgT2(w[0].kg) + (w.length > 1 ? " → " + kgT2(w[w.length - 1].kg) + " kg (" + (w[w.length - 1].kg - w[0].kg > 0 ? "+" : "−") + kgT2(Math.abs(w[w.length - 1].kg - w[0].kg)) + ")" : " kg");
+    $("fGoW").textContent = "Fasten beenden"; $("fAltW").textContent = "Gewicht eintragen"; $("fAltW").style.display = "";
+  } else {
+    const g = wGoal * HR;
+    if (FA) {   // intermittent fast running: carry it over
+      const el = now - FA.start;
+      ring("fRingW", el / g); ringTxt("fRingW", "Du fastest bereits", hT(el) + " h", "seit " + dtLbl(FA.start));
+      info = "Übernimm dein laufendes Fasten, dann zählt es ab der letzten Mahlzeit.";
+      $("fGoW").textContent = "Als Wasserfasten fortführen"; $("fAltW").style.display = "none";
+    } else {
+      ring("fRingW", 0); ringTxt("fRingW", "Dein Ziel", WGOALS.find(x => x[0] === wGoal)[1], "ab der letzten Mahlzeit");
+      info = "Nur Wasser, Tee und Elektrolyte. Lies vorher „Sicher fasten“ unten.";
+      $("fGoW").textContent = "Starten"; $("fAltW").textContent = "Andere Zeit"; $("fAltW").style.display = "";
+    }
+  }
+  $("fInfoW").innerHTML = info;
+  $("fBadge").style.display = FA ? "" : "none";
+}
+
+function goalBtns(box, list, cur, sub, fn) {
+  box.textContent = "";
+  list.forEach(([v, t]) => {
+    const b = mk("button", v === cur ? "on" : "", t); if (sub) b.appendChild(mk("small", "", sub(v)));
+    b.addEventListener("click", () => fn(v)); box.appendChild(b);
+  });
+}
+function fastRow(L, f) {
+  const row = mk("div", "sess"), left = mk("div"), dur = f.end - f.t;
+  left.appendChild(mk("div", "t", dtLbl(f.t) + " → " + (dkey(new Date(f.t)) === dkey(new Date(f.end)) ? clk(f.end) : dtLbl(f.end))));
+  let r = longT(dur);
+  if (f.kind === "if") r += " · Ziel " + (f.goal || fGoal) + " h " + (dur >= (f.goal || fGoal) * HR ? "✓" : "✗");
+  else if (f.goal) r += " · Ziel " + longT(f.goal * HR) + (dur >= f.goal * HR ? " ✓" : "");
+  const w = f.w || [];
+  if (w.length > 1) r += " · " + (w[w.length - 1].kg - w[0].kg > 0 ? "+" : "−") + kgT2(Math.abs(w[w.length - 1].kg - w[0].kg)) + " kg";
+  left.appendChild(mk("div", "r", r));
+  const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(f.k, "fast", f.id));
+  row.appendChild(left); row.appendChild(acts(() => openFastEd("edit", f), del)); L.appendChild(row);
+}
+function renderFast() {
+  $("fDt").textContent = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  $("fSub").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === fSub));
+  $("fIF").style.display = fSub === "if" ? "" : "none"; $("fW").style.display = fSub === "water" ? "" : "none";
+  const L = fastsAll(true), done = L.filter(f => !f.active), P = eatPeriods(L);
+  // stats
+  const s = fStreak(L), b = fBest(L);
+  $("fStreak").textContent = "🔥 " + s; $("fBest").textContent = "Rekord " + b + (b === 1 ? " Tag" : " Tage");
+  const wk = [], from = addDays(new Date(), -6).getTime();
+  for (let i = 0; i < 7; i++) wk.push(dkey(addDays(new Date(), -i)));
+  const fs = done.filter(f => f.kind === "if" && f.end >= kdate(dkey(new Date(from))).getTime());
+  $("fAvgF").textContent = fs.length ? hT(fs.reduce((a, f) => a + f.end - f.t, 0) / fs.length) + " h" : "–";
+  const ew = wk.slice(1).map(k => eatWin(k, P)).filter(w => w && w.len > 0);   // only finished days
+  $("fAvgE").textContent = ew.length ? hT(ew.reduce((a, w) => a + w.len, 0) / ew.length) + " h" : "–";
+  // goal
+  goalBtns($("fGoal"), FGOALS, fGoal, v => v === 23 ? "23:1" : v + " h", v => { fGoal = v; lsSet("atem.fastGoal", v); if (FA && FA.kind === "if") { FA.goal = v; faSave(); } renderFast(); });
+  $("fGoalSub").textContent = fGoal + " h fasten · " + (24 - fGoal) + " h essen";
+  goalBtns($("fWGoal"), WGOALS, wGoal, null, v => { wGoal = v; lsSet("atem.waterGoal", v); renderFast(); });
+  // timeline
+  const T = $("fTl"); T.textContent = "";
+  const pct = (x, s0) => ((x - s0) / 864e5 * 100).toFixed(2) + "%";
+  for (let i = 0; i < 14; i++) {
+    const k = dkey(addDays(new Date(), -i)), s0 = dS(k), e0 = dE(k), r = mk("div", "r");
+    r.appendChild(mk("div", "d" + (i === 0 ? " today" : ""), i === 0 ? "Heute" : i === 1 ? "Gestern" : kdate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" })));
+    const bar = mk("div", "fBar"), seg = (a, c, cls) => { a = Math.max(a, s0); c = Math.min(c, e0); if (c <= a) return; const x = mk("i", cls); x.style.left = pct(a, s0); x.style.width = pct(c, s0).replace("%", "") - pct(a, s0).replace("%", "") + "%"; bar.appendChild(x); };
+    L.forEach(f => seg(f.t, f.end, "f"));
+    P.forEach(p => seg(p[0], p[1], "e"));
+    if (i === 0) { const n = mk("i", "n"); n.style.left = pct(Date.now(), s0); bar.appendChild(n); }
+    r.appendChild(bar);
+    const w = eatWin(k, P), cov = L.some(f => f.t <= s0 && f.end >= Math.min(e0, Date.now()));
+    const v = mk("div", "v", w ? hT(w.len) + " h" : cov ? "0 h" : "–");
+    if (w) v.title = clk(w.a) + "–" + clk(w.b);
+    r.appendChild(v); T.appendChild(r);
+  }
+  const ax = mk("div", "ax"); ax.appendChild(mk("span")); const axi = mk("div"); ["0", "6", "12", "18", "24"].forEach(t => axi.appendChild(mk("span", "", t))); ax.appendChild(axi); ax.appendChild(mk("span")); T.appendChild(ax);
+  // lists
+  const LI = $("fListIF"); LI.textContent = "";
+  const ifs = done.filter(f => f.kind !== "water").reverse().slice(0, 10);
+  if (!ifs.length) LI.appendChild(mk("div", "muted", "Noch kein Fasten eingetragen."));
+  ifs.forEach(f => fastRow(LI, f));
+  const ws = done.filter(f => f.kind === "water").reverse(), LW = $("fListW"); LW.textContent = "";
+  if (!ws.length) LW.appendChild(mk("div", "muted", "Noch kein Wasserfasten eingetragen."));
+  ws.forEach(f => fastRow(LW, f));
+  $("fWN").textContent = ws.length;
+  const mx = ws.reduce((m, f) => !m || f.end - f.t > m.end - m.t ? f : m, null);
+  $("fWMax").textContent = mx ? (mx.end - mx.t >= 48 * HR ? Math.floor((mx.end - mx.t) / 864e5) + " T" : Math.floor((mx.end - mx.t) / HR) + " h") : "–";
+  $("fWMaxSub").textContent = mx ? longT(mx.end - mx.t) : "";
+  $("fWLast").textContent = ws.length ? kdate(dkey(new Date(ws[0].t))).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }) : "–";
+  $("fWLastSub").textContent = ws.length ? longT(ws[0].end - ws[0].t) : "";
+  // phases
+  const PH = $("fPh"); PH.textContent = "";
+  const h = FA && FA.kind === "water" ? (Date.now() - FA.start) / HR : -1, cur = h >= 0 ? phaseAt(h) : -1;
+  PHASES.forEach((p, j) => {
+    const r = mk("div", "fPh" + (j === cur ? " now" : j < cur ? " done" : ""));
+    r.appendChild(mk("div", "h", (j < cur ? "✓ " : "") + p[0] + " h"));
+    const t = mk("div", "t"); t.appendChild(mk("b", "", p[1])); t.appendChild(mk("span", "", p[2])); r.appendChild(t); PH.appendChild(r);
+  });
+  paintFastTop();
+}
+
+// edit dialog: start (new fast at a chosen time) · active (change start) · end (finish running fast) · new (add past) · edit (finished) · kg (weight)
+let fEd = null;
+const toLoc = t => { const d = new Date(t); return dkey(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const fromLoc = v => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v || ""); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]).getTime() : null; };
+function openFastEd(mode, f) {
+  fEd = { mode, f, kind: f && f.kind || (mode === "new" ? fSub : FA ? FA.kind : fSub) };
+  const now = Date.now(), T = { start: "Fasten starten", active: "Beginn ändern", end: "Fasten beenden", new: "Fasten nachtragen", edit: "Fasten bearbeiten", kg: "Gewicht eintragen" }[mode];
+  $("fEdT").textContent = T;
+  $("fEdP").textContent = mode === "start" ? "Wann hast du zuletzt gegessen?" : mode === "end" ? "Wann war deine erste Mahlzeit?" : mode === "kg" ? "Am besten morgens nüchtern, nach dem Toilettengang." : "";
+  $("fEdKindW").style.display = mode === "new" || mode === "edit" ? "" : "none";
+  $("fEdStartW").style.display = mode === "kg" ? "none" : "";
+  $("fEdEndW").style.display = mode === "end" || mode === "new" || mode === "edit" ? "" : "none";
+  $("fEdKgW").style.display = mode === "kg" ? "" : "none";
+  $("fEdStart").value = toLoc(mode === "start" ? now : mode === "new" ? now - 16 * HR : f ? f.t : FA.start);
+  $("fEdEnd").value = toLoc(mode === "edit" ? f.end : now);
+  $("fEdStart").max = $("fEdEnd").max = toLoc(now + 6e4);
+  $("fEdKg").value = "";
+  $("fEdOk").textContent = mode === "end" ? "Beenden" : mode === "start" ? "Starten" : "Speichern";
+  $("fEdErr").textContent = ""; paintEdKind();
+  $("fEdM").classList.add("on");
+}
+function paintEdKind() { $("fEdKind").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === fEd.kind)); }
+on("fEdKind", e => { const b = e.target.closest("button"); if (!b) return; fEd.kind = b.dataset.v; paintEdKind(); });
+on("fEdNo", () => { $("fEdM").classList.remove("on"); fEd = null; });
+function putFast(entry, oldK) {
+  if (oldK && days[oldK]) { days[oldK] = norm(days[oldK]); days[oldK].fast = days[oldK].fast.filter(x => x.id !== entry.id); saveDay(oldK); }
+  const k = dkey(new Date(entry.end)); days[k] = norm(days[k]); days[k].fast.push(entry); saveDay(k);
+}
+function endFast(end) {
+  const e = { id: rid(), kind: FA.kind, t: FA.start, end, goal: FA.goal };
+  if (FA.w && FA.w.length) e.w = FA.w;
+  const water = FA.kind === "water", dur = end - FA.start;
+  putFast(e); FA = null; faSave(); renderAll();
+  if (water) gAsk("🎉", "Wasserfasten beendet", longT(dur) + " gefastet. Brich das Fasten sanft: klein anfangen, z. B. Brühe, gedünstetes Gemüse oder Eier, und " + (dur >= 72 * HR ? "heute nur leichte, kleine Mahlzeiten." : "langsam essen."), [{ t: "Fertig", cls: "green" }]);
+}
+on("fEdOk", () => {
+  const m = fEd.mode, now = Date.now() + 6e4, s = fromLoc($("fEdStart").value), e = fromLoc($("fEdEnd").value), err = t => { $("fEdErr").textContent = t; };
+  if (m === "kg") {
+    const kg = gNum($("fEdKg").value); if (!kg || kg < 25 || kg > 300) return err("Bitte ein Gewicht in kg eingeben.");
+    FA.w = (FA.w || []).concat([{ t: Date.now(), kg }]); faSave();
+  } else {
+    if (s == null) return err("Bitte einen Beginn wählen.");
+    if (s > now) return err("Der Beginn liegt in der Zukunft.");
+    if (m === "start") { FA = { kind: fSub, start: s, goal: fSub === "water" ? wGoal : fGoal }; faSave(); }
+    else if (m === "active") { FA.start = s; faSave(); }
+    else {
+      if (e == null) return err("Bitte ein Ende wählen.");
+      if (e > now) return err("Das Ende liegt in der Zukunft.");
+      if (e <= s) return err("Das Ende muss nach dem Beginn liegen.");
+      if (e - s > 40 * 864e5) return err("Das sind über 40 Tage. Bitte die Daten prüfen.");
+      if (m === "end") { $("fEdM").classList.remove("on"); fEd = null; endFast(e); return; }
+      if (m === "new") putFast({ id: rid(), kind: fEd.kind, t: s, end: e, goal: fEd.kind === "water" ? null : fGoal });
+      else { const f = fEd.f, n = { id: f.id, kind: fEd.kind, t: s, end: e, goal: fEd.kind === f.kind ? f.goal : fEd.kind === "water" ? null : fGoal }; if (f.w) n.w = f.w; putFast(n, f.k); }
+    }
+  }
+  $("fEdM").classList.remove("on"); fEd = null; renderAll();
+});
+on("fSub", e => { const b = e.target.closest("button"); if (!b) return; fSub = b.dataset.v; lsSet("atem.fastSub", fSub); renderFast(); $("tab-fast").scrollTop = 0; });
+on("fGoIF", () => {
+  if (FA && FA.kind === "if") openFastEd("end");
+  else if (FA) { fSub = "water"; lsSet("atem.fastSub", fSub); renderFast(); }
+  else { FA = { kind: "if", start: Date.now(), goal: fGoal }; faSave(); renderAll(); }
+});
+on("fAltIF", () => openFastEd(FA ? "active" : "start"));
+on("fGoW", () => {
+  if (FA && FA.kind === "water") openFastEd("end");
+  else if (FA) { FA.kind = "water"; FA.goal = wGoal; faSave(); renderAll(); }
+  else { FA = { kind: "water", start: Date.now(), goal: wGoal }; faSave(); renderAll(); }
+});
+on("fAltW", () => openFastEd(FA && FA.kind === "water" ? "kg" : "start"));
+on("fEdW", () => openFastEd("active"));
+on("fAddIF", () => openFastEd("new"));
+on("fAddW", () => openFastEd("new"));
+setInterval(() => { if (curTab === "tab-fast" && document.visibilityState === "visible") paintFastTop(); }, 1000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && curTab === "tab-fast") renderFast(); });
 
 /* ================= start ================= */
 paintSettings(); paintCold(); paintCiView(); paintSub();
