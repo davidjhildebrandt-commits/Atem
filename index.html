@@ -134,7 +134,6 @@
   .wkSum{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--mute)}
 
   /* ---------- Streak cards ---------- */
-  .streaks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
   .sk{background:var(--card);border-radius:16px;padding:12px 14px}
   .sk .h{display:flex;align-items:center;gap:7px;font-size:13px;color:#ddd}
   .sk b{display:block;font-size:28px;font-weight:600;margin-top:6px;line-height:1.1}
@@ -517,7 +516,6 @@
       <div class="stats" style="margin-bottom:8px"><div class="stat" style="background:#333"><b id="imm30">0</b><span>Krank, letzte 30 Tage</span></div><div class="stat" style="background:#333"><b id="imm365">0</b><span>Krank, letzte 12 Monate</span></div><div class="stat" style="background:#333"><b id="immSince">–</b><span>Tage seit zuletzt krank</span></div></div>
       <div id="immList"></div>
     </div>
-    <div class="streaks" id="streaks"></div>
     <div class="card">
       <div class="wkHead">
         <h3 id="moLabel">Check-in-Verlauf</h3>
@@ -772,11 +770,11 @@ const HABITS = [
   { id: "checkin", name: "Check-in", freq: "day", color: "var(--c-checkin)", tab: "tab-checkin", has: d => !!d.checkin },
   { id: "atem", short: "Atem", name: "Atemübung", freq: "day", color: "var(--c-atem)", tab: "tab-atem", has: d => d.sessions.length > 0 },
   { id: "kalt", short: "Kälte", name: "Cold Exposure", freq: "day", color: "var(--c-kalt)", tab: "tab-kalt", has: d => d.cold.length > 0 },
+  { id: "infrarot", name: "Infrarottherapie", short: "Infrarot", freq: "day", color: "var(--c-infra)", small: true, has: d => d.small.some(x => x.h === "infrarot") },
+  { id: "lesen", name: "Lesen 10 Seiten", short: "Lesen", freq: "day", color: "var(--c-read)", small: true, has: d => d.small.some(x => x.h === "lesen") },
+  { id: "journal", name: "Journalen", short: "Journal", freq: "day", color: "var(--c-journal)", small: true, has: d => d.small.some(x => x.h === "journal") },
   { id: "hiit", name: "HIIT", freq: "week", color: "var(--c-hiit)", tab: "timer", has: d => d.train.some(x => x.kind === "hiit") },
   { id: "emom", name: "EMOM", freq: "week", color: "var(--c-emom)", tab: "timer", has: d => d.train.some(x => x.kind === "emom") },
-  { id: "infrarot", name: "Infrarottherapie", short: "Infrarot", freq: "day", color: "var(--c-infra)", small: true, has: d => d.small.some(x => x.h === "infrarot") },
-  { id: "journal", name: "Journalen", short: "Journal", freq: "day", color: "var(--c-journal)", small: true, has: d => d.small.some(x => x.h === "journal") },
-  { id: "lesen", name: "Lesen", freq: "day", color: "var(--c-read)", small: true, has: d => d.small.some(x => x.h === "lesen") },
 ];
 const H = id => HABITS.find(h => h.id === id);
 const doneOn = (h, k) => !!days[k] && h.has(D(k));
@@ -1306,18 +1304,8 @@ function renderIntervall() {
   });
 }
 
-/* ================= Statistik: streaks + week ================= */
+/* ================= Check-in: week ================= */
 let wkOff = 0;
-function renderStreaks() {
-  const box = $("streaks"); box.textContent = "";
-  HABITS.forEach((h, i) => {
-    const c = mk("div", "sk" + (i === 0 ? " wide" : ""));
-    const hd = mk("div", "h"); const dot = mk("span", "dot"); dot.style.background = h.color; hd.appendChild(dot); hd.appendChild(mk("span", "", h.name + (h.freq === "week" ? " · wöchentlich" : " · täglich"))); c.appendChild(hd);
-    const s = streakOf(h), b = mk("b", "", "🔥 " + s); b.appendChild(mk("small", "", unit(h, s))); c.appendChild(b);
-    const best = bestOf(h); c.appendChild(mk("div", "best", "Rekord: " + best + " " + unit(h, best)));
-    box.appendChild(c);
-  });
-}
 function renderWeek() {
   const m = addDays(monday(new Date()), wkOff * 7), end = addDays(m, 6), tk = todayK(), now = new Date();
   $("wkLabel").textContent = wkOff === 0 ? "Diese Woche" : wkOff === -1 ? "Letzte Woche" :
@@ -1458,7 +1446,7 @@ document.querySelectorAll(".info").forEach(inf => {
 });
 on("t-info", () => $("timer").classList.toggle("showinfo"));
 function renderAll() {
-  renderCheckin(); renderAtem(); renderKalt(); renderIntervall(); renderOverview(); renderImmune(); renderStreaks(); renderWeek(); renderMonth();
+  renderCheckin(); renderAtem(); renderKalt(); renderIntervall(); renderOverview(); renderImmune(); renderWeek(); renderMonth();
   if (dayK && $("dayM").classList.contains("on")) renderDay();
 }
 
