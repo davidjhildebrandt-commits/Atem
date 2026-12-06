@@ -2318,7 +2318,7 @@ function paintGymDet() {
       h.appendChild(t);
     }
     w.appendChild(h);
-    w.appendChild(mk("div", "gDxS", it.sets.map(s => setT(it.x, s)).join("  ·  ")));
+    w.appendChild(mk("div", "gDxS", it.sets.map(s => setT(it.x, s)).join("  ·  ") + (it.conv ? "  (umgerechnet " + (it.conv === 0.5 ? "×½" : "×2") + ", in Strong " + (it.conv === 0.5 ? "doppeltes" : "halbes") + " Gewicht)" : "")));
     B.appendChild(w);
   });
 }
@@ -2351,7 +2351,7 @@ function openExHist(x) {
     rows.slice(0, 20).forEach(r => {
       const w = mk("div", "gDx" + (r.it.nc ? " nc" : ""));
       const h = mk("div", "gDxH"); h.appendChild(mk("span", "", dayLbl(r.k) + " · " + planName(r.e.plan, r.e))); if (r.it.nc) h.appendChild(mk("span", "gNcTag", "nicht vergleichbar")); w.appendChild(h);
-      w.appendChild(mk("div", "gDxS", r.it.sets.map(s => setT(x, s)).join("  ·  ")));
+      w.appendChild(mk("div", "gDxS", r.it.sets.map(s => setT(x, s)).join("  ·  ") + (r.it.conv ? "  (umgerechnet " + (r.it.conv === 0.5 ? "×½" : "×2") + ")" : "")));
       B.appendChild(w);
     });
   }
@@ -2475,11 +2475,11 @@ function importStrong(j) {
   let n = 0;
   Object.entries(j.days || {}).forEach(([k, arr]) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(arr)) return;
-    const add = arr.map(e => { const t = new Date(String(e.ts).replace(" ", "T")).getTime(); return { id: e.id, t, end: t + (e.dur || 0) * 1000, plan: e.plan, name: e.name || undefined, src: "strong", ex: (e.ex || []).map(x => ({ x: x.x, nc: !!x.nc, sets: x.sets })) }; });
+    const add = arr.map(e => { const t = new Date(String(e.ts).replace(" ", "T")).getTime(); return { id: e.id, t, end: t + (e.dur || 0) * 1000, plan: e.plan, name: e.name || undefined, src: "strong", ex: (e.ex || []).map(x => Object.assign({ x: x.x, nc: !!x.nc, sets: x.sets }, x.conv ? { conv: x.conv } : {})) }; });
     const before = D(k).gym.length;
     days[k] = mergeDay({ gym: add }, days[k]);
     // v2: outliers against the reference days of the current gym come marked "nicht vergleichbar" in the file
-    add.forEach(a => { const have = days[k].gym.find(g => g.id === a.id); if (have) have.ex.forEach((x, i) => { const src = a.ex[i]; if (src && src.x === x.x) x.nc = src.nc; }); });
+    add.forEach(a => { const have = days[k].gym.find(g => g.id === a.id); if (have) have.ex.forEach((x, i) => { const src = a.ex[i]; if (src && src.x === x.x) { x.nc = src.nc; x.sets = src.sets; if (src.conv) x.conv = src.conv; else delete x.conv; } }); });
     saveDay(k);
     n += days[k].gym.length - before;
   });
