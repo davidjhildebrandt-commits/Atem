@@ -218,11 +218,12 @@
   .score{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
   .score b{font-size:34px;font-weight:600}
   .score span{font-size:13px;color:var(--mute)}
-  .cons{display:grid;grid-template-columns:96px 1fr 64px;align-items:center;gap:10px;padding:6px 0;font-size:13px}
+  .cons{display:grid;grid-template-columns:104px 1fr 58px;align-items:center;gap:10px;padding:3px 0;font-size:13px}
   .cons .trk{height:10px;border-radius:5px;background:#3a3a3a;overflow:hidden}
   .cons .trk i{display:block;height:100%;border-radius:5px}
   .cons .pc{text-align:right;color:#ddd}
-  .cons .pc small{display:block;color:var(--mute);font-size:11px}
+  .cons .pc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
+  .scoreIn{font-weight:600;color:var(--org);margin-left:6px}
   .eff{border-top:1px solid #ffffff10;padding:9px 0}
   .eff:first-child{border-top:0}
   .eff .en{display:flex;align-items:center;gap:7px;font-size:14px;margin-bottom:4px}
@@ -501,11 +502,6 @@
   <div class="wrap">
     <div class="hello"><h1>Statistiken</h1></div>
     <div class="card">
-      <h3><span>Konsistenz</span><small>letzte 30 Tage</small></h3>
-      <div class="score"><b id="ovScore">0 %</b><span id="ovScoreSub"></span></div>
-      <div id="ovCons"></div>
-    </div>
-    <div class="card">
       <h3><span>Habits und Befinden</span><small>letzte 30 Tage</small></h3>
       <div class="muted" style="margin-bottom:8px">Oben: erledigte Habits pro Tag. Unten: Energie und Stimmung dieses Tages, aus dem Check-in am nächsten Morgen.</div>
       <div class="bchart" id="ovHabits"></div>
@@ -535,6 +531,10 @@
       <div id="moCharts"></div>
       <button class="tblToggle" id="moTblBtn">Als Tabelle anzeigen</button>
       <div id="moTbl" style="display:none"></div>
+    </div>
+    <div class="card">
+      <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
+      <div id="ovCons"></div>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -1184,21 +1184,20 @@ function renderOverview() {
     let done = 0, tot = 0, lbl;
     if (h.freq === "day") {
       keys.forEach(k => { const d = doneOn(h, k); if (k !== tk || d) { tot++; if (d) done++; } });
-      lbl = done + "/" + tot + " Tage";
+      lbl = done + "/" + keys.length;
     } else {
       const cur = monday(now);
       for (let w = 4; w >= 0; w--) { const m = addDays(cur, -7 * w), d = weekDone(h, m); if (w > 0 || d) { tot++; if (d) done++; } }
-      lbl = done + "/" + tot + " Wochen";
+      lbl = done + "/" + tot + " Wo.";
     }
     const pc = tot ? Math.round(done / tot * 100) : 0; pcs.push(pc);
     const r = mk("div", "cons"), nm = mk("span", "", h.name); r.appendChild(nm);
     const trk = mk("span", "trk"), bar = mk("i"); bar.style.width = pc + "%"; bar.style.background = h.color; trk.appendChild(bar); r.appendChild(trk);
-    const p = mk("span", "pc", pc + " %"); p.appendChild(mk("small", "", lbl)); r.appendChild(p);
+    r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %";
     C.appendChild(r);
   });
   const score = Math.round(pcs.reduce((a, b) => a + b, 0) / pcs.length);
   $("ovScore").textContent = score + " %";
-  $("ovScoreSub").textContent = score >= 85 ? "Sehr konstant, weiter so." : score >= 60 ? "Solide, mit Luft nach oben." : "Noch ausbaufähig. Kleine Schritte zählen.";
   // habits per day (stacked) + energy/mood
   if (!$("ovHabitsLgd")) { const lg = mk("div", "lgd"); lg.id = "ovHabitsLgd"; HABITS.forEach(h => { const sp = mk("span"), i = mk("i"); i.style.background = h.color; sp.appendChild(i); sp.appendChild(document.createTextNode(h.name)); lg.appendChild(sp); }); $("ovHabits").before(lg); }
   barChart($("ovHabits"), { keys, mode: "stack", yMax: HABITS.length, ticks: [0, 4, HABITS.length], yFmt: v => String(v), tipFmt: v => v ? "✓" : "–", label: "Erledigte Habits pro Tag",
