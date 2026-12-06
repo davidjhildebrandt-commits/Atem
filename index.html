@@ -338,9 +338,19 @@
 @media (prefers-reduced-motion:reduce){#timer *{transition:none!important}}
 </style>
 <style>
-/* ---------- Training ---------- */
-:root{--c-gym:#3d8bfd}
+/* ---------- Training (layout inspired by gym-log apps) ---------- */
+:root{--c-gym:#3d8bfd;--g-band:#5a4b1e;--g-bandt:#f3c84b;--g-line:#3d8bfd55}
 #tab-gym input{-webkit-user-select:text;user-select:text}
+.gSecH{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 10px}
+.gSecH h2{margin:0;font-size:24px;font-weight:700}
+.gTpls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.gTpl{background:var(--card);border:1px solid #ffffff14;border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:128px}
+.gTpl .h{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.gTpl .h b{font-size:16px;font-weight:600;line-height:1.2}
+.gTpl .ex{font-size:12px;color:var(--mute);line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.gTpl .ago{font-size:12px;color:var(--mute);font-style:italic}
+.gToday{font-size:10px;font-weight:700;color:#fff;background:var(--org2);padding:2px 6px;border-radius:999px;white-space:nowrap;flex:none}
+.gToday.ok{background:#2fbf71;color:#08210f}
 .gWeek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .gDay{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-radius:10px;font-size:11px;color:var(--mute)}
 .gDay.today{background:#ffffff10}
@@ -349,96 +359,119 @@
 .gDay .pl.on{background:var(--c-gym);color:#fff}
 .gDay .st{font-size:9px;min-height:11px}
 .gDay .st.on{color:#4fc98a}
-.gPlan h3 > span{display:flex;align-items:center;gap:8px}
-.gToday{font-size:11px;font-weight:600;color:#fff;background:var(--org2);padding:2px 7px;border-radius:999px}
-.gSub{font-size:13px;color:var(--mute);margin:-6px 0 8px;line-height:1.4}
-.gList{margin-bottom:12px}
-.gLi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 0;border-top:1px solid #ffffff10;font-size:14px}
-.gLi:first-child{border-top:0}
-.gLi .c{color:var(--mute);width:28px;flex:none;font-variant-numeric:tabular-nums}
-.gLi .nm{flex:1;min-width:0}
-.gLi .lv{color:var(--mute);font-size:12px;white-space:nowrap}
-.gGo{background:var(--c-gym)}
-.gGo.str{background:#2a7a5a}
 .gRules p{font-size:13px;line-height:1.5;color:#d6d6d6;margin:0 0 8px}
 .gRules b{font-weight:600;color:var(--txt)}
 .gH{width:100%;text-align:left}
 .gChev{font-size:22px;color:var(--mute);padding:0 6px}
-.gHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.gHead h1{font-size:26px;font-weight:600;margin:0}
-.gHead .dt{font-size:14px;color:var(--mute);margin-top:2px;font-variant-numeric:tabular-nums}
-.gFin{background:#2fbf71;color:#08210f;font-weight:700;padding:10px 18px;border-radius:12px;min-height:44px;font-size:15px}
-.gDanger{color:#ff7a8a;margin:4px 0 10px}
-.gEx{background:var(--card);border-radius:18px;padding:14px 12px 10px;margin-bottom:12px}
-.gEx.nc{box-shadow:inset 0 0 0 1.5px #f0a81c88}
-.gExH{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
-.gExN{color:#79adff;font-weight:600;font-size:16px;text-align:left;padding:2px 0;line-height:1.25}
-.gTgt{font-size:12px;color:var(--mute);white-space:nowrap}
-.gSS{font-size:12px;color:#c9b6ff;margin:2px 0 4px}
-.gTip{font-size:12px;color:var(--mute);line-height:1.4;margin:2px 0 4px}
-.gGoal{font-size:12px;color:#8fd6ae;margin:4px 0 8px;line-height:1.4}
-.gEx.nc .gGoal{color:#f0c25a}
-.gRow{display:grid;grid-template-columns:30px minmax(0,1fr) 66px 56px 44px;gap:6px;align-items:center;padding:4px 2px;border-radius:10px}
-.gRow.gHd{font-size:11px;color:var(--mute);padding-top:0;padding-bottom:0}
+/* running workout */
+#tab-gym.running .wrap{padding-top:0}
+.gTop{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 0 10px;margin:0 -16px;padding-left:16px;padding-right:16px;border-bottom:1px solid #ffffff10}
+.gChip{justify-self:start;display:inline-flex;align-items:center;gap:5px;height:36px;min-width:44px;padding:0 10px;border-radius:9px;background:#2c2c2e;color:#ddd;font-weight:600;font-variant-numeric:tabular-nums}
+.gChip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.gChip.on{background:var(--c-gym);color:#fff}
+.gEl{font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.gFin{justify-self:end;background:#2fbf71;color:#08210f;font-weight:700;padding:8px 16px;border-radius:9px;min-height:36px;font-size:15px}
+.gTitle{padding:16px 0 6px}
+.gTitle h1{font-size:26px;font-weight:700;margin:0 0 6px}
+.gTitle .meta{display:flex;flex-direction:column;gap:3px;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.gEx{margin:10px -16px 6px;padding:0}
+.gEx.nc .gExN{color:#f0c25a}
+.gExH{display:flex;align-items:center;gap:8px;padding:8px 16px 6px}
+.gExN{flex:1;color:#5ea3ff;font-weight:600;font-size:16px;text-align:left;line-height:1.25;padding:2px 0}
+.gPct{font-size:13px;font-weight:600;color:#5ea3ff;background:#3d8bfd26;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.gPct.up{color:#5ea3ff}.gPct.down{color:#ff7a8a;background:#ff4d6d22}
+.gPct.nc{color:#ffd257;background:#3b3522}
+.gMore{width:36px;height:28px;border-radius:7px;background:#3d8bfd26;color:#5ea3ff;font-size:11px;letter-spacing:1px;flex:none}
+.gBand{background:var(--g-band);color:var(--g-bandt);font-weight:600;font-size:15px;padding:9px 16px}
+.gNote{padding:9px 16px;color:#bbb;font-size:14px;line-height:1.35;border-bottom:1px solid #ffffff10}
+.gGoal{padding:7px 16px 0;font-size:12px;color:#8fd6ae;line-height:1.4}
+.gGoal.nc{color:#f0c25a}
+.gSets{padding:4px 12px 0}
+.gRow{display:grid;grid-template-columns:30px minmax(0,1fr) 64px 64px 42px;gap:6px;align-items:center;padding:5px 4px;border-radius:9px}
+.gSets.time .gRow{grid-template-columns:30px minmax(0,1fr) 110px 42px}
+.gRow.gHd{font-size:13px;color:#ddd;font-weight:500;padding-top:8px;padding-bottom:4px}
 .gRow.gHd span{text-align:center}
 .gRow.gHd span:nth-child(2){text-align:left}
-.gRow .n{text-align:center;font-weight:600;color:#ccc}
-.gRow .pv{text-align:left;font-size:13px;color:var(--mute);min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gRow input{width:100%;height:40px;border-radius:9px;border:0;background:#3a3a3a;color:var(--txt);text-align:center;font:600 16px -apple-system,system-ui,sans-serif;padding:0}
-.gRow input::placeholder{color:#7a7a7a;font-weight:500}
+.gRow .hc{display:grid;place-items:center}
+.gRow .hc svg{width:16px;height:16px;stroke:#ddd;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.gRow .n{text-align:center;font-weight:600;color:#ddd}
+.gRow .pv{text-align:left;font-size:14px;color:#777;min-height:38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gRow input,.gRow .fx{width:100%;height:36px;border-radius:8px;border:0;background:#2c2c2e;color:var(--txt);text-align:center;font:600 16px -apple-system,system-ui,sans-serif;padding:0;display:grid;place-items:center}
+.gRow input::placeholder{color:#777;font-weight:500}
 .gRow input:focus{outline:2px solid var(--c-gym)}
 .gRow input.err{outline:2px solid #ff4d6d}
-.gRow .ck{width:44px;height:40px;border-radius:9px;background:#3a3a3a;display:grid;place-items:center}
-.gRow .ck svg{width:18px;height:18px;stroke:#888;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.gRow.done{background:#1f3a2c}
-.gRow.done input{background:transparent;color:#d8f5e3}
+.gRow .ck{width:42px;height:36px;border-radius:8px;background:#2c2c2e;display:grid;place-items:center}
+.gRow .ck svg{width:18px;height:18px;stroke:#bbb;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.gRow.done{background:#1e3b29}
+.gRow.done input,.gRow.done .fx{background:transparent;color:#fff}
+.gRow.done .pv{color:#6e8d79}
 .gRow.done .ck{background:#2fbf71}
 .gRow.done .ck svg{stroke:#fff}
-.gExF{display:flex;gap:6px;margin-top:8px}
-.gExF button{flex:1;min-height:38px;border-radius:10px;background:#333;font-size:13px;color:#ccc}
-.gExF .gNc{flex:2.2;white-space:nowrap}
-.gNc{font-size:12px;padding:6px 10px;border-radius:10px;background:#333;color:#aaa;min-height:34px}
-.gNc{display:inline-flex;align-items:center;justify-content:center;gap:7px}
-.gNc .sw{width:28px;height:16px;border-radius:8px;background:#555;position:relative;flex:none;transition:background .15s}
-.gNc .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#ddd;transition:left .15s}
+.gDiv{position:relative;height:22px;display:flex;align-items:center;justify-content:center;margin:0 4px}
+.gDiv::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--g-line)}
+.gDiv span{position:relative;background:var(--bg);padding:0 8px;font-size:13px;font-weight:600;color:#5ea3ff;font-variant-numeric:tabular-nums}
+.gDiv i{display:none}
+.gDiv.on{height:30px;margin:3px 4px;border-radius:8px;background:#2c2c2e;overflow:hidden;box-shadow:inset 0 0 0 2px #fff}
+.gDiv.on::before{display:none}
+.gDiv.on i{display:block;position:absolute;left:0;top:0;bottom:0;background:var(--c-gym);transition:width .25s linear}
+.gDiv.on span{background:transparent;color:#fff}
+.gCancel{display:block;width:100%;margin:18px 0 8px;min-height:44px;border-radius:10px;background:#ff4d6d22;color:#ff6b7f;font-weight:600}
+/* dialogs */
+.gBlue{background:var(--c-gym)}
+.gAskBtn{display:block;width:100%;min-height:44px;border-radius:10px;font-weight:600;margin-top:8px}
+.gAskBtn.green{background:#2fbf71;color:#08210f}
+.gAskBtn.red{background:#ff4d6d;color:#fff}
+.gAskBtn.redt{background:#ff4d6d22;color:#ff6b7f}
+.gAskBtn.dark{background:#1c1c1e;color:#fff}
+.gPrev .gPrevH{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;margin-bottom:4px}
+.gPrev .gPrevH b{font-size:17px;text-align:center}
+.gPrev .gPrevH button{font-size:18px;width:36px;height:36px}
+.gPrev > p{font-size:13px;color:var(--mute);margin-bottom:10px}
+.gPvRow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 0}
+.gPvRow .ic{width:34px;height:34px;border-radius:8px;background:#3a3a3a;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
+.gPvRow .tx{flex:1;min-width:0}
+.gPvRow .tx b{display:block;font-size:14px;font-weight:600}
+.gPvRow .tx small{display:block;font-size:12px;color:var(--mute)}
+.gPvRow .lv{font-size:12px;color:var(--mute);white-space:nowrap}
+.gMenuRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:12px;background:#333;margin-top:8px}
+.gMenuRow .tx b{display:block;font-size:15px;font-weight:600}
+.gMenuRow .tx small{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.35}
+.gMenuRow.on{background:#3b3522}
+.gMenuRow.on .tx b{color:#ffd257}
+.gNc{display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:6px 10px;border-radius:10px;background:#333;color:#aaa;min-height:34px;white-space:nowrap}
+.gNc .sw{width:30px;height:18px;border-radius:9px;background:#555;position:relative;flex:none;transition:background .15s}
+.gNc .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#ddd;transition:left .15s}
 .gNc.on{background:#3b3522;color:#ffd257}
 .gNc.on .sw{background:#f0a81c}
 .gNc.on .sw::after{left:14px;background:#fff}
-.gRest{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + var(--tabpad));z-index:14;display:none;justify-content:center;padding:0 10px 8px;pointer-events:none}
-.gRest.on{display:flex}
-.gRestIn{pointer-events:auto;width:100%;max-width:540px;background:#17324f;border-radius:16px;padding:10px 12px;box-shadow:0 8px 30px #0008}
-.gRest.over .gRestIn{background:#1f5a38}
-.gRestTop{display:flex;justify-content:space-between;align-items:baseline}
-.gRestTop span{font-size:14px;color:#cfe0f5}
-.gRestTop b{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
-.gRestBar{height:5px;border-radius:3px;background:#ffffff20;margin:6px 0 8px;overflow:hidden}
-.gRestBar i{display:block;height:100%;background:#79adff;transition:width .25s linear}
-.gRestBtns{display:flex;gap:6px}
-.gRestBtns button{flex:1;min-height:38px;border-radius:10px;background:#ffffff1a;font-size:14px;font-weight:500}
-.srBox{background:linear-gradient(150deg,#1f6b4e,#0f3a2a);border-radius:22px;padding:22px 18px;text-align:center;margin-bottom:12px}
-#srRun.prep .srBox{background:linear-gradient(150deg,#3a3f73,#1d2142)}
-.srPh{font-size:14px;color:#cfe9dc;text-transform:uppercase;letter-spacing:.08em}
-.srNm{font-size:24px;font-weight:600;margin:6px 0 2px;min-height:1.3em}
-.srTm{font-size:clamp(64px,22vw,100px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
-.srNx{font-size:14px;color:#cfe9dc;min-height:1.3em;margin-top:4px}
-.srPr{height:6px;border-radius:3px;background:#ffffff22;margin-top:14px;overflow:hidden}
-.srPr i{display:block;height:100%;background:#fff;width:0}
-.srCtl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.srCtl button{min-height:54px;border-radius:14px;background:var(--card);font-weight:600}
+.gMenuRow.gNc{white-space:normal;color:var(--txt);font-size:inherit}
+.gRestBig{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.gRestBar{height:6px;border-radius:3px;background:#ffffff20;margin:0 0 14px;overflow:hidden}
+.gRestBar i{display:block;height:100%;background:var(--c-gym);transition:width .25s linear}
+.gRestBtns{display:flex;gap:8px;margin-bottom:10px}
+.gRestBtns button{flex:1;min-height:46px;border-radius:12px;background:#3a3a3a;font-size:16px;font-weight:600}
 .gBox{text-align:left}
 .gBox h3,.gBox > p{text-align:center}
 .gDx{padding:9px 0;border-top:1px solid #3a3a3a}
 .gDx:first-child{border-top:0}
 .gDx.nc .gDxS{opacity:.55}
 .gDxH{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
-.gDxH .gExN{font-size:14px}
+.gDxH .gExN{font-size:14px;flex:1}
 .gDxS{font-size:13px;color:#ccc;margin-top:3px;line-height:1.5}
 .gNcTag{font-size:11px;color:#ffd257;background:#3b3522;border-radius:6px;padding:2px 6px;white-space:nowrap}
 .gBest{font-size:14px;margin-bottom:8px}
 .gSpark{width:100%;height:60px;display:block;margin:4px 0}
 .gDel{margin-top:8px;color:#ff7a8a;border-color:#ff7a8a66}
-#gRestSpace{display:none}
-#tab-gym.resting #gRestSpace{display:block}
+/* Statistik: progressive overload */
+.gStH{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 2px}
+.gStH:first-child{margin-top:0}
+.gSt{display:grid;grid-template-columns:minmax(0,1fr) 64px 104px;gap:8px;align-items:center;width:100%;text-align:left;padding:8px 0;border-top:1px solid #ffffff10;font-size:13px}
+.gSt .nm{line-height:1.25}
+.gSt .sp svg{width:64px;height:24px;display:block}
+.gSt .v{text-align:right}
+.gSt .v b{display:block;font-weight:600;font-size:13px;white-space:nowrap}
+.gSt .v small{display:block;font-size:11px;color:var(--mute)}
+.gSt .v small.up{color:#4fc98a}.gSt .v small.down{color:#ff7a8a}
 </style>
 <script>
 /* iOS home-screen apps (iOS 26) can give the page less height than the screen: the bottom strip is
@@ -624,24 +657,25 @@
 <section id="tab-gym" class="screen">
   <div class="wrap">
     <div id="gymHome">
-      <div class="hello"><div><h1>Training</h1><div class="dt">Plan eingefroren seit Dezember 2026</div></div></div>
+      <div class="hello"><div><h1>Workout beginnen</h1><div class="dt">Plan eingefroren seit Dezember 2026</div></div></div>
+      <div class="gSecH"><h2>Schablonen</h2><span class="muted">Meine Vorlagen (3)</span></div>
+      <div class="gTpls" id="gPlans"></div>
       <div class="card">
         <h3><span>Diese Woche</span></h3>
         <div class="gWeek" id="gWeek"></div>
         <div class="muted" id="gWkSum" style="margin-top:8px;text-align:center"></div>
-        <div class="muted info" style="margin-top:10px">Mo Gym A, Do Gym B Light (solange der Job Di/Mi läuft), Sa Park: HIIT und Calisthenics-EMOM im Reiter Intervall. Ohne den Job: Fr Gym B statt Do B Light. Zone 2 (30–40 min, 60–70 % HFmax) direkt nach jedem Gym-Tag.</div>
+        <div class="muted info" style="margin-top:10px">Mo Full Body A, danach Zone 2. Do Full Body B (nach den Arbeitstagen ruhig ohne Seated Row und Back Extension). Sa im Park: HIIT und Calisthenics-EMOM im Reiter Intervall. Dehnroutine täglich.</div>
       </div>
-      <div id="gPlans"></div>
       <div class="card fold" data-fold="gymwarm">
         <h3 class="fh"><span>Aufwärmen und Regeln</span><small>8–12 min</small></h3>
         <div class="gRules">
           <p><b>Aufwärmen:</b> 3–5 min leichtes Cardio. Dann 6–8 min dynamisch, je 8–10 Wdh.: Cat-Cow, Armkreisen, Schulter-Dislocates, thorakale Rotation, Hüftkreisen, Beinpendel, World's Greatest Stretch, Squat mit Pause, Glute Bridge, Scapula-Push-ups.</p>
           <p><b>Aufwärmsätze</b> an der ersten Übung: ca. 50 % × 8–10, 70 % × 5, 80 % × 2–3. Bei Folgeübungen 1–2 leichte Sätze. Aufwärmsätze nicht eintragen.</p>
           <p><b>Doppelte Progression:</b> erst die Wdh. bis zur Obergrenze steigern, dann +2,5 kg (Isolation: kleinste Stufe). Compounds 1–2 Wdh. vor Versagen, Isolation 0–1.</p>
-          <p><b>Reihenfolge:</b> schwere Compounds zuerst, Bauch in der Mitte als Pause, Isolation am Ende.</p>
+          <p><b>Rücken:</b> erst die Schulterblätter nach hinten unten, dann die Arme. Geht keine volle Wdh. mehr: 3–5 Teil-Wdh. nur mit den Schulterblättern bis zum Versagen.</p>
           <p><b>Deload:</b> alle 6–8 Wochen eine Woche mit halber Satzzahl und leichterem Gewicht.</p>
-          <p><b>Nicht vergleichbar:</b> Trainierst du in einem anderen Studio oder fehlt ein Gerät, markiere die Übung im Training. Sie bleibt im Verlauf, zählt aber nicht für „Vorher“, Ziele und Bestwerte.</p>
-          <p class="muted">Die Übungen sind eingefroren und lassen sich in der App nicht ändern. Änderungen nur, wenn es wirklich begründet ist.</p>
+          <p><b>Nicht vergleichbar:</b> Trainierst du in einem anderen Studio oder fehlt ein Gerät, tippe bei der Übung auf ••• und markiere sie. Sie bleibt im Verlauf, zählt aber nicht für „Vorherige“, Prozente, Ziele und Bestwerte.</p>
+          <p class="muted">Übungen, Sätze und Reihenfolge sind eingefroren und lassen sich in der App nicht ändern.</p>
         </div>
       </div>
       <div class="card">
@@ -651,36 +685,20 @@
     </div>
 
     <div id="gymRun" style="display:none">
-      <div class="gHead">
-        <div><h1 id="grTitle">Gym A</h1><div class="dt"><span id="grTime">0:00</span> min</div></div>
+      <div class="gTop">
+        <button class="gChip" id="grRestChip" aria-label="Pausentimer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><span></span></button>
+        <span class="gEl" id="grTime">0:00</span>
         <button class="gFin" id="grFin">Beenden</button>
       </div>
-      <div id="grList"></div>
-      <button class="ghost full gDanger" id="grCancel">Training verwerfen</button>
-    </div>
-
-    <div id="srRun" style="display:none">
-      <div class="gHead"><div><h1>Dehnroutine</h1><div class="dt" id="srSet"></div></div><button class="gFin" id="srStop">Beenden</button></div>
-      <div class="srBox">
-        <div class="srPh" id="srPhase">Halten</div>
-        <div class="srNm" id="srName"></div>
-        <div class="srTm" id="srTime">0:30</div>
-        <div class="srNx" id="srNextL"></div>
-        <div class="srPr"><i id="srProg"></i></div>
+      <div class="gTitle">
+        <h1 id="grTitle">Full Body A: Kraft</h1>
+        <div class="meta"><span>▦ <span id="grDate"></span></span><span>◷ <span id="grDur">0:00</span></span></div>
       </div>
-      <div class="srCtl"><button id="srBack">⏮ Zurück</button><button id="srPause">Pause</button><button id="srNext">Weiter ⏭</button></div>
-      <p class="muted" style="text-align:center">Bildschirm bleibt an. Ansage und Töne beim Wechsel.</p>
-    </div>
-  </div>
-  <div class="gRest" id="gRest">
-    <div class="gRestIn">
-      <div class="gRestTop"><span id="grRestL">Pause</span><b id="grRestT">0:00</b></div>
-      <div class="gRestBar"><i id="grRestBar"></i></div>
-      <div class="gRestBtns"><button id="grRestM">−15 s</button><button id="grRestP">+15 s</button><button id="grRestX">Überspringen</button></div>
+      <div id="grList"></div>
+      <button class="gCancel" id="grCancel">Workout abbrechen</button>
     </div>
   </div>
   <div class="tabspace"></div>
-  <div style="height:120px" id="gRestSpace"></div>
 </section>
 
 <!-- ================= TAB: STATISTIK ================= -->
@@ -721,6 +739,12 @@
       <h3><span>Immunsystem</span><small>aus dem Check-in</small></h3>
       <div class="stats" style="margin-bottom:8px"><div class="stat" style="background:#333"><b id="imm30">0</b><span>Krank, letzte 30 Tage</span></div><div class="stat" style="background:#333"><b id="imm365">0</b><span>Krank, letzte 12 Monate</span></div><div class="stat" style="background:#333"><b id="immSince">–</b><span>Tage seit zuletzt krank</span></div></div>
       <div id="immList"></div>
+    </div>
+    <div class="card">
+      <h3><span>Progressive Overload</span><small>bester Satz je Übung</small></h3>
+      <div class="muted info" style="margin-bottom:6px">Pro Übung der beste Satz des letzten Workouts, die Kurve über die letzten Workouts (geschätztes 1RM) und die Veränderung seit dem ersten Eintrag. Als „nicht vergleichbar“ markierte Übungen zählen nicht mit. Tippen zeigt die Historie.</div>
+      <div class="muted" id="ovGymSub"></div>
+      <div id="ovGym"></div>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -853,13 +877,42 @@
   </div>
 </div>
 
+<div class="modal" id="gPrevM">
+  <div class="box gBox gPrev">
+    <div class="gPrevH"><button id="gPrevX" aria-label="Schließen">✕</button><b id="gPrevT"></b><span></span></div>
+    <p id="gPrevS"></p>
+    <div id="gPrevB"></div>
+    <button class="pbtn gBlue" id="gPrevGo" style="margin-top:14px">Workout beginnen</button>
+  </div>
+</div>
+
+<div class="modal" id="gMenuM">
+  <div class="box gBox">
+    <h3 id="gMenuT"></h3>
+    <button class="gMenuRow gNc" id="gMenuNc" role="switch"><span class="sw"></span><span class="tx"><b>Nicht vergleichbar</b><small>Anderes Studio oder andere Geräte. Bleibt im Verlauf, zählt aber nicht für Progressive Overload.</small></span></button>
+    <button class="gMenuRow" id="gMenuHist"><span class="tx"><b>Übungshistorie</b><small>Alle bisherigen Sätze und Bestwert</small></span></button>
+    <button class="sbtn" id="gMenuOk" style="margin-top:12px">Schließen</button>
+  </div>
+</div>
+
+<div class="modal" id="gRestM">
+  <div class="box">
+    <h3>Pause</h3>
+    <div class="gRestBig" id="grRestBig">0:00</div>
+    <div class="gRestBar"><i id="grRestBar"></i></div>
+    <div class="gRestBtns"><button id="grRestM">−15 s</button><button id="grRestP">+15 s</button></div>
+    <button class="pbtn gBlue" id="grRestX">Überspringen</button>
+    <button class="sbtn" id="grRestOk">Schließen</button>
+  </div>
+</div>
+
 <div class="modal" id="gDetM">
   <div class="box gBox">
-    <h3 id="gDetT">Training</h3>
+    <h3 id="gDetT">Workout</h3>
     <p id="gDetS"></p>
     <div id="gDetB"></div>
     <button class="pbtn" id="gDetOk" style="margin-top:14px">Schließen</button>
-    <button class="sbtn gDel" id="gDetDel">Training löschen</button>
+    <button class="sbtn gDel" id="gDetDel">Workout löschen</button>
   </div>
 </div>
 
@@ -874,19 +927,20 @@
 
 <div class="modal" id="gSumM">
   <div class="box">
-    <h3 id="gSumT">Training gespeichert</h3>
+    <div style="font-size:34px">🎉</div>
+    <h3 id="gSumT">Workout gespeichert</h3>
     <div class="sumList" id="gSumL"></div>
     <p id="gSumP"></p>
-    <button class="pbtn" id="gSumOk">Fertig</button>
+    <button class="pbtn gBlue" id="gSumOk">Fertig</button>
   </div>
 </div>
 
 <div class="modal" id="gAskM" style="z-index:60">
   <div class="box">
+    <div id="gAskI" style="font-size:34px;min-height:0"></div>
     <h3 id="gAskT"></h3>
     <p id="gAskP"></p>
-    <button class="pbtn" id="gAskY">Ja</button>
-    <button class="sbtn" id="gAskN">Nein</button>
+    <div id="gAskB"></div>
   </div>
 </div>
 
@@ -989,7 +1043,7 @@ if ("serviceWorker" in navigator) {
   // when a new version takes over, reload once so it shows right away (not while a session or timer runs)
   let reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (reloaded || st.phase !== "idle" || cw || SR || (window.HT_timerRunning && window.HT_timerRunning())) return;
+    if (reloaded || st.phase !== "idle" || cw || (window.HT_timerRunning && window.HT_timerRunning())) return;
     reloaded = true; location.reload();
   });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
@@ -1915,57 +1969,65 @@ on("sumOk", closeSum); $("sumOk").addEventListener("pointerup", closeSum);
 /* tap on the dark backdrop closes info dialogs */
 ["sumM", "setM", "dayM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "dayM") dayK = null; } }));
 
-/* ================= Training (Gym A / B / B Light + Dehnroutine) =================
-   The plan is frozen on purpose: exercises live only here in the code, the app has no way to edit them.
+/* ================= Training (Full Body A / B + Stretching Routine) =================
+   The plan is frozen on purpose: exercises, sets and order live only here in the code.
+   The app has no way to add sets, reorder or swap exercises.
    Workouts are stored per day in days[k].gym:
-   { id, t, end, plan:"A"|"B"|"BL"|"stretch", ex:[{ x:exerciseId, nc:bool, sets:[{w:kg, r:reps}] }], sec? }
+   { id, t, end, plan:"A"|"B"|"S", ex:[{ x:exerciseId, nc:bool, sets:[{w,r} | {sec} | {km,sec}] }] }
    nc = "nicht vergleichbar" (other gym / other equipment): kept in the log, left out of progressive overload. */
-const BACK = "Erst die Schulterblätter nach hinten unten ziehen, dann die Arme. Geht keine volle Wdh. mehr: 3–5 Teil-Wdh. nur mit den Schulterblättern bis zum Versagen.";
 const EX = {
-  chestpress: { n: "Iso-Lateral Chest Press (Machine)", m: "Brust, Trizeps" },
-  rdl: { n: "Romanian Deadlift (Barbell)", m: "Beinbeuger, Gesäß", tip: "Frei und schwer, kontrolliert ablassen." },
-  latpull: { n: "Lat Pulldown (Cable), breit", m: "Lat", tip: BACK },
-  cablecrunch: { n: "Cable Crunch", m: "Core oben" },
-  tbar: { n: "T Bar Row, breiter Griff", m: "oberer Rücken", tip: "Arme ca. 45°, leicht nach oben ziehen. " + BACK },
-  latraise_m: { n: "Lateral Raise (Machine)", m: "seitliche Schulter" },
-  inclinecurl: { n: "Incline Curl (Dumbbell)", m: "Bizeps, langer Kopf", tip: "Gedehnte Position, langsam ablassen." },
-  dbbench: { n: "Bench Press (Dumbbell), flach", m: "Brust, Trizeps" },
-  backext: { n: "Back Extension", m: "Hüftstreckung, gedehnt" },
-  revcrunch: { n: "Reverse Crunch mit AbMat", m: "Core unten", tip: "Becken aufrollen." },
-  seatedrow: { n: "Seated Row (Cable), enger Griff", m: "Lat", tip: "Schulterbreit, Ellenbogen zur Hüfte, leicht vorgebeugt nach unten ziehen. " + BACK },
-  crossover: { n: "Cable Crossover (low-to-high)", m: "obere Brust, gedehnt" },
-  facepull: { n: "Face Pull (Cable), Seil", m: "hintere Schulter", tip: BACK },
-  triext: { n: "Triceps Extension (Cable, über Kopf)", m: "Trizeps, langer Kopf" },
-  latraise_c: { n: "Lateral Raise (Cable)", m: "seitliche Schulter, gedehnt" },
+  chestpress: { n: "Iso-Lateral Chest Press (Machine)" },
+  rdl: { n: "Romanian Deadlift (Barbell)", note: "Fokus darauf, den Arsch reinzuziehen, Rücken gerade." },
+  latpull: { n: "Lat Pulldown (Cable)", note: "Breiter Griff. Erst die Schulterblätter nach hinten unten, dann die Arme." },
+  cablecrunch: { n: "Cable Crunch", note: "Face away from tower, enjoy stretch." },
+  tbar: { n: "T Bar Row", note: "Wide grip, Oberarme in Pfeilform 45 Grad, leicht nach oben ziehen." },
+  latraise_m: { n: "Lateral Raise (Machine)" },
+  inclinecurl: { n: "Incline Curl (Dumbbell)", note: "Langer Kopf, gedehnt. Langsam ablassen." },
+  dbbench: { n: "Bench Press (Dumbbell)", note: "15 Grad." },
+  backext: { n: "Back Extension", k: "plus" },
+  revcrunch: { n: "Reverse Crunch", k: "plus", note: "Mit AbMat." },
+  seatedrow: { n: "Seated Row (Cable)", note: "Schulterbreit, Ellenbogen zur Hüfte, leicht vorgebeugt nach unten ziehen." },
+  crossover: { n: "Cable Crossover (low-to-high)", note: "Obere Brust, gedehnt." },
+  facepull: { n: "Face Pull (Cable)", note: "Seil. Nur hintere Schulter, kein schweres Gewicht." },
+  triext: { n: "Triceps Extension (Cable)", note: "Über Kopf, langer Kopf gedehnt." },
+  latraise_c: { n: "Lateral Raise (Cable)", note: "Gedehnte Position." },
+  cycling: { n: "Cycling (Indoor)", k: "cardio", note: "Zone 2: locker, ganze Sätze sprechen geht noch." },
+  spinetwist: { n: "Spine Twist L/R", k: "time" },
+  figure4: { n: "Figure 4 Stretch L/R", k: "time" },
+  pancake: { n: "Pancake Stretch", k: "time" },
+  hipflexor: { n: "Hip Flexor Stretch L/R", k: "time" },
+  cheststretch: { n: "Chest Stretch", k: "time" },
+  latstretch: { n: "Lat Stretch", k: "time" },
 };
 const PLANS = [
-  { id: "A", name: "Gym A", sub: "Maximalkraft · Maschinen", wd: 1, dur: "ca. 70 min",
-    focus: "Schwer, 5–8 Wdh. bei den Compounds, Muskel eher in verkürzter Position.",
-    ex: [{ x: "chestpress", s: 3, lo: 5, hi: 8, p: 150 }, { x: "rdl", s: 3, lo: 5, hi: 8, p: 150 }, { x: "latpull", s: 3, lo: 6, hi: 10, p: 150 },
-         { x: "cablecrunch", s: 2, lo: 10, hi: 15, p: 90 }, { x: "tbar", s: 2, lo: 8, hi: 12, p: 120 }, { x: "latraise_m", s: 2, lo: 8, hi: 12, p: 90 },
-         { x: "inclinecurl", s: 2, lo: 8, hi: 12, p: 90 }] },
-  { id: "B", name: "Gym B", sub: "Stabilität & Dehnung · frei, Kabel", wd: null, dur: "ca. 50–70 min",
-    focus: "Kurzhantel und Kabel, Muskel unter Dehnung, voller Bewegungsumfang.",
-    ex: [{ x: "dbbench", s: 3, lo: 6, hi: 10, p: 150 }, { x: "backext", s: 2, lo: 10, hi: 15, p: 90 }, { x: "revcrunch", s: 2, lo: 10, hi: 15, p: 60 },
-         { x: "seatedrow", s: 3, lo: 8, hi: 12, p: 120 }, { x: "crossover", s: 2, lo: 10, hi: 15, p: 0, ss: "facepull" }, { x: "facepull", s: 2, lo: 12, hi: 15, p: 60, ssOf: "crossover" },
-         { x: "triext", s: 2, lo: 8, hi: 12, p: 75 }, { x: "latraise_c", s: 2, lo: 12, hi: 20, p: 60 }] },
-  { id: "BL", name: "Gym B Light", sub: "Donnerstag nach den Arbeitstagen · ohne Zug und Beine", wd: 4, dur: "ca. 50 min",
-    focus: "Nur Druck, Schulter, Arme und Core. Back Extension und Seated Row entfallen.",
-    ex: [{ x: "dbbench", s: 3, lo: 6, hi: 10, p: 150 }, { x: "revcrunch", s: 2, lo: 10, hi: 15, p: 60 },
-         { x: "crossover", s: 2, lo: 10, hi: 15, p: 0, ss: "facepull" }, { x: "facepull", s: 2, lo: 12, hi: 15, p: 60, ssOf: "crossover", opt: "Optional: weglassen, wenn sich der obere Rücken nach der Arbeit müde anfühlt." },
-         { x: "triext", s: 2, lo: 8, hi: 12, p: 75 }, { x: "latraise_c", s: 2, lo: 12, hi: 20, p: 60 }] },
+  { id: "A", name: "Full Body A: Kraft", wd: 1,
+    ex: [{ x: "chestpress", s: 3, band: "5-8", lo: 5, hi: 8, p: 150 }, { x: "rdl", s: 3, band: "5-8", lo: 5, hi: 8, p: 150 }, { x: "latpull", s: 3, band: "6-10", lo: 6, hi: 10, p: 150 },
+         { x: "cablecrunch", s: 2, band: "10-15", lo: 10, hi: 15, p: 90 }, { x: "tbar", s: 2, band: "8-12", lo: 8, hi: 12, p: 120 }, { x: "latraise_m", s: 2, band: "8-12", lo: 8, hi: 12, p: 90 },
+         { x: "inclinecurl", s: 2, band: "10-12", lo: 10, hi: 12, p: 90 }, { x: "cycling", s: 1, band: "122 BPM · Zone 2 · 30–40 min", p: 0 }] },
+  { id: "B", name: "Full Body B: Stabilisierung", wd: 4,
+    ex: [{ x: "dbbench", s: 3, band: "6-10", lo: 6, hi: 10, p: 150 }, { x: "backext", s: 2, band: "10-15", lo: 10, hi: 15, p: 90 }, { x: "revcrunch", s: 2, band: "10-15", lo: 10, hi: 15, p: 90 },
+         { x: "seatedrow", s: 3, band: "8-12", lo: 8, hi: 12, p: 120 }, { x: "crossover", s: 2, band: "10-15", lo: 10, hi: 15, p: 60 }, { x: "facepull", s: 2, band: "12-15", lo: 12, hi: 15, p: 90 },
+         { x: "triext", s: 2, band: "8-12", lo: 8, hi: 12, p: 90 }, { x: "latraise_c", s: 2, band: "12-20", lo: 12, hi: 20, p: 60 }, { x: "cycling", s: 1, band: "122 BPM · Zone 2 · 30–40 min", p: 0 }] },
+  { id: "S", name: "Stretching Routine", wd: null,
+    ex: [{ x: "spinetwist", s: 4, p: 30 }, { x: "figure4", s: 4, p: 30 }, { x: "pancake", s: 2, p: 30 }, { x: "hipflexor", s: 4, p: 30 }, { x: "cheststretch", s: 2, p: 30 }, { x: "latstretch", s: 2, p: 30 }] },
 ];
-const STRETCH = [{ n: "Spine Twist", lr: 1, s: 4 }, { n: "Pancake Stretch", s: 2 }, { n: "Hip Flexor Stretch", lr: 1, s: 4 },
-                 { n: "Chest Stretch", s: 2 }, { n: "Lat Stretch", s: 2 }, { n: "Figure 4 Stretch", lr: 1, s: 4 }];
-const STR_HOLD = 30, STR_PREP = 5;
+const STR_SEC = 30;
 const PLAN = id => PLANS.find(p => p.id === id);
-const planName = id => id === "stretch" ? "Dehnroutine" : (PLAN(id) || { name: "Training" }).name;
+const planName = id => (PLAN(id) || { name: "Training" }).name;
+const kindOf = x => (EX[x] || {}).k || "w";
 const gNum = v => { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) && n >= 0 ? n : null; };
+const gSec = v => { const s = String(v == null ? "" : v).trim(); if (!s) return null; if (s.includes(":")) { const [m, x] = s.split(":"); const a = gNum(m), b = gNum(x || "0"); return a == null || b == null ? null : Math.round(a * 60 + b); } const m = gNum(s); return m == null ? null : Math.round(m * 60); };
 const kgT = w => String(Math.round(w * 100) / 100).replace(".", ",");
-const setT = s => s.w ? kgT(s.w) + " kg × " + s.r : s.r + " Wdh.";
-const e1 = s => s.w ? s.w * (1 + s.r / 30) : s.r;          // Epley estimate; bodyweight sets compare by reps
+const setT = (x, s) => { const k = kindOf(x);
+  if (k === "time") return fmtMS(s.sec || STR_SEC);
+  if (k === "cardio") return (s.km ? kgT(s.km) + " km" : "") + (s.km && s.sec ? " | " : "") + (s.sec ? fmtMS(s.sec) : "");
+  if (k === "plus") return (s.w ? "+" + kgT(s.w) + " kg × " : "") + s.r + (s.w ? "" : " Wdh.");
+  return s.w ? kgT(s.w) + " kg × " + s.r : s.r + " Wdh."; };
+const e1 = s => s.km != null ? s.km : s.w ? s.w * (1 + s.r / 30) : (s.r || 0);   // Epley estimate; bodyweight by reps, cardio by km
+const volOf = (x, sets) => kindOf(x) === "cardio" ? sets.reduce((a, s) => a + (s.km || 0), 0) : sets.reduce((a, s) => a + (s.w ? s.w * s.r : s.r || 0), 0);
 const topOf = sets => sets.reduce((b, s) => !b || e1(s) > e1(b) ? s : b, null);
 const pauseT = p => Math.floor(p / 60) + ":" + pad(p % 60);
+const agoT = t => { const d = Math.round((kdate(todayK()) - kdate(dkey(new Date(t)))) / 864e5); if (d <= 0) { const h = Math.round((Date.now() - t) / 36e5); return h < 1 ? "Gerade eben" : "Vor " + h + (h === 1 ? " Stunde" : " Stunden"); } return d === 1 ? "Gestern" : "Vor " + d + " Tagen"; };
 function gymAll() {
   const out = [];
   Object.keys(days).forEach(k => D(k).gym.forEach(e => out.push({ k, e })));
@@ -1986,15 +2048,15 @@ function bestE1(x, before) {
   return b;
 }
 function goalOf(pe, prev) {
+  if (!pe.hi) return "";
   if (!prev) return "Erstes Mal: Gewicht wählen, mit dem " + pe.lo + "–" + pe.hi + " saubere Wdh. gehen.";
-  const top = prev.sets.every(s => s.r >= pe.hi) && prev.sets.length >= pe.s;
-  if (top) return "Letztes Mal überall " + pe.hi + "+ Wdh.: Gewicht erhöhen (+2,5 kg bzw. kleinste Stufe).";
+  if (prev.sets.length >= pe.s && prev.sets.every(s => s.r >= pe.hi)) return "Letztes Mal überall " + pe.hi + "+ Wdh.: jetzt mehr Gewicht (+2,5 kg bzw. kleinste Stufe).";
   return "Gleiches Gewicht, mehr Wdh. als letztes Mal (bis " + pe.hi + ", dann mehr Gewicht).";
 }
 
 /* ---------- running workout (kept in localStorage so closing the app loses nothing) ---------- */
-let GA = lsGet("atem.gymActive", null), grBuilt = null, grPh = [], SR = null, gAc = null;
-if (GA && (!GA.ex || !PLAN(GA.plan))) GA = null;
+let GA = lsGet("atem.gymActive", null), grBuilt = null, grPh = [], gAc = null, gMenuI = null;
+if (GA && (!GA.ex || !PLAN(GA.plan) || GA.ex.length !== PLAN(GA.plan).ex.length)) GA = null;
 const gaSave = () => lsSet("atem.gymActive", GA);
 function gBeep(f, len, at) {
   try {
@@ -2005,211 +2067,212 @@ function gBeep(f, len, at) {
     o.start(t); o.stop(t + len + 0.05);
   } catch (e) {}
 }
-function gSay(t) { try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "de-DE"; speechSynthesis.speak(u); } catch (e) {} }
-function gAsk(title, text, yes, no, fn) {
-  $("gAskT").textContent = title; $("gAskP").textContent = text; $("gAskY").textContent = yes; $("gAskN").textContent = no;
+/* dialog with up to three buttons: [{t, cls, fn}] */
+function gAsk(icon, title, text, btns) {
+  $("gAskI").textContent = icon || ""; $("gAskT").textContent = title; $("gAskP").textContent = text;
+  const B = $("gAskB"); B.textContent = "";
+  btns.forEach(b => { const e = mk("button", "gAskBtn " + (b.cls || ""), b.t); e.addEventListener("click", () => { $("gAskM").classList.remove("on"); b.fn && b.fn(); }); B.appendChild(e); });
   $("gAskM").classList.add("on");
-  $("gAskY").onclick = () => { $("gAskM").classList.remove("on"); fn(true); };
-  $("gAskN").onclick = () => { $("gAskM").classList.remove("on"); fn(false); };
 }
 function startPlan(pid) {
   const p = PLAN(pid); gBeep(880, 0.01);
-  GA = { id: rid(), plan: pid, t0: Date.now(), rest: null, ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: Array.from({ length: pe.s }, () => ({ w: "", r: "", d: false })) })) };
-  gaSave(); renderGym(); $("tab-gym").scrollTop = 0;
+  GA = { id: rid(), plan: pid, t0: Date.now(), rest: null, ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: Array.from({ length: pe.s }, () => kindOf(pe.x) === "time" ? { sec: STR_SEC, d: false } : { w: "", r: "", km: "", tm: "", d: false }) })) };
+  gaSave(); $("gPrevM").classList.remove("on"); renderGym(); $("tab-gym").scrollTop = 0;
+}
+function pctOf(i) {
+  const ae = GA.ex[i], k = kindOf(ae.x); if (k === "time") return null;
+  const prev = lastOf(ae.x, GA.t0), done = ae.sets.filter(s => s.d).map(s => k === "cardio" ? { km: gNum(s.km) || 0 } : { w: gNum(s.w) || 0, r: gNum(s.r) || 0 });
+  if (!prev || !done.length) return 0;
+  const a = volOf(ae.x, done), b = volOf(ae.x, prev.sets.slice(0, done.length));
+  return b ? Math.round((a / b - 1) * 100) : 0;
+}
+function paintPct(i) {
+  const el = $("gp-" + i); if (!el) return;
+  const ae = GA.ex[i];
+  if (ae.nc) { el.textContent = "≠"; el.className = "gPct nc"; el.title = "nicht vergleichbar"; return; }
+  const p = pctOf(i); if (p == null) { el.style.display = "none"; return; }
+  el.textContent = (p > 0 ? "+" : "") + p + "%"; el.className = "gPct" + (p > 0 ? " up" : p < 0 ? " down" : "");
 }
 function buildRun() {
   grBuilt = GA.id;
   const p = PLAN(GA.plan);
   $("grTitle").textContent = p.name;
+  $("grDate").textContent = new Date(GA.t0).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
   const L = $("grList"); L.textContent = ""; grPh = [];
   GA.ex.forEach((ae, i) => {
-    const pe = p.ex[i] || {}, ex = EX[ae.x], prev = lastOf(ae.x, GA.t0);
+    const pe = p.ex[i], ex = EX[ae.x], k = kindOf(ae.x), prev = lastOf(ae.x, GA.t0);
     const card = mk("div", "gEx" + (ae.nc ? " nc" : ""));
     const hd = mk("div", "gExH"), nb = mk("button", "gExN", ex.n);
     nb.addEventListener("click", () => openExHist(ae.x)); hd.appendChild(nb);
-    hd.appendChild(mk("span", "gTgt", pe.s + " × " + pe.lo + "–" + pe.hi + (pe.p ? " · Pause " + pauseT(pe.p) : "")));
+    const pc = mk("span", "gPct"); pc.id = "gp-" + i; hd.appendChild(pc);
+    const mb = mk("button", "gMore", "•••"); mb.setAttribute("aria-label", "Optionen für " + ex.n); mb.addEventListener("click", () => openExMenu(i)); hd.appendChild(mb);
     card.appendChild(hd);
-    if (pe.ss) card.appendChild(mk("div", "gSS", "⇄ Superset mit " + EX[pe.ss].n.split(" (")[0] + ": Satz hier, direkt danach Satz dort, dann Pause."));
-    if (pe.ssOf) card.appendChild(mk("div", "gSS", "⇄ Superset mit " + EX[pe.ssOf].n.split(" (")[0] + ". Pause " + pauseT(pe.p) + " nach dem Paar."));
-    if (pe.opt) card.appendChild(mk("div", "gTip", pe.opt));
-    if (ex.tip) card.appendChild(mk("div", "gTip", ex.tip));
-    const goal = mk("div", "gGoal", ae.nc ? "Nicht vergleichbar: zählt nicht für Progressive Overload." : goalOf(pe, prev)); card.appendChild(goal);
-    const tb = mk("div", "gSets");
-    const hr = mk("div", "gRow gHd"); ["Satz", "Vorher", "kg", "Wdh.", ""].forEach(t => hr.appendChild(mk("span", "", t))); tb.appendChild(hr);
-    ae.sets.forEach((s, j) => tb.appendChild(setRow(i, j, prev)));
+    if (pe.band) card.appendChild(mk("div", "gBand", pe.band));
+    if (ex.note) card.appendChild(mk("div", "gNote", ex.note));
+    if (ae.nc) card.appendChild(mk("div", "gGoal nc", "Nicht vergleichbar: zählt nicht für Progressive Overload."));
+    else if (k === "w" || k === "plus") { const g = goalOf(pe, prev); if (g) card.appendChild(mk("div", "gGoal", g)); }
+    const tb = mk("div", "gSets " + k);
+    const hr = mk("div", "gRow gHd");
+    const cols = k === "time" ? ["Set", "Vorherige", "Zeit"] : k === "cardio" ? ["Set", "Vorherige", "km", "Zeit"] : ["Set", "Vorherige", k === "plus" ? "+kg" : "kg", "Wiederh."];
+    cols.forEach(t => hr.appendChild(mk("span", "", t)));
+    const hc = mk("span", "hc"); hc.innerHTML = CHECK; hr.appendChild(hc);
+    tb.appendChild(hr);
+    ae.sets.forEach((s, j) => {
+      tb.appendChild(setRow(i, j, prev));
+      if (pe.p) { const dv = mk("div", "gDiv"); dv.id = "gd-" + i + "-" + j; dv.appendChild(mk("i")); dv.appendChild(mk("span", "", pauseT(pe.p))); dv.addEventListener("click", () => { if (GA.rest && GA.rest.i === i && GA.rest.j === j) $("gRestM").classList.add("on"); }); tb.appendChild(dv); }
+    });
     card.appendChild(tb);
-    const ft = mk("div", "gExF");
-    const add = mk("button", "", "+ Satz"); add.addEventListener("click", () => { ae.sets.push({ w: "", r: "", d: false }); gaSave(); buildRun(); });
-    const rm = mk("button", "", "− Satz"); rm.disabled = ae.sets.length <= 1; rm.addEventListener("click", () => { if (ae.sets.length > 1) { ae.sets.pop(); gaSave(); buildRun(); } });
-    const nc = ncBtn(ae.nc);
-    nc.addEventListener("click", () => { ae.nc = !ae.nc; gaSave(); buildRun(); });
-    ft.appendChild(add); ft.appendChild(rm); ft.appendChild(nc);
-    card.appendChild(ft);
     L.appendChild(card);
+    paintPct(i);
   });
   gTick();
 }
 function setRow(i, j, prev) {
-  const ae = GA.ex[i], s = ae.sets[j], pe = PLAN(GA.plan).ex[i] || {};
+  const ae = GA.ex[i], s = ae.sets[j], pe = PLAN(GA.plan).ex[i], k = kindOf(ae.x);
   const ps = prev ? (prev.sets[j] || null) : null;
   const row = mk("div", "gRow" + (s.d ? " done" : ""));
   row.appendChild(mk("span", "n", String(j + 1)));
-  const pv = mk("button", "pv", ps ? setT(ps) : "–"); row.appendChild(pv);
-  const earlier = () => { for (let q = j - 1; q >= 0; q--) { const w = gNum(ae.sets[q].w); if (w != null) return ae.sets[q]; } return null; };
-  const phW = () => ps ? kgT(ps.w || 0) : earlier() ? String(earlier().w) : "";
-  const phR = () => ps ? String(ps.r) : earlier() && gNum(earlier().r) != null ? String(earlier().r) : "";
-  const w = mk("input"), r = mk("input");
-  w.inputMode = "decimal"; r.inputMode = "numeric"; w.setAttribute("enterkeyhint", "next"); r.setAttribute("enterkeyhint", "done");
-  w.value = s.w; r.value = s.r;
-  const ph = () => { w.placeholder = phW(); r.placeholder = phR(); }; ph(); (grPh[i] = grPh[i] || []).push(ph);
-  const phAll = () => (grPh[i] || []).forEach(f => f());
-  w.setAttribute("aria-label", "Satz " + (j + 1) + " Gewicht in kg"); r.setAttribute("aria-label", "Satz " + (j + 1) + " Wiederholungen");
-  w.addEventListener("input", () => { s.w = w.value.trim(); gaSave(); phAll(); });
-  r.addEventListener("input", () => { s.r = r.value.trim(); gaSave(); phAll(); });
-  w.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); r.focus(); } });
-  r.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); r.blur(); } });
-  pv.addEventListener("click", () => { if (!ps || s.d) return; w.value = s.w = ps.w ? kgT(ps.w) : ""; r.value = s.r = String(ps.r); gaSave(); phAll(); });
-  row.appendChild(w); row.appendChild(r);
+  const pv = mk("button", "pv", ps ? setT(ae.x, ps) : k === "time" ? fmtMS(STR_SEC) : "–"); row.appendChild(pv);
+  const ins = [];
   const ck = mk("button", "ck"); ck.innerHTML = CHECK; ck.setAttribute("aria-label", "Satz " + (j + 1) + " erledigt");
+  if (k === "time") {
+    const z = mk("span", "fx", fmtMS(s.sec || STR_SEC)); row.appendChild(z);
+  } else {
+    const fields = k === "cardio" ? [["km", "decimal", "km"], ["tm", "text", "Zeit (mm:ss)"]] : [["w", "decimal", k === "plus" ? "Zusatzgewicht kg" : "Gewicht kg"], ["r", "numeric", "Wiederholungen"]];
+    const earlier = f => { for (let q = j - 1; q >= 0; q--) { const v = ae.sets[q][f]; if (String(v).trim() !== "") return v; } return ""; };
+    const phOf = f => {
+      if (ps) { if (f === "w") return ps.w ? kgT(ps.w) : "0"; if (f === "r") return String(ps.r); if (f === "km") return ps.km ? kgT(ps.km) : ""; if (f === "tm") return ps.sec ? fmtMS(ps.sec) : ""; }
+      return String(earlier(f));
+    };
+    fields.forEach(([f, mode, lbl], fi) => {
+      const inp = mk("input"); inp.inputMode = mode; inp.value = s[f] || ""; inp.setAttribute("aria-label", "Satz " + (j + 1) + " " + lbl);
+      inp.setAttribute("enterkeyhint", fi ? "done" : "next");
+      inp.addEventListener("input", () => { s[f] = inp.value.trim(); gaSave(); (grPh[i] || []).forEach(fn => fn()); });
+      inp.addEventListener("focus", () => setTimeout(() => { try { inp.select(); } catch (e) {} }, 0));
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); if (fi === 0) ins[1].focus(); else inp.blur(); } });
+      ins.push(inp); inp._f = f; row.appendChild(inp);
+    });
+    const ph = () => ins.forEach(inp => { inp.placeholder = phOf(inp._f); }); ph(); (grPh[i] = grPh[i] || []).push(ph);
+    pv.addEventListener("click", () => { if (!ps || s.d) return; ins.forEach(inp => { inp.value = s[inp._f] = phOf(inp._f); }); gaSave(); (grPh[i] || []).forEach(fn => fn()); });
+    row._ph = ph;
+  }
+  const valid = () => k === "time" ? true : k === "cardio" ? (gNum(s.km) || gSec(s.tm)) : gNum(s.r) > 0;
+  const fill = () => { if (row._ph) row._ph(); ins.forEach(inp => { if (String(s[inp._f]).trim() === "" && inp.placeholder) { s[inp._f] = inp.placeholder; inp.value = inp.placeholder; } }); };
   ck.addEventListener("click", () => {
     if (!s.d) {
-      ph();
-      if (gNum(s.w) == null && w.placeholder) { s.w = w.placeholder; w.value = s.w; }
-      if (gNum(s.r) == null && r.placeholder) { s.r = r.placeholder; r.value = s.r; }
-      if (!gNum(s.r)) { r.focus(); r.classList.add("err"); setTimeout(() => r.classList.remove("err"), 900); return; }
-      s.d = true;
+      fill();
+      if (!valid()) { const bad = ins[ins.length - 1]; bad.focus(); bad.classList.add("err"); setTimeout(() => bad.classList.remove("err"), 900); return; }
+      s.d = true; gBeep(660, 0.01);
       const lastSet = i === GA.ex.length - 1 && j === ae.sets.length - 1;
-      if (pe.p && !lastSet) GA.rest = { end: Date.now() + pe.p * 1000, dur: pe.p }; else GA.rest = null;
-      gBeep(660, 0.01);
-    } else s.d = false;
-    w.disabled = r.disabled = s.d;
-    row.classList.toggle("done", s.d); gaSave(); phAll(); gTick();
+      GA.rest = pe.p && !lastSet ? { i, j, end: Date.now() + pe.p * 1000, dur: pe.p } : null;
+    } else { s.d = false; if (GA.rest && GA.rest.i === i && GA.rest.j === j) GA.rest = null; }
+    ins.forEach(inp => inp.disabled = s.d);
+    row.classList.toggle("done", s.d); gaSave(); (grPh[i] || []).forEach(fn => fn()); paintPct(i); gTick();
   });
-  w.disabled = r.disabled = s.d;
+  ins.forEach(inp => inp.disabled = s.d);
   row.appendChild(ck);
+  row._fill = fill; row._valid = valid; row._s = s;
   return row;
 }
-function ncBtn(onv) {
-  const b = mk("button", "gNc" + (onv ? " on" : "")); b.appendChild(mk("span", "sw")); b.appendChild(document.createTextNode("Nicht vergleichbar"));
-  b.setAttribute("role", "switch"); b.setAttribute("aria-checked", onv ? "true" : "false");
-  b.title = "Anderes Studio oder andere Geräte: aus dem Progressive Overload herausnehmen";
-  return b;
+function openExMenu(i) {
+  gMenuI = i; const ae = GA.ex[i];
+  $("gMenuT").textContent = EX[ae.x].n;
+  const t = $("gMenuNc"); t.classList.toggle("on", !!ae.nc); t.setAttribute("aria-checked", ae.nc ? "true" : "false");
+  $("gMenuM").classList.add("on");
+}
+on("gMenuNc", () => { if (gMenuI == null || !GA) return; const ae = GA.ex[gMenuI]; ae.nc = !ae.nc; gaSave(); $("gMenuM").classList.remove("on"); buildRun(); });
+on("gMenuHist", () => { if (gMenuI == null || !GA) return; $("gMenuM").classList.remove("on"); openExHist(GA.ex[gMenuI].x); });
+on("gMenuOk", () => $("gMenuM").classList.remove("on"));
+function saveGym(withOpen) {
+  if (withOpen) document.querySelectorAll("#grList .gRow:not(.gHd)").forEach(r => { if (r._s && !r._s.d) { r._fill(); if (r._valid()) r._s.d = true; } });
+  const end = Date.now(), k = dkey(new Date(GA.t0));
+  const entry = { id: GA.id, t: GA.t0, end, plan: GA.plan, ex: GA.ex.map(e => {
+    const kk = kindOf(e.x);
+    const sets = e.sets.filter(s => s.d).map(s => kk === "time" ? { sec: s.sec || STR_SEC } : kk === "cardio" ? { km: gNum(s.km) || 0, sec: gSec(s.tm) || 0 } : { w: gNum(s.w) || 0, r: Math.round(gNum(s.r) || 0) });
+    return { x: e.x, nc: !!e.nc, sets };
+  }).filter(e => e.sets.length) };
+  if (!entry.ex.length) { discardGym(); return; }
+  const prs = [];
+  entry.ex.forEach(e => { if (e.nc || kindOf(e.x) === "time") return; const b = bestE1(e.x, entry.t), t = topOf(e.sets); if (b != null && e1(t) > b + 1e-9) prs.push(EX[e.x].n.split(" (")[0] + ": " + setT(e.x, t)); });
+  const vol = entry.ex.reduce((a, e) => a + (e.nc || kindOf(e.x) === "cardio" || kindOf(e.x) === "time" ? 0 : e.sets.reduce((b, s) => b + s.w * s.r, 0)), 0);
+  const nSets = entry.ex.reduce((a, e) => a + e.sets.length, 0);
+  GA = null; gaSave(); grBuilt = null;
+  edit(k, d => d.gym.push(entry));
+  $("gSumT").textContent = planName(entry.plan);
+  const L = $("gSumL"); L.textContent = "";
+  const row = (a, b) => { const r = mk("div", "sumRow"); r.appendChild(mk("span", "", a)); r.appendChild(mk("b", "", b)); L.appendChild(r); };
+  row("Dauer", fmtMS(Math.round((end - entry.t) / 1000)) + " min"); row("Sätze", String(nSets));
+  if (vol) row("Volumen", kgT(Math.round(vol)) + " kg");
+  const nc = entry.ex.filter(e => e.nc).length; if (nc) row("Nicht vergleichbar", nc + (nc === 1 ? " Übung" : " Übungen"));
+  $("gSumP").textContent = entry.plan === "S" ? "Gut gedehnt." : prs.length ? "Neue Bestwerte: " + prs.join(" · ") : "Stark. Nächstes Mal ein bisschen mehr.";
+  $("gSumM").classList.add("on");
+  $("tab-gym").scrollTop = 0;
 }
 function finishGym() {
   const done = GA.ex.reduce((a, e) => a + e.sets.filter(s => s.d).length, 0);
   const open = GA.ex.reduce((a, e) => a + e.sets.filter(s => !s.d).length, 0);
-  if (!done) { gAsk("Noch kein Satz abgehakt", "Ohne abgehakte Sätze wird nichts gespeichert. Training verwerfen?", "Verwerfen", "Weiter trainieren", y => { if (y) discardGym(); }); return; }
-  gAsk("Training beenden?", done + " Sätze erledigt" + (open ? ", " + open + " offen. Offene Sätze werden nicht gespeichert." : "."), "Speichern", "Weiter trainieren", y => {
-    if (!y) return;
-    const end = Date.now(), k = dkey(new Date(GA.t0));
-    const entry = { id: GA.id, t: GA.t0, end, plan: GA.plan, ex: GA.ex.map(e => ({ x: e.x, nc: !!e.nc, sets: e.sets.filter(s => s.d).map(s => ({ w: gNum(s.w) || 0, r: Math.round(gNum(s.r) || 0) })) })).filter(e => e.sets.length) };
-    const prs = [];
-    entry.ex.forEach(e => { if (e.nc) return; const b = bestE1(e.x, entry.t), t = topOf(e.sets); if (b != null && e1(t) > b + 1e-9) prs.push(EX[e.x].n.split(" (")[0].split(",")[0] + ": " + setT(t)); });
-    const vol = entry.ex.reduce((a, e) => a + (e.nc ? 0 : e.sets.reduce((b, s) => b + s.w * s.r, 0)), 0);
-    GA = null; gaSave(); grBuilt = null;
-    edit(k, d => d.gym.push(entry));
-    $("gSumT").textContent = planName(entry.plan) + " gespeichert";
-    const L = $("gSumL"); L.textContent = "";
-    const row = (a, b) => { const r = mk("div", "sumRow"); r.appendChild(mk("span", "", a)); r.appendChild(mk("b", "", b)); L.appendChild(r); };
-    row("Dauer", fmtMS(Math.round((end - entry.t) / 1000)) + " min"); row("Sätze", String(done)); row("Volumen", kgT(Math.round(vol)) + " kg");
-    const nc = entry.ex.filter(e => e.nc).length; if (nc) row("Nicht vergleichbar", nc + (nc === 1 ? " Übung" : " Übungen"));
-    $("gSumP").textContent = prs.length ? "Neue Bestwerte: " + prs.join(" · ") : "Stark. Nächstes Mal ein bisschen mehr.";
-    $("gSumM").classList.add("on");
-    $("tab-gym").scrollTop = 0;
-  });
+  if (!done) { gAsk("🤔", "Noch kein Satz abgehakt", "Ohne abgehakte Sätze wird nichts gespeichert.", [{ t: "Workout abbrechen", cls: "red", fn: discardGym }, { t: "Weiter trainieren", cls: "dark" }]); return; }
+  if (!open) { gAsk("🎉", "Workout beenden?", "Alle Sätze erledigt.", [{ t: "Speichern", cls: "green", fn: () => saveGym(false) }, { t: "Abbrechen", cls: "dark" }]); return; }
+  gAsk("🎉", "Workout beenden?", open + (open === 1 ? " Satz ist" : " Sätze sind") + " noch nicht abgehakt. Leere Sätze werden entfernt.", [
+    { t: "Offene Sätze abschließen", cls: "green", fn: () => saveGym(true) },
+    { t: "Offene Sätze verwerfen", cls: "redt", fn: () => saveGym(false) },
+    { t: "Abbrechen", cls: "dark" }]);
 }
-function discardGym() { GA = null; gaSave(); grBuilt = null; renderGym(); }
+function discardGym() { GA = null; gaSave(); grBuilt = null; renderGym(); $("tab-gym").scrollTop = 0; }
 on("grFin", finishGym);
-on("grCancel", () => gAsk("Training verwerfen?", "Alle Einträge dieses Trainings gehen verloren.", "Verwerfen", "Abbrechen", y => { if (y) discardGym(); }));
+on("grCancel", () => gAsk("", "Workout abbrechen?", "Möchtest du dieses Workout wirklich abbrechen? Jeder Fortschritt wird verloren gehen.", [{ t: "Workout abbrechen", cls: "red", fn: discardGym }, { t: "Fortsetzen", cls: "dark" }]));
 on("gSumOk", () => $("gSumM").classList.remove("on"));
+on("grRestChip", () => { if (GA && GA.rest) $("gRestM").classList.add("on"); });
 on("grRestM", () => { if (GA && GA.rest) { GA.rest.end -= 15000; gaSave(); gTick(); } });
 on("grRestP", () => { if (GA && GA.rest) { GA.rest.end += 15000; GA.rest.dur += 15; gaSave(); gTick(); } });
-on("grRestX", () => { if (GA) { GA.rest = null; gaSave(); gTick(); } });
+on("grRestX", () => { if (GA) { GA.rest = null; gaSave(); gTick(); } $("gRestM").classList.remove("on"); });
+on("grRestOk", () => $("gRestM").classList.remove("on"));
 
-/* ---------- stretching routine (guided, 30 s holds) ---------- */
-function strSegs() {
-  const out = [];
-  STRETCH.forEach((st, si) => {
-    for (let i = 0; i < st.s; i++) {
-      const side = st.lr ? (i % 2 ? "rechts" : "links") : "", set = st.lr ? Math.floor(i / 2) + 1 : i + 1, of = st.lr ? st.s / 2 : st.s;
-      out.push({ t: "prep", d: STR_PREP, n: st.n, side, set, of, si });
-      out.push({ t: "work", d: STR_HOLD, n: st.n, side, set, of, si });
-    }
-  });
-  return out;
-}
-const SEGS = strSegs(), STR_TOTAL = SEGS.reduce((a, s) => a + s.d, 0);
-function startStretch() {
-  gBeep(880, 0.01);
-  SR = { k: 0, t0: performance.now(), paused: false, pAt: 0, started: Date.now(), work: 0 };
-  try { lockOn(); } catch (e) {}
-  segEnter(); renderGym(); $("tab-gym").scrollTop = 0;
-}
-function segEnter() {
-  const s = SEGS[SR.k];
-  if (s.t === "prep") gSay(s.n + (s.side ? ", " + s.side : ""));
-  else { gBeep(880, 0.15); }
-}
-const segEl = () => ((SR.paused ? SR.pAt : performance.now()) - SR.t0) / 1000;
-function strJump(d) {
-  if (!SR) return;
-  if (SEGS[SR.k].t === "work") SR.work += Math.min(SEGS[SR.k].d, segEl());
-  SR.k = Math.max(0, Math.min(SEGS.length, SR.k + d));
-  if (SR.k >= SEGS.length) { strDone(true); return; }
-  SR.t0 = performance.now(); if (SR.paused) SR.pAt = SR.t0;
-  segEnter(); gTick();
-}
-function strDone(completed) {
-  const s = SR; SR = null; try { lockOff(); } catch (e) {}
-  if (completed) { gBeep(660, 0.2); gBeep(990, 0.3, 0.25); }
-  const log = () => edit(todayK(), d => d.gym.push({ id: rid(), t: s.started, end: Date.now(), plan: "stretch", ex: [], sec: Math.round(s.work) }));
-  if (completed) log();
-  else if (s.work >= 30) gAsk("Dehnroutine beendet", fmtMS(Math.round(s.work)) + " min gedehnt. Eintragen?", "Eintragen", "Nicht eintragen", y => { if (y) log(); else renderGym(); });
-  renderGym();
-}
-on("srBack", () => strJump(SR && segEl() < 2 && SR.k > 1 ? -2 : (SEGS[SR.k].t === "work" ? -1 : 0)));
-on("srNext", () => strJump(1));
-on("srPause", () => { if (!SR) return; if (SR.paused) { SR.t0 += performance.now() - SR.pAt; SR.paused = false; } else { SR.paused = true; SR.pAt = performance.now(); } gTick(); });
-on("srStop", () => { if (SR) { if (SEGS[SR.k].t === "work") SR.work += Math.min(SEGS[SR.k].d, segEl()); strDone(false); } });
-
-/* ---------- ticking: elapsed time, rest timer, stretch timer ---------- */
+/* ---------- ticking: elapsed time and rest timer ---------- */
 let restDoneAt = 0;
 function gTick() {
-  if (GA) {
-    $("grTime").textContent = fmtMS(Math.floor((Date.now() - GA.t0) / 1000));
-    const bar = $("gRest");
-    if (GA.rest) {
-      const left = Math.ceil((GA.rest.end - Date.now()) / 1000);
-      if (left <= 0) { GA.rest = null; gaSave(); restDoneAt = Date.now(); gBeep(880, 0.18); gBeep(1175, 0.25, 0.22); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
-      else { bar.classList.add("on"); bar.classList.remove("over"); $("grRestT").textContent = fmtMS(left); $("grRestL").textContent = "Pause"; $("grRestBar").style.width = Math.max(0, Math.min(100, left / GA.rest.dur * 100)) + "%"; }
+  if (!GA) return;
+  const el = Math.floor((Date.now() - GA.t0) / 1000);
+  $("grTime").textContent = fmtMS(el); $("grDur").textContent = fmtMS(el);
+  document.querySelectorAll("#grList .gDiv.on").forEach(d => { if (!GA.rest || d.id !== "gd-" + GA.rest.i + "-" + GA.rest.j) { d.classList.remove("on"); d.lastChild.textContent = d.dataset.p || d.lastChild.textContent; d.firstChild.style.width = "0"; } });
+  const chip = $("grRestChip");
+  if (GA.rest) {
+    const left = Math.ceil((GA.rest.end - Date.now()) / 1000);
+    if (left <= 0) {
+      const d = $("gd-" + GA.rest.i + "-" + GA.rest.j); if (d) { d.classList.remove("on"); d.lastChild.textContent = pauseT(PLAN(GA.plan).ex[GA.rest.i].p); d.firstChild.style.width = "0"; }
+      GA.rest = null; gaSave(); restDoneAt = Date.now(); gBeep(880, 0.18); gBeep(1175, 0.25, 0.22); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+      $("gRestM").classList.remove("on");
+    } else {
+      const pc = Math.max(0, Math.min(100, left / GA.rest.dur * 100));
+      chip.classList.add("on"); chip.lastChild.textContent = fmtMS(left);
+      const d = $("gd-" + GA.rest.i + "-" + GA.rest.j);
+      if (d) { if (!d.classList.contains("on")) d.dataset.p = d.lastChild.textContent; d.classList.add("on"); d.lastChild.textContent = fmtMS(left); d.firstChild.style.width = pc + "%"; }
+      $("grRestBig").textContent = fmtMS(left); $("grRestBar").style.width = pc + "%";
     }
-    if (!GA.rest) {
-      if (Date.now() - restDoneAt < 4000) { bar.classList.add("on", "over"); $("grRestT").textContent = "0:00"; $("grRestL").textContent = "Pause vorbei"; $("grRestBar").style.width = "0%"; }
-      else bar.classList.remove("on", "over");
-    }
-  } else $("gRest").classList.remove("on", "over");
-  $("tab-gym").classList.toggle("resting", $("gRest").classList.contains("on"));
-  if (SR) {
-    let s = SEGS[SR.k], el = segEl();
-    if (!SR.paused && el >= s.d) { strJump(1); return; }
-    if (!SR.paused && s.t === "work" && s.d - el <= 3.05 && s.d - el > 0 && Math.ceil(s.d - el) !== SR.cd) { SR.cd = Math.ceil(s.d - el); gBeep(520, 0.08); }
-    const left = Math.max(0, Math.ceil(s.d - el));
-    $("srName").textContent = s.n + (s.side ? " · " + s.side : "");
-    $("srPhase").textContent = s.t === "prep" ? "Gleich geht's los" : "Halten";
-    $("srSet").textContent = "Satz " + s.set + " von " + s.of;
-    $("srTime").textContent = fmtMS(left);
-    $("srRun").classList.toggle("prep", s.t === "prep");
-    const nx = SEGS.slice(SR.k + 1).find(x => x.t === "work" && (x.si !== s.si || x.side !== s.side || x.set !== s.set));
-    $("srNextL").textContent = nx ? "Danach: " + nx.n + (nx.side ? " · " + nx.side : "") : "Danach: fertig";
-    const doneSec = SEGS.slice(0, SR.k).reduce((a, x) => a + x.d, 0) + Math.min(s.d, el);
-    $("srProg").style.width = (doneSec / STR_TOTAL * 100) + "%";
-    $("srPause").textContent = SR.paused ? "Weiter" : "Pause";
   }
+  if (!GA.rest) { chip.classList.remove("on"); chip.lastChild.textContent = Date.now() - restDoneAt < 3000 ? "0:00" : ""; }
 }
-setInterval(() => { if (GA || SR) gTick(); }, 250);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && (GA || SR)) gTick(); });
+setInterval(() => { if (GA) gTick(); }, 250);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && GA) gTick(); });
 
-/* ---------- history: workout detail and exercise history ---------- */
+/* ---------- template preview, history, exercise history ---------- */
+function openPreview(pid) {
+  const p = PLAN(pid), last = gymAll().find(r => r.e.plan === pid);
+  $("gPrevT").textContent = p.name;
+  $("gPrevS").textContent = last ? "Zuletzt durchgeführt: " + agoT(last.e.t) : "Noch nie durchgeführt";
+  const B = $("gPrevB"); B.textContent = "";
+  p.ex.forEach(pe => {
+    const r = mk("button", "gPvRow"); r.appendChild(mk("span", "ic", EX[pe.x].n.charAt(0)));
+    const t = mk("span", "tx"); t.appendChild(mk("b", "", pe.s + " × " + EX[pe.x].n)); t.appendChild(mk("small", "", pe.band || (kindOf(pe.x) === "time" ? "je 0:30" : "")));
+    r.appendChild(t);
+    const pv = lastOf(pe.x); r.appendChild(mk("span", "lv", pv && kindOf(pe.x) !== "time" ? setT(pe.x, topOf(pv.sets)) : ""));
+    r.addEventListener("click", () => openExHist(pe.x));
+    B.appendChild(r);
+  });
+  $("gPrevGo").onclick = () => startPlan(pid);
+  $("gPrevM").classList.add("on");
+}
+on("gPrevX", () => $("gPrevM").classList.remove("on"));
 let gDet = null;
 function openGymDet(k, id) { gDet = { k, id }; paintGymDet(); $("gDetM").classList.add("on"); }
 function paintGymDet() {
@@ -2219,44 +2282,50 @@ function paintGymDet() {
   $("gDetT").textContent = planName(e.plan);
   $("gDetS").textContent = dayLbl(gDet.k) + " · " + new Date(e.t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr" + (e.end ? " · " + fmtMS(Math.round((e.end - e.t) / 1000)) + " min" : "");
   const B = $("gDetB"); B.textContent = "";
-  if (e.plan === "stretch") B.appendChild(mk("div", "muted", e.sec ? fmtMS(e.sec) + " min gehalten" : "ohne Timer eingetragen"));
   (e.ex || []).forEach(it => {
     const w = mk("div", "gDx" + (it.nc ? " nc" : "")), h = mk("div", "gDxH");
     const nb = mk("button", "gExN", EX[it.x] ? EX[it.x].n : it.x); nb.addEventListener("click", () => openExHist(it.x)); h.appendChild(nb);
-    const t = ncBtn(it.nc);
-    t.addEventListener("click", () => edit(gDet.k, d => { const x = d.gym.find(y => y.id === gDet.id); const y = x && x.ex.find(z => z.x === it.x); if (y) y.nc = !y.nc; }));
-    h.appendChild(t); w.appendChild(h);
-    w.appendChild(mk("div", "gDxS", it.sets.map(setT).join("  ·  ")));
+    if (kindOf(it.x) !== "time") {
+      const t = mk("button", "gNc" + (it.nc ? " on" : "")); t.appendChild(mk("span", "sw")); t.appendChild(document.createTextNode("Nicht vergleichbar"));
+      t.setAttribute("role", "switch"); t.setAttribute("aria-checked", it.nc ? "true" : "false");
+      t.addEventListener("click", () => edit(gDet.k, d => { const x = d.gym.find(y => y.id === gDet.id), y = x && x.ex.find(z => z.x === it.x); if (y) y.nc = !y.nc; }));
+      h.appendChild(t);
+    }
+    w.appendChild(h);
+    w.appendChild(mk("div", "gDxS", it.sets.map(s => setT(it.x, s)).join("  ·  ")));
     B.appendChild(w);
   });
 }
 on("gDetOk", () => { $("gDetM").classList.remove("on"); gDet = null; });
 on("gDetDel", () => {
   if (!gDet) return; const g = gDet;
-  gAsk("Eintrag löschen?", "Dieses Training wird aus dem Verlauf entfernt.", "Löschen", "Abbrechen", y => { if (y) { $("gDetM").classList.remove("on"); gDet = null; removeEntry(g.k, "gym", g.id); } });
+  gAsk("", "Eintrag löschen?", "Dieses Workout wird aus dem Verlauf entfernt.", [{ t: "Löschen", cls: "red", fn: () => { $("gDetM").classList.remove("on"); gDet = null; removeEntry(g.k, "gym", g.id); } }, { t: "Abbrechen", cls: "dark" }]);
 });
 function openExHist(x) {
-  const ex = EX[x]; $("gExT").textContent = ex.n; $("gExS").textContent = ex.m;
+  const ex = EX[x]; $("gExT").textContent = ex.n; $("gExS").textContent = ex.note || "";
   const B = $("gExB"); B.textContent = "";
   const rows = [];
   gymAll().forEach(({ k, e }) => (e.ex || []).forEach(it => { if (it.x === x && it.sets.length) rows.push({ k, e, it }); }));
   const comp = rows.filter(r => !r.it.nc);
-  if (!rows.length) { B.appendChild(mk("div", "muted", "Noch keine Sätze gespeichert.")); }
+  if (!rows.length) B.appendChild(mk("div", "muted", "Noch keine Sätze gespeichert."));
   else {
-    const best = comp.map(r => topOf(r.it.sets)).reduce((b, s) => !b || e1(s) > e1(b) ? s : b, null);
-    if (best) B.appendChild(mk("div", "gBest", "Bester Satz (vergleichbar): " + setT(best) + (best.w ? " · ≈ " + kgT(Math.round(e1(best) * 2) / 2) + " kg 1RM" : "")));
-    const pts = comp.slice(0, 12).reverse().map(r => e1(topOf(r.it.sets)));
-    if (pts.length > 1) {
-      const mx = Math.max(...pts), mn = Math.min(...pts), W = 300, Hh = 60, sp = mx - mn || 1;
-      const xy = pts.map((v, i) => [i / (pts.length - 1) * W, Hh - 6 - (v - mn) / sp * (Hh - 12)]);
-      const svg = '<svg viewBox="-4 0 308 60" class="gSpark" aria-label="Verlauf bester Satz"><polyline points="' + xy.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") + '" fill="none" stroke="var(--c-gym)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' + xy.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="var(--c-gym)"/>').join("") + "</svg>";
-      const box = mk("div"); box.innerHTML = svg; B.appendChild(box);
-      B.appendChild(mk("div", "muted", "Bester Satz je Training (geschätztes 1RM), nur vergleichbare Einträge."));
+    if (kindOf(x) !== "time") {
+      const best = comp.map(r => topOf(r.it.sets)).reduce((b, s) => !b || e1(s) > e1(b) ? s : b, null);
+      if (best) B.appendChild(mk("div", "gBest", "Bester Satz (vergleichbar): " + setT(x, best) + (best.w && best.r ? " · ≈ " + kgT(Math.round(e1(best) * 2) / 2) + " kg 1RM" : "")));
+      const pts = comp.slice(0, 12).reverse().map(r => e1(topOf(r.it.sets)));
+      if (pts.length > 1) {
+        const mx = Math.max(...pts), mn = Math.min(...pts), W = 300, Hh = 60, sp = mx - mn || 1;
+        const xy = pts.map((v, i) => [i / (pts.length - 1) * W, Hh - 6 - (v - mn) / sp * (Hh - 12)]);
+        const box = mk("div");
+        box.innerHTML = '<svg viewBox="-4 0 308 60" class="gSpark" aria-label="Verlauf bester Satz"><polyline points="' + xy.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") + '" fill="none" stroke="var(--c-gym)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' + xy.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="var(--c-gym)"/>').join("") + "</svg>";
+        B.appendChild(box);
+        B.appendChild(mk("div", "muted", "Bester Satz je Workout (geschätztes 1RM), nur vergleichbare Einträge."));
+      }
     }
     rows.slice(0, 20).forEach(r => {
       const w = mk("div", "gDx" + (r.it.nc ? " nc" : ""));
       const h = mk("div", "gDxH"); h.appendChild(mk("span", "", dayLbl(r.k) + " · " + planName(r.e.plan))); if (r.it.nc) h.appendChild(mk("span", "gNcTag", "nicht vergleichbar")); w.appendChild(h);
-      w.appendChild(mk("div", "gDxS", r.it.sets.map(setT).join("  ·  ")));
+      w.appendChild(mk("div", "gDxS", r.it.sets.map(s => setT(x, s)).join("  ·  ")));
       B.appendChild(w);
     });
   }
@@ -2266,76 +2335,88 @@ on("gExOk", () => $("gExM").classList.remove("on"));
 
 /* ---------- Training tab ---------- */
 function renderGym() {
-  $("gBadge").style.display = GA || SR ? "" : "none";
-  $("gymHome").style.display = GA || SR ? "none" : "";
+  $("gBadge").style.display = GA ? "" : "none";
+  $("gymHome").style.display = GA ? "none" : "";
   $("gymRun").style.display = GA ? "" : "none";
-  $("srRun").style.display = SR ? "" : "none";
+  $("tab-gym").classList.toggle("running", !!GA);
+  renderGymStats();
   if (GA) { if (grBuilt !== GA.id) buildRun(); gTick(); return; }
-  if (SR) { gTick(); return; }
-  gTick();
   const tk = todayK(), now = new Date(), all = gymAll();
+  // templates
+  const P = $("gPlans"); P.textContent = "";
+  PLANS.forEach(p => {
+    const c = mk("button", "gTpl"), h = mk("div", "h"); h.appendChild(mk("b", "", p.name));
+    if (p.wd === now.getDay()) h.appendChild(mk("span", "gToday", "heute"));
+    if (p.id === "S" && D(tk).gym.some(e => e.plan === "S")) h.appendChild(mk("span", "gToday ok", "✓ heute"));
+    c.appendChild(h);
+    c.appendChild(mk("div", "ex", p.ex.map(pe => EX[pe.x].n).join(", ")));
+    const last = all.find(r => r.e.plan === p.id);
+    c.appendChild(mk("div", "ago", last ? "◷ " + agoT(last.e.t) : "noch nie"));
+    c.addEventListener("click", () => openPreview(p.id));
+    P.appendChild(c);
+  });
   // this week
   const m = monday(now), W = $("gWeek"); W.textContent = ""; let nG = 0, nS = 0;
   for (let i = 0; i < 7; i++) {
     const k = dkey(addDays(m, i)), g = D(k).gym, c = mk("div", "gDay" + (k === tk ? " today" : ""));
     c.appendChild(mk("span", "wd", WD[i]));
-    const tr = g.filter(e => e.plan !== "stretch"), st = g.some(e => e.plan === "stretch");
+    const tr = g.filter(e => e.plan !== "S"), st = g.some(e => e.plan === "S");
     nG += tr.length; if (st) nS++;
-    const p = mk("span", "pl" + (tr.length ? " on" : ""), tr.length ? tr.map(e => e.plan === "BL" ? "B·L" : e.plan).join("+") : "·"); c.appendChild(p);
+    c.appendChild(mk("span", "pl" + (tr.length ? " on" : ""), tr.length ? tr.map(e => e.plan).join("+") : "·"));
     c.appendChild(mk("span", "st" + (st ? " on" : ""), st ? "Dehnen" : ""));
     W.appendChild(c);
   }
-  $("gWkSum").textContent = nG + (nG === 1 ? " Gym-Training" : " Gym-Trainings") + " · Dehnen an " + nS + (nS === 1 ? " Tag" : " Tagen");
-  // plan cards
-  const P = $("gPlans"); P.textContent = "";
-  PLANS.forEach(p => {
-    const card = mk("div", "card gPlan"), h = mk("h3"), l = mk("span"); l.appendChild(document.createTextNode(p.name));
-    if (p.wd === now.getDay()) l.appendChild(mk("span", "gToday", "heute"));
-    h.appendChild(l);
-    const last = all.find(r => r.e.plan === p.id);
-    h.appendChild(mk("small", "", last ? "zuletzt " + dayLbl(last.k) : p.dur)); card.appendChild(h);
-    card.appendChild(mk("div", "gSub", p.sub + " · " + p.dur));
-    const ul = mk("div", "gList");
-    p.ex.forEach(pe => {
-      const r = mk("button", "gLi"); r.appendChild(mk("span", "c", pe.s + " ×"));
-      r.appendChild(mk("span", "nm", EX[pe.x].n + (pe.ss || pe.ssOf ? " ⇄" : "")));
-      const pv = lastOf(pe.x); r.appendChild(mk("span", "lv", pv ? setT(topOf(pv.sets)) : pe.lo + "–" + pe.hi));
-      r.addEventListener("click", () => openExHist(pe.x));
-      ul.appendChild(r);
-    });
-    card.appendChild(ul);
-    const b = mk("button", "pbtn gGo", p.name + " starten"); b.addEventListener("click", () => startPlan(p.id)); card.appendChild(b);
-    P.appendChild(card);
-  });
-  // stretching card
-  {
-    const card = mk("div", "card gPlan"), h = mk("h3"); h.appendChild(mk("span", "", "Dehnroutine"));
-    const doneToday = D(tk).gym.some(e => e.plan === "stretch");
-    h.appendChild(mk("small", "", doneToday ? "heute erledigt ✓" : "täglich · ca. " + Math.round(STR_TOTAL / 60) + " min")); card.appendChild(h);
-    card.appendChild(mk("div", "gSub", "30 s halten, links und rechts im Wechsel. Statisch dehnen nach dem Training oder separat, nicht direkt vor schweren Sätzen."));
-    const ul = mk("div", "gList");
-    STRETCH.forEach(s => { const r = mk("div", "gLi"); r.appendChild(mk("span", "c", s.s + " ×")); r.appendChild(mk("span", "nm", s.n + (s.lr ? " L/R" : ""))); r.appendChild(mk("span", "lv", "0:30")); ul.appendChild(r); });
-    card.appendChild(ul);
-    const b = mk("button", "pbtn gGo str", "Dehnroutine starten"); b.addEventListener("click", startStretch); card.appendChild(b);
-    if (!doneToday) { const m2 = mk("button", "ghost full", "Ohne Timer als erledigt eintragen"); m2.style.marginTop = "8px"; m2.addEventListener("click", () => edit(tk, d => d.gym.push({ id: rid(), t: Date.now(), end: Date.now(), plan: "stretch", ex: [], sec: 0 }))); card.appendChild(m2); }
-    P.appendChild(card);
-  }
+  $("gWkSum").textContent = nG + (nG === 1 ? " Gym-Workout" : " Gym-Workouts") + " · Dehnen an " + nS + (nS === 1 ? " Tag" : " Tagen");
   // history
   const L = $("gHist"); L.textContent = "";
-  if (!all.length) L.appendChild(mk("div", "muted", "Noch kein Training gespeichert."));
+  if (!all.length) L.appendChild(mk("div", "muted", "Noch kein Workout gespeichert."));
   all.slice(0, 10).forEach(({ k, e }) => {
     const row = mk("button", "sess gH"), left = mk("div");
     left.appendChild(mk("div", "t", dayLbl(k) + " · " + planName(e.plan)));
     const sets = (e.ex || []).reduce((a, x) => a + x.sets.length, 0), nc = (e.ex || []).filter(x => x.nc).length;
-    const dur = e.end && e.end - e.t > 30000 ? fmtMS(Math.round((e.end - e.t) / 1000)) + " min" : e.plan === "stretch" && !e.sec ? "ohne Timer" : "";
-    left.appendChild(mk("div", "r", [dur, e.plan !== "stretch" ? sets + (sets === 1 ? " Satz" : " Sätze") : "", nc ? nc + " nicht vergleichbar" : ""].filter(Boolean).join(" · ")));
+    const dur = e.end && e.end - e.t > 30000 ? fmtMS(Math.round((e.end - e.t) / 1000)) + " min" : "";
+    left.appendChild(mk("div", "r", [dur, sets + (sets === 1 ? " Satz" : " Sätze"), nc ? nc + " nicht vergleichbar" : ""].filter(Boolean).join(" · ")));
     row.appendChild(left); row.appendChild(mk("span", "gChev", "›"));
     row.addEventListener("click", () => openGymDet(k, e.id));
     L.appendChild(row);
   });
   paintGymDet();
 }
-["gDetM", "gExM", "gSumM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "gDetM") gDet = null; } }));
+["gDetM", "gExM", "gSumM", "gPrevM", "gMenuM", "gRestM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "gDetM") gDet = null; } }));
+
+/* ---------- Statistik: progressive overload per exercise ---------- */
+function renderGymStats() {
+  const B = $("ovGym"); if (!B) return; B.textContent = "";
+  const seen = new Set(), xs = [];
+  PLANS.forEach(p => p.ex.forEach(pe => { if (kindOf(pe.x) !== "time" && !seen.has(pe.x)) { seen.add(pe.x); xs.push({ x: pe.x, plan: p.id }); } }));
+  let any = false;
+  ["A", "B"].forEach(pid => {
+    B.appendChild(mk("div", "gStH", planName(pid)));
+    xs.filter(o => o.plan === pid).forEach(({ x }) => {
+      const pts = [];
+      gymAll().forEach(({ e }) => (e.ex || []).forEach(it => { if (it.x === x && !it.nc && it.sets.length) pts.push(topOf(it.sets)); }));
+      const row = mk("button", "gSt"), nm = mk("span", "nm", EX[x].n); row.appendChild(nm);
+      const sp = mk("span", "sp"), val = mk("span", "v");
+      if (pts.length) {
+        any = true;
+        const ser = pts.slice(0, 12).reverse().map(e1);
+        if (ser.length > 1) {
+          const mx = Math.max(...ser), mn = Math.min(...ser), r = mx - mn || 1;
+          sp.innerHTML = '<svg viewBox="-2 -2 64 24"><polyline points="' + ser.map((v, i) => (i / (ser.length - 1) * 60).toFixed(1) + "," + (20 - (v - mn) / r * 20).toFixed(1)).join(" ") + '" fill="none" stroke="var(--c-gym)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+        }
+        val.appendChild(mk("b", "", setT(x, pts[0])));
+        if (pts.length > 1) {
+          const d = e1(pts[0]) / e1(pts[pts.length - 1]) - 1, pc = Math.round(d * 100);
+          const s = mk("small", pc > 0 ? "up" : pc < 0 ? "down" : "", (pc > 0 ? "+" : "") + pc + " % seit Start"); val.appendChild(s);
+        } else val.appendChild(mk("small", "", "1 Workout"));
+      } else val.appendChild(mk("small", "", "noch keine Daten"));
+      row.appendChild(sp); row.appendChild(val);
+      row.addEventListener("click", () => openExHist(x));
+      B.appendChild(row);
+    });
+  });
+  $("ovGymSub").textContent = any ? "" : "Sobald du Workouts im Reiter Training speicherst, siehst du hier deinen Fortschritt.";
+}
 
 /* ================= start ================= */
 paintSettings(); paintCold(); paintCiView();
