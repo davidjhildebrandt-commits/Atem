@@ -16,8 +16,8 @@
   :root{
     --bg:#1f1f1f; --bar:#0e3a3d; --card:#2a2a2a; --card2:#333; --txt:#f4f1ec; --mute:#9a9a9a;
     --org:#f08a24; --org2:#e2551d; --cream:#fff3dc; --teal:#5b9a9c;
-    --c-checkin:#25a46c; --c-atem:#d9731a; --c-kalt:#3a9fd6; --c-hiit:#e2557a; --c-emom:#9a7ee6;
-    --tabh:64px;
+    --c-checkin:#25a46c; --c-atem:#d9731a; --c-kalt:#3a9fd6; --c-hiit:#e2557a; --c-emom:#9a7ee6; --c-infra:#eb6263; --c-journal:#00a888; --c-read:#d28e05;
+    --tabh:52px; --vgap:0px; --tabpad:max(env(safe-area-inset-bottom) - 12px, 6px);
     --s-max:#9a7ee6; --s-avg:#d9731a; --s-ice:#2f7fd0; --s-shower:#22a6a0; --s-energy:#d9731a; --s-mood:#9a7ee6;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -25,11 +25,11 @@
   body{touch-action:manipulation;-webkit-user-select:none;user-select:none}
   button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   button:disabled{opacity:.4;cursor:default}
-  .screen{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .screen{position:fixed;inset:0;bottom:calc(-1 * var(--vgap));display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .screen.on{display:flex}
   .screen>*{flex:none}
   .wrap{max-width:560px;width:100%;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 16px 0}
-  .tabspace{height:calc(var(--tabh) + env(safe-area-inset-bottom) + 24px)}
+  .tabspace{height:calc(var(--tabh) + var(--tabpad) + 20px)}
   .hello{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px}
   .hello h1{font-size:28px;font-weight:500;margin:0;letter-spacing:.2px}
   .hello .dt{font-size:14px;color:var(--mute);margin-top:2px}
@@ -45,14 +45,14 @@
   .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 
   /* ---------- Tab bar ---------- */
-  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(24,24,24,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid #ffffff12;padding:0 4px env(safe-area-inset-bottom);display:flex;justify-content:center}
+  .tabbar{position:fixed;left:0;right:0;bottom:calc(-1 * var(--vgap));z-index:15;background:rgba(24,24,24,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid #ffffff12;padding:0 4px var(--tabpad);display:flex;justify-content:center}
   .tabbar.hide{display:none}
   .tabbar .in{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:560px}
-  .tabbar button{height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8a8a8a;font-size:11px;font-weight:500;position:relative}
+  .tabbar button{height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8a8a8a;font-size:11px;font-weight:500;position:relative}
   .tabbar button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .tabbar button.on{color:var(--txt)}
   .tabbar button.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:2px;background:var(--org)}
-  .tabbar .badge{position:absolute;top:10px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--org)}
+  .tabbar .badge{position:absolute;top:6px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--org)}
 
   /* ---------- Habit rows (today overview) ---------- */
   .hrow{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid #ffffff10;width:100%;text-align:left;min-height:56px}
@@ -171,7 +171,7 @@
   @keyframes fi{from{opacity:0}to{opacity:1}}
 
   /* ---------- Modal / Sheets ---------- */
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
+  .modal{position:fixed;inset:0;bottom:calc(-1 * var(--vgap));background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
   .modal.on{display:flex}
   .box{background:#2b2b2b;border-radius:20px;padding:22px 20px 18px;width:100%;max-width:360px;text-align:center;max-height:90vh;overflow:auto}
   .box h3{margin:0 0 6px;font-weight:500;font-size:20px}
@@ -193,6 +193,9 @@
   .fine2{display:flex;justify-content:center;gap:8px;margin-bottom:6px}
   .fine2 button{min-height:40px;padding:0 12px;border-radius:10px;background:#3a3a3a;color:#ccc;font-size:13px}
 
+  .q .txt{display:block;width:100%;margin-top:8px;height:46px;border-radius:12px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);padding:0 12px;font:16px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+  .q .txt:focus{outline:2px solid var(--org);border-color:transparent}
+  .wk .hd .sick{display:block;font-size:11px;line-height:1}
   .dsec{text-align:left;border-top:1px solid #3a3a3a;padding:10px 0}
   .dsec:first-of-type{border-top:0}
   .dsec .dh{display:flex;align-items:center;gap:8px;font-size:15px;justify-content:space-between}
@@ -287,7 +290,7 @@
 #timer .qi.now{font-weight:700}#timer .qi.past{opacity:.35}
 #timer .qi span:last-child{white-space:nowrap}
 #timer .dw{color:var(--g)}#timer .dr{color:var(--r)}#timer .dy{color:var(--y)}
-#timer .sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:30}
+#timer .sheet{position:fixed;inset:0;bottom:calc(-1 * var(--vgap));background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:30}
 #timer .sheet.on{display:flex}
 #timer .sh{background:#262626;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:86vh;overflow:auto}
 #timer .sh h3{margin:0 0 14px;font-size:20px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
@@ -308,6 +311,19 @@
 #timer :focus-visible{outline:2px solid var(--b);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#timer *{transition:none!important}}
 </style>
+<script>
+/* iOS home-screen apps with a translucent status bar sometimes get a layout area that ends above the
+   bottom of the screen, leaving an empty strip under the tab bar. Measure it and stretch the layout down. */
+(function () {
+  function fit() {
+    var gap = 0;
+    var standalone = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    if (standalone && window.innerHeight > window.innerWidth) gap = Math.max(0, Math.min(80, screen.height - window.innerHeight));
+    document.documentElement.style.setProperty("--vgap", gap + "px");
+  }
+  fit(); window.addEventListener("resize", fit); window.addEventListener("orientationchange", function () { setTimeout(fit, 300); });
+})();
+</script>
 </head>
 <body>
 
@@ -483,6 +499,11 @@
       <h3><span>Was dir gut tut</span><small>alle Daten</small></h3>
       <div class="muted" style="margin-bottom:6px">Ø Energie und Stimmung an Tagen mit und ohne Habit (bewertet im Check-in am Morgen danach).</div>
       <div id="ovEffect"></div>
+    </div>
+    <div class="card">
+      <h3><span>Immunsystem</span><small>aus dem Check-in</small></h3>
+      <div class="stats" style="margin-bottom:8px"><div class="stat" style="background:#333"><b id="imm30">0</b><span>Krank, letzte 30 Tage</span></div><div class="stat" style="background:#333"><b id="imm365">0</b><span>Krank, letzte 12 Monate</span></div><div class="stat" style="background:#333"><b id="immSince">–</b><span>Tage seit zuletzt krank</span></div></div>
+      <div id="immList"></div>
     </div>
     <div class="streaks" id="streaks"></div>
     <div class="card">
@@ -670,16 +691,16 @@ function hexPath(r, rad) {
 /* ================= data store =================
    days: { "YYYY-MM-DD": { sessions:[atem], cold:[...], train:[...], checkin:{...}|null } }
    (old versions stored only `sessions`; those days keep working) */
-const LISTS = ["sessions", "cold", "train"];
+const LISTS = ["sessions", "cold", "train", "small"];
 function norm(v) {
   v = v || {};
   const cold = Array.isArray(v.cold) ? v.cold.slice() : [];
   // older versions of this app kept ice baths in `ice` ({id,t,sec,temp}); they become cold entries of type Eisbad
   if (Array.isArray(v.ice)) v.ice.forEach(x => { if (x && !cold.some(c => c.id === String(x.id))) cold.push({ id: String(x.id || rid()), t: Number(x.t) || 0, sec: Math.max(0, Number(x.sec) || 0), type: "Eisbad", temp: x.temp == null || isNaN(Number(x.temp)) ? null : Number(x.temp) }); });
   return { sessions: Array.isArray(v.sessions) ? v.sessions.slice() : [], cold,
-           train: Array.isArray(v.train) ? v.train.slice() : [], checkin: v.checkin && typeof v.checkin === "object" ? v.checkin : null };
+           train: Array.isArray(v.train) ? v.train.slice() : [], small: Array.isArray(v.small) ? v.small.slice() : [], checkin: v.checkin && typeof v.checkin === "object" ? v.checkin : null };
 }
-const isEmpty = d => !d || (!d.sessions.length && !d.cold.length && !d.train.length && !d.checkin);
+const isEmpty = d => !d || (!d.sessions.length && !d.cold.length && !d.train.length && !d.small.length && !d.checkin);
 function mergeDay(a, b) {
   a = norm(a); b = norm(b); const out = norm(b);
   LISTS.forEach(L => { const ids = new Set(b[L].map(x => x.id)); a[L].forEach(x => { if (!ids.has(x.id)) out[L].push(x); }); });
@@ -742,6 +763,9 @@ const HABITS = [
   { id: "kalt", short: "Kälte", name: "Cold Exposure", freq: "day", color: "var(--c-kalt)", tab: "tab-kalt", has: d => d.cold.length > 0 },
   { id: "hiit", name: "HIIT", freq: "week", color: "var(--c-hiit)", tab: "timer", has: d => d.train.some(x => x.kind === "hiit") },
   { id: "emom", name: "EMOM", freq: "week", color: "var(--c-emom)", tab: "timer", has: d => d.train.some(x => x.kind === "emom") },
+  { id: "infrarot", name: "Infrarottherapie", short: "Infrarot", freq: "day", color: "var(--c-infra)", small: true, has: d => d.small.some(x => x.h === "infrarot") },
+  { id: "journal", name: "Journalen", short: "Journal", freq: "day", color: "var(--c-journal)", small: true, has: d => d.small.some(x => x.h === "journal") },
+  { id: "lesen", name: "Lesen", freq: "day", color: "var(--c-read)", small: true, has: d => d.small.some(x => x.h === "lesen") },
 ];
 const H = id => HABITS.find(h => h.id === id);
 const doneOn = (h, k) => !!days[k] && h.has(D(k));
@@ -799,8 +823,9 @@ const YN = [
   { k: "alc", q: "Hast du gestern Alkohol getrunken?", short: "Alkohol" },
   { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft" },
 ];
+function toggleSmall(k, id) { edit(k, d => { if (d.small.some(x => x.h === id)) d.small = d.small.filter(x => x.h !== id); else d.small.push({ id: rid(), h: id, t: Date.now() }); }); }
 const ciComplete = () => QS.every(q => ciDraft[q.k]) && YN.every(y => ciDraft[y.k] === 0 || ciDraft[y.k] === 1);
-let ciDraft = {}, ciEditing = false, ciKey = todayK();
+let ciDraft = { alc: 0, weed: 0, sick: 0 }, ciEditing = false, ciKey = todayK();
 function buildCiForm() {
   const f = $("ciForm"); f.textContent = "";
   QS.forEach(q => {
@@ -826,21 +851,38 @@ function buildCiForm() {
     });
     w.appendChild(seg); f.appendChild(w);
   });
+  {
+    const w = mk("div", "q"), l = mk("div", "ql"); l.appendChild(mk("span", "", "Bist du gerade krank?")); w.appendChild(l);
+    const seg = mk("div", "seg yn");
+    [[0, "Nein"], [1, "Ja"]].forEach(([v, t]) => {
+      const b = mk("button", ciDraft.sick === v ? "on" : "", t); b.setAttribute("aria-pressed", ciDraft.sick === v);
+      b.addEventListener("click", () => { ciDraft.sick = v; buildCiForm(); if (v) $("ciSick").focus(); }); seg.appendChild(b);
+    });
+    w.appendChild(seg);
+    if (ciDraft.sick === 1) {
+      const inp = mk("input", "txt"); inp.id = "ciSick"; inp.maxLength = 120; inp.placeholder = "Was hast du? z. B. Erkältung, Halsschmerzen";
+      inp.value = ciDraft.sickNote || ""; inp.addEventListener("input", () => { ciDraft.sickNote = inp.value; });
+      w.appendChild(inp);
+    }
+    f.appendChild(w);
+  }
   $("ciSave").disabled = !ciComplete();
 }
 function openCheckin(k) {
   ciKey = k || todayK();
   const c = D(ciKey).checkin;
-  ciDraft = c ? { wake: c.wake, energy: c.energy, mood: c.mood, sleep: c.sleep, alc: c.alc, weed: c.weed } : {};
+  ciDraft = c ? { wake: c.wake, energy: c.energy, mood: c.mood, sleep: c.sleep, alc: c.alc === 1 ? 1 : 0, weed: c.weed === 1 ? 1 : 0, sick: c.sick === 1 ? 1 : 0, sickNote: c.sickNote || "" } : { alc: 0, weed: 0, sick: 0 };
   ciEditing = true; renderCheckin(); showTab("tab-checkin");
 }
 on("ciSave", () => {
   if (!ciComplete()) return;
   const k = ciKey;
-  edit(k, d => { d.checkin = Object.assign({ t: Date.now() }, ciDraft); });
-  ciEditing = false; ciDraft = {}; ciKey = todayK(); renderAll();
+  const c = Object.assign({ t: Date.now() }, ciDraft);
+  c.sickNote = c.sick === 1 ? String(c.sickNote || "").trim().slice(0, 120) : "";
+  edit(k, d => { d.checkin = c; });
+  ciEditing = false; ciDraft = { alc: 0, weed: 0, sick: 0 }; ciKey = todayK(); renderAll();
 });
-on("ciCancel", () => { ciEditing = false; ciDraft = {}; ciKey = todayK(); renderAll(); });
+on("ciCancel", () => { ciEditing = false; ciDraft = { alc: 0, weed: 0, sick: 0 }; ciKey = todayK(); renderAll(); });
 on("ciEdit", () => openCheckin(todayK()));
 
 function renderCheckin() {
@@ -866,6 +908,7 @@ function renderCheckin() {
     });
     const yn = mk("div", "vr"); yn.appendChild(mk("span", "", YN.map(y => y.short + ": " + (c[y.k] === 1 ? "Ja" : c[y.k] === 0 ? "Nein" : "–")).join(" · ")));
     yn.firstChild.style.color = "var(--mute)"; box.appendChild(yn);
+    if (c.sick === 1) { const sk = mk("div", "vr"); sk.appendChild(mk("span", "", "🤒 Krank" + (c.sickNote ? ": " + c.sickNote : ""))); box.appendChild(sk); }
   }
   $("ciBadge").style.display = c ? "none" : "";
   // today overview
@@ -876,11 +919,11 @@ function renderCheckin() {
     const row = mk("button", "hrow");
     const ck = mk("span", "chk" + (done ? " on" : "")); ck.innerHTML = CHECK; if (done) ck.style.background = hb.color;
     row.appendChild(ck);
-    const nm = mk("span", "nm", hb.name); nm.appendChild(mk("small", "", hb.freq === "day" ? "täglich" : (done ? "diese Woche erledigt" : "1× pro Woche · noch offen")));
+    const nm = mk("span", "nm", hb.name); nm.appendChild(mk("small", "", hb.small ? (done ? "erledigt · tippen zum Rückgängigmachen" : "täglich · tippen zum Abhaken") : hb.freq === "day" ? "täglich" : (done ? "diese Woche erledigt" : "1× pro Woche · noch offen")));
     row.appendChild(nm);
     const s = streakOf(hb), st = mk("span", "st"); st.appendChild(mk("b", "", "🔥 " + s)); st.appendChild(document.createTextNode(unit(hb, s)));
     row.appendChild(st);
-    row.addEventListener("click", () => { if (hb.id === "checkin") { if (!D(tk).checkin) openCheckin(tk); } else showTab(hb.tab); });
+    row.addEventListener("click", () => { if (hb.small) toggleSmall(tk, hb.id); else if (hb.id === "checkin") { if (!D(tk).checkin) openCheckin(tk); } else showTab(hb.tab); });
     L.appendChild(row);
   });
   $("todayCount").textContent = n + " von " + HABITS.length + " erledigt";
@@ -1099,6 +1142,25 @@ function renderKalt() {
 on("cdType", e => { const b = e.target.closest("button"); if (!b) return; cType = b.dataset.v; lsSet("atem.coldType", cType); renderKalt(); });
 
 /* ================= Statistik: overview ================= */
+function renderImmune() {
+  const sickKeys = Object.keys(days).filter(k => (D(k).checkin || {}).sick === 1).sort();
+  const now = new Date(), within = n => sickKeys.filter(k => kdate(k) > addDays(now, -n)).length;
+  $("imm30").textContent = within(30); $("imm365").textContent = within(365);
+  const last = sickKeys[sickKeys.length - 1];
+  $("immSince").textContent = last ? Math.round((addDays(now, 0) - kdate(last)) / 864e5) : "–";
+  // episodes: sick check-ins with at most one day gap between them
+  const eps = [];
+  sickKeys.forEach(k => { const e = eps[eps.length - 1]; if (e && (kdate(k) - kdate(e.to)) / 864e5 <= 2) { e.to = k; e.n++; } else eps.push({ from: k, to: k, n: 1, notes: [] }); const nt = (D(k).checkin.sickNote || "").trim(); const cur = eps[eps.length - 1]; if (nt && !cur.notes.includes(nt)) cur.notes.push(nt); });
+  const L = $("immList"); L.textContent = "";
+  if (!eps.length) { L.appendChild(mk("div", "muted", "Noch keine Krankheitstage eingetragen. Im Check-in kannst du angeben, ob du krank bist.")); return; }
+  const f = k => kdate(k).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: kdate(k).getFullYear() !== now.getFullYear() ? "numeric" : undefined });
+  eps.slice(-6).reverse().forEach(e => {
+    const row = mk("div", "sess"), left = mk("div");
+    left.appendChild(mk("div", "t", "🤒 " + (e.notes.join(", ") || "krank")));
+    left.appendChild(mk("div", "r", (e.from === e.to ? f(e.from) : f(e.from) + " – " + f(e.to)) + " · " + e.n + (e.n === 1 ? " Tag" : " Tage")));
+    row.appendChild(left); L.appendChild(row);
+  });
+}
 function renderOverview() {
   const tk = todayK(), now = new Date(), keys = last30();
   // consistency
@@ -1124,7 +1186,7 @@ function renderOverview() {
   $("ovScoreSub").textContent = score >= 85 ? "Sehr konstant, weiter so." : score >= 60 ? "Solide, mit Luft nach oben." : "Noch ausbaufähig. Kleine Schritte zählen.";
   // habits per day (stacked) + energy/mood
   if (!$("ovHabitsLgd")) { const lg = mk("div", "lgd"); lg.id = "ovHabitsLgd"; HABITS.forEach(h => { const sp = mk("span"), i = mk("i"); i.style.background = h.color; sp.appendChild(i); sp.appendChild(document.createTextNode(h.name)); lg.appendChild(sp); }); $("ovHabits").before(lg); }
-  barChart($("ovHabits"), { keys, mode: "stack", yMax: 5, ticks: [0, 5], yFmt: v => String(v), tipFmt: v => v ? "✓" : "–", label: "Erledigte Habits pro Tag",
+  barChart($("ovHabits"), { keys, mode: "stack", yMax: HABITS.length, ticks: [0, 4, HABITS.length], yFmt: v => String(v), tipFmt: v => v ? "✓" : "–", label: "Erledigte Habits pro Tag",
     series: HABITS.map(h => ({ name: h.name, color: h.color, val: k => doneOn(h, k) ? 1 : 0 })) });
   const nextCi = k => D(dkey(addDays(kdate(k), 1))).checkin;
   lineChart($("ovMood"), { keys, label: "Energie und Stimmung", series: [
@@ -1229,6 +1291,7 @@ function renderWeek() {
   for (let i = 0; i < 7; i++) {
     const d = addDays(m, i), hd = mk("button", "hd" + (dkey(d) === tk ? " today" : ""));
     hd.appendChild(document.createTextNode(WD[i])); hd.appendChild(mk("b", "", d.getDate()));
+    if ((D(dkey(d)).checkin || {}).sick === 1) { const sk = mk("span", "sick", "🤒"); sk.title = "krank"; hd.appendChild(sk); }
     hd.addEventListener("click", () => openDay(dkey(d)));
     g.appendChild(hd);
   }
@@ -1270,6 +1333,7 @@ function renderDay() {
         edit(k, x => {
           if (h.id === "atem") x.sessions.push({ id: rid(), t: Date.now(), rounds: [], manual: true });
           if (h.id === "kalt") x.cold.push({ id: rid(), t: Date.now(), sec: 0, type: cType });
+          if (h.small) x.small.push({ id: rid(), h: h.id, t: Date.now() });
           if (h.id === "hiit" || h.id === "emom") x.train.push({ id: rid(), t: Date.now(), kind: h.id, name: "", sec: 0, manual: true });
         });
       });
@@ -1279,10 +1343,11 @@ function renderDay() {
     const item = (txt, del) => { const it = mk("div", "it"); it.appendChild(mk("span", "", txt)); const b = mk("button", "del", "Löschen"); b.addEventListener("click", del); it.appendChild(b); sec.appendChild(it); };
     if (h.id === "checkin" && d.checkin) {
       const c = d.checkin;
-      item(QS.map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join(""), () => edit(k, x => { x.checkin = null; }));
+      item(QS.map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }));
     }
     if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + " Runden · bestes Halten " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
     if (h.id === "kalt") d.cold.forEach(s => item((s.type === "Dusche" ? "Kalte Dusche" : (s.type || "Kälte")) + (s.sec ? " · " + fmtMS(s.sec) + " min" : ""), () => removeEntry(k, "cold", s.id)));
+    if (h.small) d.small.filter(s => s.h === h.id).forEach(s => item("erledigt", () => removeEntry(k, "small", s.id)));
     if (h.id === "hiit" || h.id === "emom") d.train.filter(s => s.kind === h.id).forEach(s => item((s.name || h.name) + (s.sec ? " · " + fmtMS(s.sec) + " min" : " · manuell"), () => removeEntry(k, "train", s.id)));
     B.appendChild(sec);
   });
@@ -1347,7 +1412,7 @@ on("moNext", () => { if (!$("moNext").disabled) { moView.setMonth(moView.getMont
 on("moTblBtn", () => { tblOpen = !tblOpen; renderMonth(); });
 
 function renderAll() {
-  renderCheckin(); renderAtem(); renderKalt(); renderIntervall(); renderOverview(); renderStreaks(); renderWeek(); renderMonth();
+  renderCheckin(); renderAtem(); renderKalt(); renderIntervall(); renderOverview(); renderImmune(); renderStreaks(); renderWeek(); renderMonth();
   if (dayK && $("dayM").classList.contains("on")) renderDay();
 }
 
