@@ -2475,17 +2475,20 @@ function importStrong(j) {
   let n = 0;
   Object.entries(j.days || {}).forEach(([k, arr]) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(arr)) return;
-    const add = arr.map(e => { const t = new Date(String(e.ts).replace(" ", "T")).getTime(); return { id: e.id, t, end: t + (e.dur || 0) * 1000, plan: e.plan, name: e.name || undefined, src: "strong", ex: (e.ex || []).map(x => ({ x: x.x, nc: false, sets: x.sets })) }; });
+    const add = arr.map(e => { const t = new Date(String(e.ts).replace(" ", "T")).getTime(); return { id: e.id, t, end: t + (e.dur || 0) * 1000, plan: e.plan, name: e.name || undefined, src: "strong", ex: (e.ex || []).map(x => ({ x: x.x, nc: !!x.nc, sets: x.sets })) }; });
     const before = D(k).gym.length;
-    days[k] = mergeDay({ gym: add }, days[k]); saveDay(k);
+    days[k] = mergeDay({ gym: add }, days[k]);
+    // v2: outliers against the reference days of the current gym come marked "nicht vergleichbar" in the file
+    add.forEach(a => { const have = days[k].gym.find(g => g.id === a.id); if (have) have.ex.forEach((x, i) => { const src = a.ex[i]; if (src && src.x === x.x) x.nc = src.nc; }); });
+    saveDay(k);
     n += days[k].gym.length - before;
   });
   return n;
 }
 window.HT_importStrong = j => { const n = importStrong(j); renderAll(); return n; };
-if (lsGet("atem.strongV", 0) < 1) {
+if (lsGet("atem.strongV", 0) < 2) {
   fetch("strong-import.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => {
-    if (!j) return; importStrong(j); lsSet("atem.strongV", 1); renderAll();
+    if (!j) return; importStrong(j); lsSet("atem.strongV", 2); renderAll();
   }).catch(() => {});
 }
 
