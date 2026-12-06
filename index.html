@@ -197,6 +197,10 @@
   .q .txt{display:block;width:100%;margin-top:8px;height:46px;border-radius:12px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);padding:0 12px;font:16px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
   .q .txt:focus{outline:2px solid var(--org);border-color:transparent}
   .wk .hd .sick{display:block;font-size:11px;line-height:1}
+  .info{display:none}
+  .showinfo .info{display:block}
+  .ib{width:28px;height:28px;border-radius:50%;border:1.5px solid #777;color:#bbb;font:italic 600 14px Georgia,serif;display:inline-grid;place-items:center;flex:none;margin-left:8px}
+  .showinfo .ib{background:#ddd;color:#222;border-color:#ddd}
   .viewSeg{margin-bottom:12px;background:var(--card)}
   .viewSeg button{min-height:40px}
   /* keep scrolled content from running under the translucent iOS status bar */
@@ -371,7 +375,7 @@
         </div>
       </div>
       <div class="wk" id="wkGrid"></div>
-      <div class="wkSum muted">Tippe auf einen Tag, um Einträge zu sehen, nachzutragen oder zu löschen.</div>
+      <div class="wkSum muted info">Tippe auf einen Tag, um Einträge zu sehen, nachzutragen oder zu löschen.</div>
     </div>
     <div class="note" id="syncNote"></div>
   </div>
@@ -449,7 +453,7 @@
 <section id="timer" class="screen">
   <header class="top" id="t-top">
     <div class="tbar">
-      <span class="ic" aria-hidden="true"></span>
+      <button class="ic ib2" id="t-info" aria-label="Hinweise anzeigen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg></button>
       <h1>Intervalltraining</h1>
       <button class="ic" id="t-openLoad" aria-label="Training laden"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
@@ -475,7 +479,7 @@
       <button class="row rp" data-edit="roundRest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="l">Rundenpause</span><span class="v" id="t-v-roundRest"></span></button>
       <div class="exs"><h2>Übungen (werden angesagt) · ⇄ = Seitenwechsel zur Hälfte</h2><div id="t-exlist"></div></div>
       <div class="tog"><button id="t-tVoice" aria-pressed="true">Sprache</button><button id="t-tBeep" aria-pressed="true">Töne</button><button id="t-tPrep" aria-pressed="true">10 s Vorlauf</button></div>
-      <p class="tnote">Bildschirm bleibt während des Trainings an. Stummschalter am iPhone aus, damit du die Töne hörst.</p>
+      <p class="tnote info">Bildschirm bleibt während des Trainings an. Stummschalter am iPhone aus, damit du die Töne hörst.</p>
     </div>
     <div class="runinfo">
       <div class="ctl"><button id="t-back">⏮ Zurück</button><button id="t-pause2">Pause</button><button id="t-next">Weiter ⏭</button></div>
@@ -503,14 +507,14 @@
     <div class="hello"><h1>Statistiken</h1></div>
     <div class="card">
       <h3><span>Habits und Befinden</span><small>letzte 30 Tage</small></h3>
-      <div class="muted" style="margin-bottom:8px">Oben: erledigte Habits pro Tag. Unten: Energie und Stimmung dieses Tages, aus dem Check-in am nächsten Morgen.</div>
+      <div class="muted info" style="margin-bottom:8px">Oben: erledigte Habits pro Tag (tippen zeigt den Tag). Unten: Energie und Stimmung dieses Tages, aus dem Check-in am nächsten Morgen.</div>
       <div class="bchart" id="ovHabits"></div>
       <div class="lgd" style="margin-top:12px"><span><i style="background:var(--s-energy)"></i>Energie</span><span><i style="background:var(--s-mood)"></i>Stimmung</span></div>
       <div class="bchart" id="ovMood"></div>
     </div>
     <div class="card">
       <h3><span>Was dir gut tut</span><small>alle Daten</small></h3>
-      <div class="muted" style="margin-bottom:6px">Ø Energie und Stimmung an Tagen mit und ohne Habit (bewertet im Check-in am Morgen danach).</div>
+      <div class="muted info" style="margin-bottom:6px">Ø Energie und Stimmung an Tagen mit und ohne Habit (bewertet im Check-in am Morgen danach).</div>
       <div id="ovEffect"></div>
     </div>
     <div class="card">
@@ -527,7 +531,7 @@
           <button id="moNext" aria-label="Nächster Monat"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
-      <div class="muted" id="moSub"></div>
+      <div class="muted info" id="moSub"></div>
       <div id="moCharts"></div>
       <button class="tblToggle" id="moTblBtn">Als Tabelle anzeigen</button>
       <div id="moTbl" style="display:none"></div>
@@ -615,6 +619,7 @@
       <label>Daten (alle Habits)</label>
       <div class="seg" id="dataSeg"><button id="expBtn">Backup speichern</button><button id="impBtn">Backup laden</button></div>
       <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+      <div class="muted" style="margin-top:6px">Deine Daten liegen nur auf diesem Gerät. Sichere ab und zu ein Backup.</div>
       <div class="muted" id="impNote" style="margin-top:6px;min-height:1em"></div>
     </div>
     <button class="pbtn" id="setOk">Fertig</button>
@@ -725,7 +730,7 @@ function saveDay(key) {
 function edit(key, fn) { const d = norm(days[key]); fn(d); days[key] = d; saveDay(key); renderAll(); }
 function setNote(t) { $("syncNote").textContent = t; }
 lsSet("atem.days", days);   // store migrated format once
-setNote("Wird auf diesem Gerät gespeichert. Sichere ab und zu ein Backup (Atem › Einstellungen).");
+setNote("");
 
 /* backup */
 on("expBtn", async () => {
@@ -1007,19 +1012,20 @@ function renderAtem() {
 }
 
 /* ================= charts ================= */
-const CW = 320, CL = 30, CR = 4;
+const CW = 320, CR = 4; let CL = 30;
 function niceMax(v) { if (v <= 0) return 1; const steps = [5, 10, 15, 30, 60, 90, 120, 180, 240, 300, 600, 900, 1200, 1800, 3600]; for (const s of steps) if (s * 2 >= v) return s * 2; return Math.ceil(v / 600) * 600; }
 function xAxis(keys, T, ph, Hh, slot) {
   let s = ""; keys.forEach((k, i) => { const d = kdate(k); if (i === keys.length - 1 || (i % 7 === 2 && i < keys.length - 3)) s += '<text class="ax" x="' + (CL + slot * (i + .5)).toFixed(1) + '" y="' + (Hh - 4) + '" text-anchor="middle">' + d.getDate() + "." + (d.getMonth() + 1) + '.</text>'; });
   return s;
 }
 function chartHover(svg, keys, Hh, tipFn) {
-  const xh = svg.querySelector(".xh"), n = keys.length, pw = CW - CL - CR, slot = pw / n;
+  const cl = CL;
+  const xh = svg.querySelector(".xh"), n = keys.length, pw = CW - cl - CR, slot = pw / n;
   const hover = ev => {
     const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * CW;
-    const i = Math.max(0, Math.min(n - 1, Math.floor((px - CL) / slot)));
-    const cx = CL + slot * (i + .5);
-    xh.setAttribute("x", (CL + slot * i).toFixed(1)); xh.setAttribute("width", slot.toFixed(1)); xh.style.display = "";
+    const i = Math.max(0, Math.min(n - 1, Math.floor((px - cl) / slot)));
+    const cx = cl + slot * (i + .5);
+    xh.setAttribute("x", (cl + slot * i).toFixed(1)); xh.setAttribute("width", slot.toFixed(1)); xh.style.display = "";
     showTipAt(r.left + cx / CW * r.width, r.top + 20, kdate(keys[i]).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" }) + "<br>" + tipFn(keys[i]));
   };
   svg.addEventListener("pointermove", hover); svg.addEventListener("pointerdown", hover);
@@ -1028,6 +1034,7 @@ function chartHover(svg, keys, Hh, tipFn) {
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const topRound = (x, y, w, h, r) => { r = Math.min(r, w / 2, h); return "M" + x + " " + (y + h) + "V" + (y + r) + "Q" + x + " " + y + " " + (x + r) + " " + y + "H" + (x + w - r) + "Q" + (x + w) + " " + y + " " + (x + w) + " " + (y + r) + "V" + (y + h) + "Z"; };
 function barChart(box, o) {
+  CL = o.cl || 30;
   const Hh = 130, T = 8, B = 18, ph = Hh - T - B, keys = o.keys, n = keys.length, pw = CW - CL - CR, slot = pw / n;
   const vals = keys.map(k => o.series.map(s => s.val(k) || 0));
   const top = Math.max(0, ...vals.map(v => o.mode === "stack" ? v.reduce((a, b) => a + b, 0) : Math.max(...v)));
@@ -1062,7 +1069,25 @@ function barChart(box, o) {
   box.innerHTML = s;
   chartHover(box.querySelector("svg"), keys, Hh, k => o.series.map((se, j) => esc(se.name) + ": <b>" + (o.tipFmt || o.yFmt)(vals[keys.indexOf(k)][j]) + "</b>").join("<br>"));
 }
+function habitGrid(box, keys, cl) {
+  CL = cl;
+  const n = keys.length, pw = CW - CL - CR, slot = pw / n, RH = 16, T = 2, Hh = T + HABITS.length * RH + 2;
+  let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" style="height:auto" role="img" aria-label="Erledigte Habits der letzten 30 Tage">';
+  s += '<rect class="xh" y="0" height="' + Hh + '" fill="#ffffff14" style="display:none"/>';
+  HABITS.forEach((h, r) => {
+    const y = T + r * RH;
+    s += '<text class="ax" x="0" y="' + (y + 9) + '" style="font-size:11px;fill:#cfcfcf">' + esc(h.short || h.name) + '</text>';
+    keys.forEach((k, i) => {
+      const done = doneOn(h, k), wk = !done && h.freq === "week" && weekDone(h, monday(kdate(k)));
+      s += '<rect x="' + (CL + slot * i + 0.6).toFixed(2) + '" y="' + (y + 1) + '" width="' + (slot - 1.2).toFixed(2) + '" height="' + (RH - 3) + '" rx="1.6" fill="' + (done ? h.color : wk ? "#3e3e3e" : "#333") + '"/>';
+    });
+  });
+  s += '</svg>';
+  box.innerHTML = s;
+  chartHover(box.querySelector("svg"), keys, Hh, k => { const d = HABITS.filter(h => doneOn(h, k)).map(h => esc(h.short || h.name)); return d.length ? d.join(", ") : "nichts erledigt"; });
+}
 function lineChart(box, o) {
+  CL = o.cl || 30;
   const Hh = 110, T = 8, B = 18, ph = Hh - T - B, keys = o.keys, n = keys.length, pw = CW - CL - CR, slot = pw / n;
   const X = i => CL + slot * (i + .5), Y = v => T + ph - (v - 1) / 4 * ph;
   let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" style="height:110px" role="img" aria-label="' + esc(o.label || "Liniendiagramm") + '">';
@@ -1199,11 +1224,9 @@ function renderOverview() {
   const score = Math.round(pcs.reduce((a, b) => a + b, 0) / pcs.length);
   $("ovScore").textContent = score + " %";
   // habits per day (stacked) + energy/mood
-  if (!$("ovHabitsLgd")) { const lg = mk("div", "lgd"); lg.id = "ovHabitsLgd"; HABITS.forEach(h => { const sp = mk("span"), i = mk("i"); i.style.background = h.color; sp.appendChild(i); sp.appendChild(document.createTextNode(h.name)); lg.appendChild(sp); }); $("ovHabits").before(lg); }
-  barChart($("ovHabits"), { keys, mode: "stack", yMax: HABITS.length, ticks: [0, 4, HABITS.length], yFmt: v => String(v), tipFmt: v => v ? "✓" : "–", label: "Erledigte Habits pro Tag",
-    series: HABITS.map(h => ({ name: h.name, color: h.color, val: k => doneOn(h, k) ? 1 : 0 })) });
+  habitGrid($("ovHabits"), keys, 50);
   const nextCi = k => D(dkey(addDays(kdate(k), 1))).checkin;
-  lineChart($("ovMood"), { keys, label: "Energie und Stimmung", series: [
+  lineChart($("ovMood"), { keys, cl: 50, label: "Energie und Stimmung", series: [
     { name: "Energie", color: "var(--s-energy)", val: k => { const c = nextCi(k); return c ? c.energy : null; } },
     { name: "Stimmung", color: "var(--s-mood)", val: k => { const c = nextCi(k); return c ? c.mood : null; } } ] });
   // effects
@@ -1425,6 +1448,15 @@ on("moPrev", () => { moView.setMonth(moView.getMonth() - 1); renderMonth(); });
 on("moNext", () => { if (!$("moNext").disabled) { moView.setMonth(moView.getMonth() + 1); renderMonth(); } });
 on("moTblBtn", () => { tblOpen = !tblOpen; renderMonth(); });
 
+/* explanations stay hidden behind an (i) button in the card header */
+document.querySelectorAll(".info").forEach(inf => {
+  const card = inf.closest(".card"); if (!card || card.querySelector(".ib")) return;
+  const head = card.querySelector(".wkHead .nav") || card.querySelector("h3 small") || card.querySelector("h3");
+  const b = mk("button", "ib", "i"); b.setAttribute("aria-label", "Erklärung anzeigen");
+  b.addEventListener("click", e => { e.stopPropagation(); card.classList.toggle("showinfo"); });
+  if (head.classList.contains("nav")) head.prepend(b); else if (head.tagName === "SMALL") head.after(b); else head.appendChild(b);
+});
+on("t-info", () => $("timer").classList.toggle("showinfo"));
 function renderAll() {
   renderCheckin(); renderAtem(); renderKalt(); renderIntervall(); renderOverview(); renderImmune(); renderStreaks(); renderWeek(); renderMonth();
   if (dayK && $("dayM").classList.contains("on")) renderDay();
