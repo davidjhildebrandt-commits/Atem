@@ -4334,8 +4334,13 @@ document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("cli
 {
 const T=document.getElementById("timer");
 const $=id=>document.getElementById("t-"+id);
+/* the user's own interval templates (USER: may live in the repo) */
+const DEF_PRESETS=[
+ {name:"Samstag EMOM (Calisthenics)",work:35,rest:25,rounds:5,ex:[{n:"Chin Ups, 4 bis 6"},{n:"Dips und Push-ups, je 5 bis 8"},{n:"Walking Lunges, 16 Schritte"},{n:"Side Plank, 20 bis 25 Sekunden je Seite",sw:1}]},
+ {name:"Park HIIT",work:40,rest:50,rounds:3,ex:[{n:"Jump Squats"},{n:"Burpees"},{n:"High Knees"}]}
+];
 const PRESETS=(()=>{let pl=null;try{pl=JSON.parse(localStorage.getItem("atem.plan"))}catch(e){}const p=pl&&Array.isArray(pl.presets)?pl.presets.filter(c=>c&&Array.isArray(c.ex)&&c.ex.length):[];
- return p.length?p:[{name:"HIIT (Beispiel)",work:40,rest:20,rounds:3,roundRest:60,ex:[{n:"Jumping Jacks"},{n:"Kniebeugen"},{n:"Mountain Climbers"}]}];})();
+ return DEF_PRESETS.concat(p.filter(c=>!DEF_PRESETS.some(d=>d.name===c.name)));})();
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 /* two sub tabs, HIIT and EMOM, each with its own settings (emom.cfgs {hiit, emom}); the round rest is gone */
@@ -4345,6 +4350,8 @@ const okCfg=c=>c&&Array.isArray(c.ex)&&c.ex.length;
 let cfgs=store.get("emom.cfgs",null);
 if(!cfgs||typeof cfgs!=="object"){cfgs={};const old=store.get("emom.cfg",null);if(okCfg(old))cfgs[isEm(old.name)?"emom":"hiit"]=old}
 ["hiit","emom"].forEach(m=>{if(!okCfg(cfgs[m]))cfgs[m]=presetFor(m)});
+/* once: the templates had got lost, so both timers start from them again */
+if(!store.get("emom.presetV",0)){cfgs.hiit=presetFor("hiit");cfgs.emom=presetFor("emom");store.set("emom.cfgs",cfgs);store.set("emom.presetV",1)}
 let mode=store.get("emom.mode",null);if(mode!=="hiit"&&mode!=="emom")mode=isEm((store.get("emom.cfg",null)||{}).name)?"emom":"hiit";
 let cfg=cfgs[mode];
 let opt=store.get("emom.opt",{voice:true,beep:true,prep:true});
