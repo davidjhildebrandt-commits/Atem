@@ -1348,6 +1348,7 @@ const TSUBS = [
 const subOn = id => featOn("training") && featOn("training." + id);
 const habitOn = h => { if (h.id === "train") return subOn("timer"); const f = FEATURES.find(f => f.habits.includes(h.id)); return !f || featOn(f.id); };
 const AH = () => HABITS.filter(habitOn);   // active habits, in the user's order
+const CIH = () => AH().filter(h => h.id !== "train");   // habits in the Check-in tab (Heute + Woche); HIIT & EMOM lives only in Training → Intervall
 const tabOn = id => {
   if (id === "timer") return subOn("timer");
   if (id === "tab-gym") return TSUBS.some(t => subOn(t.id));
@@ -1539,7 +1540,7 @@ function renderCheckin() {
   $("ciBadge").style.display = c ? "none" : "";
   // today overview
   const L = $("todayList"); L.textContent = ""; let n = 0, due = 0;
-  const ah = AH();
+  const ah = CIH();
   ah.forEach(hb => {
     const done = hb.freq === "day" ? doneOn(hb, tk) : weekDone(hb, monday(now));
     if (done) n++;
@@ -1997,7 +1998,7 @@ function renderWeek() {
     hd.addEventListener("click", () => openDay(dkey(d)));
     g.appendChild(hd);
   }
-  AH().forEach(h => {
+  CIH().forEach(h => {
     const wdone = h.freq === "week" && weekDone(h, m);
     const rl = mk("div", "rl"); const dot = mk("span", "dot"); dot.style.background = h.color; rl.appendChild(dot);
     const t = mk("span", "", h.short || h.name); t.appendChild(mk("small", "", h.freq === "day" ? "täglich" : (wdone ? "Woche ✓" : "1× / Woche"))); rl.appendChild(t);
