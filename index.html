@@ -517,6 +517,10 @@
 .featRow.on .sw{background:var(--org)}
 .featRow.on .sw::after{left:21px;background:#fff}
 .featRow.fixed{opacity:.55}
+.featRow.sub{padding-left:24px;min-height:46px;border-top-color:#ffffff08}
+.featRow.sub .tx b{font-size:14px}
+.featRow.sub .sw{transform:scale(.85)}
+.featRow.sub.dis{opacity:.4}
 .secLbl{font-size:13px;color:var(--mute);margin:22px 4px 10px;text-transform:uppercase;letter-spacing:.6px}
 .gNc.on .sw::after{left:14px;background:#fff}
 .gMenuRow.gNc{white-space:normal;color:var(--txt);font-size:inherit}
@@ -538,11 +542,13 @@
 /* progressive overload */
 .gStH{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 2px}
 .gStH:first-of-type{margin-top:4px}
-.gSt{display:grid;grid-template-columns:minmax(0,1fr) 64px 104px;gap:8px;align-items:center;width:100%;text-align:left;padding:8px 0;border-top:1px solid #ffffff10;font-size:13px}
+.gSt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 58px;gap:8px;align-items:center;width:100%;text-align:left;padding:8px 0;border-top:1px solid #ffffff10;font-size:13px}
 .gSt .nm{line-height:1.25}
-.gSt .sp svg{width:64px;height:24px;display:block}
+.gSt .sp svg{width:100%;height:28px;display:block;overflow:visible}
 .gSt .v{text-align:right}
-.gSt .v b{display:block;font-weight:600;font-size:13px;white-space:nowrap}
+.gSt .v b{display:block;font-weight:600;font-size:14px;white-space:nowrap}
+.gSt .v b.up{color:#4fc98a}.gSt .v b.down{color:#ff7a8a}
+.gSt .v small.na{white-space:nowrap}
 .gSt .v small{display:block;font-size:11px;color:var(--mute)}
 .gSt .v small.up{color:#4fc98a}.gSt .v small.down{color:#ff7a8a}
 </style>
@@ -760,8 +766,8 @@
           </div>
         </div>
         <div class="card">
-          <h3><span>Progressive Overload</span><small>Volumen, letzte 30 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Übung das Volumen des letzten Workouts (Gewicht × Wdh. aller Sätze, bei Körpergewicht die Wdh., beim Rad die km), die Kurve über die Workouts der letzten 30 Tage und die Veränderung gegenüber dem Stand vor 30 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
+          <h3><span>Progressive Overload</span><small>Trend der letzten 60 Tage</small></h3>
+          <div class="muted info" style="margin-bottom:6px">Pro Übung der Verlauf des Volumens (Gewicht × Wdh. aller Sätze, bei Körpergewicht die Wdh., beim Rad die km) über die letzten 60 Tage, nach Datum aufgetragen. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
         </div>
@@ -934,9 +940,9 @@
     </div>
     <div class="secLbl" id="profSet">Einstellungen</div>
     <div class="card">
-      <h3><span>Funktionen</span><small>was du täglich nutzt</small></h3>
-      <div class="muted info" style="margin-bottom:6px">Ausgeblendete Funktionen verschwinden aus der Leiste unten, der Heute-Liste und der Statistik. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da.</div>
-      <div id="featList"></div>
+      <h3><span>Funktionen</span><small id="featSum"></small></h3>
+      <div class="muted" style="margin-bottom:10px">Wähle aus, was du täglich nutzt. Der Rest verschwindet aus der App, deine Einträge bleiben gespeichert.</div>
+      <button class="sbtn" id="openFeat">Funktionen auswählen</button>
     </div>
     <div class="card">
       <h3><span>Daten</span><small>alle Habits</small></h3>
@@ -1007,6 +1013,15 @@
     <p id="sumSub">Deine Haltezeiten</p>
     <div class="sumList" id="sumList"></div>
     <button class="pbtn" id="sumOk">Fertig</button>
+  </div>
+</div>
+
+<div class="modal" id="featM">
+  <div class="box">
+    <h3>Funktionen</h3>
+    <p>Ausgeblendete Funktionen verschwinden aus der Leiste unten, der Heute-Liste und der Statistik. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da.</p>
+    <div id="featList" style="margin-bottom:14px"></div>
+    <button class="pbtn" id="featOk">Fertig</button>
   </div>
 </div>
 
@@ -1293,7 +1308,7 @@ setNote("");
 
 /* backup */
 on("expBtn", async () => {
-  const data = JSON.stringify({ app: "atem", v: 2, days, fastActive: lsGet("atem.fastActive", null) }, null, 1);
+  const data = JSON.stringify({ app: "atem", v: 3, days, fastActive: lsGet("atem.fastActive", null), plan: lsGet("atem.plan", null), myPlan: lsGet("atem.myPlan", null) }, null, 1);
   const name = "habits-backup-" + dkey(new Date()) + ".json";
   const file = new File([data], name, { type: "application/json" });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e.name === "AbortError") return; }
@@ -1311,7 +1326,12 @@ $("impFile").addEventListener("change", async e => {
       days[k] = m; saveDay(k);
     });
     if (j.fastActive && j.fastActive.start && !FA) { FA = j.fastActive; faSave(); n++; }
-    renderAll(); $("impNote").textContent = n + " Einträge importiert.";
+    // the personal plan comes only from the device or a backup; an existing plan on this device is kept
+    let reload = false;
+    if (j.plan && Array.isArray(j.plan.plans) && j.plan.plans.length && !(lsGet("atem.plan", {}) || {}).plans) { lsSet("atem.plan", j.plan); reload = true; }
+    if (j.myPlan && Array.isArray(j.myPlan.plans) && j.myPlan.plans.length && !lsGet("atem.myPlan", null)) { lsSet("atem.myPlan", j.myPlan); reload = true; }
+    renderAll(); $("impNote").textContent = n + " Einträge importiert." + (reload ? " Trainingsplan übernommen." : "");
+    if (reload) setTimeout(() => location.reload(), 1200);
   } catch (err) { $("impNote").textContent = "Backup konnte nicht gelesen werden."; }
   e.target.value = "";
 });
@@ -1345,7 +1365,7 @@ const H = id => HABITS.find(h => h.id === id);
 const FEATURES = [
   { id: "atem", name: "Atemübung", sub: "Reiter Atem", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
   { id: "kalt", name: "Cold Exposure", sub: "Reiter Kälte", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
-  { id: "training", name: "Training", sub: "Reiter Training (Gym, Dehnen, Intervall) und Habit HIIT & EMOM", color: "var(--c-hiit)", tab: "tab-gym", habits: ["train"] },
+  { id: "training", name: "Training", sub: "Reiter Training, Teile einzeln wählbar", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
   { id: "fasten", name: "Fasten", sub: "Reiter Fasten", color: "var(--org)", tab: "tab-fast", habits: [] },
   { id: "infrarot", name: "Infrarottherapie", sub: "Habit in der Heute-Liste", color: "var(--c-infra)", habits: ["infrarot"] },
   { id: "lesen", name: "Lesen 10 Seiten", sub: "Habit in der Heute-Liste", color: "var(--c-read)", habits: ["lesen"] },
@@ -1353,9 +1373,21 @@ const FEATURES = [
 ];
 let featOff = lsGet("atem.features", {}) || {};
 const featOn = id => featOff[id] !== false;
-const habitOn = h => { const f = FEATURES.find(f => f.habits.includes(h.id)); return !f || featOn(f.id); };
+/* Training's sub tabs can be hidden one by one (ids "training.gym" etc. in atem.features). Intervall carries the habit HIIT & EMOM. */
+const TSUBS = [
+  { id: "gym", name: "Gym", sub: "Workouts aus deinen Vorlagen" },
+  { id: "stretch", name: "Dehnen", sub: "Dehnroutine" },
+  { id: "timer", name: "Intervall", sub: "HIIT- und EMOM-Timer, Habit HIIT & EMOM" },
+];
+const subOn = id => featOn("training") && featOn("training." + id);
+const habitOn = h => { if (h.id === "train") return subOn("timer"); const f = FEATURES.find(f => f.habits.includes(h.id)); return !f || featOn(f.id); };
 const AH = () => HABITS.filter(habitOn);   // active habits, in the user's order
-const tabOn = id => { if (id === "timer") return featOn("training"); const f = FEATURES.find(f => f.tab === id); return !f || featOn(f.id); };
+const CIH = () => AH().filter(h => h.id !== "train");   // habits in the Check-in tab (Heute + Woche); HIIT & EMOM lives only in Training → Intervall
+const tabOn = id => {
+  if (id === "timer") return subOn("timer");
+  if (id === "tab-gym") return TSUBS.some(t => subOn(t.id));
+  const f = FEATURES.find(f => f.tab === id); return !f || featOn(f.id);
+};
 const doneOn = (h, k) => !!days[k] && h.has(D(k));
 function weekDone(h, mon) { for (let i = 0; i < 7; i++) if (doneOn(h, dkey(addDays(mon, i)))) return true; return false; }
 function streakOf(h) {
@@ -1393,6 +1425,7 @@ function paintCiView() {
 on("ciView", e => { const b = e.target.closest("button"); if (!b) return; ciView = b.dataset.v; lsSet("atem.ciView", ciView); paintCiView(); });
 function showTab(id) {
   if (!tabOn(id)) id = "tab-checkin";
+  if (id === "tab-gym" && !GA && !subOn("gym") && !subOn("stretch")) id = "timer";
   document.documentElement.classList.toggle("sbcover", id !== "timer");
   curTab = id;
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
@@ -1412,11 +1445,14 @@ function showOverlay(id) {
   $("tabbar").classList.add("hide");
 }
 
+function fixSub() { if (!subOn(gSub)) { const t = TSUBS.find(t => subOn(t.id)); if (t) { gSub = t.id; lsSet("atem.gymSub", gSub); } } }
 function paintFeatures() {
+  fixSub();
   document.querySelectorAll("#tabbar button").forEach(b => b.style.display = tabOn(b.dataset.tab) ? "" : "none");
   const L = $("featList"); L.textContent = "";
-  const row = (name, sub, color, on, fixed, click) => {
-    const r = mk("button", "featRow" + (on ? " on" : "") + (fixed ? " fixed" : ""));
+  const flip = id => { if (featOn(id)) featOff[id] = false; else delete featOff[id]; lsSet("atem.features", featOff); paintFeatures(); renderAll(); };
+  const row = (name, sub, color, on, fixed, click, cls) => {
+    const r = mk("button", "featRow" + (on ? " on" : "") + (fixed ? " fixed" : "") + (cls ? " " + cls : ""));
     r.setAttribute("role", "switch"); r.setAttribute("aria-checked", on ? "true" : "false");
     const dot = mk("span", "dot"); dot.style.background = color; r.appendChild(dot);
     const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); tx.appendChild(mk("small", "", sub)); r.appendChild(tx);
@@ -1425,13 +1461,17 @@ function paintFeatures() {
     L.appendChild(r);
   };
   row("Check-in", "Immer an, die Statistik baut darauf auf", "var(--c-checkin)", true, true, null);
-  FEATURES.forEach(f => row(f.name, f.sub, f.color, featOn(f.id), false, () => {
-    if (featOn(f.id)) featOff[f.id] = false; else delete featOff[f.id];
-    lsSet("atem.features", featOff);
-    paintFeatures(); renderAll();
-  }));
+  FEATURES.forEach(f => {
+    row(f.name, f.sub, f.color, featOn(f.id), false, () => flip(f.id));
+    if (f.id === "training") TSUBS.forEach(t => row(t.name, t.sub, f.color, featOn("training." + t.id), false, featOn("training") ? () => flip("training." + t.id) : null, "sub" + (featOn("training") ? "" : " dis")));
+  });
+  const tot = FEATURES.length + TSUBS.length - 1, n = FEATURES.filter(f => featOn(f.id) && f.id !== "training").length + TSUBS.filter(t => subOn(t.id)).length;
+  $("featSum").textContent = n === tot ? "alle aktiv" : n + " von " + tot + " aktiv";
 }
-on("toProfSet", () => { const t = $("profSet"); t.scrollIntoView({ behavior: "smooth", block: "start" }); });
+const openFeat = () => $("featM").classList.add("on");
+on("openFeat", openFeat); on("toProfSet", openFeat);
+on("featOk", () => $("featM").classList.remove("on"));
+$("featM").addEventListener("click", e => { if (e.target === $("featM")) $("featM").classList.remove("on"); });
 
 /* ================= daily check-in ================= */
 const QS = [
@@ -1534,7 +1574,7 @@ function renderCheckin() {
   $("ciBadge").style.display = c ? "none" : "";
   // today overview
   const L = $("todayList"); L.textContent = ""; let n = 0, due = 0;
-  const ah = AH();
+  const ah = CIH();
   ah.forEach(hb => {
     const done = hb.freq === "day" ? doneOn(hb, tk) : weekDone(hb, monday(now));
     if (done) n++;
@@ -2033,7 +2073,7 @@ function renderWeek() {
     hd.addEventListener("click", () => openDay(dkey(d)));
     g.appendChild(hd);
   }
-  AH().forEach(h => {
+  CIH().forEach(h => {
     const wdone = h.freq === "week" && weekDone(h, m);
     const rl = mk("div", "rl"); const dot = mk("span", "dot"); dot.style.background = h.color; rl.appendChild(dot);
     const t = mk("span", "", h.short || h.name); t.appendChild(mk("small", "", h.freq === "day" ? "täglich" : (wdone ? "Woche ✓" : "1× / Woche"))); rl.appendChild(t);
@@ -2339,7 +2379,11 @@ on("sumOk", closeSum); $("sumOk").addEventListener("pointerup", closeSum);
    Workouts are stored per day in days[k].gym:
    { id, t, end, plan:"A"|"B"|"S", ex:[{ x:exerciseId, nc:bool, sets:[{w,r} | {sec} | {km,sec}] }] }
    nc = "nicht vergleichbar" (other gym / other equipment): kept in the log, left out of progressive overload. */
-const EX = {
+/* The personal plan (exercises, notes, rep ranges, interval presets) is not part of the app code anymore.
+   It lives only on the device in localStorage atem.plan { v:1, ex:{id:{n,k,note}}, plans:[{id,name,wd,ex:[...]}], presets:[...] }
+   and travels with the JSON backup. Without it the Gym tab offers the Strong import or a backup import. */
+/* PLAN-SEED-START: one-time handover of the plan that used to be in the code into localStorage (removed again in the next version) */
+if (!lsGet("atem.plan", null)) lsSet("atem.plan", { v: 1, ex: {
   chestpress: { n: "Iso-Lateral Chest Press (Machine)" },
   rdl: { n: "Romanian Deadlift (Barbell)", note: "Fokus darauf, den Arsch reinzuziehen, Rücken gerade." },
   latpull: { n: "Lat Pulldown (Cable)", note: "Breiter Griff. Erst die Schulterblätter nach hinten unten, dann die Arme." },
@@ -2367,8 +2411,8 @@ const EX = {
   pushups: { n: "Push-ups", k: "reps" },
   lunges: { n: "Walking Lunges", k: "reps", note: "Schritte gesamt, 8 je Seite." },
   sideplank: { n: "Side Plank", k: "hold", note: "Sekunden je Seite, links und rechts direkt hintereinander." },
-};
-const PLANS = [
+},
+  plans: [
   { id: "A", name: "Full Body A: Kraft", wd: 1,
     ex: [{ x: "chestpress", s: 3, band: "5-8", lo: 5, hi: 8, p: 150 }, { x: "rdl", s: 3, band: "5-8", lo: 5, hi: 8, p: 150 }, { x: "latpull", s: 3, band: "6-10", lo: 6, hi: 10, p: 150 },
          { x: "cablecrunch", s: 2, band: "10-15", lo: 10, hi: 15, p: 90 }, { x: "tbar", s: 2, band: "8-12", lo: 8, hi: 12, p: 120 }, { x: "latraise_m", s: 2, band: "8-12", lo: 8, hi: 12, p: 90 },
@@ -2383,7 +2427,15 @@ const PLANS = [
     ex: [{ x: "chinups", s: 5, band: "4–6 Wdh. · Minute 1, 5, 9, 13, 17", p: 0 }, { x: "dips", s: 5, band: "5–8 Wdh. · Minute 2, 6, 10, 14, 18", p: 0 },
          { x: "pushups", s: 5, band: "5–8 Wdh. · direkt nach den Dips", p: 0 }, { x: "lunges", s: 5, band: "16 Schritte · Minute 3, 7, 11, 15, 19", p: 0 },
          { x: "sideplank", s: 5, band: "20–25 s je Seite · Minute 4, 8, 12, 16, 20", p: 0 }] },
-];
+],
+  presets: [
+ {name:"Samstag EMOM (Calisthenics)",work:35,rest:25,rounds:5,roundRest:0,ex:[{n:"Chin Ups, 4 bis 6"},{n:"Dips und Push-ups, je 5 bis 8"},{n:"Walking Lunges, 16 Schritte"},{n:"Side Plank, 20 bis 25 Sekunden je Seite",sw:1}]},
+ {name:"Park HIIT",work:40,rest:50,rounds:3,roundRest:0,ex:[{n:"Jump Squats"},{n:"Burpees"},{n:"High Knees"}]}
+] });
+/* PLAN-SEED-END */
+const PL = lsGet("atem.plan", null) || {};
+const EX = PL.ex && typeof PL.ex === "object" ? PL.ex : {};
+const PLANS = Array.isArray(PL.plans) ? PL.plans.filter(p => p && p.id && Array.isArray(p.ex)) : [];
 const STR_SEC = 30;
 /* Own plan of another person, taken over from their Strong export (see "Eigener Plan aus Strong" below).
    It lives only in localStorage atem.myPlan and never replaces the frozen plan above in the code:
@@ -2395,7 +2447,7 @@ const planName = (id, e) => e && e.name ? e.name : (PLAN(id) || { name: "Trainin
 const exName = x => EX[x] ? EX[x].n : String(x).replace(/^s:/, "");
 const exInfo = x => EX[x] || { n: exName(x) };
 const kindOf = x => (EX[x] || {}).k || (MY && MY.k && MY.k[x]) || "w";
-const gymPlanIds = () => myOn() ? MY.plans.map(p => p.id) : ["A", "B"];
+const gymPlanIds = () => myOn() ? MY.plans.map(p => p.id) : PLANS.filter(p => p.id !== "S" && p.id !== "E").map(p => p.id);
 const gNum = v => { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) && n >= 0 ? n : null; };
 const gSec = v => { const s = String(v == null ? "" : v).trim(); if (!s) return null; if (s.includes(":")) { const [m, x] = s.split(":"); const a = gNum(m), b = gNum(x || "0"); return a == null || b == null ? null : Math.round(a * 60 + b); } const m = gNum(s); return m == null ? null : Math.round(m * 60); };
 const kgT = w => String(Math.round(w * 100) / 100).replace(".", ",");
@@ -2459,7 +2511,7 @@ function gAsk(icon, title, text, btns) {
 }
 /* past: {t0, sec} for a back-dated workout of the frozen plan */
 function startPlan(pid, past) {
-  const p = PLAN(pid); gBeep(880, 0.01);
+  const p = PLAN(pid); if (!p) return; gBeep(880, 0.01);
   GA = { id: rid(), plan: pid, t0: past ? past.t0 : Date.now(), past: past ? past.sec : 0, rest: null, ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: Array.from({ length: pe.s }, () => kindOf(pe.x) === "time" ? { sec: STR_SEC, d: false } : { w: "", r: "", km: "", tm: "", d: false }) })) };
   gaSave(); $("gPrevM").classList.remove("on"); renderGym(); $("tab-gym").scrollTop = 0;
 }
@@ -2467,7 +2519,8 @@ function startPlan(pid, past) {
 let gAddFix = null;
 function openGymAdd(fix) {
   gAddFix = fix || null;
-  const ids = fix ? [fix] : gymPlanIds(), sel = $("gAddPl"); sel.textContent = "";
+  const ids = (fix ? [fix] : gymPlanIds()).filter(id => PLAN(id)), sel = $("gAddPl"); sel.textContent = "";
+  if (!ids.length) { gAsk("", "Kein Trainingsplan", "Auf diesem Gerät ist noch kein Plan für dieses Training. Importiere zuerst deinen Strong-Export oder ein Backup mit deinem Plan.", [{ t: "OK", cls: "dark" }]); return; }
   ids.forEach(id => { const o = mk("option", "", PLAN(id).name); o.value = id; sel.appendChild(o); });
   $("gAddPlW").style.display = fix ? "none" : "";
   $("gAddT").textContent = fix === "S" ? "Dehnen nachtragen" : fix === "E" ? "EMOM-Wdh. nachtragen" : "Workout nachtragen";
@@ -2746,7 +2799,11 @@ function openExHist(x) {
 on("gExOk", () => $("gExM").classList.remove("on"));
 
 /* ---------- Training tab (sub tabs: Gym / Dehnen / Intervall) ---------- */
-function paintSub() { document.querySelectorAll(".subSeg button").forEach(b => b.classList.toggle("on", b.dataset.sub === gSub)); }
+function paintSub() {
+  const n = TSUBS.filter(t => subOn(t.id)).length;
+  document.querySelectorAll(".subSeg").forEach(seg => seg.style.display = n > 1 ? "" : "none");
+  document.querySelectorAll(".subSeg button").forEach(b => { b.classList.toggle("on", b.dataset.sub === gSub); b.style.display = subOn(b.dataset.sub) ? "" : "none"; });
+}
 function setSub(v) {
   if (window.HT_timerRunning && window.HT_timerRunning()) return;
   gSub = v; lsSet("atem.gymSub", v); paintSub();
@@ -2799,13 +2856,14 @@ function renderGym() {
   $("gSubGym").style.display = st ? "none" : "";
   $("gSubStr").style.display = st ? "" : "none";
   if (st) {
-    const P = $("gStrPlans"); P.textContent = ""; P.appendChild(tplCard(PLAN("S"), all, tk, now));
+    const P = $("gStrPlans"); P.textContent = ""; if (PLAN("S")) P.appendChild(tplCard(PLAN("S"), all, tk, now)); else P.appendChild(mk("div", "muted", "Noch keine Dehnroutine. Sie kommt mit deinem Plan aus einem Backup."));
     const m = monday(now); let n = 0; for (let i = 0; i < 7; i++) if (D(dkey(addDays(m, i))).gym.some(e => e.plan === "S")) n++;
     $("gStrWk").textContent = "Diese Woche an " + n + (n === 1 ? " Tag" : " Tagen") + " gedehnt.";
     histList($("gStrHist"), all.filter(r => r.e.plan === "S"));
   } else {
     const P = $("gPlans"); P.textContent = "";
-    gymPlanIds().forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
+    gymPlanIds().filter(id => PLAN(id)).forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
+    if (!gymPlanIds().length) P.appendChild(mk("div", "muted", "Noch kein Trainingsplan auf diesem Gerät. Importiere unten deinen Strong-Export oder im Profil ein Backup, das deinen Plan enthält."));
     paintMyPlan();
     const m = monday(now), W = $("gWeek"); W.textContent = ""; let nG = 0;
     for (let i = 0; i < 7; i++) {
@@ -2829,8 +2887,8 @@ function renderGym() {
 const volT = (x, v) => { const k = kindOf(x); if (k === "cardio") return kgT(Math.round(v * 10) / 10) + " km"; if (k === "hold") return Math.round(v) + " s"; if (k === "reps") return Math.round(v) + " Wdh."; return Math.round(v).toLocaleString("de-DE") + " kg"; };
 function renderGymStats() {
   const B = $("ovGym"); B.textContent = ""; let any = false;
-  const cut = Date.now() - 30 * 864e5;
-  (myOn() ? gymPlanIds() : ["A", "B", "E"]).forEach(pid => {
+  const DAYS = 60, now = Date.now(), cut = now - DAYS * 864e5, span = now - cut;
+  (myOn() ? gymPlanIds() : ["A", "B", "E"].filter(id => PLAN(id))).forEach(pid => {
     B.appendChild(mk("div", "gStH", planName(pid)));
     PLAN(pid).ex.forEach(({ x }) => {
       const pts = [];   // newest first: { t, v }
@@ -2839,17 +2897,24 @@ function renderGymStats() {
       const sp = mk("span", "sp"), val = mk("span", "v");
       if (pts.length) {
         any = true;
-        const win = pts.filter(p => p.t >= cut), base = pts.find(p => p.t < cut) || win[win.length - 1];
-        const ser = (base && !win.includes(base) ? [base] : []).concat(win.slice().reverse()).map(p => p.v);
+        const win = pts.filter(p => p.t >= cut), before = pts.find(p => p.t < cut), base = before || win[win.length - 1];
+        // points on a time axis over the 60 days; the last value before the window starts the line at the left edge
+        const ser = (before ? [{ x: 0, v: before.v }] : []).concat(win.slice().reverse().map(p => ({ x: (p.t - cut) / span, v: p.v })));
         if (ser.length > 1) {
-          const mx = Math.max(...ser), mn = Math.min(...ser), r = mx - mn || 1;
-          sp.innerHTML = '<svg viewBox="-2 -2 64 24"><polyline points="' + ser.map((v, i) => (i / (ser.length - 1) * 60).toFixed(1) + "," + (20 - (v - mn) / r * 20).toFixed(1)).join(" ") + '" fill="none" stroke="var(--org)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+          const vs = ser.map(p => p.v), mx = Math.max(...vs), mn = Math.min(...vs), r = mx - mn || 1;
+          const X = p => (p * 100).toFixed(1), Y = v => (22 - (v - mn) / r * 20).toFixed(1);
+          // least-squares trend line
+          const n = ser.length, sx = ser.reduce((a, p) => a + p.x, 0), sy = ser.reduce((a, p) => a + p.v, 0);
+          const sxx = ser.reduce((a, p) => a + p.x * p.x, 0), sxy = ser.reduce((a, p) => a + p.x * p.v, 0), d = n * sxx - sx * sx;
+          const k = d ? (n * sxy - sx * sy) / d : 0, c = (sy - k * sx) / n, x0 = ser[0].x, x1 = ser[n - 1].x;
+          const trend = x1 > x0 ? '<line x1="' + X(x0) + '" y1="' + Y(c + k * x0) + '" x2="' + X(x1) + '" y2="' + Y(c + k * x1) + '" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>' : "";
+          sp.innerHTML = '<svg viewBox="0 0 100 24" preserveAspectRatio="none">' + trend + '<polyline points="' + ser.map(p => X(p.x) + "," + Y(p.v)).join(" ") + '" fill="none" stroke="var(--org)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' + '</svg>';
         }
-        val.appendChild(mk("b", "", volT(x, pts[0].v)));
-        if (!win.length) val.appendChild(mk("small", "", "nichts in 30 Tagen"));
-        else if (base && base !== pts[0] && base.v) { const pc = Math.round((pts[0].v / base.v - 1) * 100); val.appendChild(mk("small", pc > 0 ? "up" : pc < 0 ? "down" : "", (pc > 0 ? "+" : "") + pc + " % in 30 Tagen")); }
-        else val.appendChild(mk("small", "", "1 Workout"));
-      } else val.appendChild(mk("small", "", "noch keine Daten"));
+        if (!win.length) val.appendChild(mk("small", "na", "kein Workout"));
+        else if (base && base !== pts[0] && base.v) { const pc = Math.round((pts[0].v / base.v - 1) * 100); val.appendChild(mk("b", pc > 0 ? "up" : pc < 0 ? "down" : "", (pc > 0 ? "+" : pc < 0 ? "−" : "±") + Math.abs(pc) + " %")); }
+        else val.appendChild(mk("small", "na", "1 Workout"));
+        row.title = "Zuletzt " + volT(x, pts[0].v);
+      } else val.appendChild(mk("small", "na", "keine Daten"));
       row.appendChild(sp); row.appendChild(val);
       row.addEventListener("click", () => openExHist(x));
       B.appendChild(row);
@@ -2879,11 +2944,7 @@ function importStrong(j) {
   return n;
 }
 window.HT_importStrong = j => { const n = importStrong(j); renderAll(); return n; };
-if (lsGet("atem.strongV", 0) < 2 && !myOn()) {
-  fetch("strong-import.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => {
-    if (!j) return; importStrong(j); lsSet("atem.strongV", 2); renderAll();
-  }).catch(() => {});
-}
+// The history is no longer bundled with the app (personal data stays on the device). Entries already imported (ids strong-*) stay untouched.
 
 /* ---------- Eigener Plan aus Strong (for other people using the app) ----------
    Strong's CSV export ("Daten exportieren") holds only finished workouts, one row per set; templates are not in it.
@@ -2989,7 +3050,7 @@ let SC = null;   // pending import shown in the dialog
 function scOpen(txt) {
   const ws = parseStrong(txt), kinds = scKinds(ws), tpls = scTemplates(ws, kinds);
   const demo = gymAll().filter(r => String(r.e.id).startsWith("strong-")).length;
-  SC = { ws, kinds, tpls, on: tpls.map(() => true), demo: demo > 0, nDemo: demo };
+  SC = { ws, kinds, tpls, on: tpls.map(() => true), demo: false, nDemo: demo };
   const f = d => new Date(d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" });
   $("scSum").textContent = ws.length + (ws.length === 1 ? " Workout" : " Workouts") + " vom " + f(ws[0].t) + " bis " + f(ws[ws.length - 1].t) + " gefunden. Strong exportiert keine Vorlagen, darum leitet die App sie aus deinen Workouts ab.";
   const L = $("scList"); L.textContent = "";
@@ -3023,7 +3084,7 @@ function scApply() {
   let n = 0;
   ws.forEach(w => {
     const k = dkey(new Date(w.t)), id = "sc-" + scHash(w.key);
-    if (D(k).gym.some(e => e.id === id)) return;
+    if (D(k).gym.some(e => e.id === id || (e.src === "strong" && Math.abs(e.t - w.t) < 120000))) return;   // already there (also from the earlier import)
     const entry = { id, t: w.t, end: w.t + w.dur * 1000, plan: pid(w.name), name: w.name, src: "strong", ex: w.ex.map(e => ({ x: e.x, nc: false, sets: e.sets.map(s => scSet(s, kinds[e.x])) })) };
     days[k] = mergeDay({ gym: [entry] }, days[k]); saveDay(k); n++;
   });
@@ -3374,7 +3435,7 @@ async function syncPush(force) {
   if (!PUSH_URL || !PS.on || !pushOK() || Notification.permission !== "granted") return;
   try {
     const sub = await pushSub(false); if (!sub) return;
-    const jobs = pushJobs(), sig = sub.endpoint + JSON.stringify(jobs);
+    const jobs = pushJobs().map(j => ({ id: j.id, at: j.at })), sig = sub.endpoint + JSON.stringify(jobs);
     if (!force && sig === lsGet("atem.pushSig", "")) return;
     const r = await fetch(PUSH_URL + "/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: sub.toJSON(), jobs }) });
     if (r.ok) lsSet("atem.pushSig", sig);
@@ -3431,10 +3492,8 @@ document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("cli
 {
 const T=document.getElementById("timer");
 const $=id=>document.getElementById("t-"+id);
-const PRESETS=[
- {name:"Samstag EMOM (Calisthenics)",work:35,rest:25,rounds:5,roundRest:0,ex:[{n:"Chin Ups, 4 bis 6"},{n:"Dips und Push-ups, je 5 bis 8"},{n:"Walking Lunges, 16 Schritte"},{n:"Side Plank, 20 bis 25 Sekunden je Seite",sw:1}]},
- {name:"Park HIIT",work:40,rest:50,rounds:3,roundRest:0,ex:[{n:"Jump Squats"},{n:"Burpees"},{n:"High Knees"}]}
-];
+const PRESETS=(()=>{let pl=null;try{pl=JSON.parse(localStorage.getItem("atem.plan"))}catch(e){}const p=pl&&Array.isArray(pl.presets)?pl.presets.filter(c=>c&&Array.isArray(c.ex)&&c.ex.length):[];
+ return p.length?p:[{name:"HIIT (Beispiel)",work:40,rest:20,rounds:3,roundRest:60,ex:[{n:"Jumping Jacks"},{n:"Kniebeugen"},{n:"Mountain Climbers"}]}];})();
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let cfg=store.get("emom.cfg",clone(PRESETS[0]));
