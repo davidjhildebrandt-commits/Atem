@@ -3241,7 +3241,7 @@ on("fAddIF", () => openFastEd("new"));
 on("fAddW", () => openFastEd("new"));
 
 /* ---- Erinnerungen (Web Push über den eigenen Cloudflare Worker, siehe push/) ---- */
-const PUSH_URL = "";   // wird nach dem ersten Deploy eingetragen
+const PUSH_URL = "https://atem-push.davidjhildebrandt.workers.dev";
 let PS = Object.assign({ on: 0, f: 1, e: 1 }, lsGet("atem.push", {})), pushMsg = "", pushT = 0;
 const psSave = () => lsSet("atem.push", PS);
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
