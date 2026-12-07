@@ -517,6 +517,9 @@
 .featRow.on .sw{background:var(--org)}
 .featRow.on .sw::after{left:21px;background:#fff}
 .featRow.fixed{opacity:.55}
+.backBtn{display:flex;align-items:center;gap:2px;color:var(--org);font-size:17px;min-height:44px;padding-right:10px;margin-left:-6px}
+.backBtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pgT{font-size:28px;font-weight:500;margin:-6px 0 16px;letter-spacing:.2px}
 .featRow.sub{padding-left:24px;min-height:46px;border-top-color:#ffffff08}
 .featRow.sub .tx b{font-size:14px}
 .featRow.sub .sw{transform:scale(.85)}
@@ -908,10 +911,9 @@
     <div class="hello">
       <h1>Profil</h1>
       <button class="iconBtn" id="toProfSet" aria-label="Einstellungen">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button>
     </div>
-    <div class="secLbl" style="margin-top:0">Statistik</div>
     <div class="card">
       <h3><span>Habits und Befinden</span><small>letzte 30 Tage</small></h3>
       <div class="muted info" style="margin-bottom:8px">Oben: erledigte Habits pro Tag (tippen zeigt den Tag). Unten: Energie und Stimmung dieses Tages, aus dem Check-in am nächsten Morgen.</div>
@@ -947,11 +949,21 @@
       <div class="stats" style="margin-bottom:8px"><div class="stat" style="background:#333"><b id="imm30">0</b><span>Krank, letzte 30 Tage</span></div><div class="stat" style="background:#333"><b id="imm365">0</b><span>Krank, letzte 12 Monate</span></div><div class="stat" style="background:#333"><b id="immSince">–</b><span>Tage seit zuletzt krank</span></div></div>
       <div id="immList"></div>
     </div>
-    <div class="secLbl" id="profSet">Einstellungen</div>
+  </div>
+  <div class="tabspace"></div>
+</section>
+
+<!-- ================= EINSTELLUNGEN (from Profil gear) ================= -->
+<section id="settings" class="screen">
+  <div class="wrap">
+    <div class="hello">
+      <button class="backBtn" id="setBack" aria-label="Zurück zum Profil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Profil</button>
+    </div>
+    <h1 class="pgT">Einstellungen</h1>
     <div class="card">
       <h3><span>Funktionen</span><small id="featSum"></small></h3>
-      <div class="muted" style="margin-bottom:10px">Wähle aus, was du täglich nutzt. Der Rest verschwindet aus der App, deine Einträge bleiben gespeichert.</div>
-      <button class="sbtn" id="openFeat">Funktionen auswählen</button>
+      <div class="muted" style="margin-bottom:6px">Wähle aus, was du täglich nutzt. Ausgeblendetes verschwindet aus der Leiste unten, der Heute-Liste und der Statistik. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da.</div>
+      <div id="featList"></div>
     </div>
     <div class="card">
       <h3><span>Daten</span><small>alle Habits</small></h3>
@@ -965,8 +977,6 @@
         <div class="muted" id="abInfo" style="margin-top:8px"></div>
         <button class="sbtn" id="abListBtn" style="margin-top:10px">Sicherungen auf diesem Gerät</button>
       </div>
-      <button class="sbtn" id="stImp" style="margin-top:10px">Aus Strong importieren (CSV)</button>
-      <div class="muted" style="margin-top:6px">Übernimmt deinen Trainingsverlauf aus Strong und macht aus deinen regelmäßigen Workouts deine Vorlagen im Training-Reiter.</div>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -1038,15 +1048,6 @@
     <p id="sumSub">Deine Haltezeiten</p>
     <div class="sumList" id="sumList"></div>
     <button class="pbtn" id="sumOk">Fertig</button>
-  </div>
-</div>
-
-<div class="modal" id="featM">
-  <div class="box">
-    <h3>Funktionen</h3>
-    <p>Ausgeblendete Funktionen verschwinden aus der Leiste unten, der Heute-Liste und der Statistik. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da.</p>
-    <div id="featList" style="margin-bottom:14px"></div>
-    <button class="pbtn" id="featOk">Fertig</button>
   </div>
 </div>
 
@@ -1577,7 +1578,7 @@ function showTab(id) {
   document.documentElement.classList.toggle("sbcover", id !== "timer");
   curTab = id;
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
-  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === id || (id === "timer" && b.dataset.tab === "tab-gym")));
+  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === id || (id === "timer" && b.dataset.tab === "tab-gym") || (id === "settings" && b.dataset.tab === "tab-stats")));
   $("tabbar").classList.remove("hide");
   const s = $(id); if (s) s.scrollTop = 0;
   hideTip();
@@ -1616,10 +1617,8 @@ function paintFeatures() {
   const tot = FEATURES.length + TSUBS.length - 1, n = FEATURES.filter(f => featOn(f.id) && f.id !== "training").length + TSUBS.filter(t => subOn(t.id)).length;
   $("featSum").textContent = n === tot ? "alle aktiv" : n + " von " + tot + " aktiv";
 }
-const openFeat = () => $("featM").classList.add("on");
-on("openFeat", openFeat); on("toProfSet", openFeat);
-on("featOk", () => $("featM").classList.remove("on"));
-$("featM").addEventListener("click", e => { if (e.target === $("featM")) $("featM").classList.remove("on"); });
+on("toProfSet", () => showTab("settings"));
+on("setBack", () => showTab("tab-stats"));
 
 /* ================= daily check-in ================= */
 const QS = [
@@ -3209,7 +3208,6 @@ function paintMyPlan() {
 }
 window.HT_strongPick = () => $("gMyFile").click();
 on("gMyImp", () => $("gMyFile").click());
-on("stImp", () => $("gMyFile").click());
 $("gMyFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   $("gMyNote").textContent = "";
