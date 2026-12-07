@@ -91,6 +91,10 @@
   .slpDial{width:100%;display:block;touch-action:none}
   .slpDial .slpNum{fill:#888;font-size:13px;font-weight:500}.slpDial .slpNum.big{fill:#ddd;font-size:15px}
   .slpDial .slpKnob,.slpDial .slpArc{cursor:grab}
+  .slpStep{display:flex;justify-content:center;gap:10px;margin-top:6px}
+  .slpStep button{width:40px;height:34px;border-radius:10px;border:0;background:#2a2a2a;color:var(--txt);font-size:20px;line-height:1;font-weight:500}
+  .slpStep button:active{background:#3a3a3a}
+  #hapSw{position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
   .slpDur{text-align:center;font-size:22px;font-weight:600;color:var(--txt);margin-top:2px}
   .slpHint{text-align:center;font-size:12px;color:var(--mute);margin-top:2px}
   .slpStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
@@ -1860,12 +1864,27 @@ function sleepScore(k) {
   } else sc = (pDur * 40 + pMid * 20) / 60 * 100;
   return { score: Math.round(sc), dur, rel, dev: dev == null ? null : Math.round(dev), n: prev.length };
 }
+/* short haptic tick. Android: navigator.vibrate. iOS has no vibrate API; since iOS 18 Safari gives a tick when a
+   <input type=checkbox switch> is toggled, also when that happens through a click on its label from code. Needs a user
+   gesture in progress (tap or drag), elsewhere it simply stays silent. */
+function haptic() {
+  try { if (navigator.vibrate && navigator.vibrate(8)) return; } catch (e) {}
+  let l = $("hapSw");
+  if (!l) { l = mk("label"); l.id = "hapSw"; l.setAttribute("aria-hidden", "true"); const i = mk("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; l.appendChild(i); document.body.appendChild(l); }
+  l.click();
+}
 /* clock dial like Apple's sleep schedule, in the app's look: 24 h, 0 on top, two handles, drag the arc to move both */
 function sleepDial(dr, onChange) {
   const w = mk("div", "q slpQ");
   const hd = mk("div", "slpHd");
-  const col = (ic, t) => { const c = mk("div", "slpCol"); c.appendChild(mk("small", "", ic + " " + t)); const b = mk("b"); c.appendChild(b); const s2 = mk("span"); c.appendChild(s2); hd.appendChild(c); return [b, s2]; };
-  const [bB, bS] = col("🌙", "Eingeschlafen"), [uB, uS] = col("☀️", "Aufgewacht");
+  const col = (ic, t, which) => {
+    const c = mk("div", "slpCol"); c.appendChild(mk("small", "", ic + " " + t)); const b = mk("b"); c.appendChild(b); const s2 = mk("span"); c.appendChild(s2);
+    const st = mk("div", "slpStep");
+    [[-STEP, "−", "früher"], [STEP, "+", "später"]].forEach(([dm, tx, al]) => { const bt = mk("button", "", tx); bt.type = "button"; bt.setAttribute("aria-label", t + " 10 Minuten " + al); bt.addEventListener("click", () => { if (setM(which, dr[which] + dm)) { paint(); haptic(); onChange && onChange(); } }); st.appendChild(bt); });
+    c.appendChild(st); hd.appendChild(c); return [b, s2];
+  };
+  const STEP = 10;
+  const [bB, bS] = col("🌙", "Eingeschlafen", "bed"), [uB, uS] = col("☀️", "Aufgewacht", "up");
   w.appendChild(mk("div", "ql")).appendChild(mk("span", "", "Wann hast du geschlafen?"));
   w.appendChild(hd);
   const NS = "http://www.w3.org/2000/svg", el = (t, a) => { const e = document.createElementNS(NS, t); for (const x in a) e.setAttribute(x, a[x]); return e; };
@@ -1879,7 +1898,7 @@ function sleepDial(dr, onChange) {
   const defs = el("defs", {}), gr = el("linearGradient", { id: "slpGrad", x1: 0, y1: 0, x2: 1, y2: 1 });
   gr.appendChild(el("stop", { offset: 0, "stop-color": "#f6a54a" })); gr.appendChild(el("stop", { offset: 1, "stop-color": "#e0662a" })); defs.appendChild(gr); svg.appendChild(defs);
   svg.appendChild(arc);
-  const knob = (ic) => { const g = el("g", { class: "slpKnob" }); g.appendChild(el("circle", { r: 17, fill: "#2a2a2a" })); const t = el("text", { y: 6, "text-anchor": "middle", "font-size": 16 }); t.textContent = ic; g.appendChild(t); svg.appendChild(g); return g; };
+  const knob = (ic) => { const g = el("g", { class: "slpKnob" }); g.appendChild(el("circle", { r: 34, fill: "transparent" })); g.appendChild(el("circle", { r: 21, fill: "#2a2a2a" })); const t = el("text", { y: 7, "text-anchor": "middle", "font-size": 19 }); t.textContent = ic; g.appendChild(t); svg.appendChild(g); return g; };
   const kB = knob("🌙"), kU = knob("☀️");
   const durEl = mk("div", "slpDur");
   const pos = m => { const a = m / 1440 * 2 * Math.PI; return [Math.sin(a) * R, -Math.cos(a) * R]; };
@@ -1893,21 +1912,36 @@ function sleepDial(dr, onChange) {
     svg.setAttribute("aria-label", "Schlaf von " + hm(dr.bed) + " bis " + hm(dr.up) + ", " + durTxt(d));
   };
   const ang = ev => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 300 - 150, y = (ev.clientY - r.top) / r.height * 300 - 150; let a = Math.atan2(x, -y); if (a < 0) a += 2 * Math.PI; return a / (2 * Math.PI) * 1440; };
-  const snap = m => ((Math.round(m / 5) * 5) % 1440 + 1440) % 1440;
+  const snap = m => ((Math.round(m / STEP) * STEP) % 1440 + 1440) % 1440;
+  // sets one end (10-minute grid), keeps the sleep between 30 min and 20 h; true when something changed
+  const setM = (which, m) => {
+    const nv = snap(m), other = which === "bed" ? dr.up : dr.bed, d = which === "bed" ? ((other - nv) % 1440 + 1440) % 1440 : ((nv - other) % 1440 + 1440) % 1440;
+    if (d < 30 || d > 1200 || nv === dr[which]) return false;
+    dr[which] = nv; return true;
+  };
   let drag = null;
-  const start = (which, ev) => { ev.preventDefault(); ev.stopPropagation(); drag = { which, m0: ang(ev), bed: dr.bed, up: dr.up }; svg.setPointerCapture(ev.pointerId); };
-  kB.addEventListener("pointerdown", e => start("bed", e)); kU.addEventListener("pointerdown", e => start("up", e)); arc.addEventListener("pointerdown", e => start("both", e));
+  // a touch anywhere near a handle grabs it (generous target), on the arc moves both
+  svg.addEventListener("pointerdown", ev => {
+    const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 300 - 150, y = (ev.clientY - r.top) / r.height * 300 - 150;
+    const dist = m => { const [px, py] = pos(m); return Math.hypot(px - x, py - y); };
+    const db = dist(dr.bed), du = dist(dr.up);
+    let which = null;
+    if (Math.min(db, du) < 40) which = db <= du ? "bed" : "up";
+    else if (ev.target === arc) which = "both";
+    if (!which) return;
+    ev.preventDefault(); drag = { which, m0: ang(ev), bed: dr.bed, up: dr.up }; svg.setPointerCapture(ev.pointerId);
+  });
   svg.addEventListener("pointermove", ev => {
     if (!drag) return; ev.preventDefault();
-    const m = ang(ev);
-    if (drag.which === "both") { let dlt = m - drag.m0; if (dlt > 720) dlt -= 1440; if (dlt < -720) dlt += 1440; dr.bed = snap(drag.bed + dlt); dr.up = snap(drag.up + dlt); }
-    else { const nv = snap(m), other = drag.which === "bed" ? dr.up : dr.bed, d = drag.which === "bed" ? ((other - nv) % 1440 + 1440) % 1440 : ((nv - other) % 1440 + 1440) % 1440; if (d >= 30 && d <= 1200) dr[drag.which] = nv; }
-    paint();
+    const m = ang(ev), b0 = dr.bed, u0 = dr.up;
+    if (drag.which === "both") { let dlt = m - drag.m0; if (dlt > 720) dlt -= 1440; if (dlt < -720) dlt += 1440; dlt = Math.round(dlt / STEP) * STEP; dr.bed = snap(drag.bed + dlt); dr.up = snap(drag.up + dlt); }
+    else setM(drag.which, m);
+    if (dr.bed !== b0 || dr.up !== u0) { paint(); haptic(); }
   });
   const end = () => { if (drag) { drag = null; onChange && onChange(); } };
   svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
   const box = mk("div", "slpBox"); box.appendChild(svg); box.appendChild(durEl); w.appendChild(box);
-  w.appendChild(mk("div", "slpHint", "Ziehe Mond und Sonne oder den ganzen Bogen."));
+  w.appendChild(mk("div", "slpHint", "Ziehe Mond und Sonne oder den ganzen Bogen, oder tippe − und + für 10 Minuten."));
   paint();
   return w;
 }
