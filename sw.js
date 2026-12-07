@@ -1,4 +1,4 @@
-const CACHE = "atem-v27";
+const CACHE = "atem-v28";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 // cache: "reload" / "no-cache" skip the browser's HTTP cache (GitHub Pages keeps files up to 10 min), so a new version shows up on the next open
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });
@@ -12,7 +12,7 @@ self.addEventListener("fetch", e => {
 // reminders from the push server (push/worker.js)
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Habit Tracker", { body: d.body || "", tag: d.tag || "atem", icon: "icon-192.png", badge: "icon-192.png", data: { tab: "tab-fast" } }));
+  e.waitUntil(self.registration.showNotification(d.title || "Habits", { body: d.body || "", tag: d.tag || "atem", icon: "icon-192.png", badge: "icon-192.png", data: { tab: "tab-fast" } }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
