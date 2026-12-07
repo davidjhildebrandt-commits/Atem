@@ -1460,7 +1460,26 @@ lsSet("atem.days", days);   // store migrated format once
 setNote("");
 
 /* backup */
-const bakJSON = () => JSON.stringify({ app: "atem", v: 3, days, fastActive: lsGet("atem.fastActive", null), plan: lsGet("atem.plan", null), myPlan: lsGet("atem.myPlan", null) }, null, 1);
+/* v4: besides the days the backup carries EVERY key this app keeps in localStorage (prefixes atem. and emom.):
+   plans, HIIT/EMOM templates, check-in questions, features, goals, push choices, Atem settings … so a new
+   install (or a re-added home-screen app) gets everything back. Keys added later are included automatically.
+   Not included: atem.pushSig (belongs to this device's push subscription) and the IndexedDB of the daily backup
+   (it only holds older copies of this same file and the folder handle of this browser). */
+const BAK_PRE = ["atem.", "emom."], BAK_SKIP = ["atem.pushSig"];
+function bakKeys() {
+  const o = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || BAK_SKIP.includes(k) || !BAK_PRE.some(p => k.startsWith(p))) continue;
+    if (k === "atem.days") continue;   // sits in "days" (stays readable by older versions)
+    try { o[k] = JSON.parse(localStorage.getItem(k)); } catch (e) { o[k] = localStorage.getItem(k); }
+  }
+  return o;
+}
+// values restored from a backup are written again right before the reload, so no running code can overwrite them meanwhile
+const bakPend = {};
+const bakReload = () => setTimeout(() => { Object.entries(bakPend).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} }); location.reload(); }, 1200);
+const bakJSON = () => JSON.stringify({ app: "atem", v: 4, at: new Date().toISOString(), days, fastActive: lsGet("atem.fastActive", null), plan: lsGet("atem.plan", null), myPlan: lsGet("atem.myPlan", null), ls: bakKeys() }, null, 1);
 const bakName = () => "habits-backup-" + dkey(new Date()) + ".json";
 // returns true when the share sheet was used (or the download started), false when the user cancelled
 async function bakShare() {
@@ -1485,15 +1504,28 @@ function importBackup(j) {
   let reload = false;
   if (j.plan && Array.isArray(j.plan.plans) && j.plan.plans.length && !(lsGet("atem.plan", {}) || {}).plans) { lsSet("atem.plan", j.plan); reload = true; }
   if (j.myPlan && Array.isArray(j.myPlan.plans) && j.myPlan.plans.length && !lsGet("atem.myPlan", null)) { lsSet("atem.myPlan", j.myPlan); reload = true; }
+  // v4: every other setting from the backup replaces the one on this device (that is what restoring means);
+  // running timers (workout, cold) only when nothing runs here, the daily-backup bookkeeping keeps this device's dates
+  let set = 0;
+  if (j.ls && typeof j.ls === "object") Object.entries(j.ls).forEach(([k, v]) => {
+    if (!BAK_PRE.some(p => k.startsWith(p)) || BAK_SKIP.includes(k) || v === null || v === undefined) return;
+    if (["atem.days", "atem.plan", "atem.myPlan", "atem.fastActive"].includes(k)) return;   // handled above
+    if (["atem.gymActive", "atem.coldRun", "atem.coldType", "atem.iceRun"].includes(k) && localStorage.getItem(k) !== null) return;
+    if (k === "atem.autoBak") { if (typeof v.on === "boolean" && v.on !== AB.on) { AB.on = v.on; abSave(); set++; } return; }
+    const cur = localStorage.getItem(k), nv = JSON.stringify(v);
+    if (cur === nv) return;
+    try { localStorage.setItem(k, nv); bakPend[k] = nv; set++; } catch (e) {}
+  });
+  if (set) reload = true;
   renderAll();
-  return { n, reload };
+  return { n, reload, set };
 }
 $("impFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const r = importBackup(JSON.parse(await f.text()));
-    $("impNote").textContent = r.n + " Einträge importiert." + (r.reload ? " Trainingsplan übernommen." : "");
-    if (r.reload) setTimeout(() => location.reload(), 1200);
+    $("impNote").textContent = r.n + " Einträge importiert." + (r.set ? " Einstellungen und Vorlagen übernommen, die App lädt neu." : r.reload ? " Trainingsplan übernommen." : "");
+    if (r.reload) bakReload();
   } catch (err) { $("impNote").textContent = "Backup konnte nicht gelesen werden."; }
   e.target.value = "";
 });
@@ -1594,7 +1626,7 @@ async function abList() {
       try {
         const res = importBackup(JSON.parse(await abTx("snap", "readonly", s => s.get(k))));
         g.textContent = res.n + " ergänzt"; g.disabled = true;
-        if (res.reload) setTimeout(() => location.reload(), 1200);
+        if (res.reload) bakReload();
       } catch (e) { g.textContent = "Fehler"; }
     });
     r.appendChild(g); L.appendChild(r);
