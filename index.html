@@ -149,7 +149,6 @@
   .chartBox .ax{font-size:9px;fill:#8a8a8a}
   .chartBox .gl{stroke:#ffffff12;stroke-width:1}
   .tip{position:fixed;z-index:40;pointer-events:none;background:#111;border:1px solid #444;border-radius:8px;padding:6px 9px;font-size:12px;display:none;white-space:nowrap}
-  .tblToggle{font-size:13px;color:var(--mute);text-decoration:underline;margin-top:10px;padding:6px 0}
   table.ct{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
   table.ct th,table.ct td{padding:5px 4px;text-align:center;border-bottom:1px solid #ffffff10}
   table.ct th{color:var(--mute);font-weight:500}
@@ -298,6 +297,18 @@
   .dsec .add{font-size:13px;padding:8px 12px;border-radius:10px;background:#3a3a3a;min-height:36px}
   .stat .sub2{display:block;font-size:11px;color:var(--mute);margin-top:4px;min-height:1em}
   .stat .up{color:#4fc98a}.stat .down{color:#ff7a8a}
+  .cbSeg{margin:2px 0 10px}.cbSeg button{padding:6px 0;min-height:34px;font-size:13px}
+  .cbChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .cbChips button{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;color:#ddd;background:#1f1f1f;border:1px solid #ffffff1f;min-height:30px}
+  .cbChips button i{display:inline-block;width:12px;height:3px;border-radius:2px}
+  .cbChips button i.dot{width:8px;height:8px;border-radius:50%}
+  .cbChips button.off{color:#777;border-style:dashed}.cbChips button.off i{opacity:.25}
+  .cbBox svg{width:100%;height:auto;display:block;touch-action:pan-y;overflow:visible}
+  .cbBox .ax{font-size:9px;fill:#8a8a8a}.cbBox .gl{stroke:#ffffff12;stroke-width:1}
+  .cbBox .cap{font-size:10.5px;fill:#cfcfcf}.cbBox .cnt{font-size:10px;fill:#8a8a8a}
+  .cbBox .hrow{cursor:pointer}
+  .cbFocus{font-size:12.5px;color:#ccc;line-height:1.45;margin-top:8px}
+  .cbFocus:empty{display:none}.cbFocus b{color:#fff;font-weight:500}
   .lgd{display:flex;gap:14px;font-size:12px;color:#ccc;margin-bottom:6px;flex-wrap:wrap}
   .lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
   .bchart svg{width:100%;height:130px;display:block;touch-action:pan-y}
@@ -948,26 +959,13 @@
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button>
     </div>
-    <div class="card">
-      <h3><span>Habits und Befinden</span><small>letzte 30 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Oben: erledigte Habits pro Tag (tippen zeigt den Tag). Unten: Energie und Stimmung dieses Tages, aus dem Check-in am nächsten Morgen.</div>
-      <div class="bchart" id="ovHabits"></div>
-      <div class="lgd" style="margin-top:12px"><span><i style="background:var(--s-energy)"></i>Energie</span><span><i style="background:var(--s-mood)"></i>Stimmung</span></div>
-      <div class="bchart" id="ovMood"></div>
-    </div>
-    <div class="card fold" data-fold="month">
-      <h3 class="fh"><span>Check-in-Verlauf</span><small>pro Monat</small></h3>
-      <div class="wkHead">
-        <h3 id="moLabel">Check-in-Verlauf</h3>
-        <div class="nav">
-          <button id="moPrev" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button id="moNext" aria-label="Nächster Monat"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
-      </div>
-      <div class="muted info" id="moSub"></div>
-      <div id="moCharts"></div>
-      <button class="tblToggle" id="moTblBtn">Als Tabelle anzeigen</button>
-      <div id="moTbl" style="display:none"></div>
+    <div class="card" id="cbCard">
+      <h3><span>Habits und Befinden</span><small id="cbRange">letzte 7 Tage</small></h3>
+      <div class="muted info" style="margin-bottom:8px">Alles auf einer Zeitachse. Tippe auf einen Tag für Details. Tippe auf einen Check-in-Wert, um ihn ein- oder auszublenden. Tippe auf ein Habit, um seine Tage im Befinden hervorzuheben. Antworten zu „gestern“ stehen beim Tag, den sie beschreiben.</div>
+      <div class="seg cbSeg" id="cbSeg"><button data-r="7">Woche</button><button data-r="30">Monat</button></div>
+      <div class="cbChips" id="cbChips"></div>
+      <div class="cbBox" id="cbBox"></div>
+      <div class="cbFocus" id="cbFocus"></div>
     </div>
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
@@ -2084,41 +2082,6 @@ function barChart(box, o) {
   box.innerHTML = s;
   chartHover(box.querySelector("svg"), keys, Hh, k => o.series.map((se, j) => esc(se.name) + ": <b>" + (o.tipFmt || o.yFmt)(vals[keys.indexOf(k)][j]) + "</b>").join("<br>"));
 }
-function habitGrid(box, keys, cl) {
-  CL = cl;
-  const HS = AH(), n = keys.length, pw = CW - CL - CR, slot = pw / n, RH = 27, T = 2, Hh = T + HS.length * RH + 2;
-  let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" style="height:auto" role="img" aria-label="Erledigte Habits der letzten 30 Tage">';
-  s += '<rect class="xh" y="0" height="' + Hh + '" fill="#ffffff14" style="display:none"/>';
-  HS.forEach((h, r) => {
-    const y = T + r * RH;
-    s += '<text class="ax" x="0" y="' + (y + 16) + '" style="font-size:12px;fill:#cfcfcf">' + esc(h.short || h.name) + '</text>';
-    keys.forEach((k, i) => {
-      const done = doneOn(h, k), wk = !done && h.freq === "week" && weekDone(h, monday(kdate(k)));
-      s += '<rect x="' + (CL + slot * i + 0.6).toFixed(2) + '" y="' + (y + 1) + '" width="' + (slot - 1.2).toFixed(2) + '" height="' + (RH - 3) + '" rx="1.6" fill="' + (done ? h.color : wk ? "#3e3e3e" : "#333") + '"/>';
-    });
-  });
-  s += '</svg>';
-  box.innerHTML = s;
-  chartHover(box.querySelector("svg"), keys, Hh, k => { const d = HS.filter(h => doneOn(h, k)).map(h => esc(h.short || h.name)); return d.length ? d.join(", ") : "nichts erledigt"; });
-}
-function lineChart(box, o) {
-  CL = o.cl || 30;
-  const Hh = o.h || 110, T = 8, B = 18, ph = Hh - T - B, keys = o.keys, n = keys.length, pw = CW - CL - CR, slot = pw / n;
-  const X = i => CL + slot * (i + .5), Y = v => T + ph - (v - 1) / 9 * ph;
-  let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" style="height:auto" role="img" aria-label="' + esc(o.label || "Liniendiagramm") + '">';
-  for (let v = 1; v <= 10; v += 3) s += '<line class="gl" x1="' + CL + '" x2="' + (CW - CR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (CL - 4) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + v + '</text>';
-  s += '<rect class="xh" y="' + T + '" height="' + ph + '" fill="#ffffff10" style="display:none"/>';
-  const vals = keys.map(k => o.series.map(se => se.val(k)));
-  o.series.forEach((se, j) => {
-    let p = "", pen = false;
-    vals.forEach((v, i) => { if (v[j] == null) { pen = false; return; } p += (pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v[j]).toFixed(1); pen = true; });
-    if (p) s += '<path d="' + p + '" fill="none" stroke="' + se.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-    vals.forEach((v, i) => { if (v[j] != null) s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v[j]).toFixed(1) + '" r="3" fill="' + se.color + '" stroke="#2a2a2a" stroke-width="1.5"/>'; });
-  });
-  s += xAxis(keys, T, ph, Hh, slot) + '</svg>';
-  box.innerHTML = s;
-  chartHover(box.querySelector("svg"), keys, Hh, k => o.series.map((se, j) => { const v = vals[keys.indexOf(k)][j]; return esc(se.name) + ": <b>" + (v == null ? "–" : v + "/10") + "</b>"; }).join("<br>"));
-}
 on("atManual", () => openEdit(todayK(), "sessions", null));
 
 /* ================= Kälte ================= */
@@ -2262,11 +2225,8 @@ function renderOverview() {
   const score = pcs.length ? Math.round(pcs.reduce((a, b) => a + b, 0) / pcs.length) : 0;
   $("ovScore").textContent = score + " %";
   // habits per day (stacked) + energy/mood
-  habitGrid($("ovHabits"), keys, 66);
+  renderCombo();
   const nextCi = k => D(dkey(addDays(kdate(k), 1))).checkin;
-  lineChart($("ovMood"), { h: 190, keys, cl: 66, label: "Energie und Stimmung", series: [
-    { name: "Energie", color: "var(--s-energy)", val: k => { const c = nextCi(k); return c ? c.energy : null; } },
-    { name: "Stimmung", color: "var(--s-mood)", val: k => { const c = nextCi(k); return c ? c.mood : null; } } ] });
   // effects
   const E = $("ovEffect"); E.textContent = "";
   const rated = Object.keys(days).map(k => dkey(addDays(kdate(k), -1))).filter(k => nextCi(k));
@@ -2425,63 +2385,134 @@ function renderDay() {
 on("dayOk", () => { $("dayM").classList.remove("on"); dayK = null; });
 
 /* ================= Statistik: month charts ================= */
-let moView = new Date(); moView.setDate(1);
-let tblOpen = false;
 const tip = $("tip");
 function hideTip() { tip.style.display = "none"; }
 function showTipAt(x, y, html) { tip.innerHTML = html; tip.style.display = "block"; const w = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, x - w / 2)) + "px"; tip.style.top = (y - 44) + "px"; }
 document.addEventListener("scroll", hideTip, true);
-function renderMonth() {
-  const y = moView.getFullYear(), mo = moView.getMonth(), n = new Date(y, mo + 1, 0).getDate();
-  $("moLabel").textContent = MONTHS[mo] + " " + y;
-  const now = new Date(); $("moNext").disabled = y > now.getFullYear() || (y === now.getFullYear() && mo >= now.getMonth());
-  const keys = []; for (let d = 1; d <= n; d++) keys.push(y + "-" + pad(mo + 1) + "-" + pad(d));
-  const cnt = keys.filter(k => D(k).checkin).length;
-  const has = k => keys.some(d => (D(d).checkin || {})[k] != null && (D(d).checkin || {})[k] !== "");
-  const ynM = YN.filter(y => qOn(y.k) || has(y.k)), qsM = QS.filter(q => qOn(q.k) || has(q.k));
-  const ynTxt = ynM.map(y => y.lbl + " an " + keys.filter(k => (D(k).checkin || {})[y.k] === 1).length).join(", ");
-  $("moSub").textContent = cnt ? cnt + " Check-ins in diesem Monat. Werte 1 bis 10, eingetragen am Morgen des jeweiligen Tages." + (ynTxt ? " " + ynTxt + " Tagen (laut Check-in am Folgetag)." : "") : "In diesem Monat noch keine Check-ins.";
-  const box = $("moCharts"); box.textContent = "";
-  const W = 320, Hh = 110, L = 18, R = 6, T = 8, Bm = 18, pw = W - L - R, ph = Hh - T - Bm;
-  const X = i => L + (n === 1 ? pw / 2 : i * pw / (n - 1)), Y = v => T + ph - (v - 1) / 9 * ph;
-  qsM.forEach(q => {
-    const vals = keys.map(k => { const c = D(k).checkin; return c && c[q.k] ? c[q.k] : null; });
-    const got = vals.filter(v => v != null), avg = got.length ? (got.reduce((a, b) => a + b, 0) / got.length) : null;
-    const wrap = mk("div", "chartBox");
-    const ct = mk("div", "ct"); ct.appendChild(mk("b", "", q.short)); ct.lastChild.style.fontWeight = "500";
-    ct.appendChild(mk("span", "", avg != null ? "Ø " + avg.toFixed(1).replace(".", ",") : "keine Daten")); wrap.appendChild(ct);
-    let s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none" role="img" aria-label="' + q.short + ' im ' + MONTHS[mo] + '">';
-    for (let v = 1; v <= 10; v += 3) s += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (L - 6) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + v + '</text>';
-    [1, 8, 15, 22, n].forEach(d => { s += '<text class="ax" x="' + X(d - 1) + '" y="' + (Hh - 4) + '" text-anchor="middle">' + d + '.</text>'; });
-    let path = "", pen = false;
-    vals.forEach((v, i) => { if (v == null) { pen = false; return; } path += (pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); pen = true; });
-    if (path) s += '<path d="' + path + '" fill="none" stroke="#f08a24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
-    vals.forEach((v, i) => { if (v != null) s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="3.2" fill="#f08a24" stroke="#2a2a2a" stroke-width="1.5" vector-effect="non-scaling-stroke"/>'; });
-    s += '<line class="xh" x1="0" x2="0" y1="' + T + '" y2="' + (T + ph) + '" stroke="#ffffff55" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/></svg>';
-    wrap.insertAdjacentHTML("beforeend", s);
-    const svg = wrap.querySelector("svg"), xh = svg.querySelector(".xh");
-    const hover = ev => {
-      const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
-      const i = Math.max(0, Math.min(n - 1, Math.round((px - L) / pw * (n - 1))));
-      xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.style.display = "";
-      const v = vals[i], dl = kdate(keys[i]).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
-      showTipAt(r.left + X(i) / W * r.width, r.top + (v != null ? Y(v) : T + ph / 2) / Hh * r.height, dl + ": <b>" + (v != null ? v + "/10" : "–") + "</b>");
-    };
-    svg.addEventListener("pointermove", hover); svg.addEventListener("pointerdown", hover);
-    svg.addEventListener("pointerleave", () => { xh.style.display = "none"; hideTip(); });
-    box.appendChild(wrap);
-  });
-  // table view
-  const tb = $("moTbl"); tb.style.display = tblOpen ? "" : "none"; $("moTblBtn").textContent = tblOpen ? "Tabelle ausblenden" : "Als Tabelle anzeigen";
-  if (tblOpen) {
-    let h = '<table class="ct"><tr><th>Tag</th>' + qsM.map(q => '<th>' + q.short + '</th>').join("") + ynM.map(y => '<th>' + y.lbl.slice(0, 5) + '.</th>').join("") + '</tr>';
-    keys.forEach(k => { const c = D(k).checkin; if (c) h += '<tr><td>' + kdate(k).getDate() + '.</td>' + qsM.map(q => '<td>' + (Number(c[q.k]) || "–") + '</td>').join("") + ynM.map(y => '<td>' + (c[y.k] === 1 ? "Ja" : c[y.k] === 0 ? "–" : "") + '</td>').join("") + '</tr>'; });
-    tb.innerHTML = h + '</table>';
-  }
+/* ================= Profil: Habits und Befinden (combined card) =================
+   One shared time axis (last 7 or 30 days), no labels left of the chart:
+   1) check-in ratings as lines (1–10), switched on/off by the chip legend above,
+   2) check-in yes/no answers (Alkohol, Gekifft, krank, …) as dot rows,
+   3) one strip per habit; the habit's name sits as a small caption above its strip.
+   Tapping a habit highlights its days behind the lines and shows Ø with/without.
+   Answers about "gestern" are moved to the day they describe. */
+let CB = Object.assign({ r: 7, off: { sleep: 1, wake: 1, calm: 1, focus: 1 }, f: null }, lsGet("atem.cb", {}) || {});
+const cbSave = () => lsSet("atem.cb", CB);
+const CB_COL = { sleep: "#5b8def", wake: "#e6c84a", energy: "var(--s-energy)", mood: "var(--s-mood)", alc: "#d0577e", weed: "#7cc35a", smoke: "#b8a48a", caf: "#a1785c", late: "#7e8cc8", screen: "#4fb3c9", out: "#c58af9", calm: "#4fc3a1", focus: "#e57373", sick: "#e9e4da" };
+const CB_FB = ["#4fc3a1", "#e57373", "#90a4ae", "#c58af9", "#ffb74d"];
+function cbMarkers() {
+  const yest = q => /gestern/i.test(q.q || "");
+  const rate = QS.map((q, i) => ({ k: q.k, name: q.short, kind: "line", shift: yest(q), color: CB_COL[q.k] || CB_FB[i % CB_FB.length] }));
+  const yn = YN.concat([{ k: "sick", q: "Bist du krank?", short: "Krank" }]).map((q, i) => ({ k: q.k, name: q.short, kind: "dot", shift: yest(q), color: CB_COL[q.k] || CB_FB[(i + 2) % CB_FB.length] }));
+  // only questions that are switched on in the check-in, or that already have answers
+  const act = m => typeof qOn !== "function" || m.k === "sick" || qOn(m.k) || Object.keys(days).some(k => { const c = D(k).checkin; return c && c[m.k] != null && c[m.k] !== 0; });
+  return rate.concat(yn).filter(act);
 }
-on("moPrev", () => { moView.setMonth(moView.getMonth() - 1); renderMonth(); });
-on("moNext", () => { if (!$("moNext").disabled) { moView.setMonth(moView.getMonth() + 1); renderMonth(); } });
-on("moTblBtn", () => { tblOpen = !tblOpen; renderMonth(); });
+const cbVal = (m, k) => { const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin; if (!c) return null; const v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); return n >= 1 && n <= 10 ? n : null; };
+function renderCombo() {
+  const box = $("cbBox"); if (!box) return;
+  const n = CB.r === 30 ? 30 : 7, t = new Date(), keys = []; for (let i = n - 1; i >= 0; i--) keys.push(dkey(addDays(t, -i)));
+  $("cbRange").textContent = "letzte " + n + " Tage";
+  $("cbSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", Number(b.dataset.r) === n));
+  const MS = cbMarkers(), lines = MS.filter(m => m.kind === "line" && !CB.off[m.k]), dots = MS.filter(m => m.kind === "dot" && !CB.off[m.k]);
+  // chip legend
+  const C = $("cbChips"); C.textContent = "";
+  MS.forEach(m => {
+    const b = mk("button", CB.off[m.k] ? "off" : ""), i = mk("i", m.kind === "dot" ? "dot" : ""); i.style.background = m.color;
+    b.appendChild(i); b.appendChild(document.createTextNode(m.name)); b.setAttribute("aria-pressed", CB.off[m.k] ? "false" : "true");
+    b.addEventListener("click", () => { if (CB.off[m.k]) delete CB.off[m.k]; else CB.off[m.k] = 1; cbSave(); renderCombo(); });
+    C.appendChild(b);
+  });
+  const HS = AH(); if (CB.f && !HS.some(h => h.id === CB.f)) CB.f = null;
+  const W = CW, L = 4, R = 16, pw = W - L - R, slot = pw / n, X = i => L + slot * (i + .5);
+  const LT = 8, LH = lines.length ? 112 : 0, Y = v => LT + LH - (v - 1) / 9 * LH;
+  let y = LT + LH + (lines.length ? 14 : 0);
+  let s = '<svg viewBox="0 0 ' + W + ' HH" role="img" aria-label="Habits und Befinden, letzte ' + n + ' Tage">';
+  const bg = [];
+  if (lines.length) {
+    for (let v = 1; v <= 10; v += 3) s += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (W - 1) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + v + '</text>';
+    if (CB.f) { const h = H(CB.f); keys.forEach((k, i) => { if (doneOn(h, k)) bg.push('<rect x="' + (L + slot * i + .5).toFixed(1) + '" y="' + LT + '" width="' + (slot - 1).toFixed(1) + '" height="' + LH + '" rx="2" fill="' + h.color + '" opacity=".2"/>'); }); }
+    s += bg.join("");
+    const r = n === 7 ? 3.6 : 2.6;
+    lines.forEach(m => {
+      let p = "", pen = false; const vs = keys.map(k => cbVal(m, k));
+      vs.forEach((v, i) => { if (v == null) { pen = false; return; } p += (pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); pen = true; });
+      if (p) s += '<path d="' + p + '" fill="none" stroke="' + m.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      vs.forEach((v, i) => { if (v != null) s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + r + '" fill="' + m.color + '" stroke="#2a2a2a" stroke-width="1.5"/>'; });
+    });
+    if (!keys.some(k => lines.some(m => cbVal(m, k) != null))) s += '<text class="ax" x="' + (L + pw / 2) + '" y="' + (LT + LH / 2) + '" text-anchor="middle" style="font-size:11px">Noch keine Check-ins in diesem Zeitraum</text>';
+  }
+  // yes/no rows: caption above, dots on the days with "Ja"
+  // yes/no rows only where something happened in this period (the chip still lists them)
+  dots.filter(m => keys.some(k => cbVal(m, k) === 1)).forEach(m => {
+    const vs = keys.map(k => cbVal(m, k)), yes = vs.filter(v => v === 1).length;
+    s += '<circle cx="' + (L + 4) + '" cy="' + (y + 5.5) + '" r="3.5" fill="' + m.color + '"/><text class="cap" x="' + (L + 12) + '" y="' + (y + 9) + '">' + esc(m.name) + '</text><text class="cnt" x="' + (W - R) + '" y="' + (y + 9) + '" text-anchor="end">' + (yes ? yes + "×" : "–") + '</text>';
+    y += 13;
+    keys.forEach((k, i) => {
+      const v = vs[i];
+      if (v === 1) s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + (y + 5) + '" r="' + Math.min(5, slot / 2 - 1).toFixed(1) + '" fill="' + m.color + '"/>';
+      else s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + (y + 5) + '" r="1.4" fill="' + (v === 0 ? "#555" : "#3a3a3a") + '"/>';
+    });
+    y += 14;
+  });
+  if (dots.some(m => keys.some(k => cbVal(m, k) === 1))) { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (y + 2) + '" y2="' + (y + 2) + '" stroke="#ffffff18"/>'; y += 8; }
+  // habit strips
+  const rows = [];
+  HS.forEach(h => {
+    const foc = CB.f === h.id, dim = CB.f && !foc, cnt = keys.filter(k => doneOn(h, k)).length;
+    let g = '<g class="hrow" data-h="' + h.id + '"' + (dim ? ' opacity=".4"' : '') + '><rect x="0" y="' + y + '" width="' + W + '" height="13" fill="transparent"/>';
+    g += '<rect x="' + L + '" y="' + (y + 2.5) + '" width="7" height="7" rx="2" fill="' + h.color + '"/><text class="cap" x="' + (L + 12) + '" y="' + (y + 9.5) + '"' + (foc ? ' style="fill:#fff;font-weight:600"' : '') + '>' + esc(h.name) + (foc ? " · hervorgehoben" : "") + '</text><text class="cnt" x="' + (W - R) + '" y="' + (y + 9.5) + '" text-anchor="end">' + cnt + "/" + n + '</text></g>';
+    y += 13;
+    keys.forEach((k, i) => {
+      const done = doneOn(h, k), wk = !done && h.freq === "week" && weekDone(h, monday(kdate(k)));
+      g += '<rect x="' + (L + slot * i + .6).toFixed(2) + '" y="' + y + '" width="' + (slot - 1.2).toFixed(2) + '" height="11" rx="2" fill="' + (done ? h.color : wk ? "#3e3e3e" : "#333") + '"' + (dim ? ' opacity=".4"' : '') + '/>';
+    });
+    rows.push(g); y += 16;
+  });
+  s += rows.join("");
+  // x axis
+  y += 2;
+  keys.forEach((k, i) => {
+    const d = kdate(k);
+    if (n === 7) s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (y + 8) + '" text-anchor="middle">' + d.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "") + " " + d.getDate() + '.</text>';
+    else if (i === n - 1 || (i % 7 === 1 && i < n - 4)) s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (y + 8) + '" text-anchor="middle">' + d.getDate() + "." + (d.getMonth() + 1) + '.</text>';
+  });
+  const HH = y + 12;
+  s += '<rect class="xh" x="0" y="' + (LT - 2) + '" width="0" height="' + (HH - LT - 12) + '" fill="#ffffff14" pointer-events="none" style="display:none"/></svg>';
+  box.innerHTML = s.replace("HH", HH);
+  const svg = box.querySelector("svg"), xh = svg.querySelector(".xh");
+  svg.querySelectorAll(".hrow").forEach(g => g.addEventListener("click", e => { e.stopPropagation(); hideTip(); CB.f = CB.f === g.dataset.h ? null : g.dataset.h; cbSave(); renderCombo(); }));
+  const tipFor = k => {
+    const out = [];
+    MS.forEach(m => { if (CB.off[m.k]) return; const v = cbVal(m, k); if (m.kind === "line") { if (v != null) out.push(esc(m.name) + ": <b>" + v + "</b>"); } else if (v === 1) out.push(esc(m.name) + ": <b>ja</b>"); });
+    const hd = HS.filter(h => doneOn(h, k)).map(h => esc(h.short || h.name));
+    out.push(hd.length ? "✓ " + hd.join(", ") : "keine Habits");
+    return out.join("<br>");
+  };
+  const hover = ev => {
+    if (ev.target.closest && ev.target.closest(".hrow")) return;
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(n - 1, Math.floor((px - L) / slot)));
+    xh.setAttribute("x", (L + slot * i).toFixed(1)); xh.setAttribute("width", slot.toFixed(1)); xh.style.display = "";
+    showTipAt(r.left + X(i) / W * r.width, r.top + 20, kdate(keys[i]).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" }) + "<br>" + tipFor(keys[i]));
+  };
+  svg.addEventListener("pointermove", hover); svg.addEventListener("pointerdown", hover);
+  svg.addEventListener("pointerleave", () => { xh.style.display = "none"; hideTip(); });
+  // focus summary: Ø of the shown ratings on days with / without the highlighted habit
+  const F = $("cbFocus"); F.textContent = "";
+  if (CB.f) {
+    const h = H(CB.f), yes = keys.filter(k => doneOn(h, k)), no = keys.filter(k => !doneOn(h, k));
+    const n1 = v => v.toFixed(1).replace(".", ",");
+    const parts = lines.map(m => {
+      const a = yes.map(k => cbVal(m, k)).filter(v => v != null), b = no.map(k => cbVal(m, k)).filter(v => v != null);
+      if (!a.length || !b.length) return null;
+      const av = a.reduce((x, z) => x + z, 0) / a.length, bv = b.reduce((x, z) => x + z, 0) / b.length;
+      return esc(m.name) + " <b>" + n1(av) + "</b> mit, " + n1(bv) + " ohne";
+    }).filter(Boolean);
+    F.innerHTML = "<b>" + esc(h.name) + "</b> an " + yes.length + " von " + n + " Tagen. " + (parts.length ? "Ø " + parts.join(" · ") + "." : "Für einen Vergleich fehlen in diesem Zeitraum noch Check-ins mit und ohne.");
+  } else if (lines.length && HS.length) F.innerHTML = '<span class="muted">Tippe auf ein Habit, um seine Tage oben im Befinden hervorzuheben.</span>';
+}
+on("cbSeg", e => { const b = e.target.closest("button"); if (!b) return; CB.r = Number(b.dataset.r); cbSave(); hideTip(); renderCombo(); });
 
 /* explanations stay hidden behind an (i) button in the card header */
 document.querySelectorAll(".fold").forEach(card => {
@@ -2505,7 +2536,7 @@ document.querySelectorAll(".info").forEach(inf => {
   if (head.classList.contains("nav")) head.prepend(b); else if (head.tagName === "SMALL") head.after(b); else head.appendChild(b);
 });
 function renderAll() {
-  renderCheckin(); renderAtem(); renderKalt(); renderIntervall(); renderGym(); renderFast(); renderOverview(); renderImmune(); renderWeek(); renderMonth();
+  renderCheckin(); renderAtem(); renderKalt(); renderIntervall(); renderGym(); renderFast(); renderOverview(); renderImmune(); renderWeek();
   if (dayK && $("dayM").classList.contains("on")) renderDay();
 }
 
