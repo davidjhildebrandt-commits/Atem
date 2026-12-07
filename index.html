@@ -32,6 +32,8 @@
   .tabspace{height:calc(var(--tabh) + var(--tabpad) + 20px)}
   html.shortvp{--tabpad:2px}
   .hello{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px}
+  .hello{min-height:44px}
+  .emptyNote{margin:0 2px 18px;line-height:1.45}
   .hello h1{font-size:28px;font-weight:500;margin:0;letter-spacing:.2px}
   .hello .dt{font-size:14px;color:var(--mute);margin-top:2px}
   .iconBtn{width:44px;height:44px;border-radius:12px;background:var(--card);display:grid;place-items:center;flex:none}
@@ -257,7 +259,11 @@
   .box{background:#2b2b2b;border-radius:20px;padding:22px 20px 18px;width:100%;max-width:360px;text-align:center;max-height:90vh;overflow:auto}
   .box h3{margin:0 0 6px;font-weight:500;font-size:20px}
   .box p{margin:0 0 16px;color:#cfcfcf;font-size:14px;line-height:1.45}
-  .box .pbtn{margin-bottom:10px}
+  .box{position:relative}
+  .box .pbtn{margin:14px 0 10px}
+  .box.hasX>h3{padding:0 36px}
+  .mX{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:#ffffff14;color:#cfcfcf;font-size:20px;line-height:1;display:grid;place-items:center;z-index:2}
+  .mX:active{background:#ffffff26}
   .sbtn{display:block;width:100%;padding:12px;border-radius:12px;border:1.5px solid #888;color:#fff;font-weight:500;min-height:48px}
   .sumList{margin:4px 0 18px;text-align:left}
   .sumRow{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid #3a3a3a;font-size:15px}
@@ -733,7 +739,7 @@
   <div class="wrap">
     <div class="hello"><div><h1 id="ciHello">Guten Morgen</h1><div class="dt" id="ciDate"></div></div><button class="iconBtn" id="ciSetBtn" aria-label="Check-in-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <div id="ciFormCard" class="card">
-      <h3><span id="ciFormTitle">Daily Check-in</span><small id="ciFormSub"></small></h3>
+      <h3><span id="ciFormTitle">Check-in</span><small id="ciFormSub"></small></h3>
       <div id="ciForm"></div>
       <button class="pbtn org" id="ciSave" disabled>Check-in speichern</button>
       <button class="ghost full" id="ciCancel" style="margin-top:8px;display:none">Abbrechen</button>
@@ -766,8 +772,8 @@
 <section id="tab-atem" class="screen">
   <div class="wrap">
     <div class="hello">
-      <h1>Atemübungen</h1>
-      <button class="iconBtn" id="openSettings" aria-label="Einstellungen Atemübung"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <h1>Atem</h1>
+      <button class="iconBtn" id="openSettings" aria-label="Atem-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
     <div class="startCard">
       <svg class="mini" viewBox="-110 -110 220 220" id="miniHex"></svg>
@@ -783,14 +789,15 @@
       <div class="stat"><b id="atAvg">–</b><span>Ø Retention heute</span><small class="sub2" id="atTrend"></small></div>
     </div>
     <div class="card">
-      <h3><span>Retention, letzte 30 Tage</span></h3>
+      <h3><span>Retention</span><small>letzte 30 Tage</small></h3>
+      <div class="muted info" style="margin-bottom:8px">Retention ist die Zeit, die du nach dem Ausatmen die Luft anhältst. Pro Tag die längste Haltezeit (Maximum) und der Durchschnitt aller Runden.</div>
       <div class="lgd"><span><i style="background:var(--s-max)"></i>Maximum</span><span><i style="background:var(--s-avg)"></i>Durchschnitt</span></div>
       <div class="bchart" id="atChart"></div>
     </div>
     <div class="card fold" data-fold="atlist">
-      <h3 class="fh"><span>Letzte Übungen</span></h3>
+      <h3 class="fh"><span>Letzte Einheiten</span></h3>
       <div id="atList"></div>
-      <button class="ghost full keep" id="atManual" style="margin-top:10px">+ Übung nachtragen</button>
+      <button class="ghost full keep" id="atManual" style="margin-top:10px">+ Einheit nachtragen</button>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -799,7 +806,7 @@
 <!-- ================= TAB: KÄLTE ================= -->
 <section id="tab-kalt" class="screen">
   <div class="wrap">
-    <div class="hello"><h1>Cold Exposure</h1></div>
+    <div class="hello"><h1>Kälte</h1></div>
     <div class="coldTop">
       <div class="seg" id="cdType" style="margin:0 auto 10px;max-width:300px;background:#0006"><button data-v="Eisbad">Eisbad</button><button data-v="Dusche">Kalte Dusche</button></div>
       <div class="lbl" id="cdLbl">Stoppuhr</div>
@@ -815,7 +822,7 @@
       <div class="stat"><b id="kWeek">0:00</b><span>Minuten diese Woche</span></div>
     </div>
     <div class="card">
-      <h3><span>Dauer, letzte 30 Tage</span></h3>
+      <h3><span>Dauer</span><small>letzte 30 Tage</small></h3>
       <div class="lgd"><span><i style="background:var(--s-ice)"></i>Eisbad</span><span><i style="background:var(--s-shower)"></i>Kalte Dusche</span></div>
       <div class="bchart" id="kChart"></div>
     </div>
@@ -860,7 +867,7 @@
     </div>
     <div style="height:14px"></div>
     <div class="card hist emomOnly">
-      <h3><span>Progressive Overload</span><small>EMOM, letzte 60 Tage</small></h3>
+      <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
       <div class="muted info" style="margin-bottom:6px">Pro Übung die Wiederholungen aller Runden einer EMOM-Einheit über die letzten 60 Tage. Die gestrichelte Linie zeigt den Trend, die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Nachgetragene Einheiten ohne Wdh. zählen nicht mit. Tippen zeigt die Historie.</div>
       <div class="muted" id="ovEmomSub"></div>
       <div id="ovEmom"></div>
@@ -897,7 +904,7 @@
         <div id="gDlNote"></div>
         <div id="gPlans"></div>
         <div class="card">
-          <h3><span>Progressive Overload</span><small>Trend der letzten 60 Tage</small></h3>
+          <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
           <div class="muted info" style="margin-bottom:6px">Pro Übung der Verlauf des Volumens (Gewicht × Wdh. aller Sätze, bei Körpergewicht die Wdh., beim Rad die km) über die letzten 60 Tage, nach Datum aufgetragen. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
@@ -914,7 +921,7 @@
         <div class="card fold" data-fold="strhist">
           <h3 class="fh"><span>Letzte Einheiten</span></h3>
           <div id="gStrHist"></div>
-          <button class="ghost full keep" id="gStrAdd" style="margin-top:10px">+ Dehnen nachtragen</button>
+          <button class="ghost full keep" id="gStrAdd" style="margin-top:10px">+ Einheit nachtragen</button>
         </div>
       </div>
     </div>
@@ -1030,10 +1037,12 @@
     </div>
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
+      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele in den letzten 30 Tagen erreicht hast. Tägliche Habits: Tage mit Eintrag (heute zählt erst, wenn erledigt). Habits mit Wochenziel: Tage mit Eintrag gegen Ziel × 30/7; mehr als das Ziel ist möglich, der Balken endet bei 100 %. Die Zahl oben ist der Durchschnitt aller Balken. Die Ziele stellst du in den Einstellungen ein.</div>
       <div id="ovCons"></div>
     </div>
     <div class="card">
       <h3><span>Immunsystem</span><small>aus dem Check-in</small></h3>
+      <div class="muted info" style="margin-bottom:8px">Zählt die Tage, an denen du im Check-in „Bist du gerade krank?“ mit Ja beantwortet hast. Krankheitstage mit höchstens einem Tag Lücke werden zu einer Episode zusammengefasst, deine Notiz steht als Titel darüber.</div>
       <div class="stats" style="margin-bottom:8px"><div class="stat" style="background:#333"><b id="imm30">0</b><span>Krank, letzte 30 Tage</span></div><div class="stat" style="background:#333"><b id="imm365">0</b><span>Krank, letzte 12 Monate</span></div><div class="stat" style="background:#333"><b id="immSince">–</b><span>Tage seit zuletzt krank</span></div></div>
       <div id="immList"></div>
     </div>
@@ -1055,12 +1064,12 @@
     <h1 class="pgT">Einstellungen</h1>
     <div class="card">
       <h3><span>Funktionen</span><small id="featSum"></small></h3>
-      <div class="muted" style="margin-bottom:6px">Wähle aus, was du täglich nutzt. Ausgeblendetes verschwindet aus der Leiste unten, der Heute-Liste und der Statistik. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da.</div>
+      <div class="muted info" style="margin-bottom:8px">Wähle aus, was du täglich nutzt. Ausgeblendetes verschwindet aus der Leiste unten, der Heute-Liste und dem Profil. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da.</div>
       <div id="featList"></div>
     </div>
     <div class="card" id="goalCard">
       <h3><span>Ziele</span><small>pro Woche</small></h3>
-      <div class="muted" style="margin-bottom:4px">Wie oft willst du was machen? 7× heißt täglich. Die Ziele gelten für Heute-Liste, Serien, Wochenansicht und Konsistenz.</div>
+      <div class="muted info" style="margin-bottom:8px">Wie oft willst du was machen? 7× heißt täglich. Die Ziele gelten für Heute-Liste, Serien, Wochenansicht und Konsistenz.</div>
       <div id="goalList"></div>
     </div>
     <div class="card">
@@ -1151,7 +1160,7 @@
 
 <div class="modal" id="setM">
   <div class="box setBox">
-    <h3>Atemübung</h3>
+    <h3>Atem</h3>
     <div class="setH">Ablauf</div>
     <div class="set setGrp">
       <label>Runden</label>
@@ -1179,7 +1188,7 @@
     <h3>Check-in</h3>
     <p>Wähle, welche Fragen dir morgens gestellt werden. Abgeschaltete Fragen verschwinden aus dem Check-in, alte Antworten bleiben gespeichert.</p>
     <div id="ciQList"></div>
-    <button class="pbtn" id="ciSetOk" style="margin-top:14px">Fertig</button>
+    <button class="pbtn" id="ciSetOk">Fertig</button>
   </div>
 </div>
 
@@ -1199,7 +1208,7 @@
     <input type="file" id="gMyFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" style="display:none">
     <div class="muted" id="gMyNote" style="margin-top:8px;min-height:1em"></div>
     </div>
-    <button class="pbtn" id="gSetOk" style="margin-top:14px">Fertig</button>
+    <button class="pbtn" id="gSetOk">Fertig</button>
   </div>
 </div>
 
@@ -1211,13 +1220,13 @@
     <div class="muted" style="margin-bottom:10px">Eine Mitteilung 1 Stunde bevor dein Fastenziel erreicht ist und 1 Stunde bevor dein Essfenster laut Ziel schließt. Die Zeiten gehen an deinen eigenen kleinen Push-Server und kommen auch bei geschlossener App. Funktioniert nur in der App vom Home-Bildschirm.</div>
     <div id="fPush"></div>
     </div>
-    <button class="pbtn" id="fSetOk" style="margin-top:14px">Fertig</button>
+    <button class="pbtn" id="fSetOk">Fertig</button>
   </div>
 </div>
 
 <div class="modal" id="coldM">
   <div class="box">
-    <h3>Cold Exposure eintragen</h3>
+    <h3>Kälte eintragen</h3>
     <p id="coldSub">Dauer und Art</p>
     <div class="stepper"><button id="cMinus" aria-label="10 Sekunden weniger">−</button><div class="v" id="cVal">2:00</div><button id="cPlus" aria-label="10 Sekunden mehr">+</button></div>
     <div class="fine2"><button data-cd="-60">−1 min</button><button data-cd="60">+1 min</button></div>
@@ -1229,7 +1238,7 @@
       <div class="seg" id="cType"><button data-v="Eisbad">Eisbad</button><button data-v="Dusche">Kalte Dusche</button></div>
     </div>
     <div class="fErr" id="cErr" style="margin:-8px 0 6px"></div>
-    <button class="pbtn" id="cSave">Eintragen</button>
+    <button class="pbtn org" id="cSave">Eintragen</button>
     <button class="sbtn" id="cCancel">Abbrechen</button>
   </div>
 </div>
@@ -1240,7 +1249,7 @@
     <p id="edSub"></p>
     <div id="edBody" style="text-align:left"></div>
     <div class="fErr" id="edErr"></div>
-    <button class="pbtn" id="edSave" style="margin-top:14px">Speichern</button>
+    <button class="pbtn org" id="edSave">Speichern</button>
     <button class="sbtn" id="edCancel">Abbrechen</button>
   </div>
 </div>
@@ -1248,8 +1257,8 @@
 <div class="modal" id="trainM">
   <div class="box">
     <h3 id="trTitle">Training geschafft</h3>
-    <p id="trSub">Als HIIT &amp; EMOM eintragen?</p>
-    <button class="pbtn" id="trHiit" style="background:var(--c-hiit)">Eintragen</button>
+    <p id="trSub">Als Intervall eintragen?</p>
+    <button class="pbtn org" id="trHiit">Eintragen</button>
     <button class="sbtn" id="trNo">Nicht eintragen</button>
   </div>
 </div>
@@ -1288,7 +1297,7 @@
     <h3 id="gPrevT"></h3>
     <p id="gPrevS"></p>
     <div id="gPrevB"></div>
-    <button class="pbtn org" id="gPrevGo" style="margin-top:14px">Workout beginnen</button>
+    <button class="pbtn org" id="gPrevGo">Workout beginnen</button>
     <button class="sbtn" id="gPrevX" style="margin-top:8px">Schließen</button>
   </div>
 </div>
@@ -1318,7 +1327,7 @@
     <h3 id="gDetT">Workout</h3>
     <p id="gDetS"></p>
     <div id="gDetB"></div>
-    <button class="pbtn" id="gDetOk" style="margin-top:14px">Schließen</button>
+    <button class="pbtn" id="gDetOk">Schließen</button>
     <button class="sbtn gDel" id="gDetDel">Workout löschen</button>
   </div>
 </div>
@@ -1328,7 +1337,7 @@
     <h3 id="gExT">Übung</h3>
     <p id="gExS"></p>
     <div id="gExB"></div>
-    <button class="pbtn" id="gExOk" style="margin-top:14px">Schließen</button>
+    <button class="pbtn" id="gExOk">Schließen</button>
   </div>
 </div>
 
@@ -1338,7 +1347,7 @@
     <h3 id="gSumT">Workout gespeichert</h3>
     <div class="sumList" id="gSumL"></div>
     <p id="gSumP"></p>
-    <button class="pbtn org" id="gSumOk">Fertig</button>
+    <button class="pbtn" id="gSumOk">Fertig</button>
   </div>
 </div>
 
@@ -1381,7 +1390,7 @@
     <div id="scLbl" style="text-align:left;font-size:13px;color:var(--mute);margin:0 0 2px">Deine Vorlagen:</div>
     <div id="scList"></div>
     <div id="scDemo"></div>
-    <button class="pbtn org" id="scGo" style="margin-top:14px">Übernehmen</button>
+    <button class="pbtn org" id="scGo">Übernehmen</button>
     <button class="sbtn" id="scX">Abbrechen</button>
   </div>
 </div>
@@ -1706,12 +1715,12 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 /* ================= habits & streaks ================= */
 const HABITS = [
   { id: "checkin", name: "Check-in", freq: "day", color: "var(--c-checkin)", tab: "tab-checkin", has: d => !!d.checkin },
-  { id: "infrarot", name: "Infrarottherapie", short: "Infrarot", freq: "day", color: "var(--c-infra)", small: true, has: d => d.small.some(x => x.h === "infrarot") },
-  { id: "atem", short: "Atem", name: "Atemübung", freq: "day", color: "var(--c-atem)", tab: "tab-atem", has: d => d.sessions.length > 0 },
-  { id: "kalt", short: "Kälte", name: "Cold Exposure", freq: "day", color: "var(--c-kalt)", tab: "tab-kalt", has: d => d.cold.length > 0 },
-  { id: "journal", name: "Journaling", short: "Journal", freq: "day", color: "var(--c-journal)", small: true, has: d => d.small.some(x => x.h === "journal") },
-  { id: "lesen", name: "Lesen 10 Seiten", short: "Lesen", freq: "day", color: "var(--c-read)", small: true, has: d => d.small.some(x => x.h === "lesen") },
-  { id: "train", name: "HIIT & EMOM", short: "HIIT/EMOM", freq: "week", color: "var(--c-hiit)", tab: "timer", has: d => d.train.length > 0 || d.gym.some(e => e.plan === "E") },
+  { id: "infrarot", name: "Infrarot", freq: "day", color: "var(--c-infra)", small: true, has: d => d.small.some(x => x.h === "infrarot") },
+  { id: "atem", name: "Atem", freq: "day", color: "var(--c-atem)", tab: "tab-atem", has: d => d.sessions.length > 0 },
+  { id: "kalt", name: "Kälte", freq: "day", color: "var(--c-kalt)", tab: "tab-kalt", has: d => d.cold.length > 0 },
+  { id: "journal", name: "Journaling", freq: "day", color: "var(--c-journal)", small: true, has: d => d.small.some(x => x.h === "journal") },
+  { id: "lesen", name: "Lesen", goal: "10 Seiten", freq: "day", color: "var(--c-read)", small: true, has: d => d.small.some(x => x.h === "lesen") },
+  { id: "train", name: "Intervall", freq: "week", color: "var(--c-hiit)", tab: "timer", has: d => d.train.length > 0 || d.gym.some(e => e.plan === "E") },
 ];
 const H = id => HABITS.find(h => h.id === id);
 /* ================= goals (Einstellungen → Ziele) =================
@@ -1729,18 +1738,18 @@ function goalN(id) {
 function applyGoals() { HABITS.forEach(h => { if (h.id === "checkin") { h.n = 7; return; } h.n = goalN(h.id); h.freq = h.n === 7 ? "day" : "week"; }); }
 applyGoals();
 const goalTxt = n => n === 7 ? "täglich" : n + "× pro Woche";
-const goalShort = n => n === 7 ? "täglich" : n + "× / Woche";
+const goalShort = n => n === 7 ? "täglich" : n + "× pro Woche";
 /* ================= features (Profil → Funktionen) =================
    The user can hide features they don't use daily. Hidden = not in tab bar, Heute list, week view, day sheet and Statistik.
    Data is never touched: entries stay in days[] and come back when the feature is shown again.
    atem.features stores only switched-off ids ({id: false}); default = everything on. */
 const FEATURES = [
-  { id: "atem", name: "Atemübung", sub: "Reiter Atem", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
-  { id: "kalt", name: "Cold Exposure", sub: "Reiter Kälte", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
+  { id: "atem", name: "Atem", sub: "Reiter Atem", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
+  { id: "kalt", name: "Kälte", sub: "Reiter Kälte", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
   { id: "fasten", name: "Fasten", sub: "Reiter Fasten", color: "var(--org)", tab: "tab-fast", habits: [] },
   { id: "training", name: "Training", sub: "Reiter Training. Gym, Dehnen und Intervall wählst du dort über das Zahnrad", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
-  { id: "infrarot", name: "Infrarottherapie", sub: "Habit in der Heute-Liste", color: "var(--c-infra)", habits: ["infrarot"] },
-  { id: "lesen", name: "Lesen 10 Seiten", sub: "Habit in der Heute-Liste", color: "var(--c-read)", habits: ["lesen"] },
+  { id: "infrarot", name: "Infrarot", sub: "Habit in der Heute-Liste", color: "var(--c-infra)", habits: ["infrarot"] },
+  { id: "lesen", name: "Lesen", sub: "Habit in der Heute-Liste, 10 Seiten am Tag", color: "var(--c-read)", habits: ["lesen"] },
   { id: "journal", name: "Journaling", sub: "Habit in der Heute-Liste", color: "var(--c-journal)", habits: ["journal"] },
 ];
 let featOff = lsGet("atem.features", {}) || {};
@@ -1749,7 +1758,7 @@ const featOn = id => featOff[id] !== false;
 const TSUBS = [
   { id: "gym", name: "Gym", sub: "Workouts aus deinen Vorlagen" },
   { id: "stretch", name: "Dehnen", sub: "Dehnroutine" },
-  { id: "timer", name: "Intervall", sub: "HIIT- und EMOM-Timer, Habit HIIT & EMOM" },
+  { id: "timer", name: "Intervall", sub: "HIIT- und EMOM-Timer" },
 ];
 const subOn = id => featOn("training") && featOn("training." + id);
 const habitOn = h => { if (h.id === "train") return subOn("timer"); const f = FEATURES.find(f => f.habits.includes(h.id)); return !f || featOn(f.id); };
@@ -1833,7 +1842,7 @@ function paintFeatures() {
     if (click) r.addEventListener("click", click); else r.disabled = true;
     L.appendChild(r);
   };
-  row("Check-in", "Immer an, die Statistik baut darauf auf", "var(--c-checkin)", true, true, null);
+  row("Check-in", "Immer an, das Profil baut darauf auf", "var(--c-checkin)", true, true, null);
   FEATURES.forEach(f => row(f.name, f.sub, f.color, featOn(f.id), false, () => flip(f.id)));
   const tot = FEATURES.length, n = FEATURES.filter(f => featOn(f.id)).length;
   $("featSum").textContent = n === tot ? "alle aktiv" : n + " von " + tot + " aktiv";
@@ -1858,7 +1867,7 @@ function paintGoals() {
   hs.forEach(h => row(h.id, h.name, h.color));
   if (subOn("gym") || subOn("stretch") || subOn("timer")) L.appendChild(mk("div", "goalSec", "Training"));
   if (subOn("gym")) row("gym", "Gym", "var(--c-gymc)");
-  if (subOn("timer")) row("train", "HIIT & EMOM", "var(--c-hiit)");
+  if (subOn("timer")) row("train", "Intervall", "var(--c-hiit)");
   if (subOn("stretch")) row("stretch", "Dehnen", "var(--c-stretch)");
 }
 /* Training gear: Gym / Dehnen / Intervall one by one (at least one stays on, otherwise the gear would be gone too) */
@@ -1884,6 +1893,17 @@ on("gSetOk", () => $("gSetM").classList.remove("on"));
 on("fSetBtn", () => { paintPush(); $("fSetM").classList.add("on"); });
 on("fSetOk", () => $("fSetM").classList.remove("on"));
 ["setM", "ciSetM", "gSetM", "fSetM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).classList.remove("on"); }));
+/* X top right in every pop-up that has a plain "close" action: it presses that button, so saving/re-rendering stays the same.
+   Pop-ups that ask a real question (end exercise? log this training?) keep only their own buttons. */
+const MX = { setM: "setOk", ciSetM: "ciSetOk", gSetM: "gSetOk", fSetM: "fSetOk", abM: "abOk", sumM: "sumOk", coldM: "cCancel", editM: "edCancel",
+  amM: "amNo", dayM: "dayOk", gPrevM: "gPrevX", gMenuM: "gMenuOk", gRestM: "grRestOk", gDetM: "gDetOk", gExM: "gExOk", gSumM: "gSumOk",
+  gAddM: "gAddNo", fEdM: "fEdNo", scM: "scX" };
+Object.entries(MX).forEach(([m, btn]) => {
+  const box = $(m) && $(m).querySelector(".box"); if (!box || !$(btn)) return;
+  const x = mk("button", "mX", "×"); x.setAttribute("aria-label", "Schließen");
+  x.addEventListener("click", e => { e.stopPropagation(); $(btn).click(); });
+  box.classList.add("hasX"); box.prepend(x);
+});
 on("toProfSet", () => showTab("settings"));
 on("setBack", () => showTab("tab-stats"));
 
@@ -1897,13 +1917,13 @@ const QS = [
   { k: "focus", q: "Wie konzentriert warst du gestern?", lo: "gar nicht", hi: "sehr", short: "Fokus", off: true },
 ];
 const YN = [
-  { k: "screen", q: "Warst du gestern in der Stunde vor dem Schlafen am Bildschirm?", short: "Bildschirm vorm Schlafen", lbl: "Bildschirm 1 h vor dem Schlafen" },
-  { k: "late", q: "Hast du gestern in den 3 Stunden vor dem Schlafen gegessen?", short: "Essen vorm Schlafen", lbl: "Essen vor dem Schlafen" },
-  { k: "out", q: "Warst du gestern mindestens 30 Minuten draußen?", short: "Draußen", lbl: "30 min draußen" },
-  { k: "caf", q: "Hattest du gestern nach 14 Uhr Koffein?", short: "Koffein spät", lbl: "Koffein nach 14 Uhr" },
-  { k: "alc", q: "Hast du gestern Alkohol getrunken?", short: "Alkohol", lbl: "Alkohol" },
-  { k: "smoke", q: "Hast du gestern geraucht?", short: "Geraucht", lbl: "Rauchen" },
-  { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft", lbl: "Kiffen" },
+  { k: "screen", q: "Warst du gestern in der Stunde vor dem Schlafen am Bildschirm?", short: "Bildschirm spät" },
+  { k: "late", q: "Hast du gestern in den 3 Stunden vor dem Schlafen gegessen?", short: "Spät gegessen" },
+  { k: "out", q: "Warst du gestern mindestens 30 Minuten draußen?", short: "Draußen" },
+  { k: "caf", q: "Hattest du gestern nach 14 Uhr Koffein?", short: "Koffein spät" },
+  { k: "alc", q: "Hast du gestern Alkohol getrunken?", short: "Alkohol" },
+  { k: "smoke", q: "Hast du gestern geraucht?", short: "Geraucht" },
+  { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft" },
 ];
 /* which questions the check-in asks (Check-in gear). atem.ciQs = {key: true|false}; missing = default (off: true → default off).
    All questions can be switched off; statistics show a question while it is on or has answers. "sick" is the Krank question. */
@@ -1934,7 +1954,7 @@ const SLP_ON = () => qOn("bedT");
 const n1 = v => (Math.round(v * 10) / 10).toFixed(1).replace(".", ",").replace(",0", "");   // 7,8 · 7
 const hm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
 const slpDur = c => ((c.up - c.bed) % 1440 + 1440) % 1440;
-const durTxt = m => Math.floor(m / 60) + " Std." + (m % 60 ? " " + (m % 60) + " Min." : "");
+const durTxt = m => Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "");
 const bedRel = b => b >= 720 ? b - 1440 : b;   // minutes relative to midnight, negative = before
 const hasSlp = c => c && c.bed != null && c.up != null;
 function sleepScore(k, cc) {
@@ -2115,10 +2135,10 @@ function paintCiSet() {
   sec("Schlaf");
   row("bedT", "Wann hast du geschlafen?", "Einschlaf- und Aufwachzeit, daraus berechnet die App den Schlafrhythmus (1–10)");
   sec("Bewertung 1 bis 10");
-  QS.forEach(q => row(q.k, q.q, ""));
+  QS.forEach(q => row(q.k, q.q, "Im Profil: " + q.short));
   sec("Ja oder Nein");
-  YN.forEach(y => row(y.k, y.q, ""));
-  row("sick", "Bist du gerade krank?", "Für die Karte Immunsystem im Profil");
+  YN.forEach(y => row(y.k, y.q, "Im Profil: " + y.short));
+  row("sick", "Bist du gerade krank?", "Im Profil: Krank und Karte Immunsystem");
 }
 on("ciSetBtn", () => { paintCiSet(); $("ciSetM").classList.add("on"); });
 on("ciSetOk", () => $("ciSetM").classList.remove("on"));
@@ -2134,7 +2154,7 @@ function renderCheckin() {
   $("ciFormCard").style.display = showForm ? "" : "none";
   $("ciDoneCard").style.display = showForm ? "none" : "";
   $("ciCancel").style.display = ciEditing && (D(ciKey).checkin || ciKey !== tk) ? "" : "none";
-  $("ciFormTitle").textContent = ciKey === tk ? "Daily Check-in" : "Check-in nachtragen";
+  $("ciFormTitle").textContent = ciKey === tk ? "Check-in" : "Check-in nachtragen";
   $("ciFormSub").textContent = ciKey === tk ? "1 bis 10" : kdate(ciKey).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
   if (showForm) buildCiForm();
   if (c) {
@@ -2170,7 +2190,7 @@ function renderCheckin() {
     const ck = mk("span", "chk" + (done ? " on" : "")); ck.innerHTML = CHECK; if (done) ck.style.background = hb.color;
     row.appendChild(ck);
     const nm = mk("span", "nm", hb.name); const wTx = wDone ? "diese Woche erledigt (" + wc + "/" + hb.n + ")" : wc + " von " + hb.n + " diese Woche";
-    nm.appendChild(mk("small", "", hb.small ? (done ? (wk ? wTx + " · heute erledigt" : "erledigt · tippen zum Rückgängigmachen") : (wk ? wTx : "täglich") + " · tippen zum Abhaken") : !wk ? "täglich" : wTx));
+    nm.appendChild(mk("small", "", (hb.goal ? hb.goal + " · " : "") + (hb.small ? (done ? (wk ? wTx + " · heute erledigt" : "erledigt · tippen zum Rückgängigmachen") : (wk ? wTx : "täglich") + " · tippen zum Abhaken") : !wk ? "täglich" : wTx)));
     row.appendChild(nm);
     const s = streakOf(hb), st = mk("span", "st"); st.appendChild(mk("b", "", "🔥 " + s)); st.appendChild(document.createTextNode(unit(hb, s)));
     row.appendChild(st);
@@ -2234,9 +2254,9 @@ function openEdit(k, list, id) {
   if (list === "sessions") ed.rounds = (x.rounds || []).slice();
   else if (list === "train") { ed.sec = x.sec || 0; ed.name = x.name || ""; ed.kind = x.kind || "train"; }
   else { ed.sec = id == null ? 120 : x.sec || 0; ed.type = id == null ? cType : x.type === "Eisbad" ? "Eisbad" : "Dusche"; ed.temp = x.temp != null ? x.temp : lsGet("atem.iceTemp", 5); }
-  const nm = { sessions: "Atemübung", cold: "Cold Exposure", train: "HIIT & EMOM" }[list];
+  const nm = { sessions: "Atem", cold: "Kälte", train: "Intervall" }[list];
   $("edTitle").textContent = nm + (id == null ? " nachtragen" : " bearbeiten");
-  $("edSub").textContent = id == null ? "Zählt für Serie und Statistik am gewählten Tag." : "Datum oder Uhrzeit ändern verschiebt den Eintrag.";
+  $("edSub").textContent = id == null ? "Zählt für Serie und Profil am gewählten Tag." : "Datum oder Uhrzeit ändern verschiebt den Eintrag.";
   $("edErr").textContent = "";
   paintEdit(); $("editM").classList.add("on");
 }
@@ -2371,7 +2391,9 @@ function barChart(box, o) {
   const ymax = o.yMax || niceMax(top), Y = v => T + ph - v / ymax * ph;
   let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" role="img" aria-label="' + esc(o.label || "Balkendiagramm") + '">';
   const ticks = o.ticks || [0, ymax / 2, ymax];
-  ticks.forEach(v => { s += '<line class="gl" x1="' + CL + '" x2="' + (CW - CR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (CL - 4) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + o.yFmt(v) + '</text>'; });
+  // empty chart: no scale (it would read 0:00 / 0:01), one line of text like the other charts
+  if (!top) s += '<line class="gl" x1="' + CL + '" x2="' + (CW - CR) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/><text class="ax" x="' + (CL + pw / 2) + '" y="' + (T + ph / 2) + '" text-anchor="middle" style="font-size:11px">Noch keine Einträge in diesem Zeitraum</text>';
+  else ticks.forEach(v => { s += '<line class="gl" x1="' + CL + '" x2="' + (CW - CR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (CL - 4) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + o.yFmt(v) + '</text>'; });
   s += '<rect class="xh" y="' + T + '" height="' + ph + '" fill="#ffffff10" style="display:none"/>';
   const bw = Math.max(2, slot - 2);
   vals.forEach((v, i) => {
@@ -2619,10 +2641,10 @@ window.HT_offerTraining = info => {
   trPending = info;
   if (info.mode === "emom") return openEmomReps(info);
   $("trTitle").textContent = info.completed ? "Training geschafft" : "Training beendet";
-  $("trSub").textContent = (info.name ? info.name + " · " : "") + fmtMS(info.dur) + " min. Als HIIT & EMOM eintragen?";
+  $("trSub").textContent = (info.name ? info.name + " · " : "") + fmtMS(info.dur) + " min. Als Intervall eintragen?";
   $("trainM").classList.add("on");
 };
-const trainLbl = x => x.mode === "emom" || x.kind === "emom" ? "EMOM" : x.mode === "hiit" || x.kind === "hiit" ? "HIIT" : "HIIT & EMOM";
+const trainLbl = x => x.mode === "emom" || x.kind === "emom" ? "EMOM" : x.mode === "hiit" || x.kind === "hiit" ? "HIIT" : "Intervall";
 function logTrain(kind) {
   const info = trPending || { dur: 0 }; trPending = null;
   $("trainM").classList.remove("on");
@@ -2848,23 +2870,23 @@ function cbMarkers() {
 const cbVal = (m, k) => { if (m.sc) { const r = sleepScore(k); return r ? r.score : null; } const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin; if (!c) return null; const v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); return n >= 1 && n <= 10 ? n : null; };
 /* rows under the chart: habits in the user's order, then Training (Gym + HIIT + EMOM in one row; in the week view
    each day shows what was trained, like the former week card), Dehnen and fasting. Same rows feed the matrix "Was dir gut tut". */
-const CB_CHIP = { screen: "Bildschirm", late: "Spät gegessen", caf: "Koffein", out: "Draußen" };
+const CB_CHIP = {};   // chips use the same short names as everywhere else (YN.short)
 function trParts(k) {
   const g = D(k).gym, out = [], iv = [];
   g.filter(e => e.plan !== "S" && e.plan !== "E").forEach(e => out.push(/^[AB]$/.test(e.plan) ? e.plan : /^u\d+$/.test(e.plan) ? e.plan.slice(1) : "Gym"));
-  D(k).train.forEach(x => { const l = trainLbl(x); iv.push(l === "HIIT & EMOM" ? "H+E" : l); });
+  D(k).train.forEach(x => { const l = trainLbl(x); iv.push(l === "Intervall" ? "Int" : l); });
   if (g.some(e => e.plan === "E")) iv.push("EMOM");
   return out.concat([...new Set(iv)]);
 }
 function cbRows() {
   const rows = AH().filter(h => h.id !== "train").map(h => ({ id: h.id, name: h.name, short: h.short || h.name, color: h.color, has: k => doneOn(h, k), wk: h.freq === "week" ? k => weekDone(h, monday(kdate(k))) : null }));
-  if (subOn("gym") || subOn("timer")) rows.push({ id: "training", name: "Training", short: "Training", sub: "Gym, HIIT, EMOM", color: "var(--c-gymc)", has: k => trParts(k).length > 0, lbl: k => trParts(k).join("+") });
+  if (subOn("gym") || subOn("timer")) rows.push({ id: "training", name: "Training", short: "Training", sub: "Gym, Intervall", color: "var(--c-gymc)", has: k => trParts(k).length > 0, lbl: k => trParts(k).join("+") });
   if (subOn("stretch")) rows.push({ id: "stretch", name: "Dehnen", short: "Dehnen", color: "var(--c-stretch)", has: k => D(k).gym.some(e => e.plan === "S") });
   if (featOn("fasten")) {
     // Intervall- and Wasserfasten in one row like Training; the week view names which one (IF / Wasser). A day counts when the fast reached its goal.
     const L = fastsAll(true), IF = L.filter(f => f.kind === "if"), WA = L.filter(f => f.kind === "water");
     const fp = k => [IF.length && fastOK(k, IF) ? "IF" : "", WA.length && fastOK(k, WA) ? "Wasser" : ""].filter(Boolean);
-    if (IF.length || WA.length) rows.push({ id: "fast", name: "Fasten", short: "Fasten", sub: "Intervall, Wasser", color: "var(--org)", has: k => fp(k).length > 0, lbl: k => fp(k).join("+") });
+    if (IF.length || WA.length) rows.push({ id: "fast", name: "Fasten", short: "Fasten", sub: "Intervallfasten, Wasserfasten", color: "var(--org)", has: k => fp(k).length > 0, lbl: k => fp(k).join("+") });
   }
   return rows;
 }
@@ -3372,7 +3394,7 @@ function openGymAdd(fix) {
   opts.forEach(([v, n]) => { const o = mk("option", "", n); o.value = v; sel.appendChild(o); });
   $("gAddPlW").style.display = opts.length > 1 ? "" : "none";
   $("gAddT").textContent = fix === "S" ? "Dehnen nachtragen" : fix === "I" ? "Intervall nachtragen" : "Workout nachtragen";
-  $("gAddP").textContent = fix === "I" ? "Trägt eine komplette Einheit ein. Sie zählt für HIIT & EMOM und die Wochenübersicht. Wiederholungen werden nicht erfasst, darum zählt sie nicht für Progressive Overload."
+  $("gAddP").textContent = fix === "I" ? "Trägt eine komplette Einheit ein. Sie zählt für Intervall und die Wochenübersicht. Wiederholungen werden nicht erfasst, darum zählt sie nicht für Progressive Overload."
     : "Trägt ein komplettes " + (fix === "S" ? "Dehnen" : "Workout aus deinem Plan") + " ein. Es zählt für " + (fix === "S" ? "Dehnen" : "die Wochenübersicht") + " und die Konsistenz. Gewichte und Wiederholungen werden nicht erfasst, darum zählt es nicht für Progressive Overload.";
   const dur = fix === "S" ? 15 : fix === "I" ? 25 : 60, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
   $("gAddWhen").value = toLoc(t.getTime()); $("gAddWhen").max = toLoc(Date.now());
@@ -3723,7 +3745,7 @@ function renderGym() {
   $("gSubGym").style.display = st ? "none" : "";
   $("gSubStr").style.display = st ? "" : "none";
   if (st) {
-    const P = $("gStrPlans"); P.textContent = ""; if (PLAN("S")) P.appendChild(tplCard(PLAN("S"), all, tk, now)); else P.appendChild(mk("div", "muted", "Noch keine Dehnroutine. Sie kommt mit deinem Plan aus einem Backup."));
+    const P = $("gStrPlans"); P.textContent = ""; if (PLAN("S")) P.appendChild(tplCard(PLAN("S"), all, tk, now)); else P.appendChild(mk("div", "muted emptyNote", "Noch keine Dehnroutine. Sie kommt mit deinem Plan aus einem Backup."));
     const m = monday(now); let n = 0; for (let i = 0; i < 7; i++) if (D(dkey(addDays(m, i))).gym.some(e => e.plan === "S")) n++;
     $("gStrWk").textContent = "Diese Woche an " + n + (n === 1 ? " Tag" : " Tagen") + " gedehnt.";
     histList($("gStrHist"), all.filter(r => r.e.plan === "S"));
@@ -3732,7 +3754,7 @@ function renderGym() {
     gymPlanIds().filter(id => PLAN(id)).forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
     const DN = $("gDlNote"); DN.textContent = "";
     if (dlDue()) DN.appendChild(mk("div", "gDlBar", "Deload fällig: dein nächstes Workout wird leichter, mit halben Sätzen und ca. 60 % vom letzten Gewicht. Im Workout kannst du es abwählen."));
-    if (!gymPlanIds().length) P.appendChild(mk("div", "muted", "Noch kein Trainingsplan auf diesem Gerät. Importiere deinen Strong-Export über das Zahnrad oben oder im Profil ein Backup, das deinen Plan enthält."));
+    if (!gymPlanIds().length) P.appendChild(mk("div", "muted emptyNote", "Noch kein Trainingsplan auf diesem Gerät. Importiere deinen Strong-Export über das Zahnrad oben oder in den Einstellungen ein Backup, das deinen Plan enthält."));
     paintMyPlan();
     histList($("gHist"), all.filter(r => r.e.plan !== "S" && r.e.plan !== "E"));
     renderGymStats();
