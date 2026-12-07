@@ -558,8 +558,6 @@
 .gBandR .gBand{margin:0}
 .gTip{font-size:12px;font-weight:600;border-radius:8px;padding:3px 8px;color:#8fd6ae;background:#4fc98a1a}
 .gTip.up{color:#4fc98a;background:#4fc98a29}
-.gBack{padding:6px 4px 0;font-size:12px;color:var(--mute);line-height:1.4}
-.gBack b{color:#cfcfcf;font-weight:600}
 .gDlBar{background:#7f8cff1f;border:1px solid #7f8cff44;color:#c9d1ff;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.45}
 .gDlBar button{display:block;margin-top:6px;color:#9db4ff;font-weight:600;font-size:13px;padding:4px 0}
 .emHint{font-size:13px;color:var(--mute);line-height:1.45;margin:12px 4px 0}
@@ -850,6 +848,7 @@
       <button class="row p" data-edit="rest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg><span class="l">Pause</span><span class="v" id="t-v-rest"></span></button>
       <button class="row k" data-edit="rounds"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span class="l">Runden</span><span class="v" id="t-v-rounds"></span></button>
       <div class="exs"><h2>Übungen (werden angesagt) · ⇄ = Seitenwechsel zur Hälfte</h2><div id="t-exlist"></div><button class="exAdd" id="t-exAdd">+ Übung hinzufügen</button></div>
+      <div class="emomOnly gDlBar" id="amDue" style="display:none;margin:0 0 12px"></div>
       <div class="emomOnly emHint" style="margin:0 4px 12px">Wdh. so wählen, dass du nach 30–40 s fertig bist. Steigerung: erst 1 Wdh. mehr pro Station, dann eine sechste Runde.</div>
       <div class="tog"><button id="t-tVoice" aria-pressed="true">Sprache</button><button id="t-tBeep" aria-pressed="true">Töne</button><button id="t-tPrep" aria-pressed="true">10 s Vorlauf</button></div>
       <p class="tnote">Bildschirm bleibt während des Trainings an. Stummschalter am iPhone aus, damit du die Töne hörst.</p>
@@ -860,17 +859,17 @@
       <button class="row" id="t-stop" style="justify-content:center;color:var(--r);font-weight:600">Training beenden</button>
     </div>
     <div style="height:14px"></div>
-    <div class="card hist emomOnly fold" data-fold="amrap">
-      <h3 class="fh"><span>AMRAP-Test</span><small id="amSub"></small></h3>
-      <div class="muted" style="margin-bottom:8px;line-height:1.45">Alle 4 Wochen statt einer EMOM-Einheit: pro Station 1 Minute so viele saubere Wdh. wie möglich (Side Plank: so lange wie möglich halten), dazwischen 2 min Pause. Danach die EMOM-Wdh. auf etwa die Hälfte des Ergebnisses setzen.</div>
-      <div id="amList"></div>
-      <button class="ghost full keep" id="amAdd" style="margin-top:10px">+ Test-Ergebnis eintragen</button>
-    </div>
     <div class="card hist emomOnly">
       <h3><span>Progressive Overload</span><small>EMOM, letzte 60 Tage</small></h3>
       <div class="muted info" style="margin-bottom:6px">Pro Übung die Wiederholungen aller Runden einer EMOM-Einheit über die letzten 60 Tage. Die gestrichelte Linie zeigt den Trend, die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Nachgetragene Einheiten ohne Wdh. zählen nicht mit. Tippen zeigt die Historie.</div>
       <div class="muted" id="ovEmomSub"></div>
       <div id="ovEmom"></div>
+    </div>
+    <div class="card hist emomOnly fold" data-fold="amrap">
+      <h3 class="fh"><span>AMRAP-Test</span><small id="amSub"></small></h3>
+      <div class="muted info" style="margin-bottom:8px;line-height:1.45">Alle 4 Wochen statt einer EMOM-Einheit: pro Station 1 Minute so viele saubere Wdh. wie möglich (Side Plank: so lange wie möglich halten), dazwischen 2 min Pause. Danach die EMOM-Wdh. auf etwa die Hälfte des Ergebnisses setzen.</div>
+      <div id="amList"></div>
+      <button class="ghost full keep" id="amAdd" style="margin-top:10px">+ Test-Ergebnis eintragen</button>
     </div>
     <div class="card hist fold" data-fold="ivlist">
       <h3 class="fh"><span>Letzte Einheiten</span></h3>
@@ -2696,8 +2695,9 @@ function renderEmom() { renderEmomStats(); renderAmrap(); }
 function renderAmrap() {
   const B = $("amList"); if (!B) return; B.textContent = "";
   const L = lsGet("atem.amrap", []), a = L[0];
+  const left = a ? AM_DAYS - Math.floor((Date.now() - a.t) / 864e5) : 0, due = $("amDue");
+  if (due) { due.style.display = left <= 0 ? "" : "none"; due.textContent = a ? "AMRAP-Test fällig: mach heute statt der EMOM-Einheit den Test (Protokoll unten in der Karte AMRAP-Test, i)." : "Noch kein AMRAP-Test: mach heute statt der EMOM-Einheit den ersten Test (Protokoll unten in der Karte AMRAP-Test, i)."; }
   if (!a) { $("amSub").textContent = "noch kein Test"; B.appendChild(mk("div", "muted", "Noch kein Test eingetragen.")); return; }
-  const left = AM_DAYS - Math.floor((Date.now() - a.t) / 864e5);
   $("amSub").textContent = left <= 0 ? "fällig" : "nächster in " + left + (left === 1 ? " Tag" : " Tagen");
   B.appendChild(mk("div", "muted", "Letzter Test: " + agoT(a.t).replace(/^Vor /, "vor ")));
   const b = L[1];
@@ -3290,12 +3290,8 @@ function goalOf(pe, prev, x) {
   if (!prev) return { t: wk ? "Startgewicht finden" : "Startwert finden" };
   const sets = prev.sets, reps = sets.map(q => q.r || 0), w = Math.max(0, ...sets.map(q => q.w || 0));
   if (pe.hi && sets.length >= pe.s && reps.every(r => r >= pe.hi)) return { t: wk && w ? "⬆ Mehr Gewicht, wieder bei " + (pe.lo || pe.hi) + " Wdh." : "⬆ Schwerere Variante", c: "up" };
-  return { t: wk && w ? "➕ Gleiches Gewicht, 1 Wdh. mehr" : "➕ 1 Wdh. mehr" };
+  return { t: wk && w ? "➕ Gleiches Gewicht, mehr Wdh." : "➕ Mehr Wdh." };
 }
-/* back exercises get the scapula cue right at the exercise, unless their own note already says it */
-const BACK_RX = /rudern|row|latzug|lat[ -]?pull|pulldown|pull[ -]?up|klimmz|chin[ -]?up|face[ -]?pull/i;
-const backCue = (x, note) => BACK_RX.test(exName(x)) && !/schulterbl/i.test(note || "");
-
 /* ---------- Deload (optional, Training gear): every N weeks one gym workout with half the sets and ~60 % of the last weight.
    atem.deload { on, wk:6|7|8, since (ms, when switched on) }. Deload workouts are saved with dl:1 and left out of
    "Vorher", %, goals, PRs and progressive overload, like nicht-vergleichbare entries. */
@@ -3442,7 +3438,6 @@ function buildRun() {
     const g = ae.nc ? null : GA.dl ? null : goalOf(pe, prev, ae.x);
     if (pe.band || g) { const br = mk("div", "gBandR"); if (pe.band) br.appendChild(mk("span", "gBand", pe.band)); if (g) br.appendChild(mk("span", "gTip" + (g.c ? " " + g.c : ""), g.t)); card.appendChild(br); }
     if (ex.note) card.appendChild(mk("div", "gNote", ex.note));
-    if (backCue(ae.x, ex.note)) { const bc = mk("div", "gBack"); bc.appendChild(mk("b", "", "Rücken: ")); bc.appendChild(document.createTextNode("erst Schulterblätter zurück und runter, dann ziehen. Am Ende 3–5 Teil-Wdh. nur mit den Schulterblättern.")); card.appendChild(bc); }
     const tb = mk("div", "gSets " + k);
     const hr = mk("div", "gRow gHd");
     const cols = k === "time" ? ["Satz", "Vorher", "Zeit"] : k === "reps" ? ["Satz", "Vorher", ae.x === "lunges" ? "Schritte" : "Wdh."] : k === "hold" ? ["Satz", "Vorher", "Sek."] : k === "cardio" ? ["Satz", "Vorher", "km", "Zeit"] : ["Satz", "Vorher", k === "plus" ? "+kg" : "kg", "Wdh."];
