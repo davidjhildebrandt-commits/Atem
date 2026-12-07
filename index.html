@@ -1907,8 +1907,8 @@ const YN = [
   { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft", lbl: "Kiffen" },
 ];
 /* which questions the check-in asks (Check-in gear). atem.ciQs = {key: true|false}; missing = default (off: true → default off).
-   Energie and Stimmung always stay: the statistics are built on them. "sick" is the Krank question. */
-const CI_FIXED = ["energy", "mood"];
+   All questions can be switched off; statistics show a question while it is on or has answers. "sick" is the Krank question. */
+const CI_FIXED = [];   // USER (2026-12-07): every question can be switched off, Energie and Stimmung too
 let ciQs = lsGet("atem.ciQs", {}) || {};
 const qOn = k => CI_FIXED.includes(k) || (k in ciQs ? !!ciQs[k] : !([...QS, ...YN].find(q => q.k === k) || {}).off);
 const QSon = () => QS.filter(q => qOn(q.k)), YNon = () => YN.filter(y => qOn(y.k));
@@ -2116,7 +2116,7 @@ function paintCiSet() {
   sec("Schlaf");
   row("bedT", "Wann hast du geschlafen?", "Einschlaf- und Aufwachzeit, daraus berechnet die App den Schlafrhythmus (1–10)");
   sec("Bewertung 1 bis 10");
-  QS.forEach(q => row(q.k, q.q, CI_FIXED.includes(q.k) ? "Immer an, die Statistik baut darauf auf" : ""));
+  QS.forEach(q => row(q.k, q.q, ""));
   sec("Ja oder Nein");
   YN.forEach(y => row(y.k, y.q, ""));
   row("sick", "Bist du gerade krank?", "Für die Karte Immunsystem im Profil");
