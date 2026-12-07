@@ -1281,7 +1281,7 @@ setNote("");
 
 /* backup */
 on("expBtn", async () => {
-  const data = JSON.stringify({ app: "atem", v: 2, days, fastActive: lsGet("atem.fastActive", null) }, null, 1);
+  const data = JSON.stringify({ app: "atem", v: 3, days, fastActive: lsGet("atem.fastActive", null), plan: lsGet("atem.plan", null), myPlan: lsGet("atem.myPlan", null) }, null, 1);
   const name = "habits-backup-" + dkey(new Date()) + ".json";
   const file = new File([data], name, { type: "application/json" });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e.name === "AbortError") return; }
@@ -1299,7 +1299,12 @@ $("impFile").addEventListener("change", async e => {
       days[k] = m; saveDay(k);
     });
     if (j.fastActive && j.fastActive.start && !FA) { FA = j.fastActive; faSave(); n++; }
-    renderAll(); $("impNote").textContent = n + " Einträge importiert.";
+    // the personal plan comes only from the device or a backup; an existing plan on this device is kept
+    let reload = false;
+    if (j.plan && Array.isArray(j.plan.plans) && j.plan.plans.length && !(lsGet("atem.plan", {}) || {}).plans) { lsSet("atem.plan", j.plan); reload = true; }
+    if (j.myPlan && Array.isArray(j.myPlan.plans) && j.myPlan.plans.length && !lsGet("atem.myPlan", null)) { lsSet("atem.myPlan", j.myPlan); reload = true; }
+    renderAll(); $("impNote").textContent = n + " Einträge importiert." + (reload ? " Trainingsplan übernommen." : "");
+    if (reload) setTimeout(() => location.reload(), 1200);
   } catch (err) { $("impNote").textContent = "Backup konnte nicht gelesen werden."; }
   e.target.value = "";
 });
@@ -2305,7 +2310,11 @@ on("sumOk", closeSum); $("sumOk").addEventListener("pointerup", closeSum);
    Workouts are stored per day in days[k].gym:
    { id, t, end, plan:"A"|"B"|"S", ex:[{ x:exerciseId, nc:bool, sets:[{w,r} | {sec} | {km,sec}] }] }
    nc = "nicht vergleichbar" (other gym / other equipment): kept in the log, left out of progressive overload. */
-const EX = {
+/* The personal plan (exercises, notes, rep ranges, interval presets) is not part of the app code anymore.
+   It lives only on the device in localStorage atem.plan { v:1, ex:{id:{n,k,note}}, plans:[{id,name,wd,ex:[...]}], presets:[...] }
+   and travels with the JSON backup. Without it the Gym tab offers the Strong import or a backup import. */
+/* PLAN-SEED-START: one-time handover of the plan that used to be in the code into localStorage (removed again in the next version) */
+if (!lsGet("atem.plan", null)) lsSet("atem.plan", { v: 1, ex: {
   chestpress: { n: "Iso-Lateral Chest Press (Machine)" },
   rdl: { n: "Romanian Deadlift (Barbell)", note: "Fokus darauf, den Arsch reinzuziehen, Rücken gerade." },
   latpull: { n: "Lat Pulldown (Cable)", note: "Breiter Griff. Erst die Schulterblätter nach hinten unten, dann die Arme." },
@@ -2333,8 +2342,8 @@ const EX = {
   pushups: { n: "Push-ups", k: "reps" },
   lunges: { n: "Walking Lunges", k: "reps", note: "Schritte gesamt, 8 je Seite." },
   sideplank: { n: "Side Plank", k: "hold", note: "Sekunden je Seite, links und rechts direkt hintereinander." },
-};
-const PLANS = [
+},
+  plans: [
   { id: "A", name: "Full Body A: Kraft", wd: 1,
     ex: [{ x: "chestpress", s: 3, band: "5-8", lo: 5, hi: 8, p: 150 }, { x: "rdl", s: 3, band: "5-8", lo: 5, hi: 8, p: 150 }, { x: "latpull", s: 3, band: "6-10", lo: 6, hi: 10, p: 150 },
          { x: "cablecrunch", s: 2, band: "10-15", lo: 10, hi: 15, p: 90 }, { x: "tbar", s: 2, band: "8-12", lo: 8, hi: 12, p: 120 }, { x: "latraise_m", s: 2, band: "8-12", lo: 8, hi: 12, p: 90 },
@@ -2349,7 +2358,15 @@ const PLANS = [
     ex: [{ x: "chinups", s: 5, band: "4–6 Wdh. · Minute 1, 5, 9, 13, 17", p: 0 }, { x: "dips", s: 5, band: "5–8 Wdh. · Minute 2, 6, 10, 14, 18", p: 0 },
          { x: "pushups", s: 5, band: "5–8 Wdh. · direkt nach den Dips", p: 0 }, { x: "lunges", s: 5, band: "16 Schritte · Minute 3, 7, 11, 15, 19", p: 0 },
          { x: "sideplank", s: 5, band: "20–25 s je Seite · Minute 4, 8, 12, 16, 20", p: 0 }] },
-];
+],
+  presets: [
+ {name:"Samstag EMOM (Calisthenics)",work:35,rest:25,rounds:5,roundRest:0,ex:[{n:"Chin Ups, 4 bis 6"},{n:"Dips und Push-ups, je 5 bis 8"},{n:"Walking Lunges, 16 Schritte"},{n:"Side Plank, 20 bis 25 Sekunden je Seite",sw:1}]},
+ {name:"Park HIIT",work:40,rest:50,rounds:3,roundRest:0,ex:[{n:"Jump Squats"},{n:"Burpees"},{n:"High Knees"}]}
+] });
+/* PLAN-SEED-END */
+const PL = lsGet("atem.plan", null) || {};
+const EX = PL.ex && typeof PL.ex === "object" ? PL.ex : {};
+const PLANS = Array.isArray(PL.plans) ? PL.plans.filter(p => p && p.id && Array.isArray(p.ex)) : [];
 const STR_SEC = 30;
 /* Own plan of another person, taken over from their Strong export (see "Eigener Plan aus Strong" below).
    It lives only in localStorage atem.myPlan and never replaces the frozen plan above in the code:
@@ -2361,7 +2378,7 @@ const planName = (id, e) => e && e.name ? e.name : (PLAN(id) || { name: "Trainin
 const exName = x => EX[x] ? EX[x].n : String(x).replace(/^s:/, "");
 const exInfo = x => EX[x] || { n: exName(x) };
 const kindOf = x => (EX[x] || {}).k || (MY && MY.k && MY.k[x]) || "w";
-const gymPlanIds = () => myOn() ? MY.plans.map(p => p.id) : ["A", "B"];
+const gymPlanIds = () => myOn() ? MY.plans.map(p => p.id) : PLANS.filter(p => p.id !== "S" && p.id !== "E").map(p => p.id);
 const gNum = v => { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) && n >= 0 ? n : null; };
 const gSec = v => { const s = String(v == null ? "" : v).trim(); if (!s) return null; if (s.includes(":")) { const [m, x] = s.split(":"); const a = gNum(m), b = gNum(x || "0"); return a == null || b == null ? null : Math.round(a * 60 + b); } const m = gNum(s); return m == null ? null : Math.round(m * 60); };
 const kgT = w => String(Math.round(w * 100) / 100).replace(".", ",");
@@ -2424,7 +2441,7 @@ function gAsk(icon, title, text, btns) {
   $("gAskM").classList.add("on");
 }
 function startPlan(pid) {
-  const p = PLAN(pid); gBeep(880, 0.01);
+  const p = PLAN(pid); if (!p) return; gBeep(880, 0.01);
   GA = { id: rid(), plan: pid, t0: Date.now(), rest: null, ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: Array.from({ length: pe.s }, () => kindOf(pe.x) === "time" ? { sec: STR_SEC, d: false } : { w: "", r: "", km: "", tm: "", d: false }) })) };
   gaSave(); $("gPrevM").classList.remove("on"); renderGym(); $("tab-gym").scrollTop = 0;
 }
@@ -2740,13 +2757,14 @@ function renderGym() {
   $("gSubGym").style.display = st ? "none" : "";
   $("gSubStr").style.display = st ? "" : "none";
   if (st) {
-    const P = $("gStrPlans"); P.textContent = ""; P.appendChild(tplCard(PLAN("S"), all, tk, now));
+    const P = $("gStrPlans"); P.textContent = ""; if (PLAN("S")) P.appendChild(tplCard(PLAN("S"), all, tk, now)); else P.appendChild(mk("div", "muted", "Noch keine Dehnroutine. Sie kommt mit deinem Plan aus einem Backup."));
     const m = monday(now); let n = 0; for (let i = 0; i < 7; i++) if (D(dkey(addDays(m, i))).gym.some(e => e.plan === "S")) n++;
     $("gStrWk").textContent = "Diese Woche an " + n + (n === 1 ? " Tag" : " Tagen") + " gedehnt.";
     histList($("gStrHist"), all.filter(r => r.e.plan === "S"));
   } else {
     const P = $("gPlans"); P.textContent = "";
-    gymPlanIds().forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
+    gymPlanIds().filter(id => PLAN(id)).forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
+    if (!gymPlanIds().length) P.appendChild(mk("div", "muted", "Noch kein Trainingsplan auf diesem Gerät. Importiere unten deinen Strong-Export oder im Profil ein Backup, das deinen Plan enthält."));
     paintMyPlan();
     const m = monday(now), W = $("gWeek"); W.textContent = ""; let nG = 0;
     for (let i = 0; i < 7; i++) {
@@ -2771,7 +2789,7 @@ const volT = (x, v) => { const k = kindOf(x); if (k === "cardio") return kgT(Mat
 function renderGymStats() {
   const B = $("ovGym"); B.textContent = ""; let any = false;
   const DAYS = 60, now = Date.now(), cut = now - DAYS * 864e5, span = now - cut;
-  (myOn() ? gymPlanIds() : ["A", "B", "E"]).forEach(pid => {
+  (myOn() ? gymPlanIds() : ["A", "B", "E"].filter(id => PLAN(id))).forEach(pid => {
     B.appendChild(mk("div", "gStH", planName(pid)));
     PLAN(pid).ex.forEach(({ x }) => {
       const pts = [];   // newest first: { t, v }
@@ -2825,11 +2843,7 @@ function importStrong(j) {
   return n;
 }
 window.HT_importStrong = j => { const n = importStrong(j); renderAll(); return n; };
-if (lsGet("atem.strongV", 0) < 2 && !myOn()) {
-  fetch("strong-import.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => {
-    if (!j) return; importStrong(j); lsSet("atem.strongV", 2); renderAll();
-  }).catch(() => {});
-}
+// The history is no longer bundled with the app (personal data stays on the device). Entries already imported (ids strong-*) stay untouched.
 
 /* ---------- Eigener Plan aus Strong (for other people using the app) ----------
    Strong's CSV export ("Daten exportieren") holds only finished workouts, one row per set; templates are not in it.
@@ -2935,7 +2949,7 @@ let SC = null;   // pending import shown in the dialog
 function scOpen(txt) {
   const ws = parseStrong(txt), kinds = scKinds(ws), tpls = scTemplates(ws, kinds);
   const demo = gymAll().filter(r => String(r.e.id).startsWith("strong-")).length;
-  SC = { ws, kinds, tpls, on: tpls.map(() => true), demo: demo > 0, nDemo: demo };
+  SC = { ws, kinds, tpls, on: tpls.map(() => true), demo: false, nDemo: demo };
   const f = d => new Date(d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" });
   $("scSum").textContent = ws.length + (ws.length === 1 ? " Workout" : " Workouts") + " vom " + f(ws[0].t) + " bis " + f(ws[ws.length - 1].t) + " gefunden. Strong exportiert keine Vorlagen, darum leitet die App sie aus deinen Workouts ab.";
   const L = $("scList"); L.textContent = "";
@@ -2969,7 +2983,7 @@ function scApply() {
   let n = 0;
   ws.forEach(w => {
     const k = dkey(new Date(w.t)), id = "sc-" + scHash(w.key);
-    if (D(k).gym.some(e => e.id === id)) return;
+    if (D(k).gym.some(e => e.id === id || (e.src === "strong" && Math.abs(e.t - w.t) < 120000))) return;   // already there (also from the earlier import)
     const entry = { id, t: w.t, end: w.t + w.dur * 1000, plan: pid(w.name), name: w.name, src: "strong", ex: w.ex.map(e => ({ x: e.x, nc: false, sets: e.sets.map(s => scSet(s, kinds[e.x])) })) };
     days[k] = mergeDay({ gym: [entry] }, days[k]); saveDay(k); n++;
   });
@@ -3322,7 +3336,7 @@ async function syncPush(force) {
   if (!PUSH_URL || !PS.on || !pushOK() || Notification.permission !== "granted") return;
   try {
     const sub = await pushSub(false); if (!sub) return;
-    const jobs = pushJobs(), sig = sub.endpoint + JSON.stringify(jobs);
+    const jobs = pushJobs().map(j => ({ id: j.id, at: j.at })), sig = sub.endpoint + JSON.stringify(jobs);
     if (!force && sig === lsGet("atem.pushSig", "")) return;
     const r = await fetch(PUSH_URL + "/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: sub.toJSON(), jobs }) });
     if (r.ok) lsSet("atem.pushSig", sig);
@@ -3379,10 +3393,8 @@ document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("cli
 {
 const T=document.getElementById("timer");
 const $=id=>document.getElementById("t-"+id);
-const PRESETS=[
- {name:"Samstag EMOM (Calisthenics)",work:35,rest:25,rounds:5,roundRest:0,ex:[{n:"Chin Ups, 4 bis 6"},{n:"Dips und Push-ups, je 5 bis 8"},{n:"Walking Lunges, 16 Schritte"},{n:"Side Plank, 20 bis 25 Sekunden je Seite",sw:1}]},
- {name:"Park HIIT",work:40,rest:50,rounds:3,roundRest:0,ex:[{n:"Jump Squats"},{n:"Burpees"},{n:"High Knees"}]}
-];
+const PRESETS=(()=>{let pl=null;try{pl=JSON.parse(localStorage.getItem("atem.plan"))}catch(e){}const p=pl&&Array.isArray(pl.presets)?pl.presets.filter(c=>c&&Array.isArray(c.ex)&&c.ex.length):[];
+ return p.length?p:[{name:"HIIT (Beispiel)",work:40,rest:20,rounds:3,roundRest:60,ex:[{n:"Jumping Jacks"},{n:"Kniebeugen"},{n:"Mountain Climbers"}]}];})();
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let cfg=store.get("emom.cfg",clone(PRESETS[0]));
