@@ -521,6 +521,15 @@
 .featRow.sub .tx b{font-size:14px}
 .featRow.sub .sw{transform:scale(.85)}
 .featRow.sub.dis{opacity:.4}
+#abBar{position:fixed;left:10px;right:10px;bottom:calc(var(--tabh) + var(--tabpad) + 10px);z-index:16;display:none;align-items:center;gap:8px;background:#2b2b2b;border:1px solid #ffffff1a;border-radius:14px;padding:8px 8px 8px 14px;font-size:14px;box-shadow:0 6px 20px #0008}
+#abBar.on{display:flex}
+#abBar span{flex:1;min-width:0}
+#abBar #abNow{background:var(--org);color:#fff;font-weight:600;border-radius:10px;padding:8px 12px;min-height:38px}
+#abBar #abX{color:var(--mute);padding:8px 10px;min-height:38px}
+.abRow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid #ffffff10}
+.abRow:first-child{border-top:0}
+.abRow span{flex:1}
+.abRow button{border:1.5px solid #888;border-radius:10px;padding:6px 10px;font-size:13px;color:#fff}
 .secLbl{font-size:13px;color:var(--mute);margin:22px 4px 10px;text-transform:uppercase;letter-spacing:.6px}
 .gNc.on .sw::after{left:14px;background:#fff}
 .gMenuRow.gNc{white-space:normal;color:var(--txt);font-size:inherit}
@@ -950,6 +959,12 @@
       <input type="file" id="impFile" accept=".json,application/json" style="display:none">
       <div class="muted" style="margin-top:8px">Deine Daten liegen nur auf diesem Gerät. Sichere ab und zu ein Backup.</div>
       <div class="muted" id="impNote" style="margin-top:6px;min-height:1em"></div>
+      <div id="abBox" style="margin-top:8px;border-top:1px solid #ffffff10;padding-top:6px">
+        <button class="featRow" id="abOn" role="switch"><span class="tx"><b>Tägliches Backup</b><small id="abSub"></small></span><span class="sw"></span></button>
+        <button class="sbtn" id="abDirBtn" style="display:none">Ordner wählen</button>
+        <div class="muted" id="abInfo" style="margin-top:8px"></div>
+        <button class="sbtn" id="abListBtn" style="margin-top:10px">Sicherungen auf diesem Gerät</button>
+      </div>
       <button class="sbtn" id="stImp" style="margin-top:10px">Aus Strong importieren (CSV)</button>
       <div class="muted" style="margin-top:6px">Übernimmt deinen Trainingsverlauf aus Strong und macht aus deinen regelmäßigen Workouts deine Vorlagen im Training-Reiter.</div>
     </div>
@@ -1006,6 +1021,16 @@
     <button class="sbtn" id="noBtn">Nein</button>
   </div>
 </div>
+
+<div class="modal" id="abM">
+  <div class="box">
+    <h3>Sicherungen auf diesem Gerät</h3>
+    <p>Die App legt jeden Tag automatisch eine Kopie in ihrem eigenen Speicher ab (letzte 14 Tage). Zurückholen ergänzt fehlende Einträge, nichts wird gelöscht.</p>
+    <div id="abList" style="margin-bottom:14px;text-align:left"></div>
+    <button class="pbtn" id="abOk">Schließen</button>
+  </div>
+</div>
+<div id="abBar" role="status"><span>Heutiges Backup noch nicht gesichert</span><button id="abNow">Jetzt sichern</button><button id="abX" aria-label="Später">✕</button></div>
 
 <div class="modal" id="sumM">
   <div class="box">
@@ -1307,34 +1332,157 @@ lsSet("atem.days", days);   // store migrated format once
 setNote("");
 
 /* backup */
-on("expBtn", async () => {
-  const data = JSON.stringify({ app: "atem", v: 3, days, fastActive: lsGet("atem.fastActive", null), plan: lsGet("atem.plan", null), myPlan: lsGet("atem.myPlan", null) }, null, 1);
-  const name = "habits-backup-" + dkey(new Date()) + ".json";
-  const file = new File([data], name, { type: "application/json" });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e.name === "AbortError") return; }
+const bakJSON = () => JSON.stringify({ app: "atem", v: 3, days, fastActive: lsGet("atem.fastActive", null), plan: lsGet("atem.plan", null), myPlan: lsGet("atem.myPlan", null) }, null, 1);
+const bakName = () => "habits-backup-" + dkey(new Date()) + ".json";
+// returns true when the share sheet was used (or the download started), false when the user cancelled
+async function bakShare() {
+  const name = bakName(), file = new File([bakJSON()], name, { type: "application/json" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return true; } } catch (e) { if (e.name === "AbortError") return false; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-});
+  return true;
+}
+on("expBtn", async () => { if (await bakShare()) abDone(); });
 on("impBtn", () => $("impFile").click());
+// merges a backup into this device (adds missing entries, never deletes); returns {n, reload}
+function importBackup(j) {
+  const src = j.days || j; let n = 0;
+  Object.keys(src).forEach(k => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !src[k] || typeof src[k] !== "object") return;
+    const before = norm(days[k]), m = mergeDay(src[k], days[k]);
+    n += LISTS.reduce((a, L) => a + m[L].length - before[L].length, 0) + (m.checkin && !before.checkin ? 1 : 0);
+    days[k] = m; saveDay(k);
+  });
+  if (j.fastActive && j.fastActive.start && !FA) { FA = j.fastActive; faSave(); n++; }
+  // the personal plan comes only from the device or a backup; an existing plan on this device is kept
+  let reload = false;
+  if (j.plan && Array.isArray(j.plan.plans) && j.plan.plans.length && !(lsGet("atem.plan", {}) || {}).plans) { lsSet("atem.plan", j.plan); reload = true; }
+  if (j.myPlan && Array.isArray(j.myPlan.plans) && j.myPlan.plans.length && !lsGet("atem.myPlan", null)) { lsSet("atem.myPlan", j.myPlan); reload = true; }
+  renderAll();
+  return { n, reload };
+}
 $("impFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
-    const j = JSON.parse(await f.text()), src = j.days || j; let n = 0;
-    Object.keys(src).forEach(k => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !src[k] || typeof src[k] !== "object") return;
-      const before = norm(days[k]), m = mergeDay(src[k], days[k]);
-      n += LISTS.reduce((a, L) => a + m[L].length - before[L].length, 0) + (m.checkin && !before.checkin ? 1 : 0);
-      days[k] = m; saveDay(k);
-    });
-    if (j.fastActive && j.fastActive.start && !FA) { FA = j.fastActive; faSave(); n++; }
-    // the personal plan comes only from the device or a backup; an existing plan on this device is kept
-    let reload = false;
-    if (j.plan && Array.isArray(j.plan.plans) && j.plan.plans.length && !(lsGet("atem.plan", {}) || {}).plans) { lsSet("atem.plan", j.plan); reload = true; }
-    if (j.myPlan && Array.isArray(j.myPlan.plans) && j.myPlan.plans.length && !lsGet("atem.myPlan", null)) { lsSet("atem.myPlan", j.myPlan); reload = true; }
-    renderAll(); $("impNote").textContent = n + " Einträge importiert." + (reload ? " Trainingsplan übernommen." : "");
-    if (reload) setTimeout(() => location.reload(), 1200);
+    const r = importBackup(JSON.parse(await f.text()));
+    $("impNote").textContent = r.n + " Einträge importiert." + (r.reload ? " Trainingsplan übernommen." : "");
+    if (r.reload) setTimeout(() => location.reload(), 1200);
   } catch (err) { $("impNote").textContent = "Backup konnte nicht gelesen werden."; }
   e.target.value = "";
 });
+
+/* daily auto backup. Everything stays on the device, nothing goes online.
+   1) Every day (and whenever the app goes to the background) a copy goes into the app's own IndexedDB
+      "habits-backup" (store snap, key = day, last 14 days). Same storage area as localStorage, so it protects
+      against a broken import or bug, not against deleting the web app.
+   2) Where the browser has showDirectoryPicker (Chrome/Edge on desktop and Android) the user picks a folder once;
+      the handle sits in IndexedDB (store kv, key dir) and the file habits-backup-YYYY-MM-DD.json is written there
+      on the first open of the day without asking, as long as the browser still grants access.
+   3) Safari/iOS has no folder access and no background run: once a day a bar offers "Jetzt sichern", which opens
+      the share sheet ("In Dateien sichern" -> folder of choice; iOS remembers the last one).
+   Settings in atem.autoBak {on, last (day saved to folder/share), ask (day the bar was dismissed), snap (day of last copy)}. */
+const AB = Object.assign({ on: true, last: "", ask: "", snap: "" }, lsGet("atem.autoBak", {}));
+const abSave = () => lsSet("atem.autoBak", AB);
+const canDir = typeof window.showDirectoryPicker === "function";
+let abDir = null;   // cached folder handle, so a tap can ask for permission without an await first
+function abDb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("habits-backup", 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("snap"); r.result.createObjectStore("kv"); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function abTx(store, mode, fn) {
+  const db = await abDb();
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, mode), req = fn(t.objectStore(store)); let out;
+    if (req) req.onsuccess = () => { out = req.result; };
+    t.oncomplete = () => { db.close(); res(out); }; t.onerror = () => { db.close(); rej(t.error); };
+  });
+}
+async function abSnap() {
+  const k = todayK();
+  await abTx("snap", "readwrite", s => s.put(bakJSON(), k));
+  const keys = (await abTx("snap", "readonly", s => s.getAllKeys())) || [];
+  const old = keys.sort().slice(0, Math.max(0, keys.length - 14));
+  if (old.length) await abTx("snap", "readwrite", s => { old.forEach(x => s.delete(x)); });
+  AB.snap = k; abSave();
+}
+async function abWriteDir(h) {
+  const fh = await h.getFileHandle(bakName(), { create: true }), w = await fh.createWritable();
+  await w.write(bakJSON()); await w.close();
+}
+function abDone() { AB.last = todayK(); abSave(); abBar(); abUI(); }
+function abBar() {
+  const k = todayK(), show = AB.on && AB.last !== k && AB.ask !== k;
+  $("abBar").classList.toggle("on", show);
+}
+async function abDaily() {
+  if (!AB.on) { abBar(); return; }
+  const k = todayK();
+  if (AB.snap !== k) { try { await abSnap(); } catch (e) {} }
+  if (AB.last !== k && canDir && abDir) {
+    try { if ((await abDir.queryPermission({ mode: "readwrite" })) === "granted") { await abWriteDir(abDir); abDone(); return; } } catch (e) {}
+  }
+  abBar(); abUI();
+}
+async function abNow() {
+  // keep the user's tap: ask for folder permission / open the share sheet before any other await
+  if (canDir && abDir) {
+    try {
+      if ((await abDir.requestPermission({ mode: "readwrite" })) === "granted") { await abWriteDir(abDir); abDone(); return; }
+    } catch (e) {}
+  }
+  if (await bakShare()) abDone();
+}
+on("abNow", abNow);
+on("abX", () => { AB.ask = todayK(); abSave(); abBar(); });
+on("abOn", () => { AB.on = !AB.on; if (AB.on) AB.ask = ""; abSave(); abUI(); abDaily(); });
+on("abDirBtn", async () => {
+  try {
+    const h = await window.showDirectoryPicker({ id: "habits-backup", mode: "readwrite" });
+    abDir = h; await abTx("kv", "readwrite", s => s.put(h, "dir"));
+    await abWriteDir(h); abDone();
+  } catch (e) { if (e.name !== "AbortError") $("abInfo").textContent = "Ordner konnte nicht verwendet werden."; }
+});
+function abUI() {
+  const b = $("abOn"); b.classList.toggle("on", AB.on); b.setAttribute("aria-checked", AB.on ? "true" : "false");
+  const k = todayK(), done = AB.last === k;
+  $("abSub").textContent = !AB.on ? "Aus" : done ? "Heute gesichert" : AB.last ? "Zuletzt " + AB.last.split("-").reverse().join(".") : "Noch kein Backup";
+  $("abDirBtn").style.display = AB.on && canDir ? "" : "none";
+  $("abDirBtn").textContent = abDir ? "Ordner: " + abDir.name + " (ändern)" : "Ordner wählen";
+  $("abInfo").textContent = !AB.on ? "" : canDir
+    ? (abDir ? "Beim ersten Öffnen am Tag legt die App die Backup-Datei selbst in diesem Ordner ab. Fragt der Browser wieder nach Zugriff, erscheint unten „Jetzt sichern“." : "Wähle einmal einen Ordner. Danach legt die App beim ersten Öffnen am Tag selbst eine Backup-Datei dort ab.")
+    : "Auf dem iPhone darf eine Web-App nicht selbst in einen Ordner schreiben und läuft nicht im Hintergrund. Darum erinnert dich die App einmal am Tag: tippe „Jetzt sichern“, dann „In Dateien sichern“ und wähle deinen Ordner (z. B. iCloud Drive › Habits). iOS merkt sich den zuletzt gewählten Ordner. Zusätzlich legt die App jeden Tag selbst eine Kopie in ihrem eigenen Speicher ab.";
+}
+async function abList() {
+  const L = $("abList"); L.textContent = "";
+  let keys = [];
+  try { keys = ((await abTx("snap", "readonly", s => s.getAllKeys())) || []).sort().reverse(); } catch (e) {}
+  if (!keys.length) { L.appendChild(mk("div", "muted", "Noch keine Sicherung vorhanden.")); return; }
+  keys.forEach(k => {
+    const r = mk("div", "abRow"); r.appendChild(mk("span", "", WD[(new Date(k + "T12:00").getDay() + 6) % 7] + ", " + k.split("-").reverse().join(".")));
+    const g = mk("button", "", "Zurückholen");
+    g.addEventListener("click", async () => {
+      try {
+        const res = importBackup(JSON.parse(await abTx("snap", "readonly", s => s.get(k))));
+        g.textContent = res.n + " ergänzt"; g.disabled = true;
+        if (res.reload) setTimeout(() => location.reload(), 1200);
+      } catch (e) { g.textContent = "Fehler"; }
+    });
+    r.appendChild(g); L.appendChild(r);
+  });
+}
+on("abListBtn", () => { $("abM").classList.add("on"); abList(); });
+on("abOk", () => $("abM").classList.remove("on"));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") abDaily();
+  else if (AB.on) abSnap().catch(() => {});   // keep today's copy current when leaving the app
+});
+(async () => {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if (canDir) { try { abDir = (await abTx("kv", "readonly", s => s.get("dir"))) || null; } catch (e) {} }
+  abUI(); abDaily();
+})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {}));
   // when a new version takes over, reload once so it shows right away (not while a session or timer runs)
