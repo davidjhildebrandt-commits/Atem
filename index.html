@@ -899,10 +899,10 @@
         <div class="fGoal" id="fGoal"></div>
       </div>
       <div class="card">
-        <h3><span>Essfenster</span><small>letzte 14 Tage</small></h3>
-        <div class="muted info" style="margin-bottom:10px">Jede Zeile ist ein Tag von 0 bis 24 Uhr. Orange: Essfenster (erste bis letzte Mahlzeit). Türkis: Fasten. Rechts die Länge des Essfensters.</div>
+        <h3><span>Essfenster</span><small id="fTlSub">letzte 14 Tage</small></h3>
+        <div class="muted info" style="margin-bottom:10px">Jede Zeile ist ein Tag von 0 bis 24 Uhr. Es erscheinen nur Tage der letzten 14, an denen ein Essfenster getrackt wurde. Orange: Essfenster (erste bis letzte Mahlzeit). Türkis: Fasten. Rechts die Länge des Essfensters.</div>
         <div class="fTl" id="fTl"></div>
-        <div class="lgd" style="margin-top:10px"><span><i style="background:var(--org)"></i>Essfenster</span><span><i style="background:#5b9a9c88"></i>Fasten</span></div>
+        <div class="lgd" id="fTlLgd" style="margin-top:10px"><span><i style="background:var(--org)"></i>Essfenster</span><span><i style="background:#5b9a9c88"></i>Fasten</span></div>
       </div>
       <div class="card fold" data-fold="flistif">
         <h3 class="fh"><span>Letzte Fastenzeiten</span></h3>
@@ -1097,6 +1097,8 @@
       <div class="seg" data-k="recover"><button data-v="10">10 s</button><button data-v="15">15 s</button><button data-v="20">20 s</button></div>
       <label>Töne</label>
       <div class="seg" data-k="sound"><button data-v="1">An</button><button data-v="0">Aus</button></div>
+      <label>Handpan-Klänge im Hintergrund</label>
+      <div class="seg" data-k="pan"><button data-v="1">An</button><button data-v="0">Aus</button></div>
     </div>
     <button class="pbtn" id="setOk">Fertig</button>
   </div>
@@ -1864,7 +1866,7 @@ function renderCheckin() {
 }
 
 /* ================= settings (Atem) ================= */
-const DEF = { rounds: 4, breaths: 40, tempo: 3.3, recover: 15, sound: 1 };
+const DEF = { rounds: 4, breaths: 40, tempo: 3.3, recover: 15, sound: 1, pan: 1 };
 let S = Object.assign({}, DEF, lsGet("atem.settings", {}));
 function paintSettings() {
   document.querySelectorAll("#setM .seg[data-k]").forEach(seg => {
@@ -2555,12 +2557,73 @@ function breathSound(inhale, dur) {
 }
 function chime(freq) {
   const a = audio(); if (!a) return;
+  panDuck(1.8);
   const t = a.currentTime;
   [1, 2.01].forEach((m, i) => {
     const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = freq * m;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(i ? 0.03 : 0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
     o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 2.3);
   });
+}
+
+/* ================= handpan ambience (synthesised, no sound files) =================
+   Soft notes of a D-Kurd handpan scale, played at random, slow intervals during the session.
+   Own quiet bus with lowpass + echo; ducks briefly under the chimes so the cues stay clear. */
+const PAN = { on: false, timer: 0, bus: null, duck: null };
+const PAN_SCALE = [146.83, 220.00, 233.08, 261.63, 293.66, 329.63, 349.23, 392.00, 440.00];   // D3 | A3 Bb3 C4 D4 E4 F4 G4 A4
+function panBus(a) {
+  if (PAN.bus && PAN.bus.context === a) return PAN.bus;
+  const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400; lp.Q.value = 0.3;
+  const duck = a.createGain(); duck.gain.value = 1;
+  const out = a.createGain(); out.gain.value = PAN.on ? 1 : 0;   // rebuilt context mid-session: stay audible
+  const dl = a.createDelay(1.5); dl.delayTime.value = 0.42;
+  const fb = a.createGain(); fb.gain.value = 0.38;
+  const wet = a.createGain(); wet.gain.value = 0.32;
+  const dlf = a.createBiquadFilter(); dlf.type = "lowpass"; dlf.frequency.value = 1400;
+  lp.connect(duck); duck.connect(out);
+  lp.connect(dl); dl.connect(dlf); dlf.connect(fb); fb.connect(dl); dlf.connect(wet); wet.connect(duck);
+  out.connect(a.destination);
+  PAN.bus = lp; PAN.duck = duck; PAN.out = out;
+  return lp;
+}
+function panNote(a, freq, vel) {
+  const bus = panBus(a), t = a.currentTime + 0.02;
+  // handpan-like partials: fundamental, octave, compound fifth (slightly detuned), plus a short soft "tak"
+  [[1, 1, 3.6], [2.0, 0.42, 2.2], [3.01, 0.16, 1.2], [1.003, 0.35, 3.2]].forEach(([m, g0, dec]) => {
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = "sine"; o.frequency.value = freq * m;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(g0 * vel * 0.11, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+    o.connect(g); g.connect(bus); o.start(t); o.stop(t + dec + 0.05);
+  });
+}
+function panTick() {
+  if (!PAN.on) return;
+  const a = window.htAudio();
+  if (a && a.state === "running") {
+    const calm = st.phase === "hold" || st.phase === "recover";
+    const r = Math.random();
+    const i = r < 0.18 ? 0 : 1 + Math.floor(Math.random() * (PAN_SCALE.length - 1));
+    panNote(a, PAN_SCALE[i], 0.6 + Math.random() * 0.4);
+    if (!calm && Math.random() < 0.3) setTimeout(() => { if (PAN.on) panNote(a, PAN_SCALE[Math.min(PAN_SCALE.length - 1, i + 2)], 0.45); }, 260 + Math.random() * 260);
+  }
+  const calm = st.phase === "hold" || st.phase === "recover";
+  PAN.timer = setTimeout(panTick, (calm ? 4200 : 2600) + Math.random() * (calm ? 3000 : 1800));
+}
+function panStart() {
+  if (!S.pan || PAN.on) return;
+  const a = window.htAudio(); if (!a) return;
+  panBus(a); PAN.on = true;
+  const g = PAN.out.gain, t = a.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(1, t + 2.5);
+  PAN.timer = setTimeout(panTick, 600);
+}
+function panStop() {
+  PAN.on = false; clearTimeout(PAN.timer);
+  if (PAN.out) { const a = PAN.out.context, g = PAN.out.gain, t = a.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + 1.5); }
+}
+function panDuck(sec) {   // keep the cue tones on top
+  if (!PAN.on || !PAN.duck) return;
+  const a = PAN.duck.context, g = PAN.duck.gain, t = a.currentTime;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.25, t + 0.08); g.setValueAtTime(0.25, t + sec); g.linearRampToValueAtTime(1, t + sec + 1.2);
 }
 
 /* ================= wake lock ================= */
@@ -2595,6 +2658,7 @@ function startSession() {
   audio();
   st.round = 1; st.holds = []; st.sid = rid(); st.startT = Date.now(); st.dayKey = todayK();
   showOverlay("session"); lockOn();
+  panStart();
   startBreathing();
 }
 function startBreathing() {
@@ -2664,7 +2728,7 @@ function recordProgress() {
 function finish(completed) {
   cancelAnimationFrame(st.raf);
   if (st.phase === "hold") { const h = Math.round((performance.now() - st.t0) / 1000); if (h > 5) { st.holds.push(h); recordProgress(); } }
-  st.phase = "idle"; lockOff();
+  st.phase = "idle"; lockOff(); panStop();
   showTab("tab-atem"); renderAll();
   if (!st.holds.length) return;
   const best = Math.max(...st.holds);
@@ -3569,8 +3633,14 @@ function renderFast() {
   // timeline
   const T = $("fTl"); T.textContent = "";
   const pct = (x, s0) => ((x - s0) / 864e5 * 100).toFixed(2) + "%";
-  for (let i = 0; i < 14; i++) {
-    const k = dkey(addDays(new Date(), -i)), s0 = dS(k), e0 = dE(k), r = mk("div", "r");
+  // only days of the last 14 on which an eating window was tracked (no empty rows)
+  const tlDays = [];
+  for (let i = 0; i < 14; i++) { const k = dkey(addDays(new Date(), -i)); if (eatWin(k, P)) tlDays.push([i, k]); }
+  $("fTlSub").textContent = tlDays.length ? (tlDays.length === 1 ? "1 Tag" : tlDays.length + " Tage") + " · letzte 14" : "letzte 14 Tage";
+  $("fTlLgd").style.display = tlDays.length ? "" : "none";
+  if (!tlDays.length) T.appendChild(mk("div", "muted", "Noch kein Essfenster getrackt. Es erscheint, sobald du ein Fasten beendest und danach wieder startest."));
+  tlDays.forEach(([i, k]) => {
+    const s0 = dS(k), e0 = dE(k), r = mk("div", "r");
     r.appendChild(mk("div", "d" + (i === 0 ? " today" : ""), i === 0 ? "Heute" : i === 1 ? "Gestern" : kdate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" })));
     const bar = mk("div", "fBar"), seg = (a, c, cls) => { a = Math.max(a, s0); c = Math.min(c, e0); if (c <= a) return; const x = mk("i", cls); x.style.left = pct(a, s0); x.style.width = pct(c, s0).replace("%", "") - pct(a, s0).replace("%", "") + "%"; bar.appendChild(x); };
     L.forEach(f => seg(f.t, f.end, "f"));
@@ -3581,8 +3651,8 @@ function renderFast() {
     const v = mk("div", "v", w ? hT(w.len) + " h" : cov ? "0 h" : "–");
     if (w) v.title = clk(w.a) + "–" + clk(w.b);
     r.appendChild(v); T.appendChild(r);
-  }
-  const ax = mk("div", "ax"); ax.appendChild(mk("span")); const axi = mk("div"); ["0", "6", "12", "18", "24"].forEach(t => axi.appendChild(mk("span", "", t))); ax.appendChild(axi); ax.appendChild(mk("span")); T.appendChild(ax);
+  });
+  if (tlDays.length) { const ax = mk("div", "ax"); ax.appendChild(mk("span")); const axi = mk("div"); ["0", "6", "12", "18", "24"].forEach(t => axi.appendChild(mk("span", "", t))); ax.appendChild(axi); ax.appendChild(mk("span")); T.appendChild(ax); }
   // lists
   const LI = $("fListIF"); LI.textContent = "";
   const ifs = done.filter(f => f.kind !== "water").reverse().slice(0, 10);
