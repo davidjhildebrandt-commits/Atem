@@ -258,9 +258,11 @@
   .q .txt{display:block;width:100%;margin-top:8px;height:46px;border-radius:12px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);padding:0 12px;font:16px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
   .q .txt:focus{outline:2px solid var(--org);border-color:transparent}
   .wk .hd .sick{display:block;font-size:11px;line-height:1}
-  .fold:not(.open) > :not(.fh){display:none}
+  .fold:not(.open) > :not(.fh):not(.keep){display:none}
   .fold:not(.open) .fh{margin-bottom:0}
   .fold .fh{cursor:pointer}
+  .addRow{display:flex;gap:8px;margin-top:10px}
+  .addRow button{flex:1;min-width:0}
   .fold .fh .chev{width:28px;height:28px;display:grid;place-items:center;flex:none;transition:transform .2s}
   .fold.open .fh .chev{transform:rotate(180deg)}
   .fold .fh .chev svg{width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -638,10 +640,10 @@
       <div class="lgd"><span><i style="background:var(--s-max)"></i>Maximum</span><span><i style="background:var(--s-avg)"></i>Durchschnitt</span></div>
       <div class="bchart" id="atChart"></div>
     </div>
-    <div class="card">
-      <h3><span>Letzte Übungen</span></h3>
+    <div class="card fold" data-fold="atlist">
+      <h3 class="fh"><span>Letzte Übungen</span></h3>
       <div id="atList"></div>
-      <button class="ghost full" id="atManual" style="margin-top:8px">+ Heute als erledigt eintragen</button>
+      <button class="ghost full keep" id="atManual" style="margin-top:10px">+ Übung nachtragen</button>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -670,9 +672,10 @@
       <div class="lgd"><span><i style="background:var(--s-ice)"></i>Eisbad</span><span><i style="background:var(--s-shower)"></i>Kalte Dusche</span></div>
       <div class="bchart" id="kChart"></div>
     </div>
-    <div class="card">
-      <h3><span>Letzte Einheiten</span></h3>
+    <div class="card fold" data-fold="klist">
+      <h3 class="fh"><span>Letzte Einheiten</span></h3>
       <div id="kList"></div>
+      <button class="ghost full keep" id="kAdd" style="margin-top:10px">+ Einheit nachtragen</button>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -698,7 +701,11 @@
     <div class="card hist" style="margin:0">
       <h3><span>Diese Woche</span><small>1× pro Woche</small></h3>
       <div id="ivWeek"></div>
-      <div id="ivList" style="margin-top:6px"></div>
+    </div>
+    <div class="card hist fold" data-fold="ivlist" style="margin:12px 0 0">
+      <h3 class="fh"><span>Letzte Einheiten</span></h3>
+      <div id="ivList"></div>
+      <div class="addRow keep"><button class="ghost" id="ivAdd">+ Einheit nachtragen</button><button class="ghost" id="ivAddE">+ EMOM-Wdh. nachtragen</button></div>
     </div>
     <div class="setup">
       <button class="row load" data-open="load"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="l">Vorheriges Training laden</span><span style="font-size:22px;color:var(--mute)">»</span></button>
@@ -767,6 +774,7 @@
         <div class="card fold" data-fold="gymhist">
           <h3 class="fh"><span>Letzte Workouts</span></h3>
           <div id="gHist"></div>
+          <button class="ghost full keep" id="gAdd" style="margin-top:10px">+ Workout nachtragen</button>
         </div>
         <div class="card" id="gMyCard">
           <h3><span>Eigener Plan aus Strong</span><small id="gMySub"></small></h3>
@@ -780,9 +788,10 @@
       <div id="gSubStr" style="display:none">
         <div id="gStrPlans"></div>
         <div class="muted" id="gStrWk" style="text-align:center;margin:-4px 0 14px"></div>
-        <div class="card">
-          <h3><span>Letzte Einheiten</span></h3>
+        <div class="card fold" data-fold="strhist">
+          <h3 class="fh"><span>Letzte Einheiten</span></h3>
           <div id="gStrHist"></div>
+          <button class="ghost full keep" id="gStrAdd" style="margin-top:10px">+ Dehnen nachtragen</button>
         </div>
       </div>
     </div>
@@ -838,10 +847,10 @@
         <div class="fTl" id="fTl"></div>
         <div class="lgd" style="margin-top:10px"><span><i style="background:var(--org)"></i>Essfenster</span><span><i style="background:#5b9a9c88"></i>Fasten</span></div>
       </div>
-      <div class="card">
-        <h3><span>Letzte Fastenzeiten</span></h3>
+      <div class="card fold" data-fold="flistif">
+        <h3 class="fh"><span>Letzte Fastenzeiten</span></h3>
         <div id="fListIF"></div>
-        <button class="ghost full" id="fAddIF" style="margin-top:8px">+ Fasten nachtragen</button>
+        <button class="ghost full keep" id="fAddIF" style="margin-top:10px">+ Fasten nachtragen</button>
       </div>
     </div>
 
@@ -864,10 +873,10 @@
         <div class="muted info" style="margin-bottom:8px">Grobe Orientierung, gezählt ab der letzten Mahlzeit. Wann welche Umstellung passiert, hängt stark von Ernährung, Bewegung und Stoffwechsel ab, und die Forschung zu einzelnen Zeitpunkten (z. B. Autophagie beim Menschen) ist noch dünn.</div>
         <div id="fPh"></div>
       </div>
-      <div class="card">
-        <h3><span>Verlauf</span></h3>
+      <div class="card fold" data-fold="flistw">
+        <h3 class="fh"><span>Letzte Wasserfasten</span></h3>
         <div id="fListW"></div>
-        <button class="ghost full" id="fAddW" style="margin-top:8px">+ Wasserfasten nachtragen</button>
+        <button class="ghost full keep" id="fAddW" style="margin-top:10px">+ Wasserfasten nachtragen</button>
       </div>
       <div class="card fold" data-fold="fastsafe">
         <h3 class="fh"><span>Sicher fasten</span><small>bitte lesen</small></h3>
@@ -1045,9 +1054,11 @@
     <div id="cTempBox" style="margin-bottom:4px"><p style="margin:6px 0 2px">Wassertemperatur</p>
       <div class="stepper"><button id="ctMinus" aria-label="1 Grad kälter">−</button><div class="v" id="cTemp" style="font-size:28px">5 °C</div><button id="ctPlus" aria-label="1 Grad wärmer">+</button></div></div>
     <div class="set" style="margin-bottom:14px">
+      <div id="cWhenW"><label>Datum und Uhrzeit</label><input type="datetime-local" class="fIn" id="cWhen"></div>
       <label>Art</label>
       <div class="seg" id="cType"><button data-v="Eisbad">Eisbad</button><button data-v="Dusche">Kalte Dusche</button></div>
     </div>
+    <div class="fErr" id="cErr" style="margin:-8px 0 6px"></div>
     <button class="pbtn" id="cSave">Eintragen</button>
     <button class="sbtn" id="cCancel">Abbrechen</button>
   </div>
@@ -1058,6 +1069,7 @@
     <h3 id="edTitle">Eintrag bearbeiten</h3>
     <p id="edSub"></p>
     <div id="edBody" style="text-align:left"></div>
+    <div class="fErr" id="edErr"></div>
     <button class="pbtn" id="edSave" style="margin-top:14px">Speichern</button>
     <button class="sbtn" id="edCancel">Abbrechen</button>
   </div>
@@ -1137,6 +1149,21 @@
     <div class="sumList" id="gSumL"></div>
     <p id="gSumP"></p>
     <button class="pbtn org" id="gSumOk">Fertig</button>
+  </div>
+</div>
+
+<div class="modal" id="gAddM">
+  <div class="box">
+    <h3 id="gAddT">Workout nachtragen</h3>
+    <p id="gAddP" style="margin-bottom:6px">Ein vergangenes Workout aus deinem Plan mit den Werten von damals erfassen. Übungen und Sätze bleiben wie im Plan.</p>
+    <div class="set" style="margin-bottom:10px">
+      <div id="gAddPlW"><label>Workout</label><select class="fIn" id="gAddPl"></select></div>
+      <label>Beginn</label><input type="datetime-local" class="fIn" id="gAddWhen">
+      <label>Dauer in Minuten</label><input type="text" inputmode="numeric" class="fIn" id="gAddDur" autocomplete="off">
+      <div class="fErr" id="gAddErr"></div>
+    </div>
+    <button class="pbtn org" id="gAddOk">Weiter zu den Sätzen</button>
+    <button class="sbtn" id="gAddNo">Abbrechen</button>
   </div>
 </div>
 
@@ -1581,9 +1608,20 @@ on("openSettings", () => $("setM").classList.add("on"));
 on("setOk", () => $("setM").classList.remove("on"));
 $("miniHex").innerHTML = '<path d="' + hexPath(100) + '" fill="url(#gOuter)"/><path d="' + hexPath(80) + '" fill="url(#gMid)"/><path d="' + hexPath(62) + '" fill="url(#gRing)"/><path d="' + hexPath(50) + '" fill="url(#gCream)"/>';
 
+/* datetime-local helpers (also used by Fasten) */
+function toLoc(t) { const d = new Date(t); return dkey(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function fromLoc(v) { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v || ""); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]).getTime() : null; }
+const hhmm = t => new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr";
+/* a time on day k for quick "+ erledigt" entries: now for today, noon for other days */
+const tOnDay = k => k === todayK() ? Date.now() : kdate(k).getTime() + 12 * 36e5;
+function whenField(t, onChange) {
+  const w = mk("div"); w.appendChild(mk("label", "", "Datum und Uhrzeit"));
+  const i = mk("input", "fIn"); i.type = "datetime-local"; i.value = toLoc(t); i.max = toLoc(Date.now() + 6e4);
+  i.addEventListener("input", () => onChange(fromLoc(i.value))); w.appendChild(i); return w;
+}
 function entriesOf(list, n) {
   const out = [];
-  Object.keys(days).sort().reverse().forEach(k => D(k)[list].slice().reverse().forEach((x, i) => out.push({ k, x })));
+  Object.keys(days).sort().reverse().forEach(k => D(k)[list].slice().sort((a, b) => (b.t || 0) - (a.t || 0)).forEach(x => out.push({ k, x })));
   return out.slice(0, n);
 }
 const dayLbl = k => k === todayK() ? "Heute" : k === dkey(addDays(new Date(), -1)) ? "Gestern" : kdate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
@@ -1600,18 +1638,31 @@ function mmssInput(sec, onChange) {
   se.addEventListener("blur", () => { se.value = pad(Math.min(59, parseInt(se.value, 10) || 0)); });
   w.appendChild(m); w.appendChild(sp); w.appendChild(se); return w;
 }
+/* id == null: add a new (back-dated) entry */
 function openEdit(k, list, id) {
-  const x = D(k)[list].find(e => e.id === id); if (!x) return;
-  ed = { k, list, id };
+  const x = id == null ? { t: Date.now() - 36e5 } : D(k)[list].find(e => e.id === id); if (!x) return;
+  ed = { k, list, id, t: x.t || tOnDay(k) };
   if (list === "sessions") ed.rounds = (x.rounds || []).slice();
-  else { ed.sec = x.sec || 0; ed.type = x.type === "Eisbad" ? "Eisbad" : "Dusche"; ed.temp = x.temp != null ? x.temp : lsGet("atem.iceTemp", 5); }
-  $("edTitle").textContent = list === "sessions" ? "Atemübung bearbeiten" : "Cold Exposure bearbeiten";
-  $("edSub").textContent = dayLbl(k) + (x.manual ? " · manuell eingetragen" : " · " + new Date(x.t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr");
+  else if (list === "train") { ed.sec = x.sec || 0; ed.name = x.name || ""; ed.kind = x.kind || "train"; }
+  else { ed.sec = id == null ? 120 : x.sec || 0; ed.type = id == null ? cType : x.type === "Eisbad" ? "Eisbad" : "Dusche"; ed.temp = x.temp != null ? x.temp : lsGet("atem.iceTemp", 5); }
+  const nm = { sessions: "Atemübung", cold: "Cold Exposure", train: "HIIT & EMOM" }[list];
+  $("edTitle").textContent = nm + (id == null ? " nachtragen" : " bearbeiten");
+  $("edSub").textContent = id == null ? "Zählt für Serie und Statistik am gewählten Tag." : "Datum oder Uhrzeit ändern verschiebt den Eintrag.";
+  $("edErr").textContent = "";
   paintEdit(); $("editM").classList.add("on");
 }
 function paintEdit() {
   const B = $("edBody"); B.textContent = "";
-  if (ed.list === "sessions") {
+  const wf = whenField(ed.t, v => { ed.t = v; }); wf.className = "set"; wf.style.margin = "0 0 12px"; B.appendChild(wf);
+  if (ed.list === "train") {
+    const set = mk("div", "set"); set.style.marginBottom = "0";
+    set.appendChild(mk("label", "", "Name (optional)"));
+    const n = mk("input", "fIn"); n.type = "text"; n.value = ed.name; n.placeholder = "z. B. Calisthenics EMOM"; n.maxLength = 40;
+    n.addEventListener("input", () => { ed.name = n.value; }); set.appendChild(n);
+    set.appendChild(mk("label", "", "Dauer (Minuten : Sekunden, 0 = ohne Dauer)"));
+    set.appendChild(mmssInput(ed.sec, v => { ed.sec = v; }));
+    B.appendChild(set);
+  } else if (ed.list === "sessions") {
     B.appendChild(mk("div", "muted", "Retention pro Runde (Minuten : Sekunden)"));
     const box = mk("div"); box.style.marginTop = "6px";
     ed.rounds.forEach((r, i) => {
@@ -1646,13 +1697,22 @@ function paintEdit() {
 }
 on("edCancel", () => { $("editM").classList.remove("on"); ed = null; });
 on("edSave", () => {
-  if (!ed) return; const e = ed; ed = null; $("editM").classList.remove("on");
-  edit(e.k, d => {
-    const x = d[e.list].find(y => y.id === e.id); if (!x) return;
+  if (!ed) return;
+  if (!ed.t) { $("edErr").textContent = "Bitte Datum und Uhrzeit wählen."; return; }
+  if (ed.t > Date.now() + 6e4) { $("edErr").textContent = "Der Zeitpunkt liegt in der Zukunft."; return; }
+  const e = ed; ed = null; $("editM").classList.remove("on");
+  const nk = dkey(new Date(e.t));
+  const fill = x => {
+    x.t = e.t;
     if (e.list === "sessions") { x.rounds = e.rounds.filter(r => r > 0); x.manual = !x.rounds.length; }
-    else { x.sec = e.sec; x.type = e.type; if (e.type === "Eisbad") x.temp = e.temp; else delete x.temp; }
-    x.edited = Date.now();
-  });
+    else if (e.list === "train") { x.kind = e.kind; x.name = (e.name || "").trim(); x.sec = e.sec; x.manual = true; }
+    else { x.sec = e.sec; x.type = e.type; if (e.type === "Eisbad") { x.temp = e.temp; lsSet("atem.iceTemp", e.temp); } else delete x.temp; }
+  };
+  if (e.id == null) { const x = { id: rid(), late: Date.now() }; fill(x); edit(nk, d => d[e.list].push(x)); return; }
+  const old = D(e.k)[e.list].find(y => y.id === e.id); if (!old) return;
+  const x = JSON.parse(JSON.stringify(old)); fill(x); x.edited = Date.now();
+  if (nk === e.k) edit(e.k, d => { d[e.list] = d[e.list].map(y => y.id === e.id ? x : y); });
+  else { removeEntry(e.k, e.list, e.id); edit(nk, d => d[e.list].push(x)); }
 });
 function removeEntry(k, list, id) { edit(k, d => { d[list] = d[list].filter(x => x.id !== id); }); }
 
@@ -1685,12 +1745,11 @@ function renderAtem() {
   if (!items.length) L.appendChild(mk("div", "muted", "Noch keine Übung eingetragen."));
   items.forEach(({ k, x }) => {
     const row = mk("div", "sess"), left = mk("div");
-    left.appendChild(mk("div", "t", dayLbl(k) + " · " + (x.manual ? "manuell eingetragen" : new Date(x.t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr")));
+    left.appendChild(mk("div", "t", dayLbl(k) + " · " + hhmm(x.t) + (x.manual ? " · ohne Runden" : "")));
     if (x.rounds && x.rounds.length) left.appendChild(mk("div", "r", x.rounds.map((r, j) => "R" + (j + 1) + " " + fmt(r)).join("  ·  ")));
     const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(k, "sessions", x.id));
     row.appendChild(left); row.appendChild(acts(() => openEdit(k, "sessions", x.id), del)); L.appendChild(row);
   });
-  $("atManual").style.display = doneOn(h, tk) ? "none" : "";
 }
 
 /* ================= charts ================= */
@@ -1786,7 +1845,7 @@ function lineChart(box, o) {
   box.innerHTML = s;
   chartHover(box.querySelector("svg"), keys, Hh, k => o.series.map((se, j) => { const v = vals[keys.indexOf(k)][j]; return esc(se.name) + ": <b>" + (v == null ? "–" : v + "/10") + "</b>"; }).join("<br>"));
 }
-on("atManual", () => edit(todayK(), d => d.sessions.push({ id: rid(), t: Date.now(), rounds: [], manual: true })));
+on("atManual", () => openEdit(todayK(), "sessions", null));
 
 /* ================= Kälte ================= */
 let cw = lsGet("atem.coldRun", null);   // {start}
@@ -1813,9 +1872,12 @@ on("cdStart", () => {
   openColdLog(s, true);
 });
 on("cdManual", () => openColdLog(120, false));
+on("kAdd", () => openColdLog(120, false));
 function openColdLog(sec, auto) {
   cDur = sec; cAuto = auto;
-  $("coldSub").textContent = auto ? "Gemessene Zeit – bei Bedarf anpassen." : "Dauer und Art wählen.";
+  $("coldSub").textContent = auto ? "Gemessene Zeit – bei Bedarf anpassen." : "Zeitpunkt, Dauer und Art wählen.";
+  $("cWhenW").style.display = auto ? "none" : "";
+  $("cWhen").value = toLoc(Date.now()); $("cWhen").max = toLoc(Date.now() + 6e4); $("cErr").textContent = "";
   paintColdM(); $("coldM").classList.add("on");
 }
 function paintColdM() {
@@ -1831,10 +1893,14 @@ on("cPlus", () => { cDur = Math.min(3600, cDur + 10); paintColdM(); });
 document.querySelectorAll("[data-cd]").forEach(b => b.addEventListener("click", () => { cDur = Math.min(3600, Math.max(5, cDur + Number(b.dataset.cd))); paintColdM(); }));
 on("cType", e => { const b = e.target.closest("button"); if (!b) return; cType = b.dataset.v; lsSet("atem.coldType", cType); paintColdM(); renderKalt(); });
 on("cSave", () => {
+  const t = cAuto ? Date.now() : fromLoc($("cWhen").value);
+  if (!t) { $("cErr").textContent = "Bitte Datum und Uhrzeit wählen."; return; }
+  if (t > Date.now() + 6e4) { $("cErr").textContent = "Der Zeitpunkt liegt in der Zukunft."; return; }
   $("coldM").classList.remove("on");
-  const e = { id: rid(), t: Date.now(), sec: cDur, type: cType };
+  const e = { id: rid(), t, sec: cDur, type: cType };
+  if (!cAuto && dkey(new Date(t)) !== todayK()) e.late = Date.now();
   if (cType === "Eisbad") { e.temp = cTemp; lsSet("atem.iceTemp", cTemp); }
-  edit(todayK(), d => d.cold.push(e));
+  edit(dkey(new Date(t)), d => d.cold.push(e));
   $("cdTime").textContent = "00:00";
 });
 on("cCancel", () => { $("coldM").classList.remove("on"); $("cdTime").textContent = "00:00"; });
@@ -1855,7 +1921,7 @@ function renderKalt() {
   if (!items.length) L.appendChild(mk("div", "muted", "Noch keine Einheit eingetragen."));
   items.forEach(({ k, x }) => {
     const row = mk("div", "sess"), left = mk("div");
-    left.appendChild(mk("div", "t", dayLbl(k) + " · " + (x.type === "Eisbad" ? "Eisbad" : x.type === "Dusche" ? "Kalte Dusche" : (x.type || "Kälte"))));
+    left.appendChild(mk("div", "t", dayLbl(k) + " · " + hhmm(x.t) + " · " + (x.type === "Eisbad" ? "Eisbad" : x.type === "Dusche" ? "Kalte Dusche" : (x.type || "Kälte"))));
     left.appendChild(mk("div", "r", (x.sec ? fmtMS(x.sec) + " min" : "ohne Dauer") + (x.type === "Eisbad" && x.temp != null ? " · " + x.temp + " °C" : "")));
     const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(k, "cold", x.id));
     row.appendChild(left); row.appendChild(acts(() => openEdit(k, "cold", x.id), del)); L.appendChild(row);
@@ -1980,12 +2046,14 @@ function renderIntervall() {
   });
   { const b = mk("button", "ghost full", "EMOM-Wiederholungen eintragen"); b.style.marginTop = "8px"; b.addEventListener("click", () => window.HT_logEmom && window.HT_logEmom()); W.appendChild(b); }
   const L = $("ivList"); L.textContent = "";
-  entriesOf("train", 4).forEach(({ k, x }) => {
+  const items = entriesOf("train", 8);
+  if (!items.length) L.appendChild(mk("div", "muted", "Noch keine Einheit eingetragen."));
+  items.forEach(({ k, x }) => {
     const row = mk("div", "sess"), left = mk("div");
-    left.appendChild(mk("div", "t", dayLbl(k) + " · " + trainLbl(x)));
-    left.appendChild(mk("div", "r", (x.name ? x.name + " · " : "") + (x.sec ? fmtMS(x.sec) + " min" : "manuell eingetragen")));
+    left.appendChild(mk("div", "t", dayLbl(k) + " · " + hhmm(x.t) + " · " + trainLbl(x)));
+    left.appendChild(mk("div", "r", (x.name ? x.name + " · " : "") + (x.sec ? fmtMS(x.sec) + " min" : "ohne Dauer")));
     const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(k, "train", x.id));
-    row.appendChild(left); row.appendChild(del); L.appendChild(row);
+    row.appendChild(left); row.appendChild(acts(() => openEdit(k, "train", x.id), del)); L.appendChild(row);
   });
 }
 
@@ -2041,10 +2109,11 @@ function renderDay() {
       add.addEventListener("click", () => {
         if (h.id === "checkin") { $("dayM").classList.remove("on"); openCheckin(k); return; }
         edit(k, x => {
-          if (h.id === "atem") x.sessions.push({ id: rid(), t: Date.now(), rounds: [], manual: true });
-          if (h.id === "kalt") x.cold.push({ id: rid(), t: Date.now(), sec: 0, type: cType });
-          if (h.small) x.small.push({ id: rid(), h: h.id, t: Date.now() });
-          if (h.id === "train") x.train.push({ id: rid(), t: Date.now(), kind: "train", name: "", sec: 0, manual: true });
+          const t = tOnDay(k);
+          if (h.id === "atem") x.sessions.push({ id: rid(), t, rounds: [], manual: true });
+          if (h.id === "kalt") x.cold.push({ id: rid(), t, sec: 0, type: cType });
+          if (h.small) x.small.push({ id: rid(), h: h.id, t });
+          if (h.id === "train") x.train.push({ id: rid(), t, kind: "train", name: "", sec: 0, manual: true });
         });
       });
       hd.appendChild(add);
@@ -2440,11 +2509,40 @@ function gAsk(icon, title, text, btns) {
   btns.forEach(b => { const e = mk("button", "gAskBtn " + (b.cls || ""), b.t); e.addEventListener("click", () => { $("gAskM").classList.remove("on"); b.fn && b.fn(); }); B.appendChild(e); });
   $("gAskM").classList.add("on");
 }
-function startPlan(pid) {
+/* past: {t0, sec} for a back-dated workout of the frozen plan */
+function startPlan(pid, past) {
   const p = PLAN(pid); if (!p) return; gBeep(880, 0.01);
-  GA = { id: rid(), plan: pid, t0: Date.now(), rest: null, ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: Array.from({ length: pe.s }, () => kindOf(pe.x) === "time" ? { sec: STR_SEC, d: false } : { w: "", r: "", km: "", tm: "", d: false }) })) };
+  GA = { id: rid(), plan: pid, t0: past ? past.t0 : Date.now(), past: past ? past.sec : 0, rest: null, ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: Array.from({ length: pe.s }, () => kindOf(pe.x) === "time" ? { sec: STR_SEC, d: false } : { w: "", r: "", km: "", tm: "", d: false }) })) };
   gaSave(); $("gPrevM").classList.remove("on"); renderGym(); $("tab-gym").scrollTop = 0;
 }
+/* ---------- Nachtragen: a past workout of the plan (exercises and sets stay as planned) ---------- */
+let gAddFix = null;
+function openGymAdd(fix) {
+  gAddFix = fix || null;
+  const ids = (fix ? [fix] : gymPlanIds()).filter(id => PLAN(id)), sel = $("gAddPl"); sel.textContent = "";
+  if (!ids.length) { gAsk("", "Kein Trainingsplan", "Auf diesem Gerät ist noch kein Plan für dieses Training. Importiere zuerst deinen Strong-Export oder ein Backup mit deinem Plan.", [{ t: "OK", cls: "dark" }]); return; }
+  ids.forEach(id => { const o = mk("option", "", PLAN(id).name); o.value = id; sel.appendChild(o); });
+  $("gAddPlW").style.display = fix ? "none" : "";
+  $("gAddT").textContent = fix === "S" ? "Dehnen nachtragen" : fix === "E" ? "EMOM-Wdh. nachtragen" : "Workout nachtragen";
+  const dur = fix === "S" ? 15 : fix === "E" ? 20 : 60, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
+  $("gAddWhen").value = toLoc(t.getTime()); $("gAddWhen").max = toLoc(Date.now());
+  $("gAddDur").value = String(dur); $("gAddErr").textContent = "";
+  $("gAddM").classList.add("on");
+}
+on("gAdd", () => openGymAdd());
+on("gStrAdd", () => openGymAdd("S"));
+on("gAddNo", () => $("gAddM").classList.remove("on"));
+on("gAddOk", () => {
+  const pid = $("gAddPl").value, t0 = fromLoc($("gAddWhen").value), min = parseInt($("gAddDur").value, 10), err = t => { $("gAddErr").textContent = t; };
+  if (!PLAN(pid)) return err("Bitte ein Workout wählen.");
+  if (!t0) return err("Bitte Datum und Uhrzeit wählen.");
+  if (!(min >= 1 && min <= 600)) return err("Dauer zwischen 1 und 600 Minuten.");
+  if (t0 + min * 6e4 > Date.now() + 6e4) return err("Das Workout würde erst in der Zukunft enden.");
+  if (GA) return err("Es läuft gerade ein Workout. Beende es zuerst.");
+  $("gAddM").classList.remove("on");
+  if (gSub === "timer") setSub("gym");
+  startPlan(pid, { t0, sec: min * 60 });
+});
 function pctOf(i) {
   const ae = GA.ex[i], k = kindOf(ae.x); if (k === "time") return null;
   const prev = lastOf(ae.x, GA.t0), done = ae.sets.filter(s => s.d).map(s => k === "cardio" ? { km: gNum(s.km) || 0 } : k === "hold" ? { sec: gNum(s.r) || 0 } : { w: gNum(s.w) || 0, r: gNum(s.r) || 0 });
@@ -2463,7 +2561,8 @@ function buildRun() {
   grBuilt = GA.id;
   const p = PLAN(GA.plan);
   $("grTitle").textContent = p.name;
-  $("grDate").textContent = new Date(GA.t0).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+  $("grDate").textContent = (GA.past ? "Nachtrag für " : "") + new Date(GA.t0).toLocaleDateString("de-DE", GA.past ? { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" } : { day: "2-digit", month: "2-digit", year: "numeric" }) + (GA.past ? ", " + hhmm(GA.t0) : "");
+  $("grCancel").textContent = GA.past ? "Nachtrag verwerfen" : "Workout abbrechen";
   const L = $("grList"); L.textContent = ""; grPh = [];
   GA.ex.forEach((ae, i) => {
     const pe = p.ex[i], ex = exInfo(ae.x), k = kindOf(ae.x), prev = lastOf(ae.x, GA.t0);
@@ -2530,7 +2629,7 @@ function setRow(i, j, prev) {
       if (!valid()) { const bad = ins[ins.length - 1]; bad.focus(); bad.classList.add("err"); setTimeout(() => bad.classList.remove("err"), 900); return; }
       s.d = true; gBeep(660, 0.01);
       const lastSet = i === GA.ex.length - 1 && j === ae.sets.length - 1;
-      GA.rest = pe.p && !lastSet ? { i, j, end: Date.now() + pe.p * 1000, dur: pe.p } : null;
+      GA.rest = pe.p && !lastSet && !GA.past ? { i, j, end: Date.now() + pe.p * 1000, dur: pe.p } : null;
     } else { s.d = false; if (GA.rest && GA.rest.i === i && GA.rest.j === j) GA.rest = null; }
     ins.forEach(inp => inp.disabled = s.d);
     row.classList.toggle("done", s.d); gaSave(); (grPh[i] || []).forEach(fn => fn()); paintPct(i); gTick();
@@ -2551,8 +2650,8 @@ on("gMenuHist", () => { if (gMenuI == null || !GA) return; $("gMenuM").classList
 on("gMenuOk", () => $("gMenuM").classList.remove("on"));
 function saveGym(withOpen) {
   if (withOpen) document.querySelectorAll("#grList .gRow:not(.gHd)").forEach(r => { if (r._s && !r._s.d) { r._fill(); if (r._valid()) r._s.d = true; } });
-  const end = Date.now(), k = dkey(new Date(GA.t0));
-  const entry = { id: GA.id, t: GA.t0, end, plan: GA.plan, ex: GA.ex.map(e => {
+  const end = GA.past ? GA.t0 + GA.past * 1000 : Date.now(), k = dkey(new Date(GA.t0));
+  const entry = { id: GA.id, t: GA.t0, end, plan: GA.plan, ...(GA.past ? { late: Date.now() } : {}), ex: GA.ex.map(e => {
     const kk = kindOf(e.x);
     const sets = e.sets.filter(s => s.d).map(s => kk === "time" ? { sec: s.sec || STR_SEC } : kk === "hold" ? { sec: Math.round(gNum(s.r) || 0) } : kk === "cardio" ? { km: gNum(s.km) || 0, sec: gSec(s.tm) || 0 } : { w: gNum(s.w) || 0, r: Math.round(gNum(s.r) || 0) });
     return { x: e.x, nc: !!e.nc, sets };
@@ -2598,8 +2697,8 @@ on("grRestOk", () => $("gRestM").classList.remove("on"));
 let restDoneAt = 0;
 function gTick() {
   if (!GA) return;
-  const el = Math.floor((Date.now() - GA.t0) / 1000);
-  $("grTime").textContent = fmtMS(el); $("grDur").textContent = fmtMS(el);
+  const el = GA.past || Math.floor((Date.now() - GA.t0) / 1000);
+  $("grTime").textContent = GA.past ? "Nachtrag" : fmtMS(el); $("grDur").textContent = fmtMS(el);
   document.querySelectorAll("#grList .gDiv.on").forEach(d => { if (!GA.rest || d.id !== "gd-" + GA.rest.i + "-" + GA.rest.j) { d.classList.remove("on"); d.lastChild.textContent = d.dataset.p || d.lastChild.textContent; d.firstChild.style.width = "0"; } });
   const chip = $("grRestChip");
   if (GA.rest) {
@@ -2782,7 +2881,7 @@ function renderGym() {
   }
   paintGymDet();
 }
-["gDetM", "gExM", "gSumM", "gPrevM", "gMenuM", "gRestM", "scM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "gDetM") gDet = null; } }));
+["gDetM", "gExM", "gSumM", "gPrevM", "gMenuM", "gRestM", "scM", "gAddM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "gDetM") gDet = null; } }));
 
 /* ---------- progressive overload per exercise (bottom of the Gym sub tab) ---------- */
 const volT = (x, v) => { const k = kindOf(x); if (k === "cardio") return kgT(Math.round(v * 10) / 10) + " km"; if (k === "hold") return Math.round(v) + " s"; if (k === "reps") return Math.round(v) + " Wdh."; return Math.round(v).toLocaleString("de-DE") + " kg"; };
@@ -2826,6 +2925,8 @@ function renderGymStats() {
 
 /* ---------- EMOM reps after the interval timer ---------- */
 window.HT_logEmom = () => { setSub("gym"); startPlan("E"); };
+on("ivAdd", () => openEdit(todayK(), "train", null));
+on("ivAddE", () => openGymAdd("E"));
 
 /* ---------- one-time import of the Strong history (strong-import.json, made from the user's Strong CSV export) ---------- */
 function importStrong(j) {
@@ -3228,8 +3329,6 @@ function renderFast() {
 
 // edit dialog: start (new fast at a chosen time) · active (change start) · end (finish running fast) · new (add past) · edit (finished) · kg (weight)
 let fEd = null;
-const toLoc = t => { const d = new Date(t); return dkey(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
-const fromLoc = v => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v || ""); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]).getTime() : null; };
 function openFastEd(mode, f) {
   fEd = { mode, f, kind: f && f.kind || (mode === "new" ? fSub : FA ? FA.kind : fSub) };
   const now = Date.now(), T = { start: "Fasten starten", active: "Beginn ändern", end: "Fasten beenden", new: "Fasten nachtragen", edit: "Fasten bearbeiten", kg: "Gewicht eintragen" }[mode];
