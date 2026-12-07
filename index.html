@@ -48,7 +48,7 @@
   /* ---------- Tab bar ---------- */
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--bg);border-top:1px solid #ffffff14;padding:0 4px var(--tabpad);display:flex;justify-content:center}
   .tabbar.hide{display:none}
-  .tabbar .in{display:grid;grid-template-columns:repeat(6,1fr);width:100%;max-width:560px}
+  .tabbar .in{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%;max-width:560px}
   .tabbar button{height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8a8a8a;font-size:11px;font-weight:500;position:relative}
   .tabbar button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .tabbar button.on{color:var(--txt)}
@@ -497,6 +497,18 @@
 .gNc .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#ddd;transition:left .15s}
 .gNc.on{background:#3b3522;color:#ffd257}
 .gNc.on .sw{background:#f0a81c}
+.featRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 2px;border-top:1px solid #ffffff10;min-height:52px}
+.featRow:first-child{border-top:0}
+.featRow .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.featRow .tx{flex:1;min-width:0}
+.featRow .tx b{display:block;font-size:15px;font-weight:500}
+.featRow .tx small{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.35}
+.featRow .sw{width:44px;height:26px;border-radius:13px;background:#555;position:relative;flex:none;transition:background .15s}
+.featRow .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#ddd;transition:left .15s}
+.featRow.on .sw{background:var(--org)}
+.featRow.on .sw::after{left:21px;background:#fff}
+.featRow.fixed{opacity:.55}
+.secLbl{font-size:13px;color:var(--mute);margin:22px 4px 10px;text-transform:uppercase;letter-spacing:.6px}
 .gNc.on .sw::after{left:14px;background:#fff}
 .gMenuRow.gNc{white-space:normal;color:var(--txt);font-size:inherit}
 .gRestBig{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0 8px;color:var(--org)}
@@ -727,20 +739,21 @@
             <p><b>Doppelte Progression:</b> erst die Wdh. bis zur Obergrenze steigern, dann +2,5 kg (Isolation: kleinste Stufe). Compounds 1–2 Wdh. vor Versagen, Isolation 0–1.</p>
             <p><b>Rücken:</b> erst die Schulterblätter nach hinten unten, dann die Arme. Geht keine volle Wdh. mehr: 3–5 Teil-Wdh. nur mit den Schulterblättern bis zum Versagen.</p>
             <p><b>EMOM:</b> Wdh. so wählen, dass du nach 30–40 s fertig bist. Steigerung: erst 1 Wdh. mehr pro Station, dann eine sechste Runde. Alle 4 Wochen ein AMRAP-Test.</p>
+            <p><b>Prozent im Workout:</b> Volumen der abgehakten Sätze im Vergleich zu denselben Sätzen beim letzten Mal in der Vorwoche.</p>
             <p><b>Deload:</b> alle 6–8 Wochen eine Woche mit halber Satzzahl und leichterem Gewicht.</p>
             <p><b>Nicht vergleichbar:</b> Trainierst du in einem anderen Studio oder fehlt ein Gerät, tippe bei der Übung auf ••• und markiere sie. Sie bleibt im Verlauf, zählt aber nicht für „Vorher“, Prozente, Ziele und den Fortschritt unten.</p>
             <p class="muted">Übungen, Sätze und Reihenfolge sind eingefroren und lassen sich in der App nicht ändern.</p>
           </div>
         </div>
         <div class="card">
-          <h3><span>Letzte Workouts</span></h3>
-          <div id="gHist"></div>
-        </div>
-        <div class="card">
-          <h3><span>Progressive Overload</span><small>bester Satz je Übung</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Übung der beste Satz des letzten Workouts, die Kurve über die letzten Workouts (geschätztes 1RM, bei Körpergewicht die Wdh.) und die Veränderung seit dem ersten Eintrag. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
+          <h3><span>Progressive Overload</span><small>Volumen, letzte 30 Tage</small></h3>
+          <div class="muted info" style="margin-bottom:6px">Pro Übung das Volumen des letzten Workouts (Gewicht × Wdh. aller Sätze, bei Körpergewicht die Wdh., beim Rad die km), die Kurve über die Workouts der letzten 30 Tage und die Veränderung gegenüber dem Stand vor 30 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
+        </div>
+        <div class="card fold" data-fold="gymhist">
+          <h3 class="fh"><span>Letzte Workouts</span></h3>
+          <div id="gHist"></div>
         </div>
         <div class="card" id="gMyCard">
           <h3><span>Eigener Plan aus Strong</span><small id="gMySub"></small></h3>
@@ -856,7 +869,13 @@
 <!-- ================= TAB: STATISTIK ================= -->
 <section id="tab-stats" class="screen">
   <div class="wrap">
-    <div class="hello"><h1>Statistiken</h1></div>
+    <div class="hello">
+      <h1>Profil</h1>
+      <button class="iconBtn" id="toProfSet" aria-label="Einstellungen">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </div>
+    <div class="secLbl" style="margin-top:0">Statistik</div>
     <div class="card">
       <h3><span>Habits und Befinden</span><small>letzte 30 Tage</small></h3>
       <div class="muted info" style="margin-bottom:8px">Oben: erledigte Habits pro Tag (tippen zeigt den Tag). Unten: Energie und Stimmung dieses Tages, aus dem Check-in am nächsten Morgen.</div>
@@ -891,6 +910,21 @@
       <h3><span>Immunsystem</span><small>aus dem Check-in</small></h3>
       <div class="stats" style="margin-bottom:8px"><div class="stat" style="background:#333"><b id="imm30">0</b><span>Krank, letzte 30 Tage</span></div><div class="stat" style="background:#333"><b id="imm365">0</b><span>Krank, letzte 12 Monate</span></div><div class="stat" style="background:#333"><b id="immSince">–</b><span>Tage seit zuletzt krank</span></div></div>
       <div id="immList"></div>
+    </div>
+    <div class="secLbl" id="profSet">Einstellungen</div>
+    <div class="card">
+      <h3><span>Funktionen</span><small>was du täglich nutzt</small></h3>
+      <div class="muted info" style="margin-bottom:6px">Ausgeblendete Funktionen verschwinden aus der Leiste unten, der Heute-Liste und der Statistik. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da.</div>
+      <div id="featList"></div>
+    </div>
+    <div class="card">
+      <h3><span>Daten</span><small>alle Habits</small></h3>
+      <div class="seg" id="dataSeg"><button id="expBtn">Backup speichern</button><button id="impBtn">Backup laden</button></div>
+      <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+      <div class="muted" style="margin-top:8px">Deine Daten liegen nur auf diesem Gerät. Sichere ab und zu ein Backup.</div>
+      <div class="muted" id="impNote" style="margin-top:6px;min-height:1em"></div>
+      <button class="sbtn" id="stImp" style="margin-top:10px">Aus Strong importieren (CSV)</button>
+      <div class="muted" style="margin-top:6px">Übernimmt deinen Trainingsverlauf aus Strong und macht aus deinen regelmäßigen Workouts deine Vorlagen im Training-Reiter.</div>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -933,7 +967,7 @@
   <button data-tab="tab-kalt"><svg viewBox="0 0 24 24"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>Kälte</button>
   <button data-tab="tab-gym"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Training<i class="badge" id="gBadge" style="display:none"></i></button>
   <button data-tab="tab-fast"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M10 2h4M12 13l3 2"/></svg>Fasten<i class="badge" id="fBadge" style="display:none"></i></button>
-  <button data-tab="tab-stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistik</button>
+  <button data-tab="tab-stats"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profil</button>
 </div></nav>
 
 <!-- ================= MODALS ================= -->
@@ -969,11 +1003,7 @@
       <div class="seg" data-k="recover"><button data-v="10">10 s</button><button data-v="15">15 s</button><button data-v="20">20 s</button></div>
       <label>Töne</label>
       <div class="seg" data-k="sound"><button data-v="1">An</button><button data-v="0">Aus</button></div>
-      <label>Daten (alle Habits)</label>
-      <div class="seg" id="dataSeg"><button id="expBtn">Backup speichern</button><button id="impBtn">Backup laden</button></div>
-      <input type="file" id="impFile" accept=".json,application/json" style="display:none">
-      <div class="muted" style="margin-top:6px">Deine Daten liegen nur auf diesem Gerät. Sichere ab und zu ein Backup.</div>
-      <div class="muted" id="impNote" style="margin-top:6px;min-height:1em"></div>
+      <div class="muted" style="margin-top:12px">Backup und Funktionen findest du jetzt im Reiter Profil.</div>
     </div>
     <button class="pbtn" id="setOk">Fertig</button>
   </div>
@@ -1269,6 +1299,24 @@ const HABITS = [
   { id: "train", name: "HIIT & EMOM", short: "HIIT/EMOM", freq: "week", color: "var(--c-hiit)", tab: "timer", has: d => d.train.length > 0 || d.gym.some(e => e.plan === "E") },
 ];
 const H = id => HABITS.find(h => h.id === id);
+/* ================= features (Profil → Funktionen) =================
+   The user can hide features they don't use daily. Hidden = not in tab bar, Heute list, week view, day sheet and Statistik.
+   Data is never touched: entries stay in days[] and come back when the feature is shown again.
+   atem.features stores only switched-off ids ({id: false}); default = everything on. */
+const FEATURES = [
+  { id: "atem", name: "Atemübung", sub: "Reiter Atem", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
+  { id: "kalt", name: "Cold Exposure", sub: "Reiter Kälte", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
+  { id: "training", name: "Training", sub: "Reiter Training (Gym, Dehnen, Intervall) und Habit HIIT & EMOM", color: "var(--c-hiit)", tab: "tab-gym", habits: ["train"] },
+  { id: "fasten", name: "Fasten", sub: "Reiter Fasten", color: "var(--org)", tab: "tab-fast", habits: [] },
+  { id: "infrarot", name: "Infrarottherapie", sub: "Habit in der Heute-Liste", color: "var(--c-infra)", habits: ["infrarot"] },
+  { id: "lesen", name: "Lesen 10 Seiten", sub: "Habit in der Heute-Liste", color: "var(--c-read)", habits: ["lesen"] },
+  { id: "journal", name: "Journalen", sub: "Habit in der Heute-Liste", color: "var(--c-journal)", habits: ["journal"] },
+];
+let featOff = lsGet("atem.features", {}) || {};
+const featOn = id => featOff[id] !== false;
+const habitOn = h => { const f = FEATURES.find(f => f.habits.includes(h.id)); return !f || featOn(f.id); };
+const AH = () => HABITS.filter(habitOn);   // active habits, in the user's order
+const tabOn = id => { if (id === "timer") return featOn("training"); const f = FEATURES.find(f => f.tab === id); return !f || featOn(f.id); };
 const doneOn = (h, k) => !!days[k] && h.has(D(k));
 function weekDone(h, mon) { for (let i = 0; i < 7; i++) if (doneOn(h, dkey(addDays(mon, i)))) return true; return false; }
 function streakOf(h) {
@@ -1305,6 +1353,7 @@ function paintCiView() {
 }
 on("ciView", e => { const b = e.target.closest("button"); if (!b) return; ciView = b.dataset.v; lsSet("atem.ciView", ciView); paintCiView(); });
 function showTab(id) {
+  if (!tabOn(id)) id = "tab-checkin";
   document.documentElement.classList.toggle("sbcover", id !== "timer");
   curTab = id;
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
@@ -1323,6 +1372,27 @@ function showOverlay(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
   $("tabbar").classList.add("hide");
 }
+
+function paintFeatures() {
+  document.querySelectorAll("#tabbar button").forEach(b => b.style.display = tabOn(b.dataset.tab) ? "" : "none");
+  const L = $("featList"); L.textContent = "";
+  const row = (name, sub, color, on, fixed, click) => {
+    const r = mk("button", "featRow" + (on ? " on" : "") + (fixed ? " fixed" : ""));
+    r.setAttribute("role", "switch"); r.setAttribute("aria-checked", on ? "true" : "false");
+    const dot = mk("span", "dot"); dot.style.background = color; r.appendChild(dot);
+    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); tx.appendChild(mk("small", "", sub)); r.appendChild(tx);
+    r.appendChild(mk("span", "sw"));
+    if (click) r.addEventListener("click", click); else r.disabled = true;
+    L.appendChild(r);
+  };
+  row("Check-in", "Immer an, die Statistik baut darauf auf", "var(--c-checkin)", true, true, null);
+  FEATURES.forEach(f => row(f.name, f.sub, f.color, featOn(f.id), false, () => {
+    if (featOn(f.id)) featOff[f.id] = false; else delete featOff[f.id];
+    lsSet("atem.features", featOff);
+    paintFeatures(); renderAll();
+  }));
+}
+on("toProfSet", () => { const t = $("profSet"); t.scrollIntoView({ behavior: "smooth", block: "start" }); });
 
 /* ================= daily check-in ================= */
 const QS = [
@@ -1425,7 +1495,8 @@ function renderCheckin() {
   $("ciBadge").style.display = c ? "none" : "";
   // today overview
   const L = $("todayList"); L.textContent = ""; let n = 0, due = 0;
-  HABITS.forEach(hb => {
+  const ah = AH();
+  ah.forEach(hb => {
     const done = hb.freq === "day" ? doneOn(hb, tk) : weekDone(hb, monday(now));
     if (done) n++;
     const row = mk("button", "hrow");
@@ -1438,7 +1509,7 @@ function renderCheckin() {
     row.addEventListener("click", () => { if (hb.small) toggleSmall(tk, hb.id); else if (hb.id === "checkin") { if (!D(tk).checkin) openCheckin(tk); } else showTab(hb.tab); });
     L.appendChild(row);
   });
-  $("todayCount").textContent = n + " von " + HABITS.length + " erledigt";
+  $("todayCount").textContent = n + " von " + ah.length + " erledigt";
 }
 
 /* ================= settings (Atem) ================= */
@@ -1630,10 +1701,10 @@ function barChart(box, o) {
 }
 function habitGrid(box, keys, cl) {
   CL = cl;
-  const n = keys.length, pw = CW - CL - CR, slot = pw / n, RH = 27, T = 2, Hh = T + HABITS.length * RH + 2;
+  const HS = AH(), n = keys.length, pw = CW - CL - CR, slot = pw / n, RH = 27, T = 2, Hh = T + HS.length * RH + 2;
   let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" style="height:auto" role="img" aria-label="Erledigte Habits der letzten 30 Tage">';
   s += '<rect class="xh" y="0" height="' + Hh + '" fill="#ffffff14" style="display:none"/>';
-  HABITS.forEach((h, r) => {
+  HS.forEach((h, r) => {
     const y = T + r * RH;
     s += '<text class="ax" x="0" y="' + (y + 16) + '" style="font-size:12px;fill:#cfcfcf">' + esc(h.short || h.name) + '</text>';
     keys.forEach((k, i) => {
@@ -1643,7 +1714,7 @@ function habitGrid(box, keys, cl) {
   });
   s += '</svg>';
   box.innerHTML = s;
-  chartHover(box.querySelector("svg"), keys, Hh, k => { const d = HABITS.filter(h => doneOn(h, k)).map(h => esc(h.short || h.name)); return d.length ? d.join(", ") : "nichts erledigt"; });
+  chartHover(box.querySelector("svg"), keys, Hh, k => { const d = HS.filter(h => doneOn(h, k)).map(h => esc(h.short || h.name)); return d.length ? d.join(", ") : "nichts erledigt"; });
 }
 function lineChart(box, o) {
   CL = o.cl || 30;
@@ -1764,7 +1835,7 @@ function renderOverview() {
   const tk = todayK(), now = new Date(), keys = last30();
   // consistency
   const C = $("ovCons"); C.textContent = ""; const pcs = [];
-  HABITS.forEach(h => {
+  AH().forEach(h => {
     let done = 0, tot = 0, lbl;
     if (h.freq === "day") {
       keys.forEach(k => { const d = doneOn(h, k); if (k !== tk || d) { tot++; if (d) done++; } });
@@ -1780,7 +1851,7 @@ function renderOverview() {
     r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %";
     C.appendChild(r);
   });
-  const score = Math.round(pcs.reduce((a, b) => a + b, 0) / pcs.length);
+  const score = pcs.length ? Math.round(pcs.reduce((a, b) => a + b, 0) / pcs.length) : 0;
   $("ovScore").textContent = score + " %";
   // habits per day (stacked) + energy/mood
   habitGrid($("ovHabits"), keys, 66);
@@ -1791,8 +1862,8 @@ function renderOverview() {
   // effects
   const E = $("ovEffect"); E.textContent = "";
   const rated = Object.keys(days).map(k => dkey(addDays(kdate(k), -1))).filter(k => nextCi(k));
-  const groups = HABITS.filter(h => h.id !== "checkin").map(h => ({ name: h.name, color: h.color, test: k => doneOn(h, k) }));
-  groups.unshift({ name: "Atem + Kälte am selben Tag", color: "linear-gradient(90deg,var(--c-atem) 50%,var(--c-kalt) 50%)", test: k => doneOn(H("atem"), k) && doneOn(H("kalt"), k) });
+  const groups = AH().filter(h => h.id !== "checkin").map(h => ({ name: h.name, color: h.color, test: k => doneOn(h, k) }));
+  if (featOn("atem") && featOn("kalt")) groups.unshift({ name: "Atem + Kälte am selben Tag", color: "linear-gradient(90deg,var(--c-atem) 50%,var(--c-kalt) 50%)", test: k => doneOn(H("atem"), k) && doneOn(H("kalt"), k) });
   const avg = (ks, f) => ks.length ? ks.reduce((a, k) => a + nextCi(k)[f], 0) / ks.length : null;
   const n1 = v => v.toFixed(1).replace(".", ",");
   groups.forEach(g => {
@@ -1882,7 +1953,7 @@ function renderWeek() {
     hd.addEventListener("click", () => openDay(dkey(d)));
     g.appendChild(hd);
   }
-  HABITS.forEach(h => {
+  AH().forEach(h => {
     const wdone = h.freq === "week" && weekDone(h, m);
     const rl = mk("div", "rl"); const dot = mk("span", "dot"); dot.style.background = h.color; rl.appendChild(dot);
     const t = mk("span", "", h.short || h.name); t.appendChild(mk("small", "", h.freq === "day" ? "täglich" : (wdone ? "Woche ✓" : "1× / Woche"))); rl.appendChild(t);
@@ -1908,7 +1979,7 @@ function renderDay() {
   const k = dayK, d = D(k), past = kdate(k) <= new Date();
   $("dayTitle").textContent = kdate(k).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
   const B = $("dayBody"); B.textContent = "";
-  HABITS.forEach(h => {
+  AH().forEach(h => {
     const sec = mk("div", "dsec"), hd = mk("div", "dh"), l = mk("span", "l");
     const dot = mk("span", "dot"); dot.style.background = h.color; l.appendChild(dot); l.appendChild(mk("span", "", h.name));
     hd.appendChild(l);
@@ -2312,7 +2383,7 @@ function startPlan(pid) {
 }
 function pctOf(i) {
   const ae = GA.ex[i], k = kindOf(ae.x); if (k === "time") return null;
-  const prev = lastOf(ae.x, GA.t0), done = ae.sets.filter(s => s.d).map(s => k === "cardio" ? { km: gNum(s.km) || 0 } : k === "hold" ? { sec: gNum(s.r) || 0 } : { w: gNum(s.w) || 0, r: gNum(s.r) || 0 });
+  const prev = lastOf(ae.x, GA.t0 - 5 * 864e5) || lastOf(ae.x, GA.t0), done = ae.sets.filter(s => s.d).map(s => k === "cardio" ? { km: gNum(s.km) || 0 } : k === "hold" ? { sec: gNum(s.r) || 0 } : { w: gNum(s.w) || 0, r: gNum(s.r) || 0 });
   if (!prev || !done.length) return 0;
   const a = volOf(ae.x, done), b = volOf(ae.x, prev.sets.slice(0, done.length));
   return b ? Math.round((a / b - 1) * 100) : 0;
@@ -2322,7 +2393,7 @@ function paintPct(i) {
   const ae = GA.ex[i];
   if (ae.nc) { el.textContent = "≠"; el.className = "gPct nc"; el.title = "nicht vergleichbar"; return; }
   const p = pctOf(i); if (p == null) { el.style.display = "none"; return; }
-  el.textContent = (p > 0 ? "+" : "") + p + "%"; el.className = "gPct" + (p > 0 ? " up" : p < 0 ? " down" : "");
+  el.textContent = (p > 0 ? "+" : "") + p + "%"; el.className = "gPct" + (p > 0 ? " up" : p < 0 ? " down" : ""); el.title = "Volumen im Vergleich zur letzten Woche";
 }
 function buildRun() {
   grBuilt = GA.id;
@@ -2645,24 +2716,28 @@ function renderGym() {
 ["gDetM", "gExM", "gSumM", "gPrevM", "gMenuM", "gRestM", "scM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "gDetM") gDet = null; } }));
 
 /* ---------- progressive overload per exercise (bottom of the Gym sub tab) ---------- */
+const volT = (x, v) => { const k = kindOf(x); if (k === "cardio") return kgT(Math.round(v * 10) / 10) + " km"; if (k === "hold") return Math.round(v) + " s"; if (k === "reps") return Math.round(v) + " Wdh."; return Math.round(v).toLocaleString("de-DE") + " kg"; };
 function renderGymStats() {
   const B = $("ovGym"); B.textContent = ""; let any = false;
+  const cut = Date.now() - 30 * 864e5;
   (myOn() ? gymPlanIds() : ["A", "B", "E"]).forEach(pid => {
     B.appendChild(mk("div", "gStH", planName(pid)));
     PLAN(pid).ex.forEach(({ x }) => {
-      const pts = [];
-      gymAll().forEach(({ e }) => (e.ex || []).forEach(it => { if (it.x === x && !it.nc && it.sets.length) pts.push(topOf(it.sets)); }));
+      const pts = [];   // newest first: { t, v }
+      gymAll().forEach(({ e }) => (e.ex || []).forEach(it => { if (it.x === x && !it.nc && it.sets.length) pts.push({ t: e.t, v: volOf(x, it.sets) }); }));
       const row = mk("button", "gSt"); row.appendChild(mk("span", "nm", exName(x)));
       const sp = mk("span", "sp"), val = mk("span", "v");
       if (pts.length) {
         any = true;
-        const ser = pts.slice(0, 12).reverse().map(e1);
+        const win = pts.filter(p => p.t >= cut), base = pts.find(p => p.t < cut) || win[win.length - 1];
+        const ser = (base && !win.includes(base) ? [base] : []).concat(win.slice().reverse()).map(p => p.v);
         if (ser.length > 1) {
           const mx = Math.max(...ser), mn = Math.min(...ser), r = mx - mn || 1;
           sp.innerHTML = '<svg viewBox="-2 -2 64 24"><polyline points="' + ser.map((v, i) => (i / (ser.length - 1) * 60).toFixed(1) + "," + (20 - (v - mn) / r * 20).toFixed(1)).join(" ") + '" fill="none" stroke="var(--org)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
         }
-        val.appendChild(mk("b", "", setT(x, pts[0])));
-        if (pts.length > 1) { const pc = Math.round((e1(pts[0]) / e1(pts[pts.length - 1]) - 1) * 100); val.appendChild(mk("small", pc > 0 ? "up" : pc < 0 ? "down" : "", (pc > 0 ? "+" : "") + pc + " % seit Start")); }
+        val.appendChild(mk("b", "", volT(x, pts[0].v)));
+        if (!win.length) val.appendChild(mk("small", "", "nichts in 30 Tagen"));
+        else if (base && base !== pts[0] && base.v) { const pc = Math.round((pts[0].v / base.v - 1) * 100); val.appendChild(mk("small", pc > 0 ? "up" : pc < 0 ? "down" : "", (pc > 0 ? "+" : "") + pc + " % in 30 Tagen")); }
         else val.appendChild(mk("small", "", "1 Workout"));
       } else val.appendChild(mk("small", "", "noch keine Daten"));
       row.appendChild(sp); row.appendChild(val);
@@ -2850,7 +2925,7 @@ function scApply() {
   if (GA && !PLAN(GA.plan)) { GA = null; gaSave(); grBuilt = null; }
   SC = null; $("scM").classList.remove("on");
   renderAll();
-  $("gMyNote").textContent = n + (n === 1 ? " Workout" : " Workouts") + " übernommen" + (plans.length ? ", " + plans.length + (plans.length === 1 ? " Vorlage." : " Vorlagen.") : ".");
+  $("gMyNote").textContent = $("impNote").textContent = n + (n === 1 ? " Workout" : " Workouts") + " aus Strong übernommen" + (plans.length ? ", " + plans.length + (plans.length === 1 ? " Vorlage." : " Vorlagen.") : ".");
 }
 function paintMyPlan() {
   const own = myOn();
@@ -2864,11 +2939,12 @@ function paintMyPlan() {
 }
 window.HT_strongPick = () => $("gMyFile").click();
 on("gMyImp", () => $("gMyFile").click());
+on("stImp", () => $("gMyFile").click());
 $("gMyFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   $("gMyNote").textContent = "";
   try { scOpen(await f.text()); }
-  catch (err) { $("gMyNote").textContent = err && err.message === "format" ? "Das sieht nicht nach einem Strong-Export aus. In Strong: Profil › Einstellungen › Daten exportieren." : "In der Datei wurden keine Workouts gefunden."; }
+  catch (err) { $("gMyNote").textContent = $("impNote").textContent = err && err.message === "format" ? "Das sieht nicht nach einem Strong-Export aus. In Strong: Profil › Einstellungen › Daten exportieren." : "In der Datei wurden keine Workouts gefunden."; }
 });
 on("scGo", scApply);
 on("scX", () => { SC = null; $("scM").classList.remove("on"); });
@@ -3155,9 +3231,9 @@ setInterval(() => { if (curTab === "tab-fast" && document.visibilityState === "v
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && curTab === "tab-fast") renderFast(); });
 
 /* ================= start ================= */
-paintSettings(); paintCold(); paintCiView(); paintSub();
+paintSettings(); paintCold(); paintCiView(); paintSub(); paintFeatures();
 renderAll();
-if (location.hash === "#timer") showTab("timer");
+if (location.hash === "#timer" && tabOn("timer")) showTab("timer");
 else if (D(todayK()).checkin) showTab(lsGet("atem.lastTab", "tab-checkin"));
 else showTab("tab-checkin");
 document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => lsSet("atem.lastTab", b.dataset.tab === "tab-gym" && gSub === "timer" && !GA ? "timer" : b.dataset.tab)));
