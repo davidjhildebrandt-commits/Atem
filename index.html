@@ -223,6 +223,13 @@
   .fIn{display:block;width:100%;height:46px;border-radius:12px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);padding:0 12px;font:16px -apple-system,system-ui,sans-serif;-webkit-appearance:none;appearance:none;text-align:left}
   .fIn:focus{outline:2px solid var(--org);border-color:transparent}
   .fErr{color:#ff7a8a;font-size:13px;min-height:1.2em;margin-top:8px}
+  .fPRow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #ffffff10;width:100%;text-align:left;min-height:52px}
+  .fPRow:first-child{border-top:0}
+  .fPRow span{flex:1;font-size:15px}
+  .fPRow i{width:46px;height:28px;border-radius:14px;background:#444;position:relative;flex:none;transition:background .2s}
+  .fPRow i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+  .fPRow.on i{background:var(--org)}
+  .fPRow.on i::after{transform:translateX(18px)}
   .fRules p{margin:0 0 10px;font-size:14px;line-height:1.5;color:#d6d6d6}
 
   /* ---------- Modal / Sheets ---------- */
@@ -808,6 +815,11 @@
         <div class="stat"><b id="fStreak">0</b><span>Tage in Folge</span><small class="sub2" id="fBest"></small></div>
         <div class="stat"><b id="fAvgF">–</b><span>Ø Fasten</span><small class="sub2">letzte 7 Tage</small></div>
         <div class="stat"><b id="fAvgE">–</b><span>Ø Essfenster</span><small class="sub2">letzte 7 Tage</small></div>
+      </div>
+      <div class="card" id="fPushCard">
+        <h3><span>Erinnerungen</span><small>aufs iPhone</small></h3>
+        <div class="muted info" style="margin-bottom:10px">Eine Mitteilung 1 Stunde bevor dein Fastenziel erreicht ist und 1 Stunde bevor dein Essfenster laut Ziel schließt. Die Zeiten gehen an deinen eigenen kleinen Push-Server und kommen auch bei geschlossener App. Funktioniert nur in der App vom Home-Bildschirm.</div>
+        <div id="fPush"></div>
       </div>
       <div class="card">
         <h3><span>Ziel</span><small id="fGoalSub"></small></h3>
@@ -3151,7 +3163,7 @@ function renderFast() {
     r.appendChild(mk("div", "h", (j < cur ? "✓ " : "") + p[0] + " h"));
     const t = mk("div", "t"); t.appendChild(mk("b", "", p[1])); t.appendChild(mk("span", "", p[2])); r.appendChild(t); PH.appendChild(r);
   });
-  paintFastTop();
+  paintFastTop(); paintPush(); syncPushSoon();
 }
 
 // edit dialog: start (new fast at a chosen time) · active (change start) · end (finish running fast) · new (add past) · edit (finished) · kg (weight)
@@ -3227,6 +3239,82 @@ on("fAltW", () => openFastEd(FA && FA.kind === "water" ? "kg" : "start"));
 on("fEdW", () => openFastEd("active"));
 on("fAddIF", () => openFastEd("new"));
 on("fAddW", () => openFastEd("new"));
+
+/* ---- Erinnerungen (Web Push über den eigenen Cloudflare Worker, siehe push/) ---- */
+const PUSH_URL = "";   // wird nach dem ersten Deploy eingetragen
+let PS = Object.assign({ on: 0, f: 1, e: 1 }, lsGet("atem.push", {})), pushMsg = "", pushT = 0;
+const psSave = () => lsSet("atem.push", PS);
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+async function pushSub(create) {
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub && create) {
+    const r = await fetch(PUSH_URL + "/vapid"); const k = (await r.json()).key;
+    const raw = Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/") + "==".slice(0, (4 - k.length % 4) % 4)), c => c.charCodeAt(0));
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+  }
+  return sub;
+}
+function pushJobs() {
+  const now = Date.now(), J = [];
+  if (!featOn("fasten")) return J;
+  if (FA) {
+    const goalAt = FA.start + FA.goal * HR;
+    if (PS.f && goalAt - HR > now) J.push(FA.kind === "water"
+      ? { id: "fw", at: goalAt - HR, title: "Noch 1 Stunde bis zum Ziel", body: "Dein Wasserfasten erreicht um " + clk(goalAt) + " Uhr " + longT(FA.goal * HR) + "." }
+      : { id: "fi", at: goalAt - HR, title: "Noch 1 Stunde fasten", body: "Dein Ziel von " + FA.goal + " h ist um " + clk(goalAt) + " Uhr erreicht." });
+  } else {
+    const L = fastsAll(false), last = L[L.length - 1];
+    if (last && PS.e && now - last.end <= EAT_MAX) {
+      const close = last.end + (24 - fGoal) * HR;
+      if (close - HR > now) J.push({ id: "ee", at: close - HR, title: "Essfenster schließt in 1 Stunde", body: "Um " + clk(close) + " Uhr endet dein Essfenster (" + FGOALS.find(x => x[0] === fGoal)[1] + "). Nach der letzten Mahlzeit „Fasten starten“ tippen." });
+    }
+  }
+  return J;
+}
+async function syncPush(force) {
+  if (!PUSH_URL || !PS.on || !pushOK() || Notification.permission !== "granted") return;
+  try {
+    const sub = await pushSub(false); if (!sub) return;
+    const jobs = pushJobs(), sig = sub.endpoint + JSON.stringify(jobs);
+    if (!force && sig === lsGet("atem.pushSig", "")) return;
+    const r = await fetch(PUSH_URL + "/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: sub.toJSON(), jobs }) });
+    if (r.ok) lsSet("atem.pushSig", sig);
+  } catch (e) {}
+}
+const syncPushSoon = () => { clearTimeout(pushT); pushT = setTimeout(syncPush, 400); };
+function paintPush() {
+  const B = $("fPush"); B.textContent = "";
+  const note = t => B.appendChild(mk("div", "muted", t));
+  if (!PUSH_URL) return note("Der Push-Server wird gerade eingerichtet. Danach kannst du die Erinnerungen hier einschalten.");
+  if (!pushOK()) return note("Öffne die Habit-App vom Home-Bildschirm aus, dann lassen sich Erinnerungen einschalten (ab iOS 16.4).");
+  const row = (txt, on, fn) => { const r = mk("button", "fPRow" + (on ? " on" : "")); r.appendChild(mk("span", "", txt)); r.appendChild(mk("i")); r.addEventListener("click", fn); B.appendChild(r); };
+  const on0 = PS.on && Notification.permission === "granted";
+  row("Erinnerungen", on0, async () => {
+    if (on0) { PS.on = 0; psSave(); try { const s = await pushSub(false); if (s) { await fetch(PUSH_URL + "/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: s.toJSON(), jobs: [] }) }); } } catch (e) {} lsSet("atem.pushSig", ""); paintPush(); return; }
+    pushMsg = "Wird eingeschaltet …"; paintPush();
+    try {
+      const p = await Notification.requestPermission();
+      if (p !== "granted") { pushMsg = "Mitteilungen sind nicht erlaubt. Du kannst sie in den iPhone-Einstellungen unter Mitteilungen für diese App erlauben."; paintPush(); return; }
+      await pushSub(true); PS.on = 1; psSave(); pushMsg = ""; await syncPush(true);
+    } catch (e) { pushMsg = "Das hat nicht geklappt: " + (e && e.message || e); }
+    paintPush();
+  });
+  if (on0) {
+    row("1 h vor Ende des Fastens", PS.f, () => { PS.f = PS.f ? 0 : 1; psSave(); paintPush(); syncPush(true); });
+    row("1 h vor Ende des Essfensters", PS.e, () => { PS.e = PS.e ? 0 : 1; psSave(); paintPush(); syncPush(true); });
+    const nx = pushJobs()[0];
+    note(nx ? "Nächste Erinnerung: " + dtLbl(nx.at) + " Uhr, „" + nx.title + "“." : "Gerade ist keine Erinnerung geplant.");
+    const t = mk("button", "ghost full", "Test-Mitteilung senden"); t.style.marginTop = "10px";
+    t.addEventListener("click", async () => {
+      t.textContent = "Wird gesendet …";
+      try { const s = await pushSub(false); const r = await (await fetch(PUSH_URL + "/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: s.toJSON() }) })).json(); t.textContent = r.ok ? "Gesendet, kommt gleich an" : "Fehler (" + r.status + ")"; }
+      catch (e) { t.textContent = "Fehler: " + (e && e.message || e); }
+    });
+    B.appendChild(t);
+  }
+  if (pushMsg) { const m = mk("div", "fErr", pushMsg); B.appendChild(m); }
+}
 setInterval(() => { if (curTab === "tab-fast" && document.visibilityState === "visible") paintFastTop(); }, 1000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && curTab === "tab-fast") renderFast(); });
 
@@ -3234,6 +3322,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 paintSettings(); paintCold(); paintCiView(); paintSub(); paintFeatures();
 renderAll();
 if (location.hash === "#timer" && tabOn("timer")) showTab("timer");
+else if (location.hash === "#fasten" && tabOn("tab-fast")) showTab("tab-fast");
 else if (D(todayK()).checkin) showTab(lsGet("atem.lastTab", "tab-checkin"));
 else showTab("tab-checkin");
 document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => lsSet("atem.lastTab", b.dataset.tab === "tab-gym" && gSub === "timer" && !GA ? "timer" : b.dataset.tab)));
