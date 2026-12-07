@@ -71,17 +71,17 @@
   .q{margin-bottom:18px}
   .q .ql{font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between}
   .q .ql b{font-weight:600;color:var(--org);min-width:1.2em;text-align:right}
-  .bars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:end;height:66px}
-  .bars button{border-radius:8px;background:#3a3a3a;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font-size:13px;color:#bbb;font-weight:600;min-height:28px}
-  .bars button:nth-child(1){height:40%}.bars button:nth-child(2){height:55%}.bars button:nth-child(3){height:70%}.bars button:nth-child(4){height:85%}.bars button:nth-child(5){height:100%}
+  .bars{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-items:end;height:66px}
+  .bars button{border-radius:7px;background:#3a3a3a;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font-size:12px;color:#bbb;font-weight:600;min-height:24px}
+  .bars button:nth-child(1){height:37%}.bars button:nth-child(2){height:44%}.bars button:nth-child(3){height:51%}.bars button:nth-child(4){height:58%}.bars button:nth-child(5){height:65%}.bars button:nth-child(6){height:72%}.bars button:nth-child(7){height:79%}.bars button:nth-child(8){height:86%}.bars button:nth-child(9){height:93%}.bars button:nth-child(10){height:100%}
   .bars button.fill{background:linear-gradient(180deg,#f6a54a,#e0662a);color:#3b1606}
   .q .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:5px}
   .pbtn{display:block;width:100%;padding:14px;border-radius:14px;background:var(--bar);color:#fff;font-weight:600;font-size:16px;min-height:50px}
   .pbtn.org{background:linear-gradient(140deg,#f08a24,#e2551d);color:#1b0a02}
   .ciView .vr{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px}
   .ciView .vr span:first-child{flex:1}
-  .ciView .mini{display:flex;gap:3px;align-items:end;height:18px}
-  .ciView .mini i{width:7px;border-radius:2px;background:#3a3a3a}
+  .ciView .mini{display:flex;gap:2px;align-items:end;height:18px}
+  .ciView .mini i{width:4px;border-radius:2px;background:#3a3a3a}
   .ciView .mini i.f{background:var(--org)}
   .greet{background:linear-gradient(140deg,#123f42,#0b2c2e);border-radius:20px;padding:18px;margin-bottom:14px}
   .greet h2{margin:0 0 4px;font-size:19px;font-weight:500}
@@ -1171,7 +1171,15 @@ function norm(v) {
   // older versions of this app kept ice baths in `ice` ({id,t,sec,temp}); they become cold entries of type Eisbad
   if (Array.isArray(v.ice)) v.ice.forEach(x => { if (x && !cold.some(c => c.id === String(x.id))) cold.push({ id: String(x.id || rid()), t: Number(x.t) || 0, sec: Math.max(0, Number(x.sec) || 0), type: "Eisbad", temp: x.temp == null || isNaN(Number(x.temp)) ? null : Number(x.temp) }); });
   return { sessions: Array.isArray(v.sessions) ? v.sessions.slice() : [], cold,
-           train: Array.isArray(v.train) ? v.train.slice() : [], small: Array.isArray(v.small) ? v.small.slice() : [], gym: Array.isArray(v.gym) ? v.gym.slice() : [], fast: Array.isArray(v.fast) ? v.fast.slice() : [], checkin: v.checkin && typeof v.checkin === "object" ? v.checkin : null };
+           train: Array.isArray(v.train) ? v.train.slice() : [], small: Array.isArray(v.small) ? v.small.slice() : [], gym: Array.isArray(v.gym) ? v.gym.slice() : [], fast: Array.isArray(v.fast) ? v.fast.slice() : [], checkin: ciScale(v.checkin) };
+}
+// check-in ratings were 1–5 until Dec 2026, now 1–10 (scale marker s:10); old values are doubled once so charts stay comparable
+function ciScale(c) {
+  if (!c || typeof c !== "object") return null;
+  if (c.s === 10) return c;
+  const o = Object.assign({}, c, { s: 10 });
+  ["sleep", "wake", "energy", "mood"].forEach(f => { const v = Number(o[f]); if (v >= 1 && v <= 5) o[f] = v * 2; });
+  return o;
 }
 const isEmpty = d => !d || (!d.sessions.length && !d.cold.length && !d.train.length && !d.small.length && !d.gym.length && !d.fast.length && !d.checkin);
 function mergeDay(a, b) {
@@ -1316,8 +1324,8 @@ function buildCiForm() {
     const w = mk("div", "q");
     const l = mk("div", "ql"); l.appendChild(mk("span", "", q.q)); const val = mk("b", "", ciDraft[q.k] || ""); l.appendChild(val); w.appendChild(l);
     const bars = mk("div", "bars");
-    for (let v = 1; v <= 5; v++) {
-      const b = mk("button", "", String(v)); b.setAttribute("aria-label", q.short + " " + v + " von 5");
+    for (let v = 1; v <= 10; v++) {
+      const b = mk("button", "", String(v)); b.setAttribute("aria-label", q.short + " " + v + " von 10");
       if (ciDraft[q.k] >= v) b.classList.add("fill");
       b.addEventListener("click", () => { ciDraft[q.k] = v; buildCiForm(); });
       bars.appendChild(b);
@@ -1361,7 +1369,7 @@ function openCheckin(k) {
 on("ciSave", () => {
   if (!ciComplete()) return;
   const k = ciKey;
-  const c = Object.assign({ t: Date.now() }, ciDraft);
+  const c = Object.assign({ t: Date.now(), s: 10 }, ciDraft);
   c.sickNote = c.sick === 1 ? String(c.sickNote || "").trim().slice(0, 120) : "";
   edit(k, d => { d.checkin = c; });
   ciEditing = false; ciDraft = { alc: 0, weed: 0, sick: 0 }; ciKey = todayK(); renderAll();
@@ -1380,14 +1388,14 @@ function renderCheckin() {
   $("ciDoneCard").style.display = showForm ? "none" : "";
   $("ciCancel").style.display = ciEditing && (D(ciKey).checkin || ciKey !== tk) ? "" : "none";
   $("ciFormTitle").textContent = ciKey === tk ? "Daily Check-in" : "Check-in nachtragen";
-  $("ciFormSub").textContent = ciKey === tk ? "1 bis 5" : kdate(ciKey).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+  $("ciFormSub").textContent = ciKey === tk ? "1 bis 10" : kdate(ciKey).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
   if (showForm) buildCiForm();
   if (c) {
     const box = $("ciValues"); box.textContent = "";
     QS.forEach(q => {
       const r = mk("div", "vr"); r.appendChild(mk("span", "", q.short));
-      const m = mk("span", "mini"); for (let v = 1; v <= 5; v++) { const i = mk("i", v <= c[q.k] ? "f" : ""); i.style.height = (6 + v * 2.4) + "px"; m.appendChild(i); }
-      r.appendChild(m); const b = mk("b", "", c[q.k] + "/5"); b.style.minWidth = "34px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
+      const m = mk("span", "mini"); for (let v = 1; v <= 10; v++) { const i = mk("i", v <= c[q.k] ? "f" : ""); i.style.height = (6 + v * 1.2) + "px"; m.appendChild(i); }
+      r.appendChild(m); const b = mk("b", "", c[q.k] + "/10"); b.style.minWidth = "40px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
       box.appendChild(r);
     });
     const yn = mk("div", "vr"); yn.appendChild(mk("span", "", YN.map(y => y.short + ": " + (c[y.k] === 1 ? "Ja" : c[y.k] === 0 ? "Nein" : "–")).join(" · ")));
@@ -1620,9 +1628,9 @@ function habitGrid(box, keys, cl) {
 function lineChart(box, o) {
   CL = o.cl || 30;
   const Hh = o.h || 110, T = 8, B = 18, ph = Hh - T - B, keys = o.keys, n = keys.length, pw = CW - CL - CR, slot = pw / n;
-  const X = i => CL + slot * (i + .5), Y = v => T + ph - (v - 1) / 4 * ph;
+  const X = i => CL + slot * (i + .5), Y = v => T + ph - (v - 1) / 9 * ph;
   let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" style="height:auto" role="img" aria-label="' + esc(o.label || "Liniendiagramm") + '">';
-  for (let v = 1; v <= 5; v += 2) s += '<line class="gl" x1="' + CL + '" x2="' + (CW - CR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (CL - 4) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + v + '</text>';
+  for (let v = 1; v <= 10; v += 3) s += '<line class="gl" x1="' + CL + '" x2="' + (CW - CR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (CL - 4) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + v + '</text>';
   s += '<rect class="xh" y="' + T + '" height="' + ph + '" fill="#ffffff10" style="display:none"/>';
   const vals = keys.map(k => o.series.map(se => se.val(k)));
   o.series.forEach((se, j) => {
@@ -1633,7 +1641,7 @@ function lineChart(box, o) {
   });
   s += xAxis(keys, T, ph, Hh, slot) + '</svg>';
   box.innerHTML = s;
-  chartHover(box.querySelector("svg"), keys, Hh, k => o.series.map((se, j) => { const v = vals[keys.indexOf(k)][j]; return esc(se.name) + ": <b>" + (v == null ? "–" : v + "/5") + "</b>"; }).join("<br>"));
+  chartHover(box.querySelector("svg"), keys, Hh, k => o.series.map((se, j) => { const v = vals[keys.indexOf(k)][j]; return esc(se.name) + ": <b>" + (v == null ? "–" : v + "/10") + "</b>"; }).join("<br>"));
 }
 on("atManual", () => edit(todayK(), d => d.sessions.push({ id: rid(), t: Date.now(), rounds: [], manual: true })));
 
@@ -1927,10 +1935,10 @@ function renderMonth() {
   const keys = []; for (let d = 1; d <= n; d++) keys.push(y + "-" + pad(mo + 1) + "-" + pad(d));
   const cnt = keys.filter(k => D(k).checkin).length;
   const alcN = keys.filter(k => (D(k).checkin || {}).alc === 1).length, weedN = keys.filter(k => (D(k).checkin || {}).weed === 1).length;
-  $("moSub").textContent = cnt ? cnt + " Check-ins in diesem Monat. Werte 1 bis 5, eingetragen am Morgen des jeweiligen Tages. Alkohol an " + alcN + ", Kiffen an " + weedN + " Tagen (laut Check-in am Folgetag)." : "In diesem Monat noch keine Check-ins.";
+  $("moSub").textContent = cnt ? cnt + " Check-ins in diesem Monat. Werte 1 bis 10, eingetragen am Morgen des jeweiligen Tages. Alkohol an " + alcN + ", Kiffen an " + weedN + " Tagen (laut Check-in am Folgetag)." : "In diesem Monat noch keine Check-ins.";
   const box = $("moCharts"); box.textContent = "";
   const W = 320, Hh = 110, L = 18, R = 6, T = 8, Bm = 18, pw = W - L - R, ph = Hh - T - Bm;
-  const X = i => L + (n === 1 ? pw / 2 : i * pw / (n - 1)), Y = v => T + ph - (v - 1) / 4 * ph;
+  const X = i => L + (n === 1 ? pw / 2 : i * pw / (n - 1)), Y = v => T + ph - (v - 1) / 9 * ph;
   QS.forEach(q => {
     const vals = keys.map(k => { const c = D(k).checkin; return c && c[q.k] ? c[q.k] : null; });
     const got = vals.filter(v => v != null), avg = got.length ? (got.reduce((a, b) => a + b, 0) / got.length) : null;
@@ -1938,7 +1946,7 @@ function renderMonth() {
     const ct = mk("div", "ct"); ct.appendChild(mk("b", "", q.short)); ct.lastChild.style.fontWeight = "500";
     ct.appendChild(mk("span", "", avg != null ? "Ø " + avg.toFixed(1).replace(".", ",") : "keine Daten")); wrap.appendChild(ct);
     let s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none" role="img" aria-label="' + q.short + ' im ' + MONTHS[mo] + '">';
-    for (let v = 1; v <= 5; v++) s += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (L - 6) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + v + '</text>';
+    for (let v = 1; v <= 10; v += 3) s += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (L - 6) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + v + '</text>';
     [1, 8, 15, 22, n].forEach(d => { s += '<text class="ax" x="' + X(d - 1) + '" y="' + (Hh - 4) + '" text-anchor="middle">' + d + '.</text>'; });
     let path = "", pen = false;
     vals.forEach((v, i) => { if (v == null) { pen = false; return; } path += (pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); pen = true; });
@@ -1952,7 +1960,7 @@ function renderMonth() {
       const i = Math.max(0, Math.min(n - 1, Math.round((px - L) / pw * (n - 1))));
       xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.style.display = "";
       const v = vals[i], dl = kdate(keys[i]).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
-      showTipAt(r.left + X(i) / W * r.width, r.top + (v != null ? Y(v) : T + ph / 2) / Hh * r.height, dl + ": <b>" + (v != null ? v + "/5" : "–") + "</b>");
+      showTipAt(r.left + X(i) / W * r.width, r.top + (v != null ? Y(v) : T + ph / 2) / Hh * r.height, dl + ": <b>" + (v != null ? v + "/10" : "–") + "</b>");
     };
     svg.addEventListener("pointermove", hover); svg.addEventListener("pointerdown", hover);
     svg.addEventListener("pointerleave", () => { xh.style.display = "none"; hideTip(); });
