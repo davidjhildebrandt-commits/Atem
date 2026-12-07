@@ -628,6 +628,7 @@
 .goalSec:first-child{margin-top:4px;padding-top:0;border-top:0}
 .goalRow{display:flex;align-items:center;gap:12px;padding:8px 2px;border-top:1px solid #ffffff10;min-height:52px}
 .goalSec+.goalRow{border-top:0}
+.goalIv{padding:2px 2px 12px}
 .goalRow .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .goalRow .tx{flex:1;min-width:0;display:flex;flex-direction:column}
 .goalRow .tx b{font-weight:500;font-size:15px}.goalRow .tx small{color:var(--mute);font-size:12px}
@@ -1070,7 +1071,7 @@
     </div>
     <div class="card" id="goalCard">
       <h3><span>Ziele</span></h3>
-      <div class="muted info" style="margin-bottom:8px">Wie oft willst du was machen? 7× pro Woche heißt täglich. Die Ziele gelten für Heute-Liste, Serien, Wochenansicht und Konsistenz. Intervallfasten zählt Tage pro Woche, an denen ein Fasten sein Stundenziel erreicht (Wasserfasten zählt mit). Wasserfasten zählt Fastentage pro Jahr, gemessen an den letzten 12 Monaten.</div>
+      <div class="muted info" style="margin-bottom:8px">Wie oft willst du was machen? 7× pro Woche heißt täglich. Die Ziele gelten für Heute-Liste, Serien, Wochenansicht und Konsistenz. Intervallfasten zählt Tage pro Woche, an denen ein Fasten das gewählte Intervall erreicht (Wasserfasten zählt mit). Das Intervall ist dasselbe wie im Fasten-Tab unter Ziel. Wasserfasten zählt Fastentage pro Jahr, gemessen an den letzten 12 Monaten.</div>
       <div id="goalList"></div>
     </div>
     <div class="card">
@@ -1874,7 +1875,14 @@ function paintGoals() {
   if (subOn("gym")) row("gym", "Gym", "var(--c-gymc)");
   if (subOn("timer")) row("train", "Intervall", "var(--c-hiit)");
   if (subOn("stretch")) row("stretch", "Dehnen", "var(--c-stretch)");
-  if (featOn("fasten")) { L.appendChild(mk("div", "goalSec", "Fasten")); row("if", "Intervallfasten", "var(--org)"); row("water", "Wasserfasten", "#b6d3ea"); }
+  if (featOn("fasten")) {
+    L.appendChild(mk("div", "goalSec", "Fasten")); row("if", "Intervallfasten", "var(--org)");
+    // the interval is the same setting as the Ziel card in the Fasten tab (atem.fastGoal): a day counts once a fast reaches it
+    L.lastChild.querySelector("small").textContent += " · " + FGOALS.find(x => x[0] === fGoal)[1];
+    const iv = mk("div", "fGoal goalIv"); L.appendChild(iv);
+    goalBtns(iv, FGOALS, fGoal, v => v === 23 ? "23:1" : v + " h", v => { setFGoal(v); paintGoals(); renderAll(); });
+    row("water", "Wasserfasten", "#b6d3ea");
+  }
 }
 /* Training gear: Gym / Dehnen / Intervall one by one (at least one stays on, otherwise the gear would be gone too) */
 function paintTSubs() {
@@ -4188,6 +4196,7 @@ function paintFastTop() {
   $("fBadge").style.display = FA ? "" : "none";
 }
 
+function setFGoal(v) { fGoal = v; lsSet("atem.fastGoal", v); if (FA && FA.kind === "if") { FA.goal = v; faSave(); } }
 function goalBtns(box, list, cur, sub, fn) {
   box.textContent = "";
   list.forEach(([v, t]) => {
@@ -4226,7 +4235,7 @@ function renderFast() {
   const ew = wk.slice(1).map(k => eatWin(k, P)).filter(w => w && w.len > 0);   // only finished days
   $("fAvgE").textContent = ew.length ? hT(ew.reduce((a, w) => a + w.len, 0) / ew.length) + " h" : "–";
   // goal
-  goalBtns($("fGoal"), FGOALS, fGoal, v => v === 23 ? "23:1" : v + " h", v => { fGoal = v; lsSet("atem.fastGoal", v); if (FA && FA.kind === "if") { FA.goal = v; faSave(); } renderFast(); });
+  goalBtns($("fGoal"), FGOALS, fGoal, v => v === 23 ? "23:1" : v + " h", v => { setFGoal(v); renderFast(); });
   $("fGoalSub").textContent = fGoal + " h fasten · " + (24 - fGoal) + " h essen";
   goalBtns($("fWGoal"), WGOALS, wGoal, null, v => { wGoal = v; lsSet("atem.waterGoal", v); renderFast(); });
   // timeline
