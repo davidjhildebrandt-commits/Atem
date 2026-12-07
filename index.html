@@ -299,6 +299,7 @@
   .info{display:none}
   .showinfo .info{display:block}
   .ib{width:28px;height:28px;border-radius:50%;border:1.5px solid #777;color:#bbb;font:italic 600 14px Georgia,serif;display:inline-grid;place-items:center;flex:none;margin-left:8px}
+  .ib.sm{width:20px;height:20px;font-size:11px;margin-left:6px;vertical-align:1px}.ib.sm.on{background:#ddd;color:#222;border-color:#ddd}
   .showinfo .ib{background:#ddd;color:#222;border-color:#ddd}
   .viewSeg{margin-bottom:12px;background:var(--card)}
   .viewSeg button{min-height:40px}
@@ -352,10 +353,10 @@
   .mx .mc.na{background:#2f2f2f;color:#666;font-weight:400}
   .mx .mc.sel{outline:2px solid #fff;outline-offset:1px}
   .mx tr.sep td{font-size:10.5px;color:var(--mute);padding:8px 0 2px}
-  .mxScale{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mute);margin:8px 0 4px}
+  .mxScale{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mute);margin:18px 0 0}
   .mxScale i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgb(229,83,75),rgb(230,200,74))}
   .mxScale i.p{background:linear-gradient(90deg,rgb(230,200,74),rgb(79,201,138))}
-  .mxDet{font-size:12.5px;color:#ccc;line-height:1.45;margin-top:4px}
+  .mxDet{font-size:12.5px;color:#ccc;line-height:1.45;margin-top:16px;padding-top:12px;border-top:1px solid #ffffff10}
   .eff{border-top:1px solid #ffffff10;padding:9px 0}
   .eff:first-child{border-top:0}
   .eff .en{display:flex;align-items:center;gap:7px;font-size:14px;margin-bottom:4px}
@@ -2121,11 +2122,13 @@ function renderCheckin() {
   if (c) {
     const box = $("ciValues"); box.textContent = "";
     if (hasSlp(c)) {
-      const ss = sleepScore(tk), r = mk("div", "vr"); r.appendChild(mk("span", "", "Schlafrhythmus"));
+      const ss = sleepScore(tk), r = mk("div", "vr"), lb = mk("span", "", "Schlafrhythmus"), ib = mk("button", "ib sm", "i"); ib.setAttribute("aria-label", "Erklärung Schlafrhythmus"); lb.appendChild(ib); r.appendChild(lb);
       const m = mk("span", "mini"); for (let v = 1; v <= 10; v++) { const i = mk("i", v <= Math.round(ss.score) ? "f" : ""); i.style.height = (6 + v * 1.2) + "px"; m.appendChild(i); }
       r.appendChild(m); const b = mk("b", "", n1(ss.score) + "/10"); b.style.minWidth = "40px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
       box.appendChild(r);
-      box.appendChild(mk("div", "vrSub", hm(c.bed) + "–" + hm(c.up) + " · " + durTxt(slpDur(c)) + " · berechnet aus Dauer, Einschlafzeit und Regelmäßigkeit"));
+      box.appendChild(mk("div", "vrSub", hm(c.bed) + "–" + hm(c.up) + " · " + durTxt(slpDur(c))));
+      const ex = mk("div", "vrSub vrInfo", "Berechnet aus deiner Schlafzeit, 1 bis 10: Dauer (40\u00a0%, voll bei 7 bis 9 Stunden), Einschlafen vor Mitternacht (20\u00a0%, ab 2 Uhr 0) und Regelmäßigkeit gegenüber den 7 Nächten davor (40\u00a0%, ab 90 Minuten Abweichung 0). Schlafqualität ist dagegen deine eigene Bewertung."); ex.style.display = "none"; box.appendChild(ex);
+      ib.addEventListener("click", e => { e.stopPropagation(); const o = ex.style.display === "none"; ex.style.display = o ? "" : "none"; ib.classList.toggle("on", o); });
     }
     QS.filter(q => c[q.k]).forEach(q => {
       const r = mk("div", "vr"); r.appendChild(mk("span", "", q.short));
@@ -2565,7 +2568,7 @@ function renderMatrix() {
   let grey = 0, ynHead = false;
   live.forEach(r => {
     if (r.yn && !ynHead) { ynHead = true; const t = mk("tr", "sep"), td = mk("td", "", "Aus dem Check-in (am Vortag)"); td.colSpan = cols.length + 1; t.appendChild(td); tb.appendChild(t); }
-    const tr = mk("tr"), th = mk("th", "rh"), dot = mk("i"); dot.style.background = r.color; th.appendChild(dot); th.appendChild(document.createTextNode(r.name)); tr.appendChild(th);
+    const tr = mk("tr"), th = mk("th", "rh", r.name); tr.appendChild(th);
     cols.forEach(c => {
       const x = mxCell(r, c), td = mk("td"), b = mk("button", "mc" + (x.v == null ? " na" : ""));
       if (x.v == null) { b.textContent = "·"; grey++; } else { b.textContent = x.v > 0 ? "+" + x.v : x.v < 0 ? "−" + -x.v : "0"; b.style.background = mxColor(x.v); }
@@ -2830,9 +2833,10 @@ function cbRows() {
   if (subOn("gym") || subOn("timer")) rows.push({ id: "training", name: "Training", short: "Training", sub: "Gym, HIIT, EMOM", color: "var(--c-gymc)", has: k => trParts(k).length > 0, lbl: k => trParts(k).join("+") });
   if (subOn("stretch")) rows.push({ id: "stretch", name: "Dehnen", short: "Dehnen", color: "var(--c-stretch)", has: k => D(k).gym.some(e => e.plan === "S") });
   if (featOn("fasten")) {
+    // Intervall- and Wasserfasten in one row like Training; the week view names which one (IF / Wasser). A day counts when the fast reached its goal.
     const L = fastsAll(true), IF = L.filter(f => f.kind === "if"), WA = L.filter(f => f.kind === "water");
-    if (IF.length) rows.push({ id: "fastif", name: "Intervallfasten", short: "Intervallfasten", sub: "Ziel erreicht", color: "var(--org)", has: k => fastOK(k, IF) });
-    if (WA.length) rows.push({ id: "fastw", name: "Wasserfasten", short: "Wasserfasten", color: "#4fb3c9", has: k => fastOK(k, WA) });
+    const fp = k => [IF.length && fastOK(k, IF) ? "IF" : "", WA.length && fastOK(k, WA) ? "Wasser" : ""].filter(Boolean);
+    if (IF.length || WA.length) rows.push({ id: "fast", name: "Fasten", short: "Fasten", sub: "Intervall, Wasser", color: "var(--org)", has: k => fp(k).length > 0, lbl: k => fp(k).join("+") });
   }
   return rows;
 }
@@ -2874,7 +2878,7 @@ function renderCombo() {
   // yes/no rows only where something happened in this period (the chip still lists them)
   dots.filter(m => keys.some(k => cbVal(m, k) === 1)).forEach(m => {
     const vs = keys.map(k => cbVal(m, k)), yes = vs.filter(v => v === 1).length;
-    s += '<circle cx="' + (L + 4) + '" cy="' + (y + 5.5) + '" r="3.5" fill="' + m.color + '"/><text class="cap" x="' + (L + 12) + '" y="' + (y + 9) + '">' + esc(m.name) + '</text><text class="cnt" x="' + (W - R) + '" y="' + (y + 9) + '" text-anchor="end">' + (yes ? yes + "×" : "–") + '</text>';
+    s += '<text class="cap" x="' + L + '" y="' + (y + 9) + '">' + esc(m.name) + '</text><text class="cnt" x="' + (W - R) + '" y="' + (y + 9) + '" text-anchor="end">' + (yes ? yes + "×" : "–") + '</text>';
     y += 13;
     keys.forEach((k, i) => {
       const v = vs[i];
@@ -2889,7 +2893,7 @@ function renderCombo() {
   HS.forEach(h => {
     const foc = CB.f === h.id, dim = CB.f && !foc, cnt = keys.filter(k => h.has(k)).length, lb = h.lbl && n === 7, rh = lb ? 14 : 11;
     let g = '<g class="hrow" data-h="' + h.id + '"' + (dim ? ' opacity=".4"' : '') + '><rect x="0" y="' + y + '" width="' + W + '" height="13" fill="transparent"/>';
-    g += '<rect x="' + L + '" y="' + (y + 2.5) + '" width="7" height="7" rx="2" fill="' + h.color + '"/><text class="cap" x="' + (L + 12) + '" y="' + (y + 9.5) + '"' + (foc ? ' style="fill:#fff;font-weight:600"' : '') + '>' + esc(h.name) + (h.sub && !foc ? '<tspan fill="#777"> · ' + esc(h.sub) + '</tspan>' : "") + (foc ? " · hervorgehoben" : "") + '</text><text class="cnt" x="' + (W - R) + '" y="' + (y + 9.5) + '" text-anchor="end">' + cnt + "/" + n + '</text></g>';
+    g += '<text class="cap" x="' + L + '" y="' + (y + 9.5) + '"' + (foc ? ' style="fill:#fff;font-weight:600"' : '') + '>' + esc(h.name) + (h.sub && !foc ? '<tspan fill="#777"> · ' + esc(h.sub) + '</tspan>' : "") + (foc ? " · hervorgehoben" : "") + '</text><text class="cnt" x="' + (W - R) + '" y="' + (y + 9.5) + '" text-anchor="end">' + cnt + "/" + n + '</text></g>';
     y += 13;
     keys.forEach((k, i) => {
       const done = h.has(k), wk = !done && h.wk && h.wk(k);
