@@ -16,7 +16,7 @@
   :root{
     --bg:#1f1f1f; --bar:#0e3a3d; --card:#2a2a2a; --card2:#333; --txt:#f4f1ec; --mute:#9a9a9a;
     --org:#f08a24; --org2:#e2551d; --cream:#fff3dc; --teal:#5b9a9c;
-    --c-checkin:#25a46c; --c-atem:#d9731a; --c-kalt:#3a9fd6; --c-hiit:#e2557a; --c-emom:#9a7ee6; --c-infra:#eb6263; --c-journal:#00a888; --c-read:#d28e05;
+    --c-checkin:#25a46c; --c-atem:#d9731a; --c-kalt:#3a9fd6; --c-hiit:#e2557a; --c-emom:#9a7ee6; --c-infra:#eb6263; --c-journal:#00a888; --c-read:#d28e05; --c-gymc:#c86bd6; --c-stretch:#7fb85a;
     --tabh:52px; --tabpad:max(env(safe-area-inset-bottom) - 12px, 6px);
     --s-max:#9a7ee6; --s-avg:#d9731a; --s-ice:#2f7fd0; --s-shower:#22a6a0; --s-energy:#d9731a; --s-mood:#9a7ee6;
   }
@@ -222,6 +222,10 @@
   .fPh.now .t b::after{content:" · jetzt";font-size:12px;color:#6cc3e8;font-weight:600}
   .fIn{display:block;width:100%;height:46px;border-radius:12px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);padding:0 12px;font:16px -apple-system,system-ui,sans-serif;-webkit-appearance:none;appearance:none;text-align:left}
   .fIn:focus{outline:2px solid var(--org);border-color:transparent}
+  input.fIn[type=datetime-local],input.fIn[type=date],input.fIn[type=time]{min-height:46px;max-height:46px;line-height:44px;padding-top:0;padding-bottom:0}
+  input.fIn::-webkit-date-and-time-value{text-align:left;margin:0;line-height:44px;min-height:44px}
+  input.fIn::-webkit-datetime-edit{padding:0;line-height:44px}
+  input.fIn::-webkit-calendar-picker-indicator{margin:0}
   .fErr{color:#ff7a8a;font-size:13px;min-height:1.2em;margin-top:8px}
   .fPRow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #ffffff10;width:100%;text-align:left;min-height:52px}
   .fPRow:first-child{border-top:0}
@@ -400,6 +404,46 @@
 #timer .save button{padding:0 18px;border-radius:12px;background:var(--b);color:#111;font-weight:700}
 #timer :focus-visible{outline:2px solid var(--b);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#timer *{transition:none!important}}
+/* Intervall in the same frame as the other tabs: title + gear, sub tabs, a rounded top card, cards below */
+#timer .tWrap{padding-bottom:0}
+#timer .top{padding:14px 16px 18px;border-radius:22px;color:var(--txt);--top1:#4a2a18;--top2:#2b1a12;background:linear-gradient(150deg,var(--top1),var(--top2))}
+#timer .top[data-p=work],#timer .top[data-p=done]{--top1:#1d4a37;--top2:#10291f}
+#timer .top[data-p=rest]{--top1:#4f1f2a;--top2:#2b1218}
+#timer .top[data-p=rr]{--top1:#4a3c17;--top2:#29210c}
+#timer .top[data-p=prep]{--top1:#262c5a;--top2:#151834}
+#timer .tbar{min-height:36px}
+#timer .tbar .tName{font-size:14px;color:#ffffffa8}
+#timer .ic{width:40px;height:40px;border-radius:12px;background:#ffffff14;color:var(--txt)}
+#timer .phase{font-size:17px;font-weight:500;margin-top:0;color:var(--txt)}
+#timer .ringw{width:min(62vw,250px);margin:10px auto 0}
+#timer .ringw circle{stroke-width:5}
+#timer .ringw .bgc{stroke:#ffffff1a}
+#timer .ringw .fg{stroke:var(--org)}
+#timer .top[data-p=work] .fg,#timer .top[data-p=done] .fg{stroke:var(--g)}
+#timer .top[data-p=rest] .fg{stroke:var(--r)}
+#timer .top[data-p=rr] .fg{stroke:var(--y)}
+#timer .top[data-p=prep] .fg{stroke:var(--b)}
+#timer .time{font-size:clamp(52px,16vw,72px);font-weight:700}
+#timer .exn{font-size:17px;font-weight:500}
+#timer .sub{font-size:13px;font-weight:400;color:#ffffffb0;opacity:1}
+#timer .play{position:static;transform:none;margin:14px auto 0;width:68px;height:68px;background:#fff;box-shadow:none}
+#timer .play:active{transform:scale(.95)}
+#timer .play svg{width:30px;height:30px;fill:#1b1b1b}
+#timer .panel{padding:14px 0 0;max-width:none;gap:0}
+#timer .panel>.card{margin-bottom:14px}
+#timer .setup,#timer .runinfo{gap:10px}
+#timer .row{min-height:56px;padding:0 16px;border-radius:16px;background:var(--card)}
+#timer .row .l{font-size:15px}
+#timer .row .v{font-size:20px}
+#timer .row svg{width:22px;height:22px;stroke-width:2}
+#timer .w,#timer .p,#timer .k,#timer .rp,#timer .load{background:var(--card)}
+#timer .load{min-height:52px}#timer .load .l{font-size:15px}
+#timer .exs,#timer .q2{background:var(--card);border-radius:20px;padding:8px 14px 12px}
+#timer .exs h2,#timer .q2 h2{font-size:13px;font-weight:400;margin:6px 0 8px}
+#timer .tog button{background:var(--card);font-size:14px;min-height:44px}
+#timer .tog button[aria-pressed=true]{background:var(--bar);color:#fff}
+#timer .ctl button{background:var(--card);font-weight:500;font-size:15px;min-height:52px}
+#timer.run .tHello .iconBtn{visibility:hidden}
 </style>
 <style>
 /* ---------- Training (same look as the other tabs; workflow modelled on gym-log apps) ---------- */
@@ -407,9 +451,6 @@
 #tab-gym input{-webkit-user-select:text;user-select:text}
 .subSeg{margin-bottom:14px;background:var(--card)}
 .subSeg button{min-height:40px}
-#timer .subSeg{background:#0000002e;margin:0 auto 6px;max-width:330px}
-#timer .subSeg button{color:#141414b3;font-weight:600}
-#timer .subSeg button.on{background:#141414;color:#fff}
 #timer.run .subSeg{visibility:hidden}
 .gTplC .gList{margin-bottom:12px}
 .gLi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 0;border-top:1px solid #ffffff10;font-size:14px}
@@ -517,6 +558,12 @@
 .featRow.on .sw{background:var(--org)}
 .featRow.on .sw::after{left:21px;background:#fff}
 .featRow.fixed{opacity:.55}
+.setBox{text-align:left;max-width:400px}
+.setBox h3{text-align:center}
+.setBox>p{text-align:center}
+.setH{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 4px;display:flex;justify-content:space-between;gap:8px}
+.setH small{text-transform:none;letter-spacing:0}
+.setBox .featRow{min-height:48px;padding:8px 0}
 .backBtn{display:flex;align-items:center;gap:2px;color:var(--org);font-size:17px;min-height:44px;padding-right:10px;margin-left:-6px}
 .backBtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pgT{font-size:28px;font-weight:500;margin:-6px 0 16px;letter-spacing:.2px}
@@ -593,7 +640,7 @@
 <!-- ================= TAB: CHECK-IN ================= -->
 <section id="tab-checkin" class="screen on">
   <div class="wrap">
-    <div class="hello"><div><h1 id="ciHello">Guten Morgen</h1><div class="dt" id="ciDate"></div></div></div>
+    <div class="hello"><div><h1 id="ciHello">Guten Morgen</h1><div class="dt" id="ciDate"></div></div><button class="iconBtn" id="ciSetBtn" aria-label="Check-in-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <div id="ciFormCard" class="card">
       <h3><span id="ciFormTitle">Daily Check-in</span><small id="ciFormSub"></small></h3>
       <div id="ciForm"></div>
@@ -611,14 +658,13 @@
     </div>
     <div class="card" id="weekCard" style="display:none">
       <div class="wkHead">
-        <h3 id="wkLabel">Diese Woche</h3>
+        <h3 id="wkLabel">Letzte 7 Tage</h3>
         <div class="nav">
-          <button id="wkPrev" aria-label="Vorherige Woche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button id="wkNext" aria-label="Nächste Woche"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button id="wkPrev" aria-label="7 Tage zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button id="wkNext" aria-label="7 Tage vor"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
       <div class="wk" id="wkGrid"></div>
-      <div class="wkSum muted info">Tippe auf einen Tag, um Einträge zu sehen, nachzutragen oder zu löschen.</div>
     </div>
     <div class="note" id="syncNote"></div>
   </div>
@@ -630,9 +676,7 @@
   <div class="wrap">
     <div class="hello">
       <h1>Atemübungen</h1>
-      <button class="iconBtn" id="openSettings" aria-label="Einstellungen">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-      </button>
+      <button class="iconBtn" id="openSettings" aria-label="Einstellungen Atemübung"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
     <div class="startCard">
       <svg class="mini" viewBox="-110 -110 220 220" id="miniHex"></svg>
@@ -695,12 +739,13 @@
 
 <!-- ================= TAB: INTERVALL ================= -->
 <section id="timer" class="screen">
+  <div class="wrap tWrap">
+  <div class="hello tHello"><div><h1>Training</h1><div class="dt">Intervall-Timer für HIIT und EMOM</div></div><button class="iconBtn" id="tSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div class="seg subSeg"><button data-sub="gym">Gym</button><button data-sub="stretch">Dehnen</button><button data-sub="timer">Intervall</button></div>
   <header class="top" id="t-top">
-    <div class="seg subSeg"><button data-sub="gym">Gym</button><button data-sub="stretch">Dehnen</button><button data-sub="timer">Intervall</button></div>
     <div class="tbar">
-      <button class="ic ib2" id="t-info" aria-label="Hinweise anzeigen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg></button>
-      <h1>Intervalltraining</h1>
-      <button class="ic" id="t-openLoad" aria-label="Training laden"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <span class="tName">Intervall</span>
+      <button class="ic" id="t-openLoad" aria-label="Training laden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <div class="phase" id="t-phase">Bereit</div>
     <div class="ringw">
@@ -710,11 +755,11 @@
     <button class="play" id="t-play" aria-label="Start"><svg viewBox="0 0 24 24" id="t-pico"><path d="M8 5v14l11-7z"/></svg></button>
   </header>
   <main class="panel">
-    <div class="card hist" style="margin:0">
+    <div class="card hist">
       <h3><span>Diese Woche</span><small>1× pro Woche</small></h3>
       <div id="ivWeek"></div>
     </div>
-    <div class="card hist fold" data-fold="ivlist" style="margin:12px 0 0">
+    <div class="card hist fold" data-fold="ivlist">
       <h3 class="fh"><span>Letzte Einheiten</span></h3>
       <div id="ivList"></div>
       <div class="addRow keep"><button class="ghost" id="ivAdd">+ Einheit nachtragen</button><button class="ghost" id="ivAddE">+ EMOM-Wdh. nachtragen</button></div>
@@ -728,7 +773,7 @@
       <button class="row rp" data-edit="roundRest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="l">Rundenpause</span><span class="v" id="t-v-roundRest"></span></button>
       <div class="exs"><h2>Übungen (werden angesagt) · ⇄ = Seitenwechsel zur Hälfte</h2><div id="t-exlist"></div></div>
       <div class="tog"><button id="t-tVoice" aria-pressed="true">Sprache</button><button id="t-tBeep" aria-pressed="true">Töne</button><button id="t-tPrep" aria-pressed="true">10 s Vorlauf</button></div>
-      <p class="tnote info">Bildschirm bleibt während des Trainings an. Stummschalter am iPhone aus, damit du die Töne hörst.</p>
+      <p class="tnote">Bildschirm bleibt während des Trainings an. Stummschalter am iPhone aus, damit du die Töne hörst.</p>
     </div>
     <div class="runinfo">
       <div class="ctl"><button id="t-back">⏮ Zurück</button><button id="t-pause2">Pause</button><button id="t-next">Weiter ⏭</button></div>
@@ -736,6 +781,7 @@
       <button class="row" id="t-stop" style="justify-content:center;color:var(--r);font-weight:600">Training beenden</button>
     </div>
   </main>
+  </div>
   <div class="tabspace"></div>
   <div class="sheet" id="t-sEdit"><div class="sh">
     <h3><span id="t-eTitle"></span><button data-close aria-label="Schließen">×</button></h3>
@@ -754,7 +800,7 @@
 <section id="tab-gym" class="screen">
   <div class="wrap">
     <div id="gymHome">
-      <div class="hello"><div><h1>Training</h1><div class="dt" id="gPlanDt">Plan eingefroren seit Dezember 2026</div></div></div>
+      <div class="hello"><div><h1>Training</h1><div class="dt" id="gPlanDt">Plan eingefroren seit Dezember 2026</div></div><button class="iconBtn" id="gSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
       <div class="seg subSeg"><button data-sub="gym">Gym</button><button data-sub="stretch">Dehnen</button><button data-sub="timer">Intervall</button></div>
       <div id="gSubGym">
         <div id="gPlans"></div>
@@ -779,7 +825,7 @@
         </div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>Trend der letzten 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Übung der Verlauf des Volumens (Gewicht × Wdh. aller Sätze, bei Körpergewicht die Wdh., beim Rad die km) über die letzten 60 Tage, nach Datum aufgetragen. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
+          <div class="muted info" style="margin-bottom:6px">Pro Übung der Verlauf des Volumens (Gewicht × Wdh. aller Sätze, bei Körpergewicht die Wdh., beim Rad die km) über die letzten 60 Tage, nach Datum aufgetragen. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
         </div>
@@ -788,14 +834,7 @@
           <div id="gHist"></div>
           <button class="ghost full keep" id="gAdd" style="margin-top:10px">+ Workout nachtragen</button>
         </div>
-        <div class="card" id="gMyCard">
-          <h3><span>Eigener Plan aus Strong</span><small id="gMySub"></small></h3>
-          <div class="muted" id="gMyTxt" style="margin-bottom:10px"></div>
-          <button class="sbtn" id="gMyImp">Strong-Export (CSV) auswählen</button>
-          <button class="sbtn gDel" id="gMyDel" style="margin-top:8px;display:none">Eigenen Plan entfernen</button>
-          <input type="file" id="gMyFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" style="display:none">
-          <div class="muted" id="gMyNote" style="margin-top:8px;min-height:1em"></div>
-        </div>
+</div>
       </div>
       <div id="gSubStr" style="display:none">
         <div id="gStrPlans"></div>
@@ -828,7 +867,7 @@
 <!-- ================= TAB: FASTEN ================= -->
 <section id="tab-fast" class="screen">
   <div class="wrap">
-    <div class="hello"><div><h1>Fasten</h1><div class="dt" id="fDt"></div></div></div>
+    <div class="hello"><div><h1>Fasten</h1><div class="dt" id="fDt"></div></div><button class="iconBtn" id="fSetBtn" aria-label="Fasten-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <div class="seg fSeg" id="fSub"><button data-v="if">Intervallfasten</button><button data-v="water">Wasserfasten</button></div>
 
     <div id="fIF">
@@ -842,11 +881,6 @@
         <div class="stat"><b id="fStreak">0</b><span>Tage in Folge</span><small class="sub2" id="fBest"></small></div>
         <div class="stat"><b id="fAvgF">–</b><span>Ø Fasten</span><small class="sub2">letzte 7 Tage</small></div>
         <div class="stat"><b id="fAvgE">–</b><span>Ø Essfenster</span><small class="sub2">letzte 7 Tage</small></div>
-      </div>
-      <div class="card" id="fPushCard">
-        <h3><span>Erinnerungen</span><small>aufs iPhone</small></h3>
-        <div class="muted info" style="margin-bottom:10px">Eine Mitteilung 1 Stunde bevor dein Fastenziel erreicht ist und 1 Stunde bevor dein Essfenster laut Ziel schließt. Die Zeiten gehen an deinen eigenen kleinen Push-Server und kommen auch bei geschlossener App. Funktioniert nur in der App vom Home-Bildschirm.</div>
-        <div id="fPush"></div>
       </div>
       <div class="card">
         <h3><span>Ziel</span><small id="fGoalSub"></small></h3>
@@ -935,11 +969,6 @@
       <button class="tblToggle" id="moTblBtn">Als Tabelle anzeigen</button>
       <div id="moTbl" style="display:none"></div>
     </div>
-    <div class="card fold" data-fold="effect">
-      <h3 class="fh"><span>Was dir gut tut</span><small>alle Daten</small></h3>
-      <div class="muted info" style="margin-bottom:6px">Ø Energie und Stimmung an Tagen mit und ohne Habit (bewertet im Check-in am Morgen danach).</div>
-      <div id="ovEffect"></div>
-    </div>
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
       <div id="ovCons"></div>
@@ -948,6 +977,11 @@
       <h3><span>Immunsystem</span><small>aus dem Check-in</small></h3>
       <div class="stats" style="margin-bottom:8px"><div class="stat" style="background:#333"><b id="imm30">0</b><span>Krank, letzte 30 Tage</span></div><div class="stat" style="background:#333"><b id="imm365">0</b><span>Krank, letzte 12 Monate</span></div><div class="stat" style="background:#333"><b id="immSince">–</b><span>Tage seit zuletzt krank</span></div></div>
       <div id="immList"></div>
+    </div>
+    <div class="card fold" data-fold="effect">
+      <h3 class="fh"><span>Was dir gut tut</span><small>alle Daten</small></h3>
+      <div class="muted info" style="margin-bottom:6px">Ø Energie und Stimmung an Tagen mit und ohne Habit (bewertet im Check-in am Morgen danach).</div>
+      <div id="ovEffect"></div>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -1053,7 +1087,7 @@
 
 <div class="modal" id="setM">
   <div class="box">
-    <h3>Einstellungen</h3>
+    <h3>Atemübung</h3>
     <div class="set">
       <label>Runden</label>
       <div class="seg" data-k="rounds"><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
@@ -1065,9 +1099,42 @@
       <div class="seg" data-k="recover"><button data-v="10">10 s</button><button data-v="15">15 s</button><button data-v="20">20 s</button></div>
       <label>Töne</label>
       <div class="seg" data-k="sound"><button data-v="1">An</button><button data-v="0">Aus</button></div>
-      <div class="muted" style="margin-top:12px">Backup und Funktionen findest du jetzt im Reiter Profil.</div>
     </div>
     <button class="pbtn" id="setOk">Fertig</button>
+  </div>
+</div>
+
+<div class="modal" id="ciSetM">
+  <div class="box setBox">
+    <h3>Check-in</h3>
+    <p>Wähle, welche Fragen dir morgens gestellt werden. Abgeschaltete Fragen verschwinden aus dem Check-in, alte Antworten bleiben gespeichert.</p>
+    <div id="ciQList"></div>
+    <button class="pbtn" id="ciSetOk" style="margin-top:14px">Fertig</button>
+  </div>
+</div>
+
+<div class="modal" id="gSetM">
+  <div class="box setBox">
+    <h3>Training</h3>
+    <div class="setH">Bereiche</div>
+    <div id="tSubList"></div>
+    <div class="setH">Eigener Plan aus Strong <small id="gMySub"></small></div>
+    <div class="muted" id="gMyTxt" style="margin-bottom:10px"></div>
+    <button class="sbtn" id="gMyImp">Strong-Export (CSV) auswählen</button>
+    <button class="sbtn gDel" id="gMyDel" style="margin-top:8px;display:none">Eigenen Plan entfernen</button>
+    <input type="file" id="gMyFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" style="display:none">
+    <div class="muted" id="gMyNote" style="margin-top:8px;min-height:1em"></div>
+    <button class="pbtn" id="gSetOk" style="margin-top:14px">Fertig</button>
+  </div>
+</div>
+
+<div class="modal" id="fSetM">
+  <div class="box setBox">
+    <h3>Fasten</h3>
+    <div class="setH">Erinnerungen aufs iPhone</div>
+    <div class="muted" style="margin-bottom:10px">Eine Mitteilung 1 Stunde bevor dein Fastenziel erreicht ist und 1 Stunde bevor dein Essfenster laut Ziel schließt. Die Zeiten gehen an deinen eigenen kleinen Push-Server und kommen auch bei geschlossener App. Funktioniert nur in der App vom Home-Bildschirm.</div>
+    <div id="fPush"></div>
+    <button class="pbtn" id="fSetOk" style="margin-top:14px">Fertig</button>
   </div>
 </div>
 
@@ -1514,7 +1581,7 @@ const H = id => HABITS.find(h => h.id === id);
 const FEATURES = [
   { id: "atem", name: "Atemübung", sub: "Reiter Atem", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
   { id: "kalt", name: "Cold Exposure", sub: "Reiter Kälte", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
-  { id: "training", name: "Training", sub: "Reiter Training, Teile einzeln wählbar", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
+  { id: "training", name: "Training", sub: "Reiter Training. Gym, Dehnen und Intervall wählst du dort über das Zahnrad", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
   { id: "fasten", name: "Fasten", sub: "Reiter Fasten", color: "var(--org)", tab: "tab-fast", habits: [] },
   { id: "infrarot", name: "Infrarottherapie", sub: "Habit in der Heute-Liste", color: "var(--c-infra)", habits: ["infrarot"] },
   { id: "lesen", name: "Lesen 10 Seiten", sub: "Habit in der Heute-Liste", color: "var(--c-read)", habits: ["lesen"] },
@@ -1575,7 +1642,7 @@ on("ciView", e => { const b = e.target.closest("button"); if (!b) return; ciView
 function showTab(id) {
   if (!tabOn(id)) id = "tab-checkin";
   if (id === "tab-gym" && !GA && !subOn("gym") && !subOn("stretch")) id = "timer";
-  document.documentElement.classList.toggle("sbcover", id !== "timer");
+  document.documentElement.classList.add("sbcover");
   curTab = id;
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
   document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === id || (id === "timer" && b.dataset.tab === "tab-gym") || (id === "settings" && b.dataset.tab === "tab-stats")));
@@ -1610,13 +1677,34 @@ function paintFeatures() {
     L.appendChild(r);
   };
   row("Check-in", "Immer an, die Statistik baut darauf auf", "var(--c-checkin)", true, true, null);
-  FEATURES.forEach(f => {
-    row(f.name, f.sub, f.color, featOn(f.id), false, () => flip(f.id));
-    if (f.id === "training") TSUBS.forEach(t => row(t.name, t.sub, f.color, featOn("training." + t.id), false, featOn("training") ? () => flip("training." + t.id) : null, "sub" + (featOn("training") ? "" : " dis")));
-  });
-  const tot = FEATURES.length + TSUBS.length - 1, n = FEATURES.filter(f => featOn(f.id) && f.id !== "training").length + TSUBS.filter(t => subOn(t.id)).length;
+  FEATURES.forEach(f => row(f.name, f.sub, f.color, featOn(f.id), false, () => flip(f.id)));
+  const tot = FEATURES.length, n = FEATURES.filter(f => featOn(f.id)).length;
   $("featSum").textContent = n === tot ? "alle aktiv" : n + " von " + tot + " aktiv";
+  paintTSubs();
 }
+/* Training gear: Gym / Dehnen / Intervall one by one (at least one stays on, otherwise the gear would be gone too) */
+function paintTSubs() {
+  const L = $("tSubList"); L.textContent = "";
+  TSUBS.forEach(t => {
+    const o = featOn("training." + t.id), last = o && TSUBS.filter(x => featOn("training." + x.id)).length === 1;
+    const r = mk("button", "featRow" + (o ? " on" : "") + (last ? " fixed" : ""));
+    r.setAttribute("role", "switch"); r.setAttribute("aria-checked", o ? "true" : "false");
+    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", t.name)); tx.appendChild(mk("small", "", last ? t.sub + ". Mindestens ein Bereich bleibt an." : t.sub)); r.appendChild(tx); r.appendChild(mk("span", "sw"));
+    if (last) r.disabled = true;
+    else r.addEventListener("click", () => {
+      const id = "training." + t.id; if (o) featOff[id] = false; else delete featOff[id]; lsSet("atem.features", featOff);
+      paintFeatures(); renderAll();
+      if (curTab === "timer" && !subOn("timer")) showTab("tab-gym"); else if (curTab === "tab-gym" && !subOn("gym") && !subOn("stretch")) showTab("timer");
+    });
+    L.appendChild(r);
+  });
+}
+const openTSet = () => { paintTSubs(); paintMyPlan(); $("gSetM").classList.add("on"); };
+on("gSetBtn", openTSet); on("tSetBtn", openTSet);
+on("gSetOk", () => $("gSetM").classList.remove("on"));
+on("fSetBtn", () => { paintPush(); $("fSetM").classList.add("on"); });
+on("fSetOk", () => $("fSetM").classList.remove("on"));
+["setM", "ciSetM", "gSetM", "fSetM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).classList.remove("on"); }));
 on("toProfSet", () => showTab("settings"));
 on("setBack", () => showTab("tab-stats"));
 
@@ -1626,17 +1714,31 @@ const QS = [
   { k: "wake", q: "Wie leicht fiel dir das Aufstehen?", lo: "sehr schwer", hi: "sehr leicht", short: "Aufstehen" },
   { k: "energy", q: "Wie war deine Energie gestern?", lo: "sehr niedrig", hi: "sehr hoch", short: "Energie" },
   { k: "mood", q: "Wie war deine Stimmung gestern?", lo: "sehr schlecht", hi: "sehr gut", short: "Stimmung" },
+  { k: "calm", q: "Wie entspannt warst du gestern?", lo: "sehr gestresst", hi: "sehr entspannt", short: "Entspannung", off: true },
+  { k: "focus", q: "Wie konzentriert warst du gestern?", lo: "gar nicht", hi: "sehr", short: "Fokus", off: true },
 ];
 const YN = [
-  { k: "alc", q: "Hast du gestern Alkohol getrunken?", short: "Alkohol" },
-  { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft" },
+  { k: "alc", q: "Hast du gestern Alkohol getrunken?", short: "Alkohol", lbl: "Alkohol" },
+  { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft", lbl: "Kiffen" },
+  { k: "smoke", q: "Hast du gestern geraucht?", short: "Geraucht", lbl: "Rauchen" },
+  { k: "caf", q: "Hattest du gestern nach 14 Uhr Koffein?", short: "Koffein spät", lbl: "Koffein nach 14 Uhr", off: true },
+  { k: "late", q: "Hast du gestern in den 3 Stunden vor dem Schlafen gegessen?", short: "Spät gegessen", lbl: "Spät gegessen", off: true },
+  { k: "screen", q: "Warst du gestern in der Stunde vor dem Schlafen am Handy?", short: "Handy vorm Schlafen", lbl: "Handy vor dem Schlafen", off: true },
+  { k: "out", q: "Warst du gestern mindestens 30 Minuten draußen?", short: "Draußen", lbl: "30 min draußen", off: true },
 ];
+/* which questions the check-in asks (Check-in gear). atem.ciQs = {key: true|false}; missing = default (off: true → default off).
+   Energie and Stimmung always stay: the statistics are built on them. "sick" is the Krank question. */
+const CI_FIXED = ["energy", "mood"];
+let ciQs = lsGet("atem.ciQs", {}) || {};
+const qOn = k => CI_FIXED.includes(k) || (k in ciQs ? !!ciQs[k] : !([...QS, ...YN].find(q => q.k === k) || {}).off);
+const QSon = () => QS.filter(q => qOn(q.k)), YNon = () => YN.filter(y => qOn(y.k));
+const ciBlank = () => { const d = { sick: 0 }; YN.forEach(y => d[y.k] = 0); return d; };
 function toggleSmall(k, id) { edit(k, d => { if (d.small.some(x => x.h === id)) d.small = d.small.filter(x => x.h !== id); else d.small.push({ id: rid(), h: id, t: Date.now() }); }); }
-const ciComplete = () => QS.every(q => ciDraft[q.k]) && YN.every(y => ciDraft[y.k] === 0 || ciDraft[y.k] === 1);
-let ciDraft = { alc: 0, weed: 0, sick: 0 }, ciEditing = false, ciKey = todayK();
+const ciComplete = () => QSon().every(q => ciDraft[q.k]) && YNon().every(y => ciDraft[y.k] === 0 || ciDraft[y.k] === 1);
+let ciDraft = ciBlank(), ciEditing = false, ciKey = todayK();
 function buildCiForm() {
   const f = $("ciForm"); f.textContent = "";
-  QS.forEach(q => {
+  QSon().forEach(q => {
     const w = mk("div", "q");
     const l = mk("div", "ql"); l.appendChild(mk("span", "", q.q)); const val = mk("b", "", ciDraft[q.k] || ""); l.appendChild(val); w.appendChild(l);
     const bars = mk("div", "bars");
@@ -1650,7 +1752,7 @@ function buildCiForm() {
     const e = mk("div", "ends"); e.appendChild(mk("span", "", q.lo)); e.appendChild(mk("span", "", q.hi)); w.appendChild(e);
     f.appendChild(w);
   });
-  YN.forEach(y => {
+  YNon().forEach(y => {
     const w = mk("div", "q"), l = mk("div", "ql"); l.appendChild(mk("span", "", y.q)); w.appendChild(l);
     const seg = mk("div", "seg yn");
     [[0, "Nein"], [1, "Ja"]].forEach(([v, t]) => {
@@ -1659,7 +1761,7 @@ function buildCiForm() {
     });
     w.appendChild(seg); f.appendChild(w);
   });
-  {
+  if (qOn("sick")) {
     const w = mk("div", "q"), l = mk("div", "ql"); l.appendChild(mk("span", "", "Bist du gerade krank?")); w.appendChild(l);
     const seg = mk("div", "seg yn");
     [[0, "Nein"], [1, "Ja"]].forEach(([v, t]) => {
@@ -1679,18 +1781,41 @@ function buildCiForm() {
 function openCheckin(k) {
   ciKey = k || todayK();
   const c = D(ciKey).checkin;
-  ciDraft = c ? { wake: c.wake, energy: c.energy, mood: c.mood, sleep: c.sleep, alc: c.alc === 1 ? 1 : 0, weed: c.weed === 1 ? 1 : 0, sick: c.sick === 1 ? 1 : 0, sickNote: c.sickNote || "" } : { alc: 0, weed: 0, sick: 0 };
+  ciDraft = ciBlank();
+  if (c) { QS.forEach(q => { if (c[q.k]) ciDraft[q.k] = c[q.k]; }); YN.forEach(y => ciDraft[y.k] = c[y.k] === 1 ? 1 : 0); ciDraft.sick = c.sick === 1 ? 1 : 0; ciDraft.sickNote = c.sickNote || ""; }
   ciEditing = true; renderCheckin(); showTab("tab-checkin");
 }
 on("ciSave", () => {
   if (!ciComplete()) return;
   const k = ciKey;
-  const c = Object.assign({ t: Date.now(), s: 10 }, ciDraft);
-  c.sickNote = c.sick === 1 ? String(c.sickNote || "").trim().slice(0, 120) : "";
+  // only the questions that were asked are saved; answers to switched-off questions from an earlier check-in stay
+  const c = Object.assign({}, D(k).checkin || {}, { t: Date.now(), s: 10 });
+  QSon().forEach(q => c[q.k] = ciDraft[q.k]); YNon().forEach(y => c[y.k] = ciDraft[y.k]);
+  if (qOn("sick")) { c.sick = ciDraft.sick; c.sickNote = c.sick === 1 ? String(ciDraft.sickNote || "").trim().slice(0, 120) : ""; }
   edit(k, d => { d.checkin = c; });
-  ciEditing = false; ciDraft = { alc: 0, weed: 0, sick: 0 }; ciKey = todayK(); renderAll();
+  ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll();
 });
-on("ciCancel", () => { ciEditing = false; ciDraft = { alc: 0, weed: 0, sick: 0 }; ciKey = todayK(); renderAll(); });
+on("ciCancel", () => { ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll(); });
+/* Check-in gear: choose the questions */
+function paintCiSet() {
+  const L = $("ciQList"); L.textContent = "";
+  const row = (k, name, sub) => {
+    const fixed = CI_FIXED.includes(k), o = qOn(k);
+    const r = mk("button", "featRow" + (o ? " on" : "") + (fixed ? " fixed" : ""));
+    r.setAttribute("role", "switch"); r.setAttribute("aria-checked", o ? "true" : "false");
+    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); if (sub) tx.appendChild(mk("small", "", sub)); r.appendChild(tx); r.appendChild(mk("span", "sw"));
+    if (fixed) r.disabled = true;
+    else r.addEventListener("click", () => { ciQs[k] = !qOn(k); lsSet("atem.ciQs", ciQs); paintCiSet(); if (ciEditing || !D(todayK()).checkin) buildCiForm(); renderAll(); });
+    L.appendChild(r);
+  };
+  L.appendChild(mk("div", "setH", "Bewertung 1 bis 10"));
+  QS.forEach(q => row(q.k, q.q, CI_FIXED.includes(q.k) ? "Immer an, die Statistik baut darauf auf" : ""));
+  L.appendChild(mk("div", "setH", "Ja oder Nein"));
+  YN.forEach(y => row(y.k, y.q, ""));
+  row("sick", "Bist du gerade krank?", "Für die Karte Immunsystem im Profil");
+}
+on("ciSetBtn", () => { paintCiSet(); $("ciSetM").classList.add("on"); });
+on("ciSetOk", () => $("ciSetM").classList.remove("on"));
 on("ciEdit", () => openCheckin(todayK()));
 
 function renderCheckin() {
@@ -1708,13 +1833,13 @@ function renderCheckin() {
   if (showForm) buildCiForm();
   if (c) {
     const box = $("ciValues"); box.textContent = "";
-    QS.forEach(q => {
+    QS.filter(q => c[q.k]).forEach(q => {
       const r = mk("div", "vr"); r.appendChild(mk("span", "", q.short));
       const m = mk("span", "mini"); for (let v = 1; v <= 10; v++) { const i = mk("i", v <= c[q.k] ? "f" : ""); i.style.height = (6 + v * 1.2) + "px"; m.appendChild(i); }
       r.appendChild(m); const b = mk("b", "", c[q.k] + "/10"); b.style.minWidth = "40px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
       box.appendChild(r);
     });
-    const yn = mk("div", "vr"); yn.appendChild(mk("span", "", YN.map(y => y.short + ": " + (c[y.k] === 1 ? "Ja" : c[y.k] === 0 ? "Nein" : "–")).join(" · ")));
+    const yn = mk("div", "vr"); yn.appendChild(mk("span", "", YN.filter(y => qOn(y.k) || c[y.k] === 1).map(y => y.short + ": " + (c[y.k] === 1 ? "Ja" : c[y.k] === 0 ? "Nein" : "–")).join(" · ")));
     yn.firstChild.style.color = "var(--mute)"; box.appendChild(yn);
     if (c.sick === 1) { const sk = mk("div", "vr"); sk.appendChild(mk("span", "", "🤒 Krank" + (c.sickNote ? ": " + c.sickNote : ""))); box.appendChild(sk); }
   }
@@ -2116,6 +2241,22 @@ function renderOverview() {
     r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %";
     C.appendChild(r);
   });
+  // Gym (target = number of gym templates per week) and Dehnen (daily), when switched on in Training
+  const consRow = (name, color, pc, lbl) => {
+    pcs.push(pc);
+    const r = mk("div", "cons"); r.appendChild(mk("span", "", name));
+    const trk = mk("span", "trk"), bar = mk("i"); bar.style.width = pc + "%"; bar.style.background = color; trk.appendChild(bar); r.appendChild(trk);
+    r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %"; C.appendChild(r);
+  };
+  if (subOn("gym")) {
+    const per = Math.max(1, gymPlanIds().filter(id => id !== "E" && id !== "S").length), exp = Math.round(per * 30 / 7);
+    const n = keys.reduce((a, k) => a + D(k).gym.filter(e => e.plan !== "S" && e.plan !== "E").length, 0);
+    consRow("Gym", "var(--c-gymc)", Math.min(100, Math.round(n / exp * 100)), n + "/" + exp);
+  }
+  if (subOn("stretch")) {
+    let done = 0, tot = 0; keys.forEach(k => { const d = D(k).gym.some(e => e.plan === "S"); if (k !== tk || d) { tot++; if (d) done++; } });
+    consRow("Dehnen", "var(--c-stretch)", tot ? Math.round(done / tot * 100) : 0, done + "/" + keys.length);
+  }
   const score = pcs.length ? Math.round(pcs.reduce((a, b) => a + b, 0) / pcs.length) : 0;
   $("ovScore").textContent = score + " %";
   // habits per day (stacked) + energy/mood
@@ -2147,13 +2288,14 @@ function renderOverview() {
   });
   // alcohol / cannabis: the same check-in rates the night after (sleep) and getting up
   const cis = Object.keys(days).map(k => D(k).checkin).filter(Boolean);
-  YN.forEach(y => {
+  YN.filter(y => qOn(y.k) || cis.some(c => c[y.k] === 1)).forEach(y => {
     const yes = cis.filter(c => c[y.k] === 1), no = cis.filter(c => c[y.k] === 0);
-    const row = mk("div", "eff"), en = mk("div", "en"); en.appendChild(mk("span", "", (y.k === "alc" ? "Alkohol" : "Kiffen") + " am Vortag")); row.appendChild(en);
+    const row = mk("div", "eff"), en = mk("div", "en"); en.appendChild(mk("span", "", y.lbl + " am Vortag")); row.appendChild(en);
     const ev = mk("div", "ev");
     if (yes.length < 2 || no.length < 2) ev.appendChild(mk("span", "", yes.length + "× angegeben. Für einen Vergleich mind. je 2 Tage mit und ohne."));
     else [["sleep", "Schlaf"], ["wake", "Aufstehen"]].forEach(([f, lbl]) => {
-      const a = yes.reduce((t, c) => t + c[f], 0) / yes.length, b = no.reduce((t, c) => t + c[f], 0) / no.length, d = a - b, c = mk("span");
+      const ys = yes.filter(c => c[f]), ns = no.filter(c => c[f]); if (!ys.length || !ns.length) return;
+      const a = ys.reduce((t, c) => t + c[f], 0) / ys.length, b = ns.reduce((t, c) => t + c[f], 0) / ns.length, d = a - b, c = mk("span");
       c.appendChild(document.createTextNode(lbl + ": ")); c.appendChild(mk("b", "", n1(a))); c.appendChild(document.createTextNode(" mit / " + n1(b) + " ohne "));
       const dd = mk("span", "d", (d >= 0 ? "+" : "−") + n1(Math.abs(d))); dd.style.color = d > 0.05 ? "#4fc98a" : d < -0.05 ? "#ff7a8a" : "var(--mute)"; c.appendChild(dd);
       ev.appendChild(c);
@@ -2207,26 +2349,26 @@ function renderIntervall() {
 /* ================= Check-in: week ================= */
 let wkOff = 0;
 function renderWeek() {
-  const m = addDays(monday(new Date()), wkOff * 7), end = addDays(m, 6), tk = todayK(), now = new Date();
-  $("wkLabel").textContent = wkOff === 0 ? "Diese Woche" : wkOff === -1 ? "Letzte Woche" :
+  // the last 7 days up to today (not the calendar week); arrows move by 7 days
+  const now = new Date(), m = addDays(now, wkOff * 7 - 6), end = addDays(m, 6), tk = todayK();
+  $("wkLabel").textContent = wkOff === 0 ? "Letzte 7 Tage" :
     m.toLocaleDateString("de-DE", { day: "numeric", month: "short" }) + " – " + end.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
   $("wkNext").disabled = wkOff >= 0;
   const g = $("wkGrid"); g.textContent = "";
   g.appendChild(mk("div"));
   for (let i = 0; i < 7; i++) {
     const d = addDays(m, i), hd = mk("button", "hd" + (dkey(d) === tk ? " today" : ""));
-    hd.appendChild(document.createTextNode(WD[i])); hd.appendChild(mk("b", "", d.getDate()));
+    hd.appendChild(document.createTextNode(WD[(d.getDay() + 6) % 7])); hd.appendChild(mk("b", "", d.getDate()));
     if ((D(dkey(d)).checkin || {}).sick === 1) { const sk = mk("span", "sick", "🤒"); sk.title = "krank"; hd.appendChild(sk); }
     hd.addEventListener("click", () => openDay(dkey(d)));
     g.appendChild(hd);
   }
   CIH().forEach(h => {
-    const wdone = h.freq === "week" && weekDone(h, m);
     const rl = mk("div", "rl"); const dot = mk("span", "dot"); dot.style.background = h.color; rl.appendChild(dot);
-    const t = mk("span", "", h.short || h.name); t.appendChild(mk("small", "", h.freq === "day" ? "täglich" : (wdone ? "Woche ✓" : "1× / Woche"))); rl.appendChild(t);
+    const t = mk("span", "", h.short || h.name); t.appendChild(mk("small", "", h.freq === "day" ? "täglich" : "1× / Woche")); rl.appendChild(t);
     g.appendChild(rl);
     for (let i = 0; i < 7; i++) {
-      const d = addDays(m, i), k = dkey(d), done = doneOn(h, k);
+      const d = addDays(m, i), k = dkey(d), done = doneOn(h, k), wdone = h.freq === "week" && weekDone(h, monday(d));
       const c = mk("button", "cell" + (d > now ? " fut" : "") + (k === tk ? " tc" : "") + (!done && wdone ? " wkdone" : ""));
       c.setAttribute("aria-label", h.name + " " + d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) + (done ? ": erledigt" : ": offen"));
       if (done) { c.style.background = h.color; c.innerHTML = CHECK; }
@@ -2269,7 +2411,7 @@ function renderDay() {
     const item = (txt, del) => { const it = mk("div", "it"); it.appendChild(mk("span", "", txt)); const b = mk("button", "del", "Löschen"); b.addEventListener("click", del); it.appendChild(b); sec.appendChild(it); };
     if (h.id === "checkin" && d.checkin) {
       const c = d.checkin;
-      item(QS.map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }));
+      item(QS.filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }));
     }
     if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + " Runden · bestes Halten " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
     if (h.id === "kalt") d.cold.forEach(s => item((s.type === "Dusche" ? "Kalte Dusche" : (s.type || "Kälte")) + (s.sec ? " · " + fmtMS(s.sec) + " min" : ""), () => removeEntry(k, "cold", s.id)));
@@ -2293,12 +2435,14 @@ function renderMonth() {
   const now = new Date(); $("moNext").disabled = y > now.getFullYear() || (y === now.getFullYear() && mo >= now.getMonth());
   const keys = []; for (let d = 1; d <= n; d++) keys.push(y + "-" + pad(mo + 1) + "-" + pad(d));
   const cnt = keys.filter(k => D(k).checkin).length;
-  const alcN = keys.filter(k => (D(k).checkin || {}).alc === 1).length, weedN = keys.filter(k => (D(k).checkin || {}).weed === 1).length;
-  $("moSub").textContent = cnt ? cnt + " Check-ins in diesem Monat. Werte 1 bis 10, eingetragen am Morgen des jeweiligen Tages. Alkohol an " + alcN + ", Kiffen an " + weedN + " Tagen (laut Check-in am Folgetag)." : "In diesem Monat noch keine Check-ins.";
+  const has = k => keys.some(d => (D(d).checkin || {})[k] != null && (D(d).checkin || {})[k] !== "");
+  const ynM = YN.filter(y => qOn(y.k) || has(y.k)), qsM = QS.filter(q => qOn(q.k) || has(q.k));
+  const ynTxt = ynM.map(y => y.lbl + " an " + keys.filter(k => (D(k).checkin || {})[y.k] === 1).length).join(", ");
+  $("moSub").textContent = cnt ? cnt + " Check-ins in diesem Monat. Werte 1 bis 10, eingetragen am Morgen des jeweiligen Tages." + (ynTxt ? " " + ynTxt + " Tagen (laut Check-in am Folgetag)." : "") : "In diesem Monat noch keine Check-ins.";
   const box = $("moCharts"); box.textContent = "";
   const W = 320, Hh = 110, L = 18, R = 6, T = 8, Bm = 18, pw = W - L - R, ph = Hh - T - Bm;
   const X = i => L + (n === 1 ? pw / 2 : i * pw / (n - 1)), Y = v => T + ph - (v - 1) / 9 * ph;
-  QS.forEach(q => {
+  qsM.forEach(q => {
     const vals = keys.map(k => { const c = D(k).checkin; return c && c[q.k] ? c[q.k] : null; });
     const got = vals.filter(v => v != null), avg = got.length ? (got.reduce((a, b) => a + b, 0) / got.length) : null;
     const wrap = mk("div", "chartBox");
@@ -2328,8 +2472,8 @@ function renderMonth() {
   // table view
   const tb = $("moTbl"); tb.style.display = tblOpen ? "" : "none"; $("moTblBtn").textContent = tblOpen ? "Tabelle ausblenden" : "Als Tabelle anzeigen";
   if (tblOpen) {
-    let h = '<table class="ct"><tr><th>Tag</th>' + QS.map(q => '<th>' + q.short + '</th>').join("") + '<th>Alk.</th><th>Kiff.</th></tr>';
-    keys.forEach(k => { const c = D(k).checkin; if (c) h += '<tr><td>' + kdate(k).getDate() + '.</td>' + QS.map(q => '<td>' + (Number(c[q.k]) || "–") + '</td>').join("") + ['alc', 'weed'].map(f => '<td>' + (c[f] === 1 ? "Ja" : c[f] === 0 ? "–" : "") + '</td>').join("") + '</tr>'; });
+    let h = '<table class="ct"><tr><th>Tag</th>' + qsM.map(q => '<th>' + q.short + '</th>').join("") + ynM.map(y => '<th>' + y.lbl.slice(0, 5) + '.</th>').join("") + '</tr>';
+    keys.forEach(k => { const c = D(k).checkin; if (c) h += '<tr><td>' + kdate(k).getDate() + '.</td>' + qsM.map(q => '<td>' + (Number(c[q.k]) || "–") + '</td>').join("") + ynM.map(y => '<td>' + (c[y.k] === 1 ? "Ja" : c[y.k] === 0 ? "–" : "") + '</td>').join("") + '</tr>'; });
     tb.innerHTML = h + '</table>';
   }
 }
@@ -2350,10 +2494,14 @@ document.querySelectorAll(".info").forEach(inf => {
   const card = inf.closest(".card"); if (!card || card.querySelector(".ib")) return;
   const head = card.querySelector(".wkHead .nav") || card.querySelector("h3 small") || card.querySelector("h3");
   const b = mk("button", "ib", "i"); b.setAttribute("aria-label", "Erklärung anzeigen");
-  b.addEventListener("click", e => { e.stopPropagation(); card.classList.toggle("showinfo"); });
+  b.addEventListener("click", e => {
+    e.stopPropagation();
+    // on a closed fold card the explanation sits in the hidden body: open the card with it
+    if (card.classList.contains("fold") && !card.classList.contains("open")) { card.querySelector(".fh").click(); card.classList.add("showinfo"); return; }
+    card.classList.toggle("showinfo");
+  });
   if (head.classList.contains("nav")) head.prepend(b); else if (head.tagName === "SMALL") head.after(b); else head.appendChild(b);
 });
-on("t-info", () => $("timer").classList.toggle("showinfo"));
 function renderAll() {
   renderCheckin(); renderAtem(); renderKalt(); renderIntervall(); renderGym(); renderFast(); renderOverview(); renderImmune(); renderWeek(); renderMonth();
   if (dayK && $("dayM").classList.contains("on")) renderDay();
@@ -2959,7 +3107,7 @@ function renderGym() {
   } else {
     const P = $("gPlans"); P.textContent = "";
     gymPlanIds().filter(id => PLAN(id)).forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
-    if (!gymPlanIds().length) P.appendChild(mk("div", "muted", "Noch kein Trainingsplan auf diesem Gerät. Importiere unten deinen Strong-Export oder im Profil ein Backup, das deinen Plan enthält."));
+    if (!gymPlanIds().length) P.appendChild(mk("div", "muted", "Noch kein Trainingsplan auf diesem Gerät. Importiere deinen Strong-Export über das Zahnrad oben oder im Profil ein Backup, das deinen Plan enthält."));
     paintMyPlan();
     const m = monday(now), W = $("gWeek"); W.textContent = ""; let nG = 0;
     for (let i = 0; i < 7; i++) {
@@ -2983,7 +3131,7 @@ function renderGym() {
 const volT = (x, v) => { const k = kindOf(x); if (k === "cardio") return kgT(Math.round(v * 10) / 10) + " km"; if (k === "hold") return Math.round(v) + " s"; if (k === "reps") return Math.round(v) + " Wdh."; return Math.round(v).toLocaleString("de-DE") + " kg"; };
 function renderGymStats() {
   const B = $("ovGym"); B.textContent = ""; let any = false;
-  const DAYS = 60, now = Date.now(), cut = now - DAYS * 864e5, span = now - cut;
+  const DAYS = 60, now = Date.now(), cut = now - DAYS * 864e5;
   (myOn() ? gymPlanIds() : ["A", "B", "E"].filter(id => PLAN(id))).forEach(pid => {
     B.appendChild(mk("div", "gStH", planName(pid)));
     PLAN(pid).ex.forEach(({ x }) => {
@@ -2995,7 +3143,9 @@ function renderGymStats() {
         any = true;
         const win = pts.filter(p => p.t >= cut), before = pts.find(p => p.t < cut), base = before || win[win.length - 1];
         // points on a time axis over the 60 days; the last value before the window starts the line at the left edge
-        const ser = (before ? [{ x: 0, v: before.v }] : []).concat(win.slice().reverse().map(p => ({ x: (p.t - cut) / span, v: p.v })));
+        const raw = (before ? [{ t: cut, v: before.v }] : []).concat(win.slice().reverse().map(p => ({ t: p.t, v: p.v })));
+        const t0 = raw.length ? raw[0].t : cut, t1 = raw.length ? raw[raw.length - 1].t : now, ts = t1 - t0 || 1;
+        const ser = raw.map(p => ({ x: (p.t - t0) / ts, v: p.v }));
         if (ser.length > 1) {
           const vs = ser.map(p => p.v), mx = Math.max(...vs), mn = Math.min(...vs), r = mx - mn || 1;
           const X = p => (p * 100).toFixed(1), Y = v => (22 - (v - mn) / r * 20).toFixed(1);
