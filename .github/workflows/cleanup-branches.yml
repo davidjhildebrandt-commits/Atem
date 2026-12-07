@@ -1,0 +1,18 @@
+name: Alte Branches löschen (einmalig)
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/cleanup-branches.yml"]
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Branches mit alter Historie löschen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for b in claude/project-thread-1qlukg claude/project-thread-6l3bgu claude/project-thread-70pdof claude/project-thread-7c5mm3 claude/project-thread-i1zpue claude/project-thread-npmwml claude/project-thread-pdw15i consistency-compact edit-entries habit-order habit-tracker info-and-grid intervall-timer move-effects sw-fresh-updates tabbar-fix tabbar-gap week-in-checkin; do
+            gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$b" && echo "gelöscht: $b" || echo "nicht da: $b"
+          done
