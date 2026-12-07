@@ -746,7 +746,7 @@
             <p><b>Doppelte Progression:</b> erst die Wdh. bis zur Obergrenze steigern, dann +2,5 kg (Isolation: kleinste Stufe). Compounds 1–2 Wdh. vor Versagen, Isolation 0–1.</p>
             <p><b>Rücken:</b> erst die Schulterblätter nach hinten unten, dann die Arme. Geht keine volle Wdh. mehr: 3–5 Teil-Wdh. nur mit den Schulterblättern bis zum Versagen.</p>
             <p><b>EMOM:</b> Wdh. so wählen, dass du nach 30–40 s fertig bist. Steigerung: erst 1 Wdh. mehr pro Station, dann eine sechste Runde. Alle 4 Wochen ein AMRAP-Test.</p>
-            <p><b>Prozent im Workout:</b> Volumen der abgehakten Sätze im Vergleich zu denselben Sätzen beim letzten Mal in der Vorwoche.</p>
+            <p><b>Prozent im Workout:</b> Volumen der abgehakten Sätze im Vergleich zu denselben Sätzen beim letzten Mal, als du die Übung gemacht hast.</p>
             <p><b>Deload:</b> alle 6–8 Wochen eine Woche mit halber Satzzahl und leichterem Gewicht.</p>
             <p><b>Nicht vergleichbar:</b> Trainierst du in einem anderen Studio oder fehlt ein Gerät, tippe bei der Übung auf ••• und markiere sie. Sie bleibt im Verlauf, zählt aber nicht für „Vorher“, Prozente, Ziele und den Fortschritt unten.</p>
             <p class="muted">Übungen, Sätze und Reihenfolge sind eingefroren und lassen sich in der App nicht ändern.</p>
@@ -2395,7 +2395,7 @@ function startPlan(pid) {
 }
 function pctOf(i) {
   const ae = GA.ex[i], k = kindOf(ae.x); if (k === "time") return null;
-  const prev = lastOf(ae.x, GA.t0 - 5 * 864e5) || lastOf(ae.x, GA.t0), done = ae.sets.filter(s => s.d).map(s => k === "cardio" ? { km: gNum(s.km) || 0 } : k === "hold" ? { sec: gNum(s.r) || 0 } : { w: gNum(s.w) || 0, r: gNum(s.r) || 0 });
+  const prev = lastOf(ae.x, GA.t0), done = ae.sets.filter(s => s.d).map(s => k === "cardio" ? { km: gNum(s.km) || 0 } : k === "hold" ? { sec: gNum(s.r) || 0 } : { w: gNum(s.w) || 0, r: gNum(s.r) || 0 });
   if (!prev || !done.length) return 0;
   const a = volOf(ae.x, done), b = volOf(ae.x, prev.sets.slice(0, done.length));
   return b ? Math.round((a / b - 1) * 100) : 0;
@@ -2405,7 +2405,7 @@ function paintPct(i) {
   const ae = GA.ex[i];
   if (ae.nc) { el.textContent = "≠"; el.className = "gPct nc"; el.title = "nicht vergleichbar"; return; }
   const p = pctOf(i); if (p == null) { el.style.display = "none"; return; }
-  el.textContent = (p > 0 ? "+" : "") + p + "%"; el.className = "gPct" + (p > 0 ? " up" : p < 0 ? " down" : ""); el.title = "Volumen im Vergleich zur letzten Woche";
+  el.textContent = (p > 0 ? "+" : "") + p + "%"; el.className = "gPct" + (p > 0 ? " up" : p < 0 ? " down" : ""); el.title = "Volumen im Vergleich zum letzten Mal";
 }
 function buildRun() {
   grBuilt = GA.id;
