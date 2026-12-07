@@ -977,8 +977,6 @@
         <div class="muted" id="abInfo" style="margin-top:8px"></div>
         <button class="sbtn" id="abListBtn" style="margin-top:10px">Sicherungen auf diesem Gerät</button>
       </div>
-      <button class="sbtn" id="stImp" style="margin-top:10px">Aus Strong importieren (CSV)</button>
-      <div class="muted" style="margin-top:6px">Übernimmt deinen Trainingsverlauf aus Strong und macht aus deinen regelmäßigen Workouts deine Vorlagen im Training-Reiter.</div>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -3261,7 +3259,6 @@ function paintMyPlan() {
 }
 window.HT_strongPick = () => $("gMyFile").click();
 on("gMyImp", () => $("gMyFile").click());
-on("stImp", () => $("gMyFile").click());
 $("gMyFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   $("gMyNote").textContent = "";
