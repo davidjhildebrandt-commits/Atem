@@ -523,8 +523,6 @@
 .twNav button{width:36px;height:32px;border-radius:10px;background:#ffffff10;color:var(--txt);font-size:20px;line-height:1}
 .twNav button:disabled{opacity:.3}
 .gDay .st.on{color:#4fc98a}
-.gRules p{font-size:13px;line-height:1.5;color:#d6d6d6;margin:0 0 8px}
-.gRules b{font-weight:600;color:var(--txt)}
 .gH{width:100%;text-align:left}
 .gChev{font-size:22px;color:var(--mute);padding:0 6px}
 /* running workout */
@@ -542,13 +540,25 @@
 .gEx.nc{box-shadow:inset 0 0 0 1.5px #f0a81c88}
 .gExH{display:flex;align-items:center;gap:8px;padding:0 4px}
 .gExN{flex:1;font-weight:500;font-size:17px;text-align:left;line-height:1.25;padding:2px 0;color:var(--txt)}
-.gPct{font-size:12px;font-weight:600;color:#ccc;background:#ffffff12;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.gPct{cursor:pointer;font-size:12px;font-weight:600;color:#ccc;background:#ffffff12;border-radius:8px;padding:3px 8px;white-space:nowrap}
 .gPct.up{color:#4fc98a;background:#4fc98a1f}.gPct.down{color:#ff7a8a;background:#ff7a8a1f}
 .gPct.nc{color:#ffd257;background:#3b3522}
 .gMore{width:36px;height:32px;border-radius:10px;background:var(--card2);color:#ccc;font-size:11px;letter-spacing:1px;flex:none}
 .gBand{display:inline-block;margin:6px 4px 0;font-size:12px;font-weight:600;color:var(--org);background:#f08a241f;border-radius:8px;padding:3px 8px}
 .gNote{padding:6px 4px 0;color:var(--mute);font-size:13px;line-height:1.4}
 .gGoal{padding:4px 4px 0;font-size:12px;color:#8fd6ae;line-height:1.4}
+.gBandR{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 4px 0}
+.gBandR .gBand{margin:0}
+.gTip{font-size:12px;font-weight:600;border-radius:8px;padding:3px 8px;color:#8fd6ae;background:#4fc98a1a}
+.gTip.up{color:#4fc98a;background:#4fc98a29}
+.gBack{padding:6px 4px 0;font-size:12px;color:var(--mute);line-height:1.4}
+.gBack b{color:#cfcfcf;font-weight:600}
+.gDlBar{background:#7f8cff1f;border:1px solid #7f8cff44;color:#c9d1ff;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.45}
+.gDlBar button{display:block;margin-top:6px;color:#9db4ff;font-weight:600;font-size:13px;padding:4px 0}
+.emHint{font-size:13px;color:var(--mute);line-height:1.45;margin:12px 4px 0}
+.amRow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #ffffff10;font-size:14px}
+.amRow:first-child{border-top:0}.amRow span:last-child{color:var(--mute);text-align:right}
+.dlWk{margin-top:8px}
 .gGoal.nc{color:#f0c25a}
 .gSets{padding:6px 0 0}
 .gRow{display:grid;grid-template-columns:28px minmax(0,1fr) 64px 60px 44px;gap:6px;align-items:center;padding:4px;border-radius:12px}
@@ -807,15 +817,12 @@
     <button class="play" id="t-play" aria-label="Start"><svg viewBox="0 0 24 24" id="t-pico"><path d="M8 5v14l11-7z"/></svg></button>
   </header>
   <main class="panel">
-    <div class="card hist emomOnly" id="emCard">
-      <h3><span>Fortschritt</span><small id="emSub"></small></h3>
-      <div id="emProg"></div>
-    </div>
     <div class="setup">
       <button class="row w" data-edit="work"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg><span class="l">Belastung</span><span class="v" id="t-v-work"></span></button>
       <button class="row p" data-edit="rest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg><span class="l">Pause</span><span class="v" id="t-v-rest"></span></button>
       <button class="row k" data-edit="rounds"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span class="l">Runden</span><span class="v" id="t-v-rounds"></span></button>
       <div class="exs"><h2>Übungen (werden angesagt) · ⇄ = Seitenwechsel zur Hälfte</h2><div id="t-exlist"></div><button class="exAdd" id="t-exAdd">+ Übung hinzufügen</button></div>
+      <div class="emomOnly emHint" style="margin:0 4px 12px">Wdh. so wählen, dass du nach 30–40 s fertig bist. Steigerung: erst 1 Wdh. mehr pro Station, dann eine sechste Runde.</div>
       <div class="tog"><button id="t-tVoice" aria-pressed="true">Sprache</button><button id="t-tBeep" aria-pressed="true">Töne</button><button id="t-tPrep" aria-pressed="true">10 s Vorlauf</button></div>
       <p class="tnote">Bildschirm bleibt während des Trainings an. Stummschalter am iPhone aus, damit du die Töne hörst.</p>
     </div>
@@ -824,9 +831,12 @@
       <div class="q2" id="t-queue"></div>
       <button class="row" id="t-stop" style="justify-content:center;color:var(--r);font-weight:600">Training beenden</button>
     </div>
-    <div class="card hist" style="margin-top:14px">
-      <h3><span>Diese Woche</span><small>1× pro Woche</small></h3>
-      <div id="ivWeek"></div>
+    <div style="height:14px"></div>
+    <div class="card hist emomOnly fold" data-fold="amrap">
+      <h3 class="fh"><span>AMRAP-Test</span><small id="amSub"></small></h3>
+      <div class="muted" style="margin-bottom:8px;line-height:1.45">Alle 4 Wochen statt einer EMOM-Einheit: pro Station 1 Minute so viele saubere Wdh. wie möglich (Side Plank: so lange wie möglich halten), dazwischen 2 min Pause. Danach die EMOM-Wdh. auf etwa die Hälfte des Ergebnisses setzen.</div>
+      <div id="amList"></div>
+      <button class="ghost full keep" id="amAdd" style="margin-top:10px">+ Test-Ergebnis eintragen</button>
     </div>
     <div class="card hist emomOnly">
       <h3><span>Progressive Overload</span><small>EMOM, letzte 60 Tage</small></h3>
@@ -857,21 +867,8 @@
       <div class="hello"><div><h1>Training</h1><div class="dt" id="gPlanDt"></div></div><button class="iconBtn" id="gSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
       <div class="seg subSeg"><button data-sub="gym">Gym</button><button data-sub="stretch">Dehnen</button><button data-sub="timer">Intervall</button></div>
       <div id="gSubGym">
+        <div id="gDlNote"></div>
         <div id="gPlans"></div>
-        <div class="card fold" data-fold="gymwarm">
-          <h3 class="fh"><span>Aufwärmen und Regeln</span><small>8–12 min</small></h3>
-          <div class="gRules">
-            <p><b>Aufwärmen:</b> 3–5 min leichtes Cardio. Dann 6–8 min dynamisch, je 8–10 Wdh.: Cat-Cow, Armkreisen, Schulter-Dislocates, thorakale Rotation, Hüftkreisen, Beinpendel, World's Greatest Stretch, Squat mit Pause, Glute Bridge, Scapula-Push-ups.</p>
-            <p><b>Aufwärmsätze</b> an der ersten Übung: ca. 50 % × 8–10, 70 % × 5, 80 % × 2–3. Bei Folgeübungen 1–2 leichte Sätze. Aufwärmsätze nicht eintragen.</p>
-            <p><b>Doppelte Progression:</b> erst die Wdh. bis zur Obergrenze steigern, dann +2,5 kg (Isolation: kleinste Stufe). Compounds 1–2 Wdh. vor Versagen, Isolation 0–1.</p>
-            <p><b>Rücken:</b> erst die Schulterblätter nach hinten unten, dann die Arme. Geht keine volle Wdh. mehr: 3–5 Teil-Wdh. nur mit den Schulterblättern bis zum Versagen.</p>
-            <p><b>EMOM:</b> Wdh. so wählen, dass du nach 30–40 s fertig bist. Steigerung: erst 1 Wdh. mehr pro Station, dann eine sechste Runde. Alle 4 Wochen ein AMRAP-Test.</p>
-            <p><b>Prozent im Workout:</b> Volumen der abgehakten Sätze im Vergleich zu denselben Sätzen beim letzten Mal, als du die Übung gemacht hast.</p>
-            <p><b>Deload:</b> alle 6–8 Wochen eine Woche mit halber Satzzahl und leichterem Gewicht.</p>
-            <p><b>Nicht vergleichbar:</b> Trainierst du in einem anderen Studio oder fehlt ein Gerät, tippe bei der Übung auf ••• und markiere sie. Sie bleibt im Verlauf, zählt aber nicht für „Vorher“, Prozente, Ziele und den Fortschritt unten.</p>
-            <p class="muted">Übungen, Sätze und Reihenfolge sind eingefroren und lassen sich in der App nicht ändern.</p>
-          </div>
-        </div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>Trend der letzten 60 Tage</small></h3>
           <div class="muted info" style="margin-bottom:6px">Pro Übung der Verlauf des Volumens (Gewicht × Wdh. aller Sätze, bei Körpergewicht die Wdh., beim Rad die km) über die letzten 60 Tage, nach Datum aufgetragen. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
@@ -1166,6 +1163,8 @@
     <h3>Training</h3>
     <div class="setH">Bereiche</div>
     <div id="tSubList"></div>
+    <div class="setH">Deload</div>
+    <div id="dlSet"></div>
     <div class="setH">Eigener Plan aus Strong <small id="gMySub"></small></div>
     <div class="muted" id="gMyTxt" style="margin-bottom:8px"></div>
     <div class="muted" id="gMyHow" style="margin-bottom:10px;font-size:13px;line-height:1.45"></div>
@@ -1223,6 +1222,16 @@
     <p id="trSub">Als HIIT &amp; EMOM eintragen?</p>
     <button class="pbtn" id="trHiit" style="background:var(--c-hiit)">Eintragen</button>
     <button class="sbtn" id="trNo">Nicht eintragen</button>
+  </div>
+</div>
+
+<div class="modal" id="amM">
+  <div class="box">
+    <h3>AMRAP-Test</h3>
+    <p style="margin-bottom:8px">Dein Ergebnis pro Station aus 1 Minute. Bei Halteübungen die Sekunden.</p>
+    <div id="amL" class="set" style="max-height:52vh;overflow:auto;margin-bottom:10px"></div>
+    <button class="pbtn org" id="amOk">Speichern</button>
+    <button class="sbtn" id="amNo">Abbrechen</button>
   </div>
 </div>
 
@@ -1485,14 +1494,24 @@ function importBackup(j) {
   let reload = false;
   if (j.plan && Array.isArray(j.plan.plans) && j.plan.plans.length && !(lsGet("atem.plan", {}) || {}).plans) { lsSet("atem.plan", j.plan); reload = true; }
   if (j.myPlan && Array.isArray(j.myPlan.plans) && j.myPlan.plans.length && !lsGet("atem.myPlan", null)) { lsSet("atem.myPlan", j.myPlan); reload = true; }
+  // interval templates (HIIT / EMOM): added by name, and they become the current HIIT and EMOM setup
+  let pre = 0;
+  const ps = j.plan && Array.isArray(j.plan.presets) ? j.plan.presets.filter(c => c && c.name && Array.isArray(c.ex) && c.ex.length) : [];
+  if (ps.length) {
+    const pl = lsGet("atem.plan", null) || {}, have = Array.isArray(pl.presets) ? pl.presets : [];
+    pl.presets = have.filter(c => !ps.some(x => x.name === c.name)).concat(ps); lsSet("atem.plan", pl);
+    const isEm = n => /emom|calisthenics/i.test(n || ""), cf = lsGet("emom.cfgs", null) || {};
+    ["hiit", "emom"].forEach(m => { const c = ps.find(x => isEm(x.name) === (m === "emom")); if (c) cf[m] = JSON.parse(JSON.stringify(c)); });
+    lsSet("emom.cfgs", cf); pre = ps.length; reload = true;
+  }
   renderAll();
-  return { n, reload };
+  return { n, reload, pre };
 }
 $("impFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const r = importBackup(JSON.parse(await f.text()));
-    $("impNote").textContent = r.n + " Einträge importiert." + (r.reload ? " Trainingsplan übernommen." : "");
+    $("impNote").textContent = r.n + " Einträge importiert." + (r.pre ? " " + r.pre + (r.pre === 1 ? " Intervall-Vorlage" : " Intervall-Vorlagen") + " übernommen." : r.reload ? " Trainingsplan übernommen." : "");
     if (r.reload) setTimeout(() => location.reload(), 1200);
   } catch (err) { $("impNote").textContent = "Backup konnte nicht gelesen werden."; }
   e.target.value = "";
@@ -1759,7 +1778,7 @@ function paintTSubs() {
     L.appendChild(r);
   });
 }
-const openTSet = () => { paintTSubs(); paintMyPlan(); $("gSetM").classList.add("on"); };
+const openTSet = () => { paintTSubs(); paintMyPlan(); paintDeload(); $("gSetM").classList.add("on"); };
 on("gSetBtn", openTSet); on("tSetBtn", openTSet);
 on("gSetOk", () => $("gSetM").classList.remove("on"));
 on("fSetBtn", () => { paintPush(); $("fSetM").classList.add("on"); });
@@ -2527,38 +2546,47 @@ on("emRepOk", () => emSave(true));
 on("emRepOnly", () => emSave(false));
 on("emRepNo", () => { emRep = null; trPending = null; $("emRepM").classList.remove("on"); });
 
-/* EMOM card: the last session against the one before, per station (sum of all rounds) */
-function renderEmom() {
-  const B = $("emProg"); if (!B) return; B.textContent = "";
-  const L = emAll(), a = L[0], b = L[1], sum = e => e.ex.reduce((s, x) => s + x.sets.reduce((t, q) => t + (q.r || 0), 0), 0);
-  if (!a) { $("emSub").textContent = ""; B.appendChild(mk("div", "muted", "Nach deiner ersten EMOM-Einheit siehst du hier den Vergleich mit der letzten.")); renderEmomStats(); return; }
-  $("emSub").textContent = "letzte Einheit: " + agoT(a.e.t);
-  const tot = mk("div", "emTot"); tot.appendChild(mk("b", "", sum(a.e) + " Wdh."));
-  if (b) { const d = sum(a.e) - sum(b.e); tot.appendChild(mk("span", "d " + (d > 0 ? "emUp" : d < 0 ? "emDown" : ""), (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d) + " vs. davor")); }
-  else tot.appendChild(mk("span", "muted", "erste Einheit"));
-  B.appendChild(tot);
-  a.e.ex.forEach(it => {
-    const row = mk("div", "emRow"); row.appendChild(mk("span", "", exName(it.x)));
-    const v = mk("span", "v"); v.appendChild(mk("b", "", it.sets.map(q => q.r).join("·")));
-    const p = b && b.e.ex.find(y => y.x === it.x);
-    if (p) { const d = it.sets.reduce((t, q) => t + q.r, 0) - p.sets.reduce((t, q) => t + (q.r || 0), 0); v.appendChild(mk("span", d > 0 ? "emUp" : d < 0 ? "emDown" : "", "  " + (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d))); }
-    row.appendChild(v); B.appendChild(row);
+/* AMRAP test (Intervall → EMOM): every 4 weeks one minute max reps per station, results in atem.amrap [{ t, r:[{ n, v }] }] */
+const AM_DAYS = 28;
+let amStations = [];
+function renderEmom() { renderEmomStats(); renderAmrap(); }
+function renderAmrap() {
+  const B = $("amList"); if (!B) return; B.textContent = "";
+  const L = lsGet("atem.amrap", []), a = L[0];
+  if (!a) { $("amSub").textContent = "noch kein Test"; B.appendChild(mk("div", "muted", "Noch kein Test eingetragen.")); return; }
+  const left = AM_DAYS - Math.floor((Date.now() - a.t) / 864e5);
+  $("amSub").textContent = left <= 0 ? "fällig" : "nächster in " + left + (left === 1 ? " Tag" : " Tagen");
+  B.appendChild(mk("div", "muted", "Letzter Test: " + agoT(a.t).replace(/^Vor /, "vor ")));
+  const b = L[1];
+  a.r.forEach(x => {
+    const row = mk("div", "amRow"); row.appendChild(mk("span", "", x.n));
+    const p = b && b.r.find(y => y.n === x.n), d = p ? x.v - p.v : 0;
+    row.appendChild(mk("span", "", x.v + (p && d ? " (" + (d > 0 ? "+" : "−") + Math.abs(d) + ")" : "") + " · EMOM ca. " + Math.max(1, Math.floor(x.v / 2))));
+    B.appendChild(row);
   });
-  B.appendChild(mk("div", "muted", "Nächstes Mal: 1 Wdh. mehr pro Station. Schaffst du alles in 30–40 s, kommt eine Runde dazu."));
-  renderEmomStats();
 }
+on("amAdd", () => {
+  const cfg = window.HT_ivCfg ? window.HT_ivCfg() : { ex: [] };
+  amStations = (cfg.ex || []).map(x => String(x.n || "").split(",")[0].trim()).filter(Boolean);
+  const last = lsGet("atem.amrap", [])[0], L = $("amL"); L.textContent = "";
+  if (!amStations.length) L.appendChild(mk("div", "muted", "Keine Übungen im EMOM."));
+  amStations.forEach((n, i) => {
+    const pv = last && last.r.find(y => y.n === n);
+    L.appendChild(mk("label", "", n + (pv ? " (zuletzt " + pv.v + ")" : "")));
+    const inp = mk("input", "fIn"); inp.id = "amI" + i; inp.inputMode = "numeric"; inp.autocomplete = "off"; L.appendChild(inp);
+  });
+  $("amM").classList.add("on");
+});
+on("amNo", () => $("amM").classList.remove("on"));
+on("amOk", () => {
+  const r = amStations.map((n, i) => ({ n, v: parseInt(($("amI" + i) || {}).value, 10) || 0 })).filter(x => x.v > 0);
+  $("amM").classList.remove("on"); if (!r.length) return;
+  const L = lsGet("atem.amrap", []); L.unshift({ t: Date.now(), r }); lsSet("atem.amrap", L.slice(0, 24));
+  renderAmrap();
+});
+$("amM").addEventListener("click", e => { if (e.target === $("amM")) $("amM").classList.remove("on"); });
 window.HT_ivModeChanged = () => renderIntervall();
 function renderIntervall() {
-  const W = $("ivWeek"); W.textContent = ""; const m = monday(new Date());
-  ["train"].forEach(id => {
-    const h = H(id), done = weekDone(h, m), s = streakOf(h);
-    const row = mk("div", "hrow");
-    const ck = mk("span", "chk" + (done ? " on" : "")); ck.innerHTML = CHECK; if (done) ck.style.background = h.color; row.appendChild(ck);
-    const nm = mk("span", "nm", h.name); nm.appendChild(mk("small", "", done ? "diese Woche erledigt" : "diese Woche noch offen")); row.appendChild(nm);
-    const st = mk("span", "st"); st.appendChild(mk("b", "", "🔥 " + s)); st.appendChild(document.createTextNode(unit(h, s))); row.appendChild(st);
-    if (!done) { const add = mk("button", "ghost", "+ erledigt"); add.style.marginLeft = "6px"; add.addEventListener("click", () => { trPending = { dur: 0, manual: true, mode: window.HT_ivMode ? window.HT_ivMode() : undefined }; logTrain(id); }); row.appendChild(add); }
-    W.appendChild(row);
-  });
   renderEmom();
   const L = $("ivList"); L.textContent = "";
   const items = entriesOf("train", 8);
@@ -3112,6 +3140,7 @@ function gymAll() {
 function lastOf(x, before) {
   for (const { k, e } of gymAll()) {
     if (before && e.t >= before) continue;
+    if (e.dl) continue;
     const it = (e.ex || []).find(i => i.x === x && !i.nc && i.sets.length);
     if (it) return { k, e, sets: it.sets };
   }
@@ -3119,27 +3148,48 @@ function lastOf(x, before) {
 }
 function bestE1(x, before) {
   let b = null;
-  gymAll().forEach(({ e }) => { if (before && e.t >= before) return; (e.ex || []).forEach(i => { if (i.x === x && !i.nc) i.sets.forEach(s => { if (b == null || e1(s) > b) b = e1(s); }); }); });
+  gymAll().forEach(({ e }) => { if (e.dl || (before && e.t >= before)) return; (e.ex || []).forEach(i => { if (i.x === x && !i.nc) i.sets.forEach(s => { if (b == null || e1(s) > b) b = e1(s); }); }); });
   return b;
 }
-/* double progression, worked out per exercise from its last comparable session:
-   first time → choose a start weight; all sets at the top of the range → more weight; otherwise → same weight, more reps */
+/* double progression as a short instruction next to the rep range, from the last comparable session:
+   first time → find a start weight; all sets at the top of the range → more weight; otherwise → same weight, one rep more */
 function goalOf(pe, prev, x) {
   const k = kindOf(x), wk = k === "w" || k === "plus";
-  if (!wk && k !== "reps") return "";
-  const rng = pe.lo && pe.hi ? pe.lo + "–" + pe.hi : pe.band || "";
-  if (!prev) return wk ? "Erste Einheit: Startgewicht wählen, mit dem " + (rng ? rng + " " : "") + "saubere Wdh. gehen (1–2 Wdh. vor Versagen)." : "Erste Einheit: so viele saubere Wdh. wie möglich, das ist dein Startwert.";
-  const sets = prev.sets, reps = sets.map(q => q.r || 0), rT = reps.join(" · ");
-  const w = Math.max(0, ...sets.map(q => q.w || 0)), when = agoT(prev.e.t).replace(/^Vor /, "vor ").replace(/^Gestern/, "gestern").replace(/^Gerade eben/, "gerade eben");
-  const last = "Letztes Mal (" + when + "): " + (wk && w ? kgT(w) + " kg × " : "") + rT + (wk && w ? "" : " Wdh.") + ". ";
-  if (!pe.hi) return wk && w ? last + "Nächstes Ziel: gleiches Gewicht, 1 Wdh. mehr pro Satz." : last + "Nächstes Ziel: 1 Wdh. mehr pro Satz.";
-  const top = sets.length >= pe.s && reps.every(r => r >= pe.hi);
-  if (top) {
-    if (wk && w) { const step = k === "plus" || w >= 20 ? 2.5 : 1.25; return "⬆ Mehr Gewicht. " + last + "Alle Sätze an der Obergrenze, jetzt " + kgT(w + step) + " kg" + (w < 20 && k !== "plus" ? " (oder kleinste Stufe)" : "") + " und wieder bei " + (pe.lo || pe.hi) + " Wdh. anfangen."; }
-    return "⬆ Schwerer machen. " + last + "Obergrenze " + pe.hi + " überall geschafft: schwerere Variante oder Zusatzgewicht.";
+  if (!wk && k !== "reps") return null;
+  if (!prev) return { t: wk ? "Startgewicht finden" : "Startwert finden" };
+  const sets = prev.sets, reps = sets.map(q => q.r || 0), w = Math.max(0, ...sets.map(q => q.w || 0));
+  if (pe.hi && sets.length >= pe.s && reps.every(r => r >= pe.hi)) return { t: wk && w ? "⬆ Mehr Gewicht, wieder bei " + (pe.lo || pe.hi) + " Wdh." : "⬆ Schwerere Variante", c: "up" };
+  return { t: wk && w ? "➕ Gleiches Gewicht, 1 Wdh. mehr" : "➕ 1 Wdh. mehr" };
+}
+/* back exercises get the scapula cue right at the exercise, unless their own note already says it */
+const BACK_RX = /rudern|row|latzug|lat[ -]?pull|pulldown|pull[ -]?up|klimmz|chin[ -]?up|face[ -]?pull/i;
+const backCue = (x, note) => BACK_RX.test(exName(x)) && !/schulterbl/i.test(note || "");
+
+/* ---------- Deload (optional, Training gear): every N weeks one gym workout with half the sets and ~60 % of the last weight.
+   atem.deload { on, wk:6|7|8, since (ms, when switched on) }. Deload workouts are saved with dl:1 and left out of
+   "Vorher", %, goals, PRs and progressive overload, like nicht-vergleichbare entries. */
+let DL = Object.assign({ on: false, wk: 8, since: 0 }, lsGet("atem.deload", {}));
+const dlSave = () => lsSet("atem.deload", DL);
+function dlDue() {
+  if (!DL.on) return false;
+  const last = gymAll().find(r => r.e.dl);
+  const base = Math.max(DL.since || 0, last ? last.e.t : 0);
+  return Date.now() - base >= DL.wk * 7 * 864e5;
+}
+const dlW = w => w ? Math.max(0, Math.round(w * 0.6 / 2.5) * 2.5) : 0;
+function paintDeload() {
+  const B = $("dlSet"); if (!B) return; B.textContent = "";
+  const r = mk("button", "featRow" + (DL.on ? " on" : "")); r.setAttribute("role", "switch"); r.setAttribute("aria-checked", DL.on ? "true" : "false");
+  const tx = mk("span", "tx"); tx.appendChild(mk("b", "", "Deload-Workout automatisch"));
+  tx.appendChild(mk("small", "", "Alle " + DL.wk + " Wochen ein leichteres Gym-Workout: halbe Sätze, ca. 60 % Gewicht, schon eingetragen. Kein Muss, hilft bei zwickenden Gelenken oder Stillstand."));
+  r.appendChild(tx); r.appendChild(mk("span", "sw"));
+  r.addEventListener("click", () => { DL.on = !DL.on; if (DL.on) DL.since = Date.now(); dlSave(); paintDeload(); renderGym(); });
+  B.appendChild(r);
+  if (DL.on) {
+    const sg = mk("div", "seg dlWk");
+    [6, 7, 8].forEach(n => { const b = mk("button", n === DL.wk ? "on" : "", n + " Wochen"); b.addEventListener("click", () => { DL.wk = n; dlSave(); paintDeload(); renderGym(); }); sg.appendChild(b); });
+    B.appendChild(sg);
   }
-  const goal = reps.map(r => Math.min(pe.hi, r + 1)).concat(Array(Math.max(0, pe.s - reps.length)).fill(pe.lo || pe.hi)).slice(0, Math.max(pe.s, reps.length));
-  return "➕ Mehr Wdh. " + last + "Ziel" + (wk && w ? " mit " + kgT(w) + " kg" : "") + ": " + goal.join(" · ") + " (bis " + pe.hi + ", dann mehr Gewicht).";
 }
 
 /* ---------- running workout (kept in localStorage so closing the app loses nothing) ---------- */
@@ -3162,10 +3212,24 @@ function gAsk(icon, title, text, btns) {
   btns.forEach(b => { const e = mk("button", "gAskBtn " + (b.cls || ""), b.t); e.addEventListener("click", () => { $("gAskM").classList.remove("on"); b.fn && b.fn(); }); B.appendChild(e); });
   $("gAskM").classList.add("on");
 }
+function gaSets(pe, dl) {
+  const k = kindOf(pe.x), n = dl && (k === "w" || k === "plus" || k === "reps") ? Math.max(1, Math.ceil(pe.s / 2)) : pe.s;
+  const pv = dl && (k === "w" || k === "plus") ? lastOf(pe.x) : null, w = pv ? dlW(Math.max(0, ...pv.sets.map(q => q.w || 0))) : 0;
+  return Array.from({ length: n }, () => k === "time" ? { sec: STR_SEC, d: false } : { w: w ? kgT(w) : "", r: "", km: "", tm: "", d: false });
+}
+/* switch a running workout between deload and normal (only before the first set is ticked) */
+function gaDeload(on) {
+  const p = PLAN(GA.plan); if (!p) return;
+  if (GA.ex.some(e => e.sets.some(s => s.d))) { gAsk("", "Schon angefangen", "Sobald ein Satz abgehakt ist, bleibt das Workout so, wie es ist.", [{ t: "OK", cls: "dark" }]); return; }
+  if (on) GA.dl = 1; else delete GA.dl;
+  GA.ex.forEach((ae, i) => { ae.sets = gaSets(p.ex[i], on); });
+  gaSave(); grBuilt = null; renderGym();
+}
 /* past: {t0, sec} for a back-dated workout of the frozen plan */
 function startPlan(pid, past) {
   const p = PLAN(pid); if (!p) return; gBeep(880, 0.01);
-  GA = { id: rid(), plan: pid, t0: past ? past.t0 : Date.now(), past: past ? past.sec : 0, rest: null, ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: Array.from({ length: pe.s }, () => kindOf(pe.x) === "time" ? { sec: STR_SEC, d: false } : { w: "", r: "", km: "", tm: "", d: false }) })) };
+  const dl = !past && pid !== "S" && pid !== "E" && dlDue();
+  GA = { id: rid(), plan: pid, t0: past ? past.t0 : Date.now(), past: past ? past.sec : 0, rest: null, ...(dl ? { dl: 1 } : {}), ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: gaSets(pe, dl) })) };
   gaSave(); $("gPrevM").classList.remove("on"); renderGym(); $("tab-gym").scrollTop = 0;
 }
 /* ---------- Nachtragen: a complete past workout of the plan (Gym, Dehnen) or an Intervall session (HIIT/EMOM).
@@ -3216,6 +3280,7 @@ function paintPct(i) {
   const el = $("gp-" + i); if (!el) return;
   const ae = GA.ex[i];
   if (ae.nc) { el.textContent = "≠"; el.className = "gPct nc"; el.title = "nicht vergleichbar"; return; }
+  if (GA.dl) { el.textContent = "Deload"; el.className = "gPct"; return; }
   const p = pctOf(i); if (p == null) { el.style.display = "none"; return; }
   el.textContent = (p > 0 ? "+" : "") + p + "%"; el.className = "gPct" + (p > 0 ? " up" : p < 0 ? " down" : ""); el.title = "Volumen im Vergleich zum letzten Mal";
 }
@@ -3226,18 +3291,27 @@ function buildRun() {
   $("grDate").textContent = (GA.past ? "Nachtrag für " : "") + new Date(GA.t0).toLocaleDateString("de-DE", GA.past ? { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" } : { day: "2-digit", month: "2-digit", year: "numeric" }) + (GA.past ? ", " + hhmm(GA.t0) : "");
   $("grCancel").textContent = GA.past ? "Nachtrag verwerfen" : "Workout abbrechen";
   const L = $("grList"); L.textContent = ""; grPh = [];
+  if (GA.dl) {
+    const bar = mk("div", "gDlBar", "Deload-Workout: halbe Sätze, ca. 60 % vom letzten Gewicht (schon eingetragen). Zählt nicht für Progressive Overload.");
+    if (!GA.ex.some(e => e.sets.some(s => s.d))) { const b = mk("button", "", "Lieber normal trainieren"); b.addEventListener("click", () => gaDeload(false)); bar.appendChild(b); }
+    L.appendChild(bar);
+  }
   GA.ex.forEach((ae, i) => {
     const pe = p.ex[i], ex = exInfo(ae.x), k = kindOf(ae.x), prev = lastOf(ae.x, GA.t0);
     const card = mk("div", "card gEx" + (ae.nc ? " nc" : ""));
     const hd = mk("div", "gExH"), nb = mk("button", "gExN", ex.n);
     nb.addEventListener("click", () => openExHist(ae.x)); hd.appendChild(nb);
-    const pc = mk("span", "gPct"); pc.id = "gp-" + i; hd.appendChild(pc);
+    const pc = mk("button", "gPct"); pc.id = "gp-" + i; hd.appendChild(pc);
+    pc.addEventListener("click", () => gAsk("", ae.nc ? "Nicht vergleichbar" : GA.dl ? "Deload" : "Prozent im Workout",
+      ae.nc ? "Diese Übung ist als nicht vergleichbar markiert (anderes Studio oder Gerät). Sie bleibt im Verlauf, zählt aber nicht für Vorher, Prozente und Progressive Overload. Ändern über •••."
+      : GA.dl ? "Leichtes Workout zur Erholung: halbe Sätze, ca. 60 % vom letzten Gewicht. Es zählt nicht für Vorher, Prozente und Progressive Overload."
+      : "Volumen (Gewicht × Wdh.) der abgehakten Sätze im Vergleich zu denselben Sätzen beim letzten Mal, als du die Übung gemacht hast. Bei Körpergewicht zählen die Wdh., beim Rad die km.", [{ t: "OK", cls: "dark" }]));
     const mb = mk("button", "gMore", "•••"); mb.setAttribute("aria-label", "Optionen für " + ex.n); mb.addEventListener("click", () => openExMenu(i)); hd.appendChild(mb);
     card.appendChild(hd);
-    if (pe.band) card.appendChild(mk("div", "gBand", pe.band));
+    const g = ae.nc ? null : GA.dl ? null : goalOf(pe, prev, ae.x);
+    if (pe.band || g) { const br = mk("div", "gBandR"); if (pe.band) br.appendChild(mk("span", "gBand", pe.band)); if (g) br.appendChild(mk("span", "gTip" + (g.c ? " " + g.c : ""), g.t)); card.appendChild(br); }
     if (ex.note) card.appendChild(mk("div", "gNote", ex.note));
-    if (ae.nc) card.appendChild(mk("div", "gGoal nc", "Nicht vergleichbar: zählt nicht für Progressive Overload."));
-    else { const g = goalOf(pe, prev, ae.x); if (g) card.appendChild(mk("div", "gGoal", g)); }
+    if (backCue(ae.x, ex.note)) { const bc = mk("div", "gBack"); bc.appendChild(mk("b", "", "Rücken: ")); bc.appendChild(document.createTextNode("erst Schulterblätter zurück und runter, dann ziehen. Am Ende 3–5 Teil-Wdh. nur mit den Schulterblättern.")); card.appendChild(bc); }
     const tb = mk("div", "gSets " + k);
     const hr = mk("div", "gRow gHd");
     const cols = k === "time" ? ["Satz", "Vorher", "Zeit"] : k === "reps" ? ["Satz", "Vorher", ae.x === "lunges" ? "Schritte" : "Wdh."] : k === "hold" ? ["Satz", "Vorher", "Sek."] : k === "cardio" ? ["Satz", "Vorher", "km", "Zeit"] : ["Satz", "Vorher", k === "plus" ? "+kg" : "kg", "Wdh."];
@@ -3313,14 +3387,14 @@ on("gMenuOk", () => $("gMenuM").classList.remove("on"));
 function saveGym(withOpen) {
   if (withOpen) document.querySelectorAll("#grList .gRow:not(.gHd)").forEach(r => { if (r._s && !r._s.d) { r._fill(); if (r._valid()) r._s.d = true; } });
   const end = GA.past ? GA.t0 + GA.past * 1000 : Date.now(), k = dkey(new Date(GA.t0));
-  const entry = { id: GA.id, t: GA.t0, end, plan: GA.plan, ...(GA.past ? { late: Date.now() } : {}), ex: GA.ex.map(e => {
+  const entry = { id: GA.id, t: GA.t0, end, plan: GA.plan, ...(GA.past ? { late: Date.now() } : {}), ...(GA.dl ? { dl: 1 } : {}), ex: GA.ex.map(e => {
     const kk = kindOf(e.x);
     const sets = e.sets.filter(s => s.d).map(s => kk === "time" ? { sec: s.sec || STR_SEC } : kk === "hold" ? { sec: Math.round(gNum(s.r) || 0) } : kk === "cardio" ? { km: gNum(s.km) || 0, sec: gSec(s.tm) || 0 } : { w: gNum(s.w) || 0, r: Math.round(gNum(s.r) || 0) });
     return { x: e.x, nc: !!e.nc, sets };
   }).filter(e => e.sets.length) };
   if (!entry.ex.length) { discardGym(); return; }
   const prs = [];
-  entry.ex.forEach(e => { if (e.nc || kindOf(e.x) === "time") return; const b = bestE1(e.x, entry.t), t = topOf(e.sets); if (b != null && e1(t) > b + 1e-9) prs.push(exName(e.x).split(" (")[0] + ": " + setT(e.x, t)); });
+  entry.ex.forEach(e => { if (entry.dl || e.nc || kindOf(e.x) === "time") return; const b = bestE1(e.x, entry.t), t = topOf(e.sets); if (b != null && e1(t) > b + 1e-9) prs.push(exName(e.x).split(" (")[0] + ": " + setT(e.x, t)); });
   const vol = entry.ex.reduce((a, e) => a + (e.nc || kindOf(e.x) === "cardio" || kindOf(e.x) === "time" ? 0 : e.sets.reduce((b, s) => b + s.w * s.r, 0)), 0);
   const nSets = entry.ex.reduce((a, e) => a + e.sets.length, 0);
   if (wl && st.phase === "idle" && !cw) lockOff();
@@ -3506,7 +3580,7 @@ function histList(L, list) {
     left.appendChild(mk("div", "t", dayLbl(k) + " · " + planName(e.plan, e)));
     const sets = (e.ex || []).reduce((a, x) => a + x.sets.length, 0), nc = (e.ex || []).filter(x => x.nc).length;
     const dur = e.end && e.end - e.t > 30000 ? durT((e.end - e.t) / 1000) : "";
-    left.appendChild(mk("div", "r", [dur, e.quick ? "nachgetragen, ohne Sätze" : sets + (sets === 1 ? " Satz" : " Sätze"), nc ? nc + " nicht vergleichbar" : "", e.src === "strong" ? "aus Strong" : ""].filter(Boolean).join(" · ")));
+    left.appendChild(mk("div", "r", [dur, e.quick ? "nachgetragen, ohne Sätze" : sets + (sets === 1 ? " Satz" : " Sätze"), nc ? nc + " nicht vergleichbar" : "", e.dl ? "Deload" : "", e.src === "strong" ? "aus Strong" : ""].filter(Boolean).join(" · ")));
     row.appendChild(left); row.appendChild(mk("span", "gChev", "›"));
     row.addEventListener("click", () => openGymDet(k, e.id));
     L.appendChild(row);
@@ -3530,6 +3604,8 @@ function renderGym() {
   } else {
     const P = $("gPlans"); P.textContent = "";
     gymPlanIds().filter(id => PLAN(id)).forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
+    const DN = $("gDlNote"); DN.textContent = "";
+    if (dlDue()) DN.appendChild(mk("div", "gDlBar", "Deload fällig: dein nächstes Workout wird leichter, mit halben Sätzen und ca. 60 % vom letzten Gewicht. Im Workout kannst du es abwählen."));
     if (!gymPlanIds().length) P.appendChild(mk("div", "muted", "Noch kein Trainingsplan auf diesem Gerät. Importiere deinen Strong-Export über das Zahnrad oben oder im Profil ein Backup, das deinen Plan enthält."));
     paintMyPlan();
     histList($("gHist"), all.filter(r => r.e.plan !== "S" && r.e.plan !== "E"));
@@ -3562,7 +3638,7 @@ function poRows(B, groups) {
     if (title) B.appendChild(mk("div", "gStH", title));
     xs.forEach(x => {
       const pts = [];   // newest first: { t, v }
-      gymAll().forEach(({ e }) => (e.ex || []).forEach(it => { if (it.x === x && !it.nc && it.sets.length) pts.push({ t: e.t, v: volOf(x, it.sets) }); }));
+      gymAll().forEach(({ e }) => !e.dl && (e.ex || []).forEach(it => { if (it.x === x && !it.nc && it.sets.length) pts.push({ t: e.t, v: volOf(x, it.sets) }); }));
       const row = mk("button", "gSt"); row.appendChild(mk("span", "nm", exName(x)));
       const sp = mk("span", "sp"), val = mk("span", "v");
       if (pts.length) {
