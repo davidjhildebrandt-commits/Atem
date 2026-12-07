@@ -515,6 +515,10 @@
 .featRow.on .sw{background:var(--org)}
 .featRow.on .sw::after{left:21px;background:#fff}
 .featRow.fixed{opacity:.55}
+.featRow.sub{padding-left:24px;min-height:46px;border-top-color:#ffffff08}
+.featRow.sub .tx b{font-size:14px}
+.featRow.sub .sw{transform:scale(.85)}
+.featRow.sub.dis{opacity:.4}
 .secLbl{font-size:13px;color:var(--mute);margin:22px 4px 10px;text-transform:uppercase;letter-spacing:.6px}
 .gNc.on .sw::after{left:14px;background:#fff}
 .gMenuRow.gNc{white-space:normal;color:var(--txt);font-size:inherit}
@@ -927,9 +931,9 @@
     </div>
     <div class="secLbl" id="profSet">Einstellungen</div>
     <div class="card">
-      <h3><span>Funktionen</span><small>was du täglich nutzt</small></h3>
-      <div class="muted info" style="margin-bottom:6px">Ausgeblendete Funktionen verschwinden aus der Leiste unten, der Heute-Liste und der Statistik. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da.</div>
-      <div id="featList"></div>
+      <h3><span>Funktionen</span><small id="featSum"></small></h3>
+      <div class="muted" style="margin-bottom:10px">Wähle aus, was du täglich nutzt. Der Rest verschwindet aus der App, deine Einträge bleiben gespeichert.</div>
+      <button class="sbtn" id="openFeat">Funktionen auswählen</button>
     </div>
     <div class="card">
       <h3><span>Daten</span><small>alle Habits</small></h3>
@@ -1000,6 +1004,15 @@
     <p id="sumSub">Deine Haltezeiten</p>
     <div class="sumList" id="sumList"></div>
     <button class="pbtn" id="sumOk">Fertig</button>
+  </div>
+</div>
+
+<div class="modal" id="featM">
+  <div class="box">
+    <h3>Funktionen</h3>
+    <p>Ausgeblendete Funktionen verschwinden aus der Leiste unten, der Heute-Liste und der Statistik. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da.</p>
+    <div id="featList" style="margin-bottom:14px"></div>
+    <button class="pbtn" id="featOk">Fertig</button>
   </div>
 </div>
 
@@ -1320,7 +1333,7 @@ const H = id => HABITS.find(h => h.id === id);
 const FEATURES = [
   { id: "atem", name: "Atemübung", sub: "Reiter Atem", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
   { id: "kalt", name: "Cold Exposure", sub: "Reiter Kälte", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
-  { id: "training", name: "Training", sub: "Reiter Training (Gym, Dehnen, Intervall) und Habit HIIT & EMOM", color: "var(--c-hiit)", tab: "tab-gym", habits: ["train"] },
+  { id: "training", name: "Training", sub: "Reiter Training, Teile einzeln wählbar", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
   { id: "fasten", name: "Fasten", sub: "Reiter Fasten", color: "var(--org)", tab: "tab-fast", habits: [] },
   { id: "infrarot", name: "Infrarottherapie", sub: "Habit in der Heute-Liste", color: "var(--c-infra)", habits: ["infrarot"] },
   { id: "lesen", name: "Lesen 10 Seiten", sub: "Habit in der Heute-Liste", color: "var(--c-read)", habits: ["lesen"] },
@@ -1328,9 +1341,21 @@ const FEATURES = [
 ];
 let featOff = lsGet("atem.features", {}) || {};
 const featOn = id => featOff[id] !== false;
-const habitOn = h => { const f = FEATURES.find(f => f.habits.includes(h.id)); return !f || featOn(f.id); };
+/* Training's sub tabs can be hidden one by one (ids "training.gym" etc. in atem.features). Intervall carries the habit HIIT & EMOM. */
+const TSUBS = [
+  { id: "gym", name: "Gym", sub: "Workouts aus deinen Vorlagen" },
+  { id: "stretch", name: "Dehnen", sub: "Dehnroutine" },
+  { id: "timer", name: "Intervall", sub: "HIIT- und EMOM-Timer, Habit HIIT & EMOM" },
+];
+const subOn = id => featOn("training") && featOn("training." + id);
+const habitOn = h => { if (h.id === "train") return subOn("timer"); const f = FEATURES.find(f => f.habits.includes(h.id)); return !f || featOn(f.id); };
 const AH = () => HABITS.filter(habitOn);   // active habits, in the user's order
-const tabOn = id => { if (id === "timer") return featOn("training"); const f = FEATURES.find(f => f.tab === id); return !f || featOn(f.id); };
+const CIH = () => AH().filter(h => h.id !== "train");   // habits in the Check-in tab (Heute + Woche); HIIT & EMOM lives only in Training → Intervall
+const tabOn = id => {
+  if (id === "timer") return subOn("timer");
+  if (id === "tab-gym") return TSUBS.some(t => subOn(t.id));
+  const f = FEATURES.find(f => f.tab === id); return !f || featOn(f.id);
+};
 const doneOn = (h, k) => !!days[k] && h.has(D(k));
 function weekDone(h, mon) { for (let i = 0; i < 7; i++) if (doneOn(h, dkey(addDays(mon, i)))) return true; return false; }
 function streakOf(h) {
@@ -1368,6 +1393,7 @@ function paintCiView() {
 on("ciView", e => { const b = e.target.closest("button"); if (!b) return; ciView = b.dataset.v; lsSet("atem.ciView", ciView); paintCiView(); });
 function showTab(id) {
   if (!tabOn(id)) id = "tab-checkin";
+  if (id === "tab-gym" && !GA && !subOn("gym") && !subOn("stretch")) id = "timer";
   document.documentElement.classList.toggle("sbcover", id !== "timer");
   curTab = id;
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
@@ -1387,11 +1413,14 @@ function showOverlay(id) {
   $("tabbar").classList.add("hide");
 }
 
+function fixSub() { if (!subOn(gSub)) { const t = TSUBS.find(t => subOn(t.id)); if (t) { gSub = t.id; lsSet("atem.gymSub", gSub); } } }
 function paintFeatures() {
+  fixSub();
   document.querySelectorAll("#tabbar button").forEach(b => b.style.display = tabOn(b.dataset.tab) ? "" : "none");
   const L = $("featList"); L.textContent = "";
-  const row = (name, sub, color, on, fixed, click) => {
-    const r = mk("button", "featRow" + (on ? " on" : "") + (fixed ? " fixed" : ""));
+  const flip = id => { if (featOn(id)) featOff[id] = false; else delete featOff[id]; lsSet("atem.features", featOff); paintFeatures(); renderAll(); };
+  const row = (name, sub, color, on, fixed, click, cls) => {
+    const r = mk("button", "featRow" + (on ? " on" : "") + (fixed ? " fixed" : "") + (cls ? " " + cls : ""));
     r.setAttribute("role", "switch"); r.setAttribute("aria-checked", on ? "true" : "false");
     const dot = mk("span", "dot"); dot.style.background = color; r.appendChild(dot);
     const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); tx.appendChild(mk("small", "", sub)); r.appendChild(tx);
@@ -1400,13 +1429,17 @@ function paintFeatures() {
     L.appendChild(r);
   };
   row("Check-in", "Immer an, die Statistik baut darauf auf", "var(--c-checkin)", true, true, null);
-  FEATURES.forEach(f => row(f.name, f.sub, f.color, featOn(f.id), false, () => {
-    if (featOn(f.id)) featOff[f.id] = false; else delete featOff[f.id];
-    lsSet("atem.features", featOff);
-    paintFeatures(); renderAll();
-  }));
+  FEATURES.forEach(f => {
+    row(f.name, f.sub, f.color, featOn(f.id), false, () => flip(f.id));
+    if (f.id === "training") TSUBS.forEach(t => row(t.name, t.sub, f.color, featOn("training." + t.id), false, featOn("training") ? () => flip("training." + t.id) : null, "sub" + (featOn("training") ? "" : " dis")));
+  });
+  const tot = FEATURES.length + TSUBS.length - 1, n = FEATURES.filter(f => featOn(f.id) && f.id !== "training").length + TSUBS.filter(t => subOn(t.id)).length;
+  $("featSum").textContent = n === tot ? "alle aktiv" : n + " von " + tot + " aktiv";
 }
-on("toProfSet", () => { const t = $("profSet"); t.scrollIntoView({ behavior: "smooth", block: "start" }); });
+const openFeat = () => $("featM").classList.add("on");
+on("openFeat", openFeat); on("toProfSet", openFeat);
+on("featOk", () => $("featM").classList.remove("on"));
+$("featM").addEventListener("click", e => { if (e.target === $("featM")) $("featM").classList.remove("on"); });
 
 /* ================= daily check-in ================= */
 const QS = [
@@ -1509,7 +1542,7 @@ function renderCheckin() {
   $("ciBadge").style.display = c ? "none" : "";
   // today overview
   const L = $("todayList"); L.textContent = ""; let n = 0, due = 0;
-  const ah = AH();
+  const ah = CIH();
   ah.forEach(hb => {
     const done = hb.freq === "day" ? doneOn(hb, tk) : weekDone(hb, monday(now));
     if (done) n++;
@@ -1967,7 +2000,7 @@ function renderWeek() {
     hd.addEventListener("click", () => openDay(dkey(d)));
     g.appendChild(hd);
   }
-  AH().forEach(h => {
+  CIH().forEach(h => {
     const wdone = h.freq === "week" && weekDone(h, m);
     const rl = mk("div", "rl"); const dot = mk("span", "dot"); dot.style.background = h.color; rl.appendChild(dot);
     const t = mk("span", "", h.short || h.name); t.appendChild(mk("small", "", h.freq === "day" ? "täglich" : (wdone ? "Woche ✓" : "1× / Woche"))); rl.appendChild(t);
@@ -2650,7 +2683,11 @@ function openExHist(x) {
 on("gExOk", () => $("gExM").classList.remove("on"));
 
 /* ---------- Training tab (sub tabs: Gym / Dehnen / Intervall) ---------- */
-function paintSub() { document.querySelectorAll(".subSeg button").forEach(b => b.classList.toggle("on", b.dataset.sub === gSub)); }
+function paintSub() {
+  const n = TSUBS.filter(t => subOn(t.id)).length;
+  document.querySelectorAll(".subSeg").forEach(seg => seg.style.display = n > 1 ? "" : "none");
+  document.querySelectorAll(".subSeg button").forEach(b => { b.classList.toggle("on", b.dataset.sub === gSub); b.style.display = subOn(b.dataset.sub) ? "" : "none"; });
+}
 function setSub(v) {
   if (window.HT_timerRunning && window.HT_timerRunning()) return;
   gSub = v; lsSet("atem.gymSub", v); paintSub();
