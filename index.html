@@ -91,6 +91,10 @@
   .slpDial{width:100%;display:block;touch-action:none}
   .slpDial .slpNum{fill:#888;font-size:13px;font-weight:500}.slpDial .slpNum.big{fill:#ddd;font-size:15px}
   .slpDial .slpKnob,.slpDial .slpArc{cursor:grab}
+  .slpStep{display:flex;justify-content:center;gap:10px;margin-top:6px}
+  .slpStep button{width:40px;height:34px;border-radius:10px;border:0;background:#2a2a2a;color:var(--txt);font-size:20px;line-height:1;font-weight:500}
+  .slpStep button:active{background:#3a3a3a}
+  #hapSw{position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
   .slpDur{text-align:center;font-size:22px;font-weight:600;color:var(--txt);margin-top:2px}
   .slpHint{text-align:center;font-size:12px;color:var(--mute);margin-top:2px}
   .slpStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
@@ -619,6 +623,16 @@
 .setH{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 4px;display:flex;justify-content:space-between;gap:8px}
 .setH small{text-transform:none;letter-spacing:0}
 .setBox .featRow{min-height:48px;padding:8px 0}
+/* settings pop-ups: each section is its own grey block with a clear heading above it */
+.setGrp{background:#ffffff0d;border:1px solid #ffffff12;border-radius:14px;padding:2px 12px;margin-bottom:4px}
+.setGrp>.featRow:first-child{border-top:0}
+.setGrp>.muted:first-child,.setGrp>.sbtn:first-child{margin-top:10px}
+.setGrp>:last-child{margin-bottom:10px}
+.setGrp>.featRow:last-child{margin-bottom:0}
+.setGrp.set{margin-bottom:4px}
+.setGrp.set>label:first-child{margin-top:10px}
+.setBox .setH{font-size:13px;font-weight:600;color:var(--org);margin:18px 2px 6px}
+.setBox .setH:first-of-type{margin-top:12px}
 .backBtn{display:flex;align-items:center;gap:2px;color:var(--org);font-size:17px;min-height:44px;padding-right:10px;margin-left:-6px}
 .backBtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pgT{font-size:28px;font-weight:500;margin:-6px 0 16px;letter-spacing:.2px}
@@ -1097,8 +1111,8 @@
   <button data-tab="tab-checkin" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Check-in<i class="badge" id="ciBadge" style="display:none"></i></button>
   <button data-tab="tab-atem"><svg viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>Atem</button>
   <button data-tab="tab-kalt"><svg viewBox="0 0 24 24"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>Kälte</button>
-  <button data-tab="tab-gym"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Training<i class="badge" id="gBadge" style="display:none"></i></button>
   <button data-tab="tab-fast"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M10 2h4M12 13l3 2"/></svg>Fasten<i class="badge" id="fBadge" style="display:none"></i></button>
+  <button data-tab="tab-gym"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Training<i class="badge" id="gBadge" style="display:none"></i></button>
   <button data-tab="tab-stats"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profil</button>
 </div></nav>
 
@@ -1132,9 +1146,10 @@
 </div>
 
 <div class="modal" id="setM">
-  <div class="box">
+  <div class="box setBox">
     <h3>Atemübung</h3>
-    <div class="set">
+    <div class="setH">Ablauf</div>
+    <div class="set setGrp">
       <label>Runden</label>
       <div class="seg" data-k="rounds"><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
       <label>Atemzüge pro Runde</label>
@@ -1143,6 +1158,9 @@
       <div class="seg" data-k="tempo"><button data-v="4">Langsam</button><button data-v="3.3">Normal</button><button data-v="2.6">Schnell</button></div>
       <label>Erholungsatem halten</label>
       <div class="seg" data-k="recover"><button data-v="10">10 s</button><button data-v="15">15 s</button><button data-v="20">20 s</button></div>
+    </div>
+    <div class="setH">Klang</div>
+    <div class="set setGrp">
       <label>Töne</label>
       <div class="seg" data-k="sound"><button data-v="1">An</button><button data-v="0">Aus</button></div>
       <label>Handpan-Klänge im Hintergrund</label>
@@ -1165,14 +1183,16 @@
   <div class="box setBox">
     <h3>Training</h3>
     <div class="setH">Bereiche</div>
-    <div id="tSubList"></div>
+    <div class="setGrp" id="tSubList"></div>
     <div class="setH">Eigener Plan aus Strong <small id="gMySub"></small></div>
+    <div class="setGrp">
     <div class="muted" id="gMyTxt" style="margin-bottom:8px"></div>
     <div class="muted" id="gMyHow" style="margin-bottom:10px;font-size:13px;line-height:1.45"></div>
     <button class="sbtn" id="gMyImp">Strong-Export (CSV) auswählen</button>
     <button class="sbtn gDel" id="gMyDel" style="margin-top:8px;display:none">Eigenen Plan entfernen</button>
     <input type="file" id="gMyFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" style="display:none">
     <div class="muted" id="gMyNote" style="margin-top:8px;min-height:1em"></div>
+    </div>
     <button class="pbtn" id="gSetOk" style="margin-top:14px">Fertig</button>
   </div>
 </div>
@@ -1181,8 +1201,10 @@
   <div class="box setBox">
     <h3>Fasten</h3>
     <div class="setH">Erinnerungen aufs iPhone</div>
+    <div class="setGrp">
     <div class="muted" style="margin-bottom:10px">Eine Mitteilung 1 Stunde bevor dein Fastenziel erreicht ist und 1 Stunde bevor dein Essfenster laut Ziel schließt. Die Zeiten gehen an deinen eigenen kleinen Push-Server und kommen auch bei geschlossener App. Funktioniert nur in der App vom Home-Bildschirm.</div>
     <div id="fPush"></div>
+    </div>
     <button class="pbtn" id="fSetOk" style="margin-top:14px">Fertig</button>
   </div>
 </div>
@@ -1460,7 +1482,26 @@ lsSet("atem.days", days);   // store migrated format once
 setNote("");
 
 /* backup */
-const bakJSON = () => JSON.stringify({ app: "atem", v: 3, days, fastActive: lsGet("atem.fastActive", null), plan: lsGet("atem.plan", null), myPlan: lsGet("atem.myPlan", null) }, null, 1);
+/* v4: besides the days the backup carries EVERY key this app keeps in localStorage (prefixes atem. and emom.):
+   plans, HIIT/EMOM templates, check-in questions, features, goals, push choices, Atem settings … so a new
+   install (or a re-added home-screen app) gets everything back. Keys added later are included automatically.
+   Not included: atem.pushSig (belongs to this device's push subscription) and the IndexedDB of the daily backup
+   (it only holds older copies of this same file and the folder handle of this browser). */
+const BAK_PRE = ["atem.", "emom."], BAK_SKIP = ["atem.pushSig"];
+function bakKeys() {
+  const o = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || BAK_SKIP.includes(k) || !BAK_PRE.some(p => k.startsWith(p))) continue;
+    if (k === "atem.days") continue;   // sits in "days" (stays readable by older versions)
+    try { o[k] = JSON.parse(localStorage.getItem(k)); } catch (e) { o[k] = localStorage.getItem(k); }
+  }
+  return o;
+}
+// values restored from a backup are written again right before the reload, so no running code can overwrite them meanwhile
+const bakPend = {};
+const bakReload = () => setTimeout(() => { Object.entries(bakPend).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} }); location.reload(); }, 1200);
+const bakJSON = () => JSON.stringify({ app: "atem", v: 4, at: new Date().toISOString(), days, fastActive: lsGet("atem.fastActive", null), plan: lsGet("atem.plan", null), myPlan: lsGet("atem.myPlan", null), ls: bakKeys() }, null, 1);
 const bakName = () => "habits-backup-" + dkey(new Date()) + ".json";
 // returns true when the share sheet was used (or the download started), false when the user cancelled
 async function bakShare() {
@@ -1485,15 +1526,28 @@ function importBackup(j) {
   let reload = false;
   if (j.plan && Array.isArray(j.plan.plans) && j.plan.plans.length && !(lsGet("atem.plan", {}) || {}).plans) { lsSet("atem.plan", j.plan); reload = true; }
   if (j.myPlan && Array.isArray(j.myPlan.plans) && j.myPlan.plans.length && !lsGet("atem.myPlan", null)) { lsSet("atem.myPlan", j.myPlan); reload = true; }
+  // v4: every other setting from the backup replaces the one on this device (that is what restoring means);
+  // running timers (workout, cold) only when nothing runs here, the daily-backup bookkeeping keeps this device's dates
+  let set = 0;
+  if (j.ls && typeof j.ls === "object") Object.entries(j.ls).forEach(([k, v]) => {
+    if (!BAK_PRE.some(p => k.startsWith(p)) || BAK_SKIP.includes(k) || v === null || v === undefined) return;
+    if (["atem.days", "atem.plan", "atem.myPlan", "atem.fastActive"].includes(k)) return;   // handled above
+    if (["atem.gymActive", "atem.coldRun", "atem.coldType", "atem.iceRun"].includes(k) && localStorage.getItem(k) !== null) return;
+    if (k === "atem.autoBak") { if (typeof v.on === "boolean" && v.on !== AB.on) { AB.on = v.on; abSave(); set++; } return; }
+    const cur = localStorage.getItem(k), nv = JSON.stringify(v);
+    if (cur === nv) return;
+    try { localStorage.setItem(k, nv); bakPend[k] = nv; set++; } catch (e) {}
+  });
+  if (set) reload = true;
   renderAll();
-  return { n, reload };
+  return { n, reload, set };
 }
 $("impFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const r = importBackup(JSON.parse(await f.text()));
-    $("impNote").textContent = r.n + " Einträge importiert." + (r.reload ? " Trainingsplan übernommen." : "");
-    if (r.reload) setTimeout(() => location.reload(), 1200);
+    $("impNote").textContent = r.n + " Einträge importiert." + (r.set ? " Einstellungen und Vorlagen übernommen, die App lädt neu." : r.reload ? " Trainingsplan übernommen." : "");
+    if (r.reload) bakReload();
   } catch (err) { $("impNote").textContent = "Backup konnte nicht gelesen werden."; }
   e.target.value = "";
 });
@@ -1594,7 +1648,7 @@ async function abList() {
       try {
         const res = importBackup(JSON.parse(await abTx("snap", "readonly", s => s.get(k))));
         g.textContent = res.n + " ergänzt"; g.disabled = true;
-        if (res.reload) setTimeout(() => location.reload(), 1200);
+        if (res.reload) bakReload();
       } catch (e) { g.textContent = "Fehler"; }
     });
     r.appendChild(g); L.appendChild(r);
@@ -1629,7 +1683,7 @@ const HABITS = [
   { id: "infrarot", name: "Infrarottherapie", short: "Infrarot", freq: "day", color: "var(--c-infra)", small: true, has: d => d.small.some(x => x.h === "infrarot") },
   { id: "atem", short: "Atem", name: "Atemübung", freq: "day", color: "var(--c-atem)", tab: "tab-atem", has: d => d.sessions.length > 0 },
   { id: "kalt", short: "Kälte", name: "Cold Exposure", freq: "day", color: "var(--c-kalt)", tab: "tab-kalt", has: d => d.cold.length > 0 },
-  { id: "journal", name: "Journalen", short: "Journal", freq: "day", color: "var(--c-journal)", small: true, has: d => d.small.some(x => x.h === "journal") },
+  { id: "journal", name: "Journaling", short: "Journal", freq: "day", color: "var(--c-journal)", small: true, has: d => d.small.some(x => x.h === "journal") },
   { id: "lesen", name: "Lesen 10 Seiten", short: "Lesen", freq: "day", color: "var(--c-read)", small: true, has: d => d.small.some(x => x.h === "lesen") },
   { id: "train", name: "HIIT & EMOM", short: "HIIT/EMOM", freq: "week", color: "var(--c-hiit)", tab: "timer", has: d => d.train.length > 0 || d.gym.some(e => e.plan === "E") },
 ];
@@ -1641,11 +1695,11 @@ const H = id => HABITS.find(h => h.id === id);
 const FEATURES = [
   { id: "atem", name: "Atemübung", sub: "Reiter Atem", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
   { id: "kalt", name: "Cold Exposure", sub: "Reiter Kälte", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
-  { id: "training", name: "Training", sub: "Reiter Training. Gym, Dehnen und Intervall wählst du dort über das Zahnrad", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
   { id: "fasten", name: "Fasten", sub: "Reiter Fasten", color: "var(--org)", tab: "tab-fast", habits: [] },
+  { id: "training", name: "Training", sub: "Reiter Training. Gym, Dehnen und Intervall wählst du dort über das Zahnrad", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
   { id: "infrarot", name: "Infrarottherapie", sub: "Habit in der Heute-Liste", color: "var(--c-infra)", habits: ["infrarot"] },
   { id: "lesen", name: "Lesen 10 Seiten", sub: "Habit in der Heute-Liste", color: "var(--c-read)", habits: ["lesen"] },
-  { id: "journal", name: "Journalen", sub: "Habit in der Heute-Liste", color: "var(--c-journal)", habits: ["journal"] },
+  { id: "journal", name: "Journaling", sub: "Habit in der Heute-Liste", color: "var(--c-journal)", habits: ["journal"] },
 ];
 let featOff = lsGet("atem.features", {}) || {};
 const featOn = id => featOff[id] !== false;
@@ -1828,12 +1882,27 @@ function sleepScore(k) {
   } else sc = (pDur * 40 + pMid * 20) / 60 * 100;
   return { score: Math.round(sc), dur, rel, dev: dev == null ? null : Math.round(dev), n: prev.length };
 }
+/* short haptic tick. Android: navigator.vibrate. iOS has no vibrate API; since iOS 18 Safari gives a tick when a
+   <input type=checkbox switch> is toggled, also when that happens through a click on its label from code. Needs a user
+   gesture in progress (tap or drag), elsewhere it simply stays silent. */
+function haptic() {
+  try { if (navigator.vibrate && navigator.vibrate(8)) return; } catch (e) {}
+  let l = $("hapSw");
+  if (!l) { l = mk("label"); l.id = "hapSw"; l.setAttribute("aria-hidden", "true"); const i = mk("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; l.appendChild(i); document.body.appendChild(l); }
+  l.click();
+}
 /* clock dial like Apple's sleep schedule, in the app's look: 24 h, 0 on top, two handles, drag the arc to move both */
 function sleepDial(dr, onChange) {
   const w = mk("div", "q slpQ");
   const hd = mk("div", "slpHd");
-  const col = (ic, t) => { const c = mk("div", "slpCol"); c.appendChild(mk("small", "", ic + " " + t)); const b = mk("b"); c.appendChild(b); const s2 = mk("span"); c.appendChild(s2); hd.appendChild(c); return [b, s2]; };
-  const [bB, bS] = col("🌙", "Eingeschlafen"), [uB, uS] = col("☀️", "Aufgewacht");
+  const col = (ic, t, which) => {
+    const c = mk("div", "slpCol"); c.appendChild(mk("small", "", ic + " " + t)); const b = mk("b"); c.appendChild(b); const s2 = mk("span"); c.appendChild(s2);
+    const st = mk("div", "slpStep");
+    [[-STEP, "−", "früher"], [STEP, "+", "später"]].forEach(([dm, tx, al]) => { const bt = mk("button", "", tx); bt.type = "button"; bt.setAttribute("aria-label", t + " 10 Minuten " + al); bt.addEventListener("click", () => { if (setM(which, dr[which] + dm)) { paint(); haptic(); onChange && onChange(); } }); st.appendChild(bt); });
+    c.appendChild(st); hd.appendChild(c); return [b, s2];
+  };
+  const STEP = 10;
+  const [bB, bS] = col("🌙", "Eingeschlafen", "bed"), [uB, uS] = col("☀️", "Aufgewacht", "up");
   w.appendChild(mk("div", "ql")).appendChild(mk("span", "", "Wann hast du geschlafen?"));
   w.appendChild(hd);
   const NS = "http://www.w3.org/2000/svg", el = (t, a) => { const e = document.createElementNS(NS, t); for (const x in a) e.setAttribute(x, a[x]); return e; };
@@ -1847,7 +1916,7 @@ function sleepDial(dr, onChange) {
   const defs = el("defs", {}), gr = el("linearGradient", { id: "slpGrad", x1: 0, y1: 0, x2: 1, y2: 1 });
   gr.appendChild(el("stop", { offset: 0, "stop-color": "#f6a54a" })); gr.appendChild(el("stop", { offset: 1, "stop-color": "#e0662a" })); defs.appendChild(gr); svg.appendChild(defs);
   svg.appendChild(arc);
-  const knob = (ic) => { const g = el("g", { class: "slpKnob" }); g.appendChild(el("circle", { r: 17, fill: "#2a2a2a" })); const t = el("text", { y: 6, "text-anchor": "middle", "font-size": 16 }); t.textContent = ic; g.appendChild(t); svg.appendChild(g); return g; };
+  const knob = (ic) => { const g = el("g", { class: "slpKnob" }); g.appendChild(el("circle", { r: 34, fill: "transparent" })); g.appendChild(el("circle", { r: 21, fill: "#2a2a2a" })); const t = el("text", { y: 7, "text-anchor": "middle", "font-size": 19 }); t.textContent = ic; g.appendChild(t); svg.appendChild(g); return g; };
   const kB = knob("🌙"), kU = knob("☀️");
   const durEl = mk("div", "slpDur");
   const pos = m => { const a = m / 1440 * 2 * Math.PI; return [Math.sin(a) * R, -Math.cos(a) * R]; };
@@ -1861,21 +1930,36 @@ function sleepDial(dr, onChange) {
     svg.setAttribute("aria-label", "Schlaf von " + hm(dr.bed) + " bis " + hm(dr.up) + ", " + durTxt(d));
   };
   const ang = ev => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 300 - 150, y = (ev.clientY - r.top) / r.height * 300 - 150; let a = Math.atan2(x, -y); if (a < 0) a += 2 * Math.PI; return a / (2 * Math.PI) * 1440; };
-  const snap = m => ((Math.round(m / 5) * 5) % 1440 + 1440) % 1440;
+  const snap = m => ((Math.round(m / STEP) * STEP) % 1440 + 1440) % 1440;
+  // sets one end (10-minute grid), keeps the sleep between 30 min and 20 h; true when something changed
+  const setM = (which, m) => {
+    const nv = snap(m), other = which === "bed" ? dr.up : dr.bed, d = which === "bed" ? ((other - nv) % 1440 + 1440) % 1440 : ((nv - other) % 1440 + 1440) % 1440;
+    if (d < 30 || d > 1200 || nv === dr[which]) return false;
+    dr[which] = nv; return true;
+  };
   let drag = null;
-  const start = (which, ev) => { ev.preventDefault(); ev.stopPropagation(); drag = { which, m0: ang(ev), bed: dr.bed, up: dr.up }; svg.setPointerCapture(ev.pointerId); };
-  kB.addEventListener("pointerdown", e => start("bed", e)); kU.addEventListener("pointerdown", e => start("up", e)); arc.addEventListener("pointerdown", e => start("both", e));
+  // a touch anywhere near a handle grabs it (generous target), on the arc moves both
+  svg.addEventListener("pointerdown", ev => {
+    const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 300 - 150, y = (ev.clientY - r.top) / r.height * 300 - 150;
+    const dist = m => { const [px, py] = pos(m); return Math.hypot(px - x, py - y); };
+    const db = dist(dr.bed), du = dist(dr.up);
+    let which = null;
+    if (Math.min(db, du) < 40) which = db <= du ? "bed" : "up";
+    else if (ev.target === arc) which = "both";
+    if (!which) return;
+    ev.preventDefault(); drag = { which, m0: ang(ev), bed: dr.bed, up: dr.up }; svg.setPointerCapture(ev.pointerId);
+  });
   svg.addEventListener("pointermove", ev => {
     if (!drag) return; ev.preventDefault();
-    const m = ang(ev);
-    if (drag.which === "both") { let dlt = m - drag.m0; if (dlt > 720) dlt -= 1440; if (dlt < -720) dlt += 1440; dr.bed = snap(drag.bed + dlt); dr.up = snap(drag.up + dlt); }
-    else { const nv = snap(m), other = drag.which === "bed" ? dr.up : dr.bed, d = drag.which === "bed" ? ((other - nv) % 1440 + 1440) % 1440 : ((nv - other) % 1440 + 1440) % 1440; if (d >= 30 && d <= 1200) dr[drag.which] = nv; }
-    paint();
+    const m = ang(ev), b0 = dr.bed, u0 = dr.up;
+    if (drag.which === "both") { let dlt = m - drag.m0; if (dlt > 720) dlt -= 1440; if (dlt < -720) dlt += 1440; dlt = Math.round(dlt / STEP) * STEP; dr.bed = snap(drag.bed + dlt); dr.up = snap(drag.up + dlt); }
+    else setM(drag.which, m);
+    if (dr.bed !== b0 || dr.up !== u0) { paint(); haptic(); }
   });
   const end = () => { if (drag) { drag = null; onChange && onChange(); } };
   svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
   const box = mk("div", "slpBox"); box.appendChild(svg); box.appendChild(durEl); w.appendChild(box);
-  w.appendChild(mk("div", "slpHint", "Ziehe Mond und Sonne oder den ganzen Bogen."));
+  w.appendChild(mk("div", "slpHint", "Ziehe Mond und Sonne oder den ganzen Bogen, oder tippe − und + für 10 Minuten."));
   paint();
   return w;
 }
@@ -1954,13 +2038,15 @@ function paintCiSet() {
     const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); if (sub) tx.appendChild(mk("small", "", sub)); r.appendChild(tx); r.appendChild(mk("span", "sw"));
     if (fixed) r.disabled = true;
     else r.addEventListener("click", () => { ciQs[k] = !qOn(k); lsSet("atem.ciQs", ciQs); paintCiSet(); if (ciEditing || !D(todayK()).checkin) buildCiForm(); renderAll(); });
-    L.appendChild(r);
+    G.appendChild(r);
   };
-  L.appendChild(mk("div", "setH", "Schlaf"));
+  let G = null;
+  const sec = t => { L.appendChild(mk("div", "setH", t)); G = L.appendChild(mk("div", "setGrp")); };
+  sec("Schlaf");
   row("bedT", "Wann hast du geschlafen?", "Einschlaf- und Aufwachzeit, ergibt den Schlafrhythmus-Score");
-  L.appendChild(mk("div", "setH", "Bewertung 1 bis 10"));
+  sec("Bewertung 1 bis 10");
   QS.forEach(q => row(q.k, q.q, CI_FIXED.includes(q.k) ? "Immer an, die Statistik baut darauf auf" : ""));
-  L.appendChild(mk("div", "setH", "Ja oder Nein"));
+  sec("Ja oder Nein");
   YN.forEach(y => row(y.k, y.q, ""));
   row("sick", "Bist du gerade krank?", "Für die Karte Immunsystem im Profil");
 }
