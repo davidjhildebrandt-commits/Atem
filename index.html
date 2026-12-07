@@ -96,12 +96,9 @@
   .slpStep button:active{background:#3a3a3a}
   #hapSw{position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
   .slpDur{text-align:center;font-size:22px;font-weight:600;color:var(--txt);margin-top:2px}
+  .slpRh{text-align:center;font-size:13px;color:var(--org);margin-top:2px}
+  .ciView .vrSub{font-size:12px;color:var(--mute);margin:-4px 0 4px}
   .slpHint{text-align:center;font-size:12px;color:var(--mute);margin-top:2px}
-  .slpStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
-  .slpStats div{background:#333;border-radius:12px;padding:8px 4px;text-align:center}
-  .slpStats b{display:block;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
-  .slpStats span{font-size:11px;color:var(--mute);white-space:nowrap}
-  .slpChart svg{width:100%;display:block;overflow:visible}
   .greet{background:linear-gradient(140deg,#123f42,#0b2c2e);border-radius:20px;padding:18px;margin-bottom:14px}
   .greet h2{margin:0 0 4px;font-size:19px;font-weight:500}
   .greet p{margin:0;color:#b9cfcf;font-size:14px}
@@ -302,6 +299,7 @@
   .info{display:none}
   .showinfo .info{display:block}
   .ib{width:28px;height:28px;border-radius:50%;border:1.5px solid #777;color:#bbb;font:italic 600 14px Georgia,serif;display:inline-grid;place-items:center;flex:none;margin-left:8px}
+  .ib.sm{width:20px;height:20px;font-size:11px;margin-left:6px;vertical-align:1px}.ib.sm.on{background:#ddd;color:#222;border-color:#ddd}
   .showinfo .ib{background:#ddd;color:#222;border-color:#ddd}
   .viewSeg{margin-bottom:12px;background:var(--card)}
   .viewSeg button{min-height:40px}
@@ -317,15 +315,16 @@
   .stat .sub2{display:block;font-size:11px;color:var(--mute);margin-top:4px;min-height:1em}
   .stat .up{color:#4fc98a}.stat .down{color:#ff7a8a}
   .cbSeg{margin:2px 0 10px}.cbSeg button{padding:6px 0;min-height:34px;font-size:13px}
-  .cbChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-  .cbChips button{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;color:#ddd;background:#1f1f1f;border:1px solid #ffffff1f;min-height:30px}
-  .cbChips button i{display:inline-block;width:12px;height:3px;border-radius:2px}
-  .cbChips button i.dot{width:8px;height:8px;border-radius:50%}
-  .cbChips button.off{color:#777;border-style:dashed}.cbChips button.off i{opacity:.25}
+  .cbChips{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px}
+  .cbChips button{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;border-radius:6px;font-size:10.5px;line-height:1.2;color:#ddd;background:#ffffff0d;border:1px solid transparent;min-height:22px}
+  .cbChips button i{display:inline-block;width:9px;height:3px;border-radius:2px}
+  .cbChips button i.dot{width:6px;height:6px;border-radius:50%}
+  .cbChips button.off{color:#6f6f6f;background:none;border:1px dashed #ffffff1f}.cbChips button.off i{opacity:.25}
   .cbBox svg{width:100%;height:auto;display:block;touch-action:pan-y;overflow:visible}
   .cbBox .ax{font-size:9px;fill:#8a8a8a}.cbBox .gl{stroke:#ffffff12;stroke-width:1}
   .cbBox .cap{font-size:10.5px;fill:#cfcfcf}.cbBox .cnt{font-size:10px;fill:#8a8a8a}
   .cbBox .hrow{cursor:pointer}
+  .cbBox .cl{font-size:8.5px;font-weight:600;fill:#1b0a1f;pointer-events:none}
   .cbFocus{font-size:12.5px;color:#ccc;line-height:1.45;margin-top:8px}
   .cbFocus:empty{display:none}.cbFocus b{color:#fff;font-weight:500}
   .lgd{display:flex;gap:14px;font-size:12px;color:#ccc;margin-bottom:6px;flex-wrap:wrap}
@@ -342,6 +341,22 @@
   .cons .pc{text-align:right;color:#ddd}
   .cons .pc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
   .scoreIn{font-weight:600;color:var(--org);margin-left:6px}
+  .mxWrap{overflow-x:auto;margin:0 -4px}
+  .mx{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed}
+  .mx th.ch{height:84px;vertical-align:bottom;padding:0 0 2px;font-weight:500;font-size:10.5px;color:#bbb}
+  .mx th.ch span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block}
+  .mx tr th:first-child{width:38%}
+  .mx th.rh{text-align:left;font-weight:400;font-size:12px;color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+  .mx th.rh i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;vertical-align:1px}
+  .mx td{padding:0}
+  .mx .mc{width:100%;height:28px;border-radius:6px;font-size:12px;font-weight:700;color:#1a1a1a;font-variant-numeric:tabular-nums}
+  .mx .mc.na{background:#2f2f2f;color:#666;font-weight:400}
+  .mx .mc.sel{outline:2px solid #fff;outline-offset:1px}
+  .mx tr.sep td{font-size:10.5px;color:var(--mute);padding:8px 0 2px}
+  .mxScale{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mute);margin:18px 0 0}
+  .mxScale i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgb(229,83,75),rgb(230,200,74))}
+  .mxScale i.p{background:linear-gradient(90deg,rgb(230,200,74),rgb(79,201,138))}
+  .mxDet{font-size:12.5px;color:#ccc;line-height:1.45;margin-top:16px;padding-top:12px;border-top:1px solid #ffffff10}
   .eff{border-top:1px solid #ffffff10;padding:9px 0}
   .eff:first-child{border-top:0}
   .eff .en{display:flex;align-items:center;gap:7px;font-size:14px;margin-bottom:4px}
@@ -515,18 +530,6 @@
 .gLi .lv{color:var(--mute);font-size:12px;white-space:nowrap}
 .gToday{font-size:11px;font-weight:600;color:#1b0a02;background:var(--org);padding:2px 8px;border-radius:999px;white-space:nowrap}
 .gToday.ok{background:#25a46c;color:#fff}
-.gWeek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.gDay{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-radius:10px;font-size:11px;color:var(--mute)}
-.gDay.today{background:#ffffff10}
-.gDay.today .wd{color:var(--org)}
-.gDay .pl{min-width:30px;height:26px;padding:0 4px;border-radius:8px;background:#333;display:grid;place-items:center;font-size:12px;font-weight:600;color:#666}
-.gDay .pl.on{background:linear-gradient(140deg,#f08a24,#e2551d);color:#1b0a02}
-.gDay .st,.gDay .iv{font-size:9px;min-height:11px}
-.gDay .iv.on{color:var(--org)}
-.twNav{display:flex;align-items:center;justify-content:space-between;margin:-2px 0 8px;font-size:13px;color:var(--mute)}
-.twNav button{width:36px;height:32px;border-radius:10px;background:#ffffff10;color:var(--txt);font-size:20px;line-height:1}
-.twNav button:disabled{opacity:.3}
-.gDay .st.on{color:#4fc98a}
 .gH{width:100%;text-align:left}
 .gChev{font-size:22px;color:var(--mute);padding:0 6px}
 /* running workout */
@@ -616,6 +619,17 @@
 .gNc .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#ddd;transition:left .15s}
 .gNc.on{background:#3b3522;color:#ffd257}
 .gNc.on .sw{background:#f0a81c}
+.goalSec{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--org);margin:12px 0 2px;padding-top:10px;border-top:1px solid #ffffff1a}
+.goalSec:first-child{margin-top:4px;padding-top:0;border-top:0}
+.goalRow{display:flex;align-items:center;gap:12px;padding:8px 2px;border-top:1px solid #ffffff10;min-height:52px}
+.goalSec+.goalRow{border-top:0}
+.goalRow .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.goalRow .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.goalRow .tx b{font-weight:500;font-size:15px}.goalRow .tx small{color:var(--mute);font-size:12px}
+.gStp{display:flex;align-items:center;gap:4px}
+.gStp button{width:38px;height:38px;border-radius:50%;background:#ffffff14;font-size:20px;font-weight:600;color:var(--txt)}
+.gStp button:disabled{opacity:.3}
+.gStp b{min-width:30px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
 .featRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 2px;border-top:1px solid #ffffff10;min-height:52px}
 .featRow:first-child{border-top:0}
 .featRow .dot{width:10px;height:10px;border-radius:50%;flex:none}
@@ -1009,26 +1023,15 @@
     </div>
     <div class="card" id="cbCard">
       <h3><span>Habits und Befinden</span><small id="cbRange">letzte 7 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Alles auf einer Zeitachse. Tippe auf einen Tag für Details. Tippe auf einen Check-in-Wert, um ihn ein- oder auszublenden. Tippe auf ein Habit, um seine Tage im Befinden hervorzuheben. Antworten zu „gestern“ stehen beim Tag, den sie beschreiben.</div>
+      <div class="muted info" style="margin-bottom:8px">Alles auf einer Zeitachse. Tippe auf einen Tag für Details. Tippe auf einen Check-in-Wert, um ihn ein- oder auszublenden. Tippe auf ein Habit, um seine Tage im Befinden hervorzuheben. Antworten zu „gestern“ stehen beim Tag, den sie beschreiben. Schlafqualität ist deine eigene Bewertung im Check-in. Schlafrhythmus berechnet die App aus deiner Schlafzeit (1 bis 10): Dauer (40 %, voll bei 7 bis 9 Stunden), Einschlafen vor Mitternacht (20 %, ab 2 Uhr 0) und Regelmäßigkeit gegenüber den 7 Nächten davor (40 %, ab 90 Minuten Abweichung 0). Training fasst Gym, HIIT und EMOM zusammen; in der Woche steht im Feld, was du gemacht hast (A, B, HIIT, EMOM).</div>
       <div class="seg cbSeg" id="cbSeg"><button data-r="7">Woche</button><button data-r="30">Monat</button></div>
       <div class="cbChips" id="cbChips"></div>
       <div class="cbBox" id="cbBox"></div>
       <div class="cbFocus" id="cbFocus"></div>
     </div>
-    <div class="card" id="slpCard">
-      <h3><span>Schlafrhythmus <b id="slpScore" class="scoreIn">–</b></span><small>letzte 14 Nächte</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Aus der Schlafzeit im Check-in. Score 0 bis 100: Dauer (40 Punkte, voll bei 7 bis 9 Stunden), Einschlafen vor Mitternacht (20, ab 2 Uhr 0) und Regelmäßigkeit (40, Abweichung von Einschlaf- und Aufwachzeit zu den 7 Nächten davor, ab 90 Minuten 0). Ohne Vornächte zählen nur Dauer und Mitternacht.</div>
-      <div class="slpStats" id="slpStats"></div>
-      <div class="slpChart" id="slpChart"></div>
-    </div>
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
       <div id="ovCons"></div>
-    </div>
-    <div class="card" id="twCard">
-      <h3><span>Training</span><small id="twSum"></small></h3>
-      <div class="twNav"><button id="twPrev" aria-label="Woche zurück">‹</button><span id="twLbl">Diese Woche</span><button id="twNext" aria-label="Woche vor">›</button></div>
-      <div class="gWeek" id="gWeek"></div>
     </div>
     <div class="card">
       <h3><span>Immunsystem</span><small>aus dem Check-in</small></h3>
@@ -1037,7 +1040,7 @@
     </div>
     <div class="card fold" data-fold="effect">
       <h3 class="fh"><span>Was dir gut tut</span><small>alle Daten</small></h3>
-      <div class="muted info" style="margin-bottom:6px">Ø Energie und Stimmung an Tagen mit und ohne Habit (bewertet im Check-in am Morgen danach).</div>
+      <div class="muted info" style="margin-bottom:6px">Wie hängen deine Habits mit deinem Befinden zusammen? Jedes Feld vergleicht die Bewertung an Tagen mit und ohne das Habit (Energie, Stimmung: derselbe Tag; Schlaf und Aufstehen: die Nacht und der Morgen danach). Grün bis +5 = an Tagen mit dem Habit deutlich besser, gelb 0 = kein Unterschied, rot bis −5 = deutlich schlechter. Gemessen am Unterschied im Verhältnis zur üblichen Schwankung (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Tag, an dem du das Habit gemacht hast. Ein Zusammenhang, kein Beweis.</div>
       <div id="ovEffect"></div>
     </div>
   </div>
@@ -1055,6 +1058,11 @@
       <h3><span>Funktionen</span><small id="featSum"></small></h3>
       <div class="muted" style="margin-bottom:6px">Wähle aus, was du täglich nutzt. Ausgeblendetes verschwindet aus der Leiste unten, der Heute-Liste und der Statistik. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da.</div>
       <div id="featList"></div>
+    </div>
+    <div class="card" id="goalCard">
+      <h3><span>Ziele</span><small>pro Woche</small></h3>
+      <div class="muted" style="margin-bottom:4px">Wie oft willst du was machen? 7× heißt täglich. Die Ziele gelten für Heute-Liste, Serien, Wochenansicht und Konsistenz.</div>
+      <div id="goalList"></div>
     </div>
     <div class="card">
       <h3><span>Daten</span><small>alle Habits</small></h3>
@@ -1707,6 +1715,22 @@ const HABITS = [
   { id: "train", name: "HIIT & EMOM", short: "HIIT/EMOM", freq: "week", color: "var(--c-hiit)", tab: "timer", has: d => d.train.length > 0 || d.gym.some(e => e.plan === "E") },
 ];
 const H = id => HABITS.find(h => h.id === id);
+/* ================= goals (Einstellungen → Ziele) =================
+   Every habit and training part has a goal of 1–7 times per week; 7 = täglich. atem.goals = {id: n}, missing = default
+   (habit: its built-in rhythm, Gym: number of gym templates, Dehnen: täglich). h.freq / h.n follow the goal:
+   weekly habits count as done for a week once they reached n days in it (Mo–So). */
+HABITS.forEach(h => h.f0 = h.freq);
+let goals = lsGet("atem.goals", {}) || {};
+const gymDefN = () => { try { return Math.min(7, Math.max(1, gymPlanIds().filter(id => id !== "E" && id !== "S").length)); } catch (e) { return 2; } };
+function goalN(id) {
+  const v = Number(goals[id]); if (v >= 1 && v <= 7) return v;
+  const h = H(id); if (h) return h.f0 === "day" ? 7 : 1;
+  return id === "gym" ? gymDefN() : 7;
+}
+function applyGoals() { HABITS.forEach(h => { if (h.id === "checkin") { h.n = 7; return; } h.n = goalN(h.id); h.freq = h.n === 7 ? "day" : "week"; }); }
+applyGoals();
+const goalTxt = n => n === 7 ? "täglich" : n + "× pro Woche";
+const goalShort = n => n === 7 ? "täglich" : n + "× / Woche";
 /* ================= features (Profil → Funktionen) =================
    The user can hide features they don't use daily. Hidden = not in tab bar, Heute list, week view, day sheet and Statistik.
    Data is never touched: entries stay in days[] and come back when the feature is shown again.
@@ -1738,7 +1762,8 @@ const tabOn = id => {
   const f = FEATURES.find(f => f.tab === id); return !f || featOn(f.id);
 };
 const doneOn = (h, k) => !!days[k] && h.has(D(k));
-function weekDone(h, mon) { for (let i = 0; i < 7; i++) if (doneOn(h, dkey(addDays(mon, i)))) return true; return false; }
+function wkCount(h, mon) { let c = 0; for (let i = 0; i < 7; i++) if (doneOn(h, dkey(addDays(mon, i)))) c++; return c; }
+function weekDone(h, mon) { return wkCount(h, mon) >= (h.freq === "day" ? 7 : h.n || 1); }
 function streakOf(h) {
   if (h.freq === "day") {
     let d = new Date(); if (!doneOn(h, dkey(d))) d = addDays(d, -1);   // today still open → count from yesterday
@@ -1814,6 +1839,28 @@ function paintFeatures() {
   const tot = FEATURES.length, n = FEATURES.filter(f => featOn(f.id)).length;
   $("featSum").textContent = n === tot ? "alle aktiv" : n + " von " + tot + " aktiv";
   paintTSubs();
+  paintGoals();
+}
+function paintGoals() {
+  const L = $("goalList"); if (!L) return; L.textContent = "";
+  const row = (id, name, color) => {
+    const n = goalN(id), r = mk("div", "goalRow"), dot = mk("span", "dot"); dot.style.background = color; r.appendChild(dot);
+    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); tx.appendChild(mk("small", "", goalTxt(n))); r.appendChild(tx);
+    const st = mk("span", "gStp"), mi = mk("button", "", "−"), v = mk("b", "", n === 7 ? "7×" : n + "×"), pl = mk("button", "", "+");
+    mi.setAttribute("aria-label", name + " seltener"); pl.setAttribute("aria-label", name + " öfter");
+    mi.disabled = n <= 1; pl.disabled = n >= 7;
+    const set = d => { goals[id] = Math.max(1, Math.min(7, n + d)); lsSet("atem.goals", goals); applyGoals(); paintGoals(); renderAll(); };
+    mi.addEventListener("click", () => set(-1)); pl.addEventListener("click", () => set(1));
+    st.appendChild(mi); st.appendChild(v); st.appendChild(pl); r.appendChild(st);
+    L.appendChild(r);
+  };
+  const hs = AH().filter(h => h.id !== "checkin" && h.id !== "train");
+  if (hs.length) L.appendChild(mk("div", "goalSec", "Habits"));
+  hs.forEach(h => row(h.id, h.name, h.color));
+  if (subOn("gym") || subOn("stretch") || subOn("timer")) L.appendChild(mk("div", "goalSec", "Training"));
+  if (subOn("gym")) row("gym", "Gym", "var(--c-gymc)");
+  if (subOn("timer")) row("train", "HIIT & EMOM", "var(--c-hiit)");
+  if (subOn("stretch")) row("stretch", "Dehnen", "var(--c-stretch)");
 }
 /* Training gear: Gym / Dehnen / Intervall one by one (at least one stays on, otherwise the gear would be gone too) */
 function paintTSubs() {
@@ -1843,7 +1890,7 @@ on("setBack", () => showTab("tab-stats"));
 
 /* ================= daily check-in ================= */
 const QS = [
-  { k: "sleep", q: "Wie hast du geschlafen?", lo: "sehr schlecht", hi: "sehr gut", short: "Schlaf" },
+  { k: "sleep", q: "Wie gut hast du geschlafen?", lo: "sehr schlecht", hi: "sehr gut", short: "Schlafqualität" },
   { k: "wake", q: "Wie leicht fiel dir das Aufstehen?", lo: "sehr schwer", hi: "sehr leicht", short: "Aufstehen" },
   { k: "energy", q: "Wie war deine Energie gestern?", lo: "sehr niedrig", hi: "sehr hoch", short: "Energie" },
   { k: "mood", q: "Wie war deine Stimmung gestern?", lo: "sehr schlecht", hi: "sehr gut", short: "Stimmung" },
@@ -1877,18 +1924,22 @@ const ciBlank = (k = todayK()) => {
   return d;
 };
 /* ---------- sleep window + Schlafrhythmus score ----------
-   checkin.bed / checkin.up = minutes after midnight (0–1439) of last night's bedtime and this morning's wake-up.
-   Score 0–100 = Dauer (40: 7–9 h full) + vor Mitternacht (20: full until 0:00, 0 at 2:00)
-   + Regelmäßigkeit (40: Ø deviation of bed and wake time from the previous up to 7 nights, 0 min full, 90 min → 0).
-   Without earlier nights the score is built from duration and midnight only. */
+   Two different things, named apart everywhere:
+   Schlafqualität = the user's own 1–10 rating (question "sleep").
+   Schlafrhythmus = computed from the sleep window: checkin.bed / checkin.up = minutes after midnight (0–1439) of last night's
+   bedtime and this morning's wake-up. Parts (0–1): Dauer (weight 40 %: 7–9 h full), vor Mitternacht (20 %: full until 0:00, 0 at 2:00),
+   Regelmäßigkeit (40 %: Ø deviation of bed and wake time from the previous up to 7 nights, 0 min full, 90 min → 0).
+   Without earlier nights only Dauer and Mitternacht count. The weighted sum s (0–1) is shown as 1 + 9·s → 1–10, one decimal,
+   on the same scale as every check-in rating. */
 const SLP_ON = () => qOn("bedT");
+const n1 = v => (Math.round(v * 10) / 10).toFixed(1).replace(".", ",").replace(",0", "");   // 7,8 · 7
 const hm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
 const slpDur = c => ((c.up - c.bed) % 1440 + 1440) % 1440;
 const durTxt = m => Math.floor(m / 60) + " Std." + (m % 60 ? " " + (m % 60) + " Min." : "");
 const bedRel = b => b >= 720 ? b - 1440 : b;   // minutes relative to midnight, negative = before
 const hasSlp = c => c && c.bed != null && c.up != null;
-function sleepScore(k) {
-  const c = D(k).checkin; if (!hasSlp(c)) return null;
+function sleepScore(k, cc) {
+  const c = cc || D(k).checkin; if (!hasSlp(c)) return null;
   const dur = slpDur(c), h = dur / 60, rel = bedRel(c.bed);
   const pDur = h >= 7 && h <= 9 ? 1 : h < 7 ? Math.max(0, (h - 5) / 2) : Math.max(0, 1 - (h - 9) / 2);
   const pMid = rel <= 0 ? 1 : Math.max(0, 1 - rel / 120);
@@ -1897,9 +1948,9 @@ function sleepScore(k) {
   if (prev.length) {
     const mb = prev.reduce((a, p) => a + bedRel(p.bed), 0) / prev.length, mu = prev.reduce((a, p) => a + p.up, 0) / prev.length;
     dev = (Math.abs(rel - mb) + Math.abs(c.up - mu)) / 2;
-    sc = pDur * 40 + pMid * 20 + Math.max(0, 1 - dev / 90) * 40;
-  } else sc = (pDur * 40 + pMid * 20) / 60 * 100;
-  return { score: Math.round(sc), dur, rel, dev: dev == null ? null : Math.round(dev), n: prev.length };
+    sc = pDur * .4 + pMid * .2 + Math.max(0, 1 - dev / 90) * .4;
+  } else sc = (pDur * .4 + pMid * .2) / .6;
+  return { score: Math.round((1 + 9 * sc) * 10) / 10, dur, rel, dev: dev == null ? null : Math.round(dev), n: prev.length };
 }
 /* short haptic tick. Android: navigator.vibrate. iOS has no vibrate API; since iOS 18 Safari gives a tick when a
    <input type=checkbox switch> is toggled, also when that happens through a click on its label from code. Needs a user
@@ -1937,7 +1988,7 @@ function sleepDial(dr, onChange) {
   svg.appendChild(arc);
   const knob = (ic) => { const g = el("g", { class: "slpKnob" }); g.appendChild(el("circle", { r: 34, fill: "transparent" })); g.appendChild(el("circle", { r: 21, fill: "#2a2a2a" })); const t = el("text", { y: 7, "text-anchor": "middle", "font-size": 19 }); t.textContent = ic; g.appendChild(t); svg.appendChild(g); return g; };
   const kB = knob("🌙"), kU = knob("☀️");
-  const durEl = mk("div", "slpDur");
+  const durEl = mk("div", "slpDur"), rEl = mk("div", "slpRh");
   const pos = m => { const a = m / 1440 * 2 * Math.PI; return [Math.sin(a) * R, -Math.cos(a) * R]; };
   const paint = () => {
     const [x1, y1] = pos(dr.bed), [x2, y2] = pos(dr.up), d = slpDur(dr);
@@ -1946,6 +1997,7 @@ function sleepDial(dr, onChange) {
     bB.textContent = hm(dr.bed); uB.textContent = hm(dr.up);
     bS.textContent = bedRel(dr.bed) <= 0 ? "vor Mitternacht" : "nach Mitternacht"; uS.textContent = "heute";
     durEl.textContent = durTxt(d);
+    const ss = sleepScore(typeof ciKey !== "undefined" ? ciKey : todayK(), dr); rEl.textContent = ss ? "Schlafrhythmus " + n1(ss.score) + "/10" : "";
     svg.setAttribute("aria-label", "Schlaf von " + hm(dr.bed) + " bis " + hm(dr.up) + ", " + durTxt(d));
   };
   const ang = ev => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 300 - 150, y = (ev.clientY - r.top) / r.height * 300 - 150; let a = Math.atan2(x, -y); if (a < 0) a += 2 * Math.PI; return a / (2 * Math.PI) * 1440; };
@@ -1977,7 +2029,7 @@ function sleepDial(dr, onChange) {
   });
   const end = () => { if (drag) { drag = null; onChange && onChange(); } };
   svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
-  const box = mk("div", "slpBox"); box.appendChild(svg); box.appendChild(durEl); w.appendChild(box);
+  const box = mk("div", "slpBox"); box.appendChild(svg); box.appendChild(durEl); box.appendChild(rEl); w.appendChild(box);
   w.appendChild(mk("div", "slpHint", "Ziehe Mond und Sonne oder den ganzen Bogen, oder tippe − und + für 10 Minuten."));
   paint();
   return w;
@@ -2062,7 +2114,7 @@ function paintCiSet() {
   let G = null;
   const sec = t => { L.appendChild(mk("div", "setH", t)); G = L.appendChild(mk("div", "setGrp")); };
   sec("Schlaf");
-  row("bedT", "Wann hast du geschlafen?", "Einschlaf- und Aufwachzeit, ergibt den Schlafrhythmus-Score");
+  row("bedT", "Wann hast du geschlafen?", "Einschlaf- und Aufwachzeit, daraus berechnet die App den Schlafrhythmus (1–10)");
   sec("Bewertung 1 bis 10");
   QS.forEach(q => row(q.k, q.q, CI_FIXED.includes(q.k) ? "Immer an, die Statistik baut darauf auf" : ""));
   sec("Ja oder Nein");
@@ -2089,9 +2141,13 @@ function renderCheckin() {
   if (c) {
     const box = $("ciValues"); box.textContent = "";
     if (hasSlp(c)) {
-      const ss = sleepScore(tk), r = mk("div", "vr"); r.appendChild(mk("span", "", "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " · " + durTxt(slpDur(c))));
-      const b = mk("b", "", "Rhythmus " + ss.score); b.style.fontWeight = "500"; b.style.color = "var(--org)"; r.appendChild(b);
+      const ss = sleepScore(tk), r = mk("div", "vr"), lb = mk("span", "", "Schlafrhythmus"), ib = mk("button", "ib sm", "i"); ib.setAttribute("aria-label", "Erklärung Schlafrhythmus"); lb.appendChild(ib); r.appendChild(lb);
+      const m = mk("span", "mini"); for (let v = 1; v <= 10; v++) { const i = mk("i", v <= Math.round(ss.score) ? "f" : ""); i.style.height = (6 + v * 1.2) + "px"; m.appendChild(i); }
+      r.appendChild(m); const b = mk("b", "", n1(ss.score) + "/10"); b.style.minWidth = "40px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
       box.appendChild(r);
+      box.appendChild(mk("div", "vrSub", hm(c.bed) + "–" + hm(c.up) + " · " + durTxt(slpDur(c))));
+      const ex = mk("div", "vrSub vrInfo", "Berechnet aus deiner Schlafzeit, 1 bis 10: Dauer (40\u00a0%, voll bei 7 bis 9 Stunden), Einschlafen vor Mitternacht (20\u00a0%, ab 2 Uhr 0) und Regelmäßigkeit gegenüber den 7 Nächten davor (40\u00a0%, ab 90 Minuten Abweichung 0). Schlafqualität ist dagegen deine eigene Bewertung."); ex.style.display = "none"; box.appendChild(ex);
+      ib.addEventListener("click", e => { e.stopPropagation(); const o = ex.style.display === "none"; ex.style.display = o ? "" : "none"; ib.classList.toggle("on", o); });
     }
     QS.filter(q => c[q.k]).forEach(q => {
       const r = mk("div", "vr"); r.appendChild(mk("span", "", q.short));
@@ -2108,12 +2164,14 @@ function renderCheckin() {
   const L = $("todayList"); L.textContent = ""; let n = 0, due = 0;
   const ah = CIH();
   ah.forEach(hb => {
-    const done = hb.freq === "day" ? doneOn(hb, tk) : weekDone(hb, monday(now));
-    if (done) n++;
+    const wk = hb.freq === "week", wc = wk ? wkCount(hb, monday(now)) : 0, wDone = wk && wc >= hb.n;
+    const done = hb.small || !wk ? doneOn(hb, tk) : wDone;
+    if (done || wDone) n++;
     const row = mk("button", "hrow");
     const ck = mk("span", "chk" + (done ? " on" : "")); ck.innerHTML = CHECK; if (done) ck.style.background = hb.color;
     row.appendChild(ck);
-    const nm = mk("span", "nm", hb.name); nm.appendChild(mk("small", "", hb.small ? (done ? "erledigt · tippen zum Rückgängigmachen" : "täglich · tippen zum Abhaken") : hb.freq === "day" ? "täglich" : (done ? "diese Woche erledigt" : "1× pro Woche · noch offen")));
+    const nm = mk("span", "nm", hb.name); const wTx = wDone ? "diese Woche erledigt (" + wc + "/" + hb.n + ")" : wc + " von " + hb.n + " diese Woche";
+    nm.appendChild(mk("small", "", hb.small ? (done ? (wk ? wTx + " · heute erledigt" : "erledigt · tippen zum Rückgängigmachen") : (wk ? wTx : "täglich") + " · tippen zum Abhaken") : !wk ? "täglich" : wTx));
     row.appendChild(nm);
     const s = streakOf(hb), st = mk("span", "st"); st.appendChild(mk("b", "", "🔥 " + s)); st.appendChild(document.createTextNode(unit(hb, s)));
     row.appendChild(st);
@@ -2446,32 +2504,8 @@ function renderImmune() {
     row.appendChild(left); L.appendChild(row);
   });
 }
-/* training of one week (Mo–So) in Profil: gym workouts, Intervall and Dehnen per day */
-let twOff = 0;
-function renderTrainWeek() {
-  const card = $("twCard"), show = subOn("gym") || subOn("stretch") || subOn("timer");
-  card.style.display = show ? "" : "none"; if (!show) return;
-  const tk = todayK(), m = addDays(monday(new Date()), twOff * 7), W = $("gWeek"); W.textContent = ""; let nG = 0, nI = 0, nS = 0;
-  for (let i = 0; i < 7; i++) {
-    const k = dkey(addDays(m, i)), g = D(k).gym, c = mk("div", "gDay" + (k === tk ? " today" : ""));
-    c.appendChild(mk("span", "wd", WD[i]));
-    const tr = g.filter(e => e.plan !== "S" && e.plan !== "E"), sx = g.some(e => e.plan === "S"), iv = D(k).train.length > 0 || g.some(e => e.plan === "E");
-    nG += tr.length; if (iv) nI++; if (sx) nS++;
-    c.appendChild(mk("span", "pl" + (tr.length ? " on" : ""), tr.length ? tr.map(e => /^[AB]$/.test(e.plan) ? e.plan : /^u\d+$/.test(e.plan) ? e.plan.slice(1) : "•").join("+") : "·"));
-    c.appendChild(mk("span", "iv" + (iv ? " on" : ""), iv ? "Intervall" : ""));
-    c.appendChild(mk("span", "st" + (sx ? " on" : ""), sx ? "Dehnen" : ""));
-    W.appendChild(c);
-  }
-  const end = addDays(m, 6), f = d => d.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
-  $("twLbl").textContent = twOff === 0 ? "Diese Woche" : twOff === -1 ? "Letzte Woche" : f(m) + " – " + f(end);
-  $("twNext").disabled = twOff >= 0;
-  $("twSum").textContent = [subOn("gym") ? nG + (nG === 1 ? " Workout" : " Workouts") : "", subOn("timer") ? nI + "× Intervall" : "", subOn("stretch") ? nS + "× Dehnen" : ""].filter(Boolean).join(" · ");
-}
-on("twPrev", () => { twOff--; renderTrainWeek(); });
-on("twNext", () => { if (twOff < 0) { twOff++; renderTrainWeek(); } });
 function renderOverview() {
   const tk = todayK(), now = new Date(), keys = last30();
-  renderTrainWeek();
   // consistency
   const C = $("ovCons"); C.textContent = ""; const pcs = [];
   AH().forEach(h => {
@@ -2480,11 +2514,11 @@ function renderOverview() {
       keys.forEach(k => { const d = doneOn(h, k); if (k !== tk || d) { tot++; if (d) done++; } });
       lbl = done + "/" + keys.length;
     } else {
-      const cur = monday(now);
-      for (let w = 4; w >= 0; w--) { const m = addDays(cur, -7 * w), d = weekDone(h, m); if (w > 0 || d) { tot++; if (d) done++; } }
-      lbl = done + "/" + tot + " Wo.";
+      // n× per week: days done in the last 30 days against n × 30/7 (more than the goal is fine, the bar stops at 100 %)
+      done = keys.filter(k => doneOn(h, k)).length; tot = Math.max(1, Math.round(h.n * 30 / 7));
+      lbl = done + "/" + tot;
     }
-    const pc = tot ? Math.round(done / tot * 100) : 0; pcs.push(pc);
+    const pc = tot ? Math.min(100, Math.round(done / tot * 100)) : 0; pcs.push(pc);
     const r = mk("div", "cons"), nm = mk("span", "", h.name); r.appendChild(nm);
     const trk = mk("span", "trk"), bar = mk("i"); bar.style.width = pc + "%"; bar.style.background = h.color; trk.appendChild(bar); r.appendChild(trk);
     r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %";
@@ -2497,64 +2531,87 @@ function renderOverview() {
     const trk = mk("span", "trk"), bar = mk("i"); bar.style.width = pc + "%"; bar.style.background = color; trk.appendChild(bar); r.appendChild(trk);
     r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %"; C.appendChild(r);
   };
-  if (subOn("gym")) {
-    // per week: workouts count up to the weekly target (extra sessions don't push it past 100 %); last 4 weeks + this week once reached
-    const per = Math.max(1, gymPlanIds().filter(id => id !== "E" && id !== "S").length), cur = monday(now);
-    let n = 0, exp = 0;
-    for (let w = 4; w >= 0; w--) {
-      const m = addDays(cur, -7 * w); let c = 0;
-      for (let i = 0; i < 7; i++) c += D(dkey(addDays(m, i))).gym.filter(e => e.plan !== "S" && e.plan !== "E").length;
-      if (w > 0 || c >= per) { n += Math.min(c, per); exp += per; }
-    }
-    consRow("Gym", "var(--c-gymc)", exp ? Math.round(n / exp * 100) : 0, n + "/" + exp);
-  }
+  // Gym and Dehnen with their goals: sessions in the last 30 days against goal × 30/7; the count may pass the goal, the bar stops at 100 %
+  const sesRow = (name, color, n, per) => { const exp = Math.max(1, Math.round(per * 30 / 7)); consRow(name, color, Math.min(100, Math.round(n / exp * 100)), n + "/" + exp); };
+  if (subOn("gym")) sesRow("Gym", "var(--c-gymc)", keys.reduce((a, k) => a + D(k).gym.filter(e => e.plan !== "S" && e.plan !== "E").length, 0), goalN("gym"));
   if (subOn("stretch")) {
-    let done = 0, tot = 0; keys.forEach(k => { const d = D(k).gym.some(e => e.plan === "S"); if (k !== tk || d) { tot++; if (d) done++; } });
-    consRow("Dehnen", "var(--c-stretch)", tot ? Math.round(done / tot * 100) : 0, done + "/" + keys.length);
+    const per = goalN("stretch"), nS = keys.filter(k => D(k).gym.some(e => e.plan === "S")).length;
+    if (per === 7) { let done = 0, tot = 0; keys.forEach(k => { const d = D(k).gym.some(e => e.plan === "S"); if (k !== tk || d) { tot++; if (d) done++; } }); consRow("Dehnen", "var(--c-stretch)", tot ? Math.round(done / tot * 100) : 0, done + "/" + keys.length); }
+    else sesRow("Dehnen", "var(--c-stretch)", nS, per);
   }
   const score = pcs.length ? Math.round(pcs.reduce((a, b) => a + b, 0) / pcs.length) : 0;
   $("ovScore").textContent = score + " %";
   // habits per day (stacked) + energy/mood
   renderCombo();
-  renderSleep();
-  const nextCi = k => D(dkey(addDays(kdate(k), 1))).checkin;
-  // effects
-  const E = $("ovEffect"); E.textContent = "";
-  const rated = Object.keys(days).map(k => dkey(addDays(kdate(k), -1))).filter(k => nextCi(k));
-  const groups = AH().filter(h => h.id !== "checkin").map(h => ({ name: h.name, color: h.color, test: k => doneOn(h, k) }));
-  if (featOn("atem") && featOn("kalt")) groups.unshift({ name: "Atem + Kälte am selben Tag", color: "linear-gradient(90deg,var(--c-atem) 50%,var(--c-kalt) 50%)", test: k => doneOn(H("atem"), k) && doneOn(H("kalt"), k) });
-  const avg = (ks, f) => ks.length ? ks.reduce((a, k) => a + nextCi(k)[f], 0) / ks.length : null;
-  const n1 = v => v.toFixed(1).replace(".", ",");
-  groups.forEach(g => {
-    const yes = rated.filter(g.test), no = rated.filter(k => !g.test(k));
-    const row = mk("div", "eff"), en = mk("div", "en"), dot = mk("span", "dot"); dot.style.background = g.color; en.appendChild(dot); en.appendChild(mk("span", "", g.name)); row.appendChild(en);
-    const ev = mk("div", "ev");
-    if (yes.length < 2 || no.length < 2) { ev.appendChild(mk("span", "", "Noch zu wenig Daten (mind. je 2 Tage mit und ohne).")); }
-    else ["energy", "mood"].forEach(f => {
-      const a = avg(yes, f), b = avg(no, f), d = a - b, c = mk("span");
-      c.appendChild(document.createTextNode((f === "energy" ? "Energie" : "Stimmung") + ": "));
-      c.appendChild(mk("b", "", n1(a))); c.appendChild(document.createTextNode(" mit / " + n1(b) + " ohne "));
-      const dd = mk("span", "d", (d >= 0 ? "+" : "−") + n1(Math.abs(d))); dd.style.color = d > 0.05 ? "#4fc98a" : d < -0.05 ? "#ff7a8a" : "var(--mute)"; c.appendChild(dd);
-      ev.appendChild(c);
+  renderMatrix();
+}
+
+/* ================= Profil: Was dir gut tut (matrix) =================
+   Rows = habits, Training, Dehnen, fasting and the Ja/Nein answers of the check-in; columns = the 1–10 ratings
+   (Schlafqualität, Schlafrhythmus, Aufstehen, Energie, Stimmung, …). Time: a row on day k is compared with the rating
+   that describes day k ("gestern" answers of the next check-in) or the night/morning after it (Schlaf, Aufstehen,
+   Schlafrhythmus of the next check-in). Only days from the row's first "ja" on count, so older days without tracking
+   don't pull the "ohne" side. Cell = Unterschied Ø mit − Ø ohne, divided by the pooled standard deviation (effect size d,
+   SD at least 0.5), × 5, rounded, clamped to −5 … +5 → d 1 = +5, d 0.2 ≈ +1. Fewer than MX_MIN days with or without → grey. */
+const MX_MIN = 5;
+const MX_HEAD = { sleep: "Schlafqualität", slp: "Schlafrhythmus", wake: "Aufstehen", energy: "Energie", mood: "Stimmung", calm: "Entspannung", focus: "Fokus" };
+let mxSel = null;
+function mxColor(v) {
+  const a = [229, 83, 75], m = [230, 200, 74], b = [79, 201, 138], t = Math.min(1, Math.abs(v) / 5), e = v < 0 ? a : b;
+  return "rgb(" + m.map((x, i) => Math.round(x + (e[i] - x) * t)).join(",") + ")";
+}
+function mxCell(row, col) {
+  const next = k => dkey(addDays(kdate(k), 1));
+  const first = Object.keys(days).sort().find(k => row.val(k) === 1); if (!first) return { yes: [], no: [] };
+  const yes = [], no = [], ks = [], tk = todayK(); for (let d = kdate(first); dkey(d) <= tk; d = addDays(d, 1)) ks.push(dkey(d));
+  ks.forEach(k => { const x = row.val(k); if (x == null) return; const y = cbVal(col, col.shift ? k : next(k)); if (y == null) return; (x ? yes : no).push(y); });
+  const r = { yes, no };
+  if (yes.length < MX_MIN || no.length < MX_MIN) return r;
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length, va = (a, m) => a.reduce((s, v) => s + (v - m) * (v - m), 0) / Math.max(1, a.length - 1);
+  r.a = mean(yes); r.b = mean(no);
+  const sd = Math.max(.5, Math.sqrt(((yes.length - 1) * va(yes, r.a) + (no.length - 1) * va(no, r.b)) / Math.max(1, yes.length + no.length - 2)));
+  r.v = Math.max(-5, Math.min(5, Math.round((r.a - r.b) / sd * 5)));
+  return r;
+}
+function renderMatrix() {
+  const E = $("ovEffect"); if (!E) return; E.textContent = "";
+  const cols = cbMarkers().filter(m => m.kind === "line");
+  const rows = cbRows().filter(r => r.id !== "checkin").map(r => ({ id: r.id, name: r.short || r.name, color: r.color, val: k => r.has(k) ? 1 : 0 }));
+  cbMarkers().filter(m => m.kind === "dot" && m.k !== "sick").forEach(m => rows.push({ id: "q:" + m.k, name: CB_CHIP[m.k] || m.name, color: m.color, yn: true, val: k => cbVal(m, k) }));
+  const live = rows.filter(r => Object.keys(days).some(k => r.val(k) === 1));
+  if (!live.length || !cols.length) { E.appendChild(mk("div", "muted", "Noch keine Daten. Sobald du Habits abhakst und Check-ins machst, erscheinen hier die Wechselwirkungen.")); return; }
+  const tb = mk("table", "mx"), hr = mk("tr");
+  hr.appendChild(mk("th"));
+  cols.forEach(c => { const th = mk("th", "ch"); th.appendChild(mk("span", "", MX_HEAD[c.k] || c.name)); hr.appendChild(th); });
+  tb.appendChild(hr);
+  let grey = 0, ynHead = false;
+  live.forEach(r => {
+    if (r.yn && !ynHead) { ynHead = true; const t = mk("tr", "sep"), td = mk("td", "", "Aus dem Check-in (am Vortag)"); td.colSpan = cols.length + 1; t.appendChild(td); tb.appendChild(t); }
+    const tr = mk("tr"), th = mk("th", "rh", r.name); tr.appendChild(th);
+    cols.forEach(c => {
+      const x = mxCell(r, c), td = mk("td"), b = mk("button", "mc" + (x.v == null ? " na" : ""));
+      if (x.v == null) { b.textContent = "·"; grey++; } else { b.textContent = x.v > 0 ? "+" + x.v : x.v < 0 ? "−" + -x.v : "0"; b.style.background = mxColor(x.v); }
+      const id = r.id + "|" + c.k; if (mxSel === id) b.classList.add("sel");
+      b.setAttribute("aria-label", r.name + " und " + (MX_HEAD[c.k] || c.name) + ": " + (x.v == null ? "zu wenig Daten" : x.v));
+      b.addEventListener("click", () => { mxSel = mxSel === id ? null : id; renderMatrix(); });
+      td.appendChild(b); tr.appendChild(td);
     });
-    row.appendChild(ev); E.appendChild(row);
+    tb.appendChild(tr);
   });
-  // alcohol / cannabis: the same check-in rates the night after (sleep) and getting up
-  const cis = Object.keys(days).map(k => D(k).checkin).filter(Boolean);
-  YN.filter(y => qOn(y.k) || cis.some(c => c[y.k] === 1)).forEach(y => {
-    const yes = cis.filter(c => c[y.k] === 1), no = cis.filter(c => c[y.k] === 0);
-    const row = mk("div", "eff"), en = mk("div", "en"); en.appendChild(mk("span", "", y.lbl + " am Vortag")); row.appendChild(en);
-    const ev = mk("div", "ev");
-    if (yes.length < 2 || no.length < 2) ev.appendChild(mk("span", "", yes.length + "× angegeben. Für einen Vergleich mind. je 2 Tage mit und ohne."));
-    else [["sleep", "Schlaf"], ["wake", "Aufstehen"]].forEach(([f, lbl]) => {
-      const ys = yes.filter(c => c[f]), ns = no.filter(c => c[f]); if (!ys.length || !ns.length) return;
-      const a = ys.reduce((t, c) => t + c[f], 0) / ys.length, b = ns.reduce((t, c) => t + c[f], 0) / ns.length, d = a - b, c = mk("span");
-      c.appendChild(document.createTextNode(lbl + ": ")); c.appendChild(mk("b", "", n1(a))); c.appendChild(document.createTextNode(" mit / " + n1(b) + " ohne "));
-      const dd = mk("span", "d", (d >= 0 ? "+" : "−") + n1(Math.abs(d))); dd.style.color = d > 0.05 ? "#4fc98a" : d < -0.05 ? "#ff7a8a" : "var(--mute)"; c.appendChild(dd);
-      ev.appendChild(c);
-    });
-    row.appendChild(ev); E.appendChild(row);
-  });
+  const wrap = mk("div", "mxWrap"); wrap.appendChild(tb); E.appendChild(wrap);
+  const sc = mk("div", "mxScale"); sc.innerHTML = '<span>−5 schadet</span><i></i><span>0</span><i class="p"></i><span>+5 tut gut</span>'; E.appendChild(sc);
+  const det = mk("div", "mxDet");
+  if (mxSel) {
+    const [rid2, ck] = mxSel.split("|"), r = live.find(x => x.id === rid2), c = cols.find(x => x.k === ck);
+    if (r && c) {
+      const x = mxCell(r, c), cn = MX_HEAD[c.k] || c.name, when = c.shift ? "am selben Tag" : "in der Nacht bzw. am Morgen danach";
+      det.innerHTML = "<b>" + esc(r.name) + " → " + esc(cn) + "</b> (" + when + "): " + (x.v == null
+        ? x.yes.length + " Tage mit, " + x.no.length + " ohne. Für eine Bewertung braucht es mindestens " + MX_MIN + " Tage mit und " + MX_MIN + " ohne."
+        : "Ø <b>" + n1(x.a) + "</b> an " + x.yes.length + " Tagen mit, " + n1(x.b) + " an " + x.no.length + " Tagen ohne. Bewertung " + (x.v > 0 ? "+" : x.v < 0 ? "−" : "") + Math.abs(x.v) + ".");
+    } else mxSel = null;
+  }
+  if (!mxSel) det.innerHTML = '<span class="muted">Tippe auf ein Feld für die Zahlen dahinter.' + (grey ? " Graue Felder: noch zu wenig Daten (mindestens " + MX_MIN + " Tage mit und " + MX_MIN + " ohne)." : "") + "</span>";
+  E.appendChild(det);
 }
 
 /* ================= Intervall: log ================= */
@@ -2705,7 +2762,7 @@ function renderWeek() {
   }
   CIH().forEach(h => {
     const rl = mk("div", "rl"); const dot = mk("span", "dot"); dot.style.background = h.color; rl.appendChild(dot);
-    const t = mk("span", "", h.short || h.name); t.appendChild(mk("small", "", h.freq === "day" ? "täglich" : "1× / Woche")); rl.appendChild(t);
+    const t = mk("span", "", h.short || h.name); t.appendChild(mk("small", "", goalShort(h.n))); rl.appendChild(t);
     g.appendChild(rl);
     for (let i = 0; i < 7; i++) {
       const d = addDays(m, i), k = dkey(d), done = doneOn(h, k), wdone = h.freq === "week" && weekDone(h, monday(d));
@@ -2751,7 +2808,7 @@ function renderDay() {
     const item = (txt, del) => { const it = mk("div", "it"); it.appendChild(mk("span", "", txt)); const b = mk("button", "del", "Löschen"); b.addEventListener("click", del); it.appendChild(b); sec.appendChild(it); };
     if (h.id === "checkin" && d.checkin) {
       const c = d.checkin;
-      item((hasSlp(c) ? "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " (" + sleepScore(k).score + ") · " : "") + QS.filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }));
+      item((hasSlp(c) ? "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " · Rhythmus " + n1(sleepScore(k).score) + " · " : "") + QS.filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }));
     }
     if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + " Runden · bestes Halten " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
     if (h.id === "kalt") d.cold.forEach(s => item((s.type === "Dusche" ? "Kalte Dusche" : (s.type || "Kälte")) + (s.sec ? " · " + fmtMS(s.sec) + " min" : ""), () => removeEntry(k, "cold", s.id)));
@@ -2782,13 +2839,35 @@ function cbMarkers() {
   const yest = q => /gestern/i.test(q.q || "");
   const rate = QS.map((q, i) => ({ k: q.k, name: q.short, kind: "line", shift: yest(q), color: CB_COL[q.k] || CB_FB[i % CB_FB.length] }));
   // Schlafrhythmus score (0–100) drawn on the 1–10 scale; shown when the sleep question is on or there are sleep entries
-  if (SLP_ON() || Object.keys(days).some(k => hasSlp(D(k).checkin))) rate.unshift({ k: "slp", name: "Schlafrhythmus", kind: "line", shift: false, color: "#a3e1ff", sc: true });
+  if (SLP_ON() || Object.keys(days).some(k => hasSlp(D(k).checkin))) rate.splice(QS[0].k === "sleep" ? 1 : 0, 0, { k: "slp", name: "Schlafrhythmus", kind: "line", shift: false, color: "#a3e1ff", sc: true });
   const yn = YN.concat([{ k: "sick", q: "Bist du krank?", short: "Krank" }]).map((q, i) => ({ k: q.k, name: q.short, kind: "dot", shift: yest(q), color: CB_COL[q.k] || CB_FB[(i + 2) % CB_FB.length] }));
   // only questions that are switched on in the check-in, or that already have answers
   const act = m => typeof qOn !== "function" || m.k === "sick" || m.sc || qOn(m.k) || Object.keys(days).some(k => { const c = D(k).checkin; return c && c[m.k] != null && c[m.k] !== 0; });
   return rate.concat(yn).filter(act);
 }
-const cbVal = (m, k) => { if (m.sc) { const r = sleepScore(k); return r ? Math.max(1, r.score / 10) : null; } const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin; if (!c) return null; const v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); return n >= 1 && n <= 10 ? n : null; };
+const cbVal = (m, k) => { if (m.sc) { const r = sleepScore(k); return r ? r.score : null; } const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin; if (!c) return null; const v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); return n >= 1 && n <= 10 ? n : null; };
+/* rows under the chart: habits in the user's order, then Training (Gym + HIIT + EMOM in one row; in the week view
+   each day shows what was trained, like the former week card), Dehnen and fasting. Same rows feed the matrix "Was dir gut tut". */
+const CB_CHIP = { screen: "Bildschirm", late: "Spät gegessen", caf: "Koffein", out: "Draußen" };
+function trParts(k) {
+  const g = D(k).gym, out = [], iv = [];
+  g.filter(e => e.plan !== "S" && e.plan !== "E").forEach(e => out.push(/^[AB]$/.test(e.plan) ? e.plan : /^u\d+$/.test(e.plan) ? e.plan.slice(1) : "Gym"));
+  D(k).train.forEach(x => { const l = trainLbl(x); iv.push(l === "HIIT & EMOM" ? "H+E" : l); });
+  if (g.some(e => e.plan === "E")) iv.push("EMOM");
+  return out.concat([...new Set(iv)]);
+}
+function cbRows() {
+  const rows = AH().filter(h => h.id !== "train").map(h => ({ id: h.id, name: h.name, short: h.short || h.name, color: h.color, has: k => doneOn(h, k), wk: h.freq === "week" ? k => weekDone(h, monday(kdate(k))) : null }));
+  if (subOn("gym") || subOn("timer")) rows.push({ id: "training", name: "Training", short: "Training", sub: "Gym, HIIT, EMOM", color: "var(--c-gymc)", has: k => trParts(k).length > 0, lbl: k => trParts(k).join("+") });
+  if (subOn("stretch")) rows.push({ id: "stretch", name: "Dehnen", short: "Dehnen", color: "var(--c-stretch)", has: k => D(k).gym.some(e => e.plan === "S") });
+  if (featOn("fasten")) {
+    // Intervall- and Wasserfasten in one row like Training; the week view names which one (IF / Wasser). A day counts when the fast reached its goal.
+    const L = fastsAll(true), IF = L.filter(f => f.kind === "if"), WA = L.filter(f => f.kind === "water");
+    const fp = k => [IF.length && fastOK(k, IF) ? "IF" : "", WA.length && fastOK(k, WA) ? "Wasser" : ""].filter(Boolean);
+    if (IF.length || WA.length) rows.push({ id: "fast", name: "Fasten", short: "Fasten", sub: "Intervall, Wasser", color: "var(--org)", has: k => fp(k).length > 0, lbl: k => fp(k).join("+") });
+  }
+  return rows;
+}
 function renderCombo() {
   const box = $("cbBox"); if (!box) return;
   const n = CB.r === 30 ? 30 : 7, t = new Date(), keys = []; for (let i = n - 1; i >= 0; i--) keys.push(dkey(addDays(t, -i)));
@@ -2799,19 +2878,20 @@ function renderCombo() {
   const C = $("cbChips"); C.textContent = "";
   MS.forEach(m => {
     const b = mk("button", CB.off[m.k] ? "off" : ""), i = mk("i", m.kind === "dot" ? "dot" : ""); i.style.background = m.color;
-    b.appendChild(i); b.appendChild(document.createTextNode(m.name)); b.setAttribute("aria-pressed", CB.off[m.k] ? "false" : "true");
+    b.appendChild(i); b.appendChild(document.createTextNode(CB_CHIP[m.k] || m.name)); b.setAttribute("aria-pressed", CB.off[m.k] ? "false" : "true");
     b.addEventListener("click", () => { if (CB.off[m.k]) delete CB.off[m.k]; else CB.off[m.k] = 1; cbSave(); renderCombo(); });
     C.appendChild(b);
   });
-  const HS = AH(); if (CB.f && !HS.some(h => h.id === CB.f)) CB.f = null;
-  const W = CW, L = 4, R = 16, pw = W - L - R, slot = pw / n, X = i => L + slot * (i + .5);
+  const HS = cbRows(); if (CB.f && !HS.some(h => h.id === CB.f)) CB.f = null;
+  const RF = CB.f ? HS.find(h => h.id === CB.f) : null;
+  const W = CW, L = 4, R = 28, pw = W - L - R, slot = pw / n, X = i => L + slot * (i + .5);
   const LT = 8, LH = lines.length ? 112 : 0, Y = v => LT + LH - (v - 1) / 9 * LH;
   let y = LT + LH + (lines.length ? 14 : 0);
   let s = '<svg viewBox="0 0 ' + W + ' HH" role="img" aria-label="Habits und Befinden, letzte ' + n + ' Tage">';
   const bg = [];
   if (lines.length) {
     for (let v = 1; v <= 10; v += 3) s += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (W - 1) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + v + '</text>';
-    if (CB.f) { const h = H(CB.f); keys.forEach((k, i) => { if (doneOn(h, k)) bg.push('<rect x="' + (L + slot * i + .5).toFixed(1) + '" y="' + LT + '" width="' + (slot - 1).toFixed(1) + '" height="' + LH + '" rx="2" fill="' + h.color + '" opacity=".2"/>'); }); }
+    if (RF) { const h = RF; keys.forEach((k, i) => { if (h.has(k)) bg.push('<rect x="' + (L + slot * i + .5).toFixed(1) + '" y="' + LT + '" width="' + (slot - 1).toFixed(1) + '" height="' + LH + '" rx="2" fill="' + h.color + '" opacity=".2"/>'); }); }
     s += bg.join("");
     const r = n === 7 ? 3.6 : 2.6;
     lines.forEach(m => {
@@ -2826,7 +2906,7 @@ function renderCombo() {
   // yes/no rows only where something happened in this period (the chip still lists them)
   dots.filter(m => keys.some(k => cbVal(m, k) === 1)).forEach(m => {
     const vs = keys.map(k => cbVal(m, k)), yes = vs.filter(v => v === 1).length;
-    s += '<circle cx="' + (L + 4) + '" cy="' + (y + 5.5) + '" r="3.5" fill="' + m.color + '"/><text class="cap" x="' + (L + 12) + '" y="' + (y + 9) + '">' + esc(m.name) + '</text><text class="cnt" x="' + (W - R) + '" y="' + (y + 9) + '" text-anchor="end">' + (yes ? yes + "×" : "–") + '</text>';
+    s += '<text class="cap" x="' + L + '" y="' + (y + 9) + '">' + esc(m.name) + '</text><text class="cnt" x="' + W + '" y="' + (y + 13 + 8.5) + '" text-anchor="end">' + (yes ? yes + "×" : "–") + '</text>';
     y += 13;
     keys.forEach((k, i) => {
       const v = vs[i];
@@ -2839,15 +2919,16 @@ function renderCombo() {
   // habit strips
   const rows = [];
   HS.forEach(h => {
-    const foc = CB.f === h.id, dim = CB.f && !foc, cnt = keys.filter(k => doneOn(h, k)).length;
+    const foc = CB.f === h.id, dim = CB.f && !foc, cnt = keys.filter(k => h.has(k)).length, lb = h.lbl && n === 7, rh = lb ? 14 : 11;
     let g = '<g class="hrow" data-h="' + h.id + '"' + (dim ? ' opacity=".4"' : '') + '><rect x="0" y="' + y + '" width="' + W + '" height="13" fill="transparent"/>';
-    g += '<rect x="' + L + '" y="' + (y + 2.5) + '" width="7" height="7" rx="2" fill="' + h.color + '"/><text class="cap" x="' + (L + 12) + '" y="' + (y + 9.5) + '"' + (foc ? ' style="fill:#fff;font-weight:600"' : '') + '>' + esc(h.name) + (foc ? " · hervorgehoben" : "") + '</text><text class="cnt" x="' + (W - R) + '" y="' + (y + 9.5) + '" text-anchor="end">' + cnt + "/" + n + '</text></g>';
+    g += '<text class="cap" x="' + L + '" y="' + (y + 9.5) + '"' + (foc ? ' style="fill:#fff;font-weight:600"' : '') + '>' + esc(h.name) + (h.sub && !foc ? '<tspan fill="#777"> · ' + esc(h.sub) + '</tspan>' : "") + (foc ? " · hervorgehoben" : "") + '</text><text class="cnt" x="' + W + '" y="' + (y + 13 + rh / 2 + 3.5) + '" text-anchor="end">' + cnt + "/" + n + '</text></g>';
     y += 13;
     keys.forEach((k, i) => {
-      const done = doneOn(h, k), wk = !done && h.freq === "week" && weekDone(h, monday(kdate(k)));
-      g += '<rect x="' + (L + slot * i + .6).toFixed(2) + '" y="' + y + '" width="' + (slot - 1.2).toFixed(2) + '" height="11" rx="2" fill="' + (done ? h.color : wk ? "#3e3e3e" : "#333") + '"' + (dim ? ' opacity=".4"' : '') + '/>';
+      const done = h.has(k), wk = !done && h.wk && h.wk(k);
+      g += '<rect x="' + (L + slot * i + .6).toFixed(2) + '" y="' + y + '" width="' + (slot - 1.2).toFixed(2) + '" height="' + rh + '" rx="2" fill="' + (done ? h.color : wk ? "#3e3e3e" : "#333") + '"' + (dim ? ' opacity=".4"' : '') + '/>';
+      if (lb && done) { const t = h.lbl(k), tw = t.length * 5.2, fit = slot - 5; g += '<text class="cl" x="' + X(i).toFixed(1) + '" y="' + (y + 10.2) + '" text-anchor="middle"' + (tw > fit ? ' textLength="' + fit.toFixed(1) + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(t) + '</text>'; }
     });
-    rows.push(g); y += 16;
+    rows.push(g); y += rh + 5;
   });
   s += rows.join("");
   // x axis
@@ -2864,8 +2945,8 @@ function renderCombo() {
   svg.querySelectorAll(".hrow").forEach(g => g.addEventListener("click", e => { e.stopPropagation(); hideTip(); CB.f = CB.f === g.dataset.h ? null : g.dataset.h; cbSave(); renderCombo(); }));
   const tipFor = k => {
     const out = [];
-    MS.forEach(m => { if (CB.off[m.k]) return; const v = cbVal(m, k); if (m.kind === "line") { if (v != null) out.push(esc(m.name) + ": <b>" + (m.sc ? sleepScore(k).score + "/100" : v) + "</b>"); } else if (v === 1) out.push(esc(m.name) + ": <b>ja</b>"); });
-    const hd = HS.filter(h => doneOn(h, k)).map(h => esc(h.short || h.name));
+    MS.forEach(m => { if (CB.off[m.k]) return; const v = cbVal(m, k); if (m.kind === "line") { if (v != null) out.push(esc(m.name) + ": <b>" + n1(v) + "</b>"); } else if (v === 1) out.push(esc(m.name) + ": <b>ja</b>"); });
+    const hd = HS.filter(h => h.has(k)).map(h => esc(h.short || h.name) + (h.lbl ? " (" + esc(h.lbl(k)) + ")" : ""));
     out.push(hd.length ? "✓ " + hd.join(", ") : "keine Habits");
     return out.join("<br>");
   };
@@ -2881,51 +2962,15 @@ function renderCombo() {
   // focus summary: Ø of the shown ratings on days with / without the highlighted habit
   const F = $("cbFocus"); F.textContent = "";
   if (CB.f) {
-    const h = H(CB.f), yes = keys.filter(k => doneOn(h, k)), no = keys.filter(k => !doneOn(h, k));
-    const n1 = v => v.toFixed(1).replace(".", ",");
+    const h = RF, yes = keys.filter(k => h.has(k)), no = keys.filter(k => !h.has(k));
     const parts = lines.map(m => {
       const a = yes.map(k => cbVal(m, k)).filter(v => v != null), b = no.map(k => cbVal(m, k)).filter(v => v != null);
       if (!a.length || !b.length) return null;
       const av = a.reduce((x, z) => x + z, 0) / a.length, bv = b.reduce((x, z) => x + z, 0) / b.length;
-      if (m.sc) return esc(m.name) + " <b>" + Math.round(av * 10) + "</b> mit, " + Math.round(bv * 10) + " ohne";
       return esc(m.name) + " <b>" + n1(av) + "</b> mit, " + n1(bv) + " ohne";
     }).filter(Boolean);
     F.innerHTML = "<b>" + esc(h.name) + "</b> an " + yes.length + " von " + n + " Tagen. " + (parts.length ? "Ø " + parts.join(" · ") + "." : "Für einen Vergleich fehlen in diesem Zeitraum noch Check-ins mit und ohne.");
   } else if (lines.length && HS.length) F.innerHTML = '<span class="muted">Tippe auf ein Habit, um seine Tage oben im Befinden hervorzuheben.</span>';
-}
-/* Profil card Schlafrhythmus: Ø score, Ø duration, Ø bedtime, nights before midnight + one bar per night (bed → wake) */
-function renderSleep() {
-  const card = $("slpCard"); if (!card) return;
-  const t = new Date(), keys = []; for (let i = 13; i >= 0; i--) keys.push(dkey(addDays(t, -i)));
-  const any = Object.keys(days).some(k => hasSlp(D(k).checkin));
-  card.style.display = SLP_ON() || any ? "" : "none"; if (card.style.display) return;
-  const nights = keys.map(k => ({ k, c: D(k).checkin, r: sleepScore(k) })).filter(x => x.r);
-  const S = $("slpStats"); S.textContent = "";
-  const st = (v, l) => { const d = mk("div"); d.appendChild(mk("b", "", v)); d.appendChild(mk("span", "", l)); S.appendChild(d); };
-  const av = f => nights.reduce((a, x) => a + f(x), 0) / nights.length;
-  $("slpScore").textContent = nights.length ? Math.round(av(x => x.r.score)) : "–";
-  if (nights.length) {
-    const d = Math.round(av(x => x.r.dur));
-    st(Math.floor(d / 60) + ":" + String(d % 60).padStart(2, "0"), "Ø Dauer"); st(hm(av(x => x.r.rel)), "Ø Schlafen"); st(hm(av(x => x.c.up)), "Ø Wach");
-    st(nights.filter(x => x.r.rel <= 0).length + "/" + nights.length, "vor 0 Uhr");
-  }
-  const C = $("slpChart");
-  if (!nights.length) { C.innerHTML = '<div class="muted" style="text-align:center;padding:10px 0">Noch keine Schlafzeiten. Trag sie im Check-in ein.</div>'; return; }
-  // y: 18:00 (top) → 12:00 (bottom)
-  const W = CW, L = 30, R = 4, T = 14, Hh = 150, pw = W - L - R, n = keys.length, slot = pw / n, X = i => L + slot * (i + .5);
-  const Y = m => T + (((m - 1080) % 1440 + 1440) % 1440) / 1080 * Hh;
-  let s = '<svg viewBox="0 0 ' + W + ' ' + (T + Hh + 18) + '" role="img" aria-label="Schlafzeiten der letzten 14 Nächte">';
-  [1080, 1200, 1320, 0, 120, 240, 360, 480, 600, 720].forEach(m => s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(m) + '" y2="' + Y(m) + '" stroke="' + (m === 0 ? "#ffffff40" : "#ffffff12") + '"' + (m === 0 ? ' stroke-dasharray="3 3"' : '') + '/><text class="ax" x="' + (L - 4) + '" y="' + (Y(m) + 3) + '" text-anchor="end">' + String(m / 60).padStart(2, "0") + '</text>');
-  keys.forEach((k, i) => {
-    const r = sleepScore(k), c = D(k).checkin, d = kdate(k);
-    if (r) {
-      const y1 = Y(c.bed), y2 = Y(c.up), col = r.score >= 80 ? "#4fc98a" : r.score >= 60 ? "var(--org)" : "#ff7a8a", bw = Math.min(14, slot - 4);
-      if (y2 > y1) s += '<rect x="' + (X(i) - bw / 2).toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (y2 - y1).toFixed(1) + '" rx="' + (bw / 2).toFixed(1) + '" fill="' + col + '"><title>' + hm(c.bed) + "–" + hm(c.up) + " · " + durTxt(r.dur) + " · Score " + r.score + '</title></rect>';
-      s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (Math.max(T, y1) - 3).toFixed(1) + '" text-anchor="middle" style="fill:#ccc;font-size:8.5px">' + r.score + '</text>';
-    }
-    if (i % 2 === 1 || i === n - 1) s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (T + Hh + 13) + '" text-anchor="middle">' + d.getDate() + "." + (d.getMonth() + 1) + '.</text>';
-  });
-  C.innerHTML = s + '</svg>';
 }
 on("cbSeg", e => { const b = e.target.closest("button"); if (!b) return; CB.r = Number(b.dataset.r); cbSave(); hideTip(); renderCombo(); });
 
