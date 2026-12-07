@@ -2856,7 +2856,7 @@ function renderCombo() {
   });
   const HS = cbRows(); if (CB.f && !HS.some(h => h.id === CB.f)) CB.f = null;
   const RF = CB.f ? HS.find(h => h.id === CB.f) : null;
-  const W = CW, L = 4, R = 16, pw = W - L - R, slot = pw / n, X = i => L + slot * (i + .5);
+  const W = CW, L = 4, R = 28, pw = W - L - R, slot = pw / n, X = i => L + slot * (i + .5);
   const LT = 8, LH = lines.length ? 112 : 0, Y = v => LT + LH - (v - 1) / 9 * LH;
   let y = LT + LH + (lines.length ? 14 : 0);
   let s = '<svg viewBox="0 0 ' + W + ' HH" role="img" aria-label="Habits und Befinden, letzte ' + n + ' Tage">';
@@ -2878,7 +2878,7 @@ function renderCombo() {
   // yes/no rows only where something happened in this period (the chip still lists them)
   dots.filter(m => keys.some(k => cbVal(m, k) === 1)).forEach(m => {
     const vs = keys.map(k => cbVal(m, k)), yes = vs.filter(v => v === 1).length;
-    s += '<text class="cap" x="' + L + '" y="' + (y + 9) + '">' + esc(m.name) + '</text><text class="cnt" x="' + (W - R) + '" y="' + (y + 9) + '" text-anchor="end">' + (yes ? yes + "×" : "–") + '</text>';
+    s += '<text class="cap" x="' + L + '" y="' + (y + 9) + '">' + esc(m.name) + '</text><text class="cnt" x="' + W + '" y="' + (y + 13 + 8.5) + '" text-anchor="end">' + (yes ? yes + "×" : "–") + '</text>';
     y += 13;
     keys.forEach((k, i) => {
       const v = vs[i];
@@ -2893,7 +2893,7 @@ function renderCombo() {
   HS.forEach(h => {
     const foc = CB.f === h.id, dim = CB.f && !foc, cnt = keys.filter(k => h.has(k)).length, lb = h.lbl && n === 7, rh = lb ? 14 : 11;
     let g = '<g class="hrow" data-h="' + h.id + '"' + (dim ? ' opacity=".4"' : '') + '><rect x="0" y="' + y + '" width="' + W + '" height="13" fill="transparent"/>';
-    g += '<text class="cap" x="' + L + '" y="' + (y + 9.5) + '"' + (foc ? ' style="fill:#fff;font-weight:600"' : '') + '>' + esc(h.name) + (h.sub && !foc ? '<tspan fill="#777"> · ' + esc(h.sub) + '</tspan>' : "") + (foc ? " · hervorgehoben" : "") + '</text><text class="cnt" x="' + (W - R) + '" y="' + (y + 9.5) + '" text-anchor="end">' + cnt + "/" + n + '</text></g>';
+    g += '<text class="cap" x="' + L + '" y="' + (y + 9.5) + '"' + (foc ? ' style="fill:#fff;font-weight:600"' : '') + '>' + esc(h.name) + (h.sub && !foc ? '<tspan fill="#777"> · ' + esc(h.sub) + '</tspan>' : "") + (foc ? " · hervorgehoben" : "") + '</text><text class="cnt" x="' + W + '" y="' + (y + 13 + rh / 2 + 3.5) + '" text-anchor="end">' + cnt + "/" + n + '</text></g>';
     y += 13;
     keys.forEach((k, i) => {
       const done = h.has(k), wk = !done && h.wk && h.wk(k);
