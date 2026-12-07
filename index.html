@@ -900,7 +900,7 @@
       </div>
       <div class="card">
         <h3><span>Essfenster</span><small id="fTlSub">letzte 14 Tage</small></h3>
-        <div class="muted info" style="margin-bottom:10px">Jede Zeile ist ein Tag von 0 bis 24 Uhr. Es erscheinen nur Tage der letzten 14, an denen ein Essfenster getrackt wurde. Orange: Essfenster (erste bis letzte Mahlzeit). Türkis: Fasten. Rechts die Länge des Essfensters.</div>
+        <div class="muted info" style="margin-bottom:10px">Jede Zeile ist ein Tag von 0 bis 24 Uhr. Gezeigt werden die letzten 14 Tage, aber nur bis zum Tag deines ersten getrackten Fastens. Orange: Essfenster (erste bis letzte Mahlzeit). Türkis: Fasten. Rechts die Länge des Essfensters.</div>
         <div class="fTl" id="fTl"></div>
         <div class="lgd" id="fTlLgd" style="margin-top:10px"><span><i style="background:var(--org)"></i>Essfenster</span><span><i style="background:#5b9a9c88"></i>Fasten</span></div>
       </div>
@@ -3633,12 +3633,14 @@ function renderFast() {
   // timeline
   const T = $("fTl"); T.textContent = "";
   const pct = (x, s0) => ((x - s0) / 864e5 * 100).toFixed(2) + "%";
-  // only days of the last 14 on which an eating window was tracked (no empty rows)
+  // last 14 days, but only back to the day of the first tracked fast (no empty rows before tracking started)
+  let first = -1;
+  for (let i = 0; i < 14; i++) { const k = dkey(addDays(new Date(), -i)), s0 = dS(k), e0 = dE(k); if (L.some(f => f.t < e0 && f.end > s0) || eatWin(k, P)) first = i; }
   const tlDays = [];
-  for (let i = 0; i < 14; i++) { const k = dkey(addDays(new Date(), -i)); if (eatWin(k, P)) tlDays.push([i, k]); }
-  $("fTlSub").textContent = tlDays.length ? (tlDays.length === 1 ? "1 Tag" : tlDays.length + " Tage") + " · letzte 14" : "letzte 14 Tage";
+  for (let i = 0; i <= first; i++) tlDays.push([i, dkey(addDays(new Date(), -i))]);
+  $("fTlSub").textContent = tlDays.length && tlDays.length < 14 ? "seit " + (tlDays.length === 1 ? "heute" : tlDays.length + " Tagen") : "letzte 14 Tage";
   $("fTlLgd").style.display = tlDays.length ? "" : "none";
-  if (!tlDays.length) T.appendChild(mk("div", "muted", "Noch kein Essfenster getrackt. Es erscheint, sobald du ein Fasten beendest und danach wieder startest."));
+  if (!tlDays.length) T.appendChild(mk("div", "muted", "Noch kein Fasten getrackt. Die Tage erscheinen ab deinem ersten Fasten."));
   tlDays.forEach(([i, k]) => {
     const s0 = dS(k), e0 = dE(k), r = mk("div", "r");
     r.appendChild(mk("div", "d" + (i === 0 ? " today" : ""), i === 0 ? "Heute" : i === 1 ? "Gestern" : kdate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" })));
