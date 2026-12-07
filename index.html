@@ -623,6 +623,16 @@
 .setH{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 4px;display:flex;justify-content:space-between;gap:8px}
 .setH small{text-transform:none;letter-spacing:0}
 .setBox .featRow{min-height:48px;padding:8px 0}
+/* settings pop-ups: each section is its own grey block with a clear heading above it */
+.setGrp{background:#ffffff0d;border:1px solid #ffffff12;border-radius:14px;padding:2px 12px;margin-bottom:4px}
+.setGrp>.featRow:first-child{border-top:0}
+.setGrp>.muted:first-child,.setGrp>.sbtn:first-child{margin-top:10px}
+.setGrp>:last-child{margin-bottom:10px}
+.setGrp>.featRow:last-child{margin-bottom:0}
+.setGrp.set{margin-bottom:4px}
+.setGrp.set>label:first-child{margin-top:10px}
+.setBox .setH{font-size:13px;font-weight:600;color:var(--org);margin:18px 2px 6px}
+.setBox .setH:first-of-type{margin-top:12px}
 .backBtn{display:flex;align-items:center;gap:2px;color:var(--org);font-size:17px;min-height:44px;padding-right:10px;margin-left:-6px}
 .backBtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pgT{font-size:28px;font-weight:500;margin:-6px 0 16px;letter-spacing:.2px}
@@ -1136,9 +1146,10 @@
 </div>
 
 <div class="modal" id="setM">
-  <div class="box">
+  <div class="box setBox">
     <h3>Atemübung</h3>
-    <div class="set">
+    <div class="setH">Ablauf</div>
+    <div class="set setGrp">
       <label>Runden</label>
       <div class="seg" data-k="rounds"><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
       <label>Atemzüge pro Runde</label>
@@ -1147,6 +1158,9 @@
       <div class="seg" data-k="tempo"><button data-v="4">Langsam</button><button data-v="3.3">Normal</button><button data-v="2.6">Schnell</button></div>
       <label>Erholungsatem halten</label>
       <div class="seg" data-k="recover"><button data-v="10">10 s</button><button data-v="15">15 s</button><button data-v="20">20 s</button></div>
+    </div>
+    <div class="setH">Klang</div>
+    <div class="set setGrp">
       <label>Töne</label>
       <div class="seg" data-k="sound"><button data-v="1">An</button><button data-v="0">Aus</button></div>
       <label>Handpan-Klänge im Hintergrund</label>
@@ -1169,14 +1183,16 @@
   <div class="box setBox">
     <h3>Training</h3>
     <div class="setH">Bereiche</div>
-    <div id="tSubList"></div>
+    <div class="setGrp" id="tSubList"></div>
     <div class="setH">Eigener Plan aus Strong <small id="gMySub"></small></div>
+    <div class="setGrp">
     <div class="muted" id="gMyTxt" style="margin-bottom:8px"></div>
     <div class="muted" id="gMyHow" style="margin-bottom:10px;font-size:13px;line-height:1.45"></div>
     <button class="sbtn" id="gMyImp">Strong-Export (CSV) auswählen</button>
     <button class="sbtn gDel" id="gMyDel" style="margin-top:8px;display:none">Eigenen Plan entfernen</button>
     <input type="file" id="gMyFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" style="display:none">
     <div class="muted" id="gMyNote" style="margin-top:8px;min-height:1em"></div>
+    </div>
     <button class="pbtn" id="gSetOk" style="margin-top:14px">Fertig</button>
   </div>
 </div>
@@ -1185,8 +1201,10 @@
   <div class="box setBox">
     <h3>Fasten</h3>
     <div class="setH">Erinnerungen aufs iPhone</div>
+    <div class="setGrp">
     <div class="muted" style="margin-bottom:10px">Eine Mitteilung 1 Stunde bevor dein Fastenziel erreicht ist und 1 Stunde bevor dein Essfenster laut Ziel schließt. Die Zeiten gehen an deinen eigenen kleinen Push-Server und kommen auch bei geschlossener App. Funktioniert nur in der App vom Home-Bildschirm.</div>
     <div id="fPush"></div>
+    </div>
     <button class="pbtn" id="fSetOk" style="margin-top:14px">Fertig</button>
   </div>
 </div>
@@ -2020,13 +2038,15 @@ function paintCiSet() {
     const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); if (sub) tx.appendChild(mk("small", "", sub)); r.appendChild(tx); r.appendChild(mk("span", "sw"));
     if (fixed) r.disabled = true;
     else r.addEventListener("click", () => { ciQs[k] = !qOn(k); lsSet("atem.ciQs", ciQs); paintCiSet(); if (ciEditing || !D(todayK()).checkin) buildCiForm(); renderAll(); });
-    L.appendChild(r);
+    G.appendChild(r);
   };
-  L.appendChild(mk("div", "setH", "Schlaf"));
+  let G = null;
+  const sec = t => { L.appendChild(mk("div", "setH", t)); G = L.appendChild(mk("div", "setGrp")); };
+  sec("Schlaf");
   row("bedT", "Wann hast du geschlafen?", "Einschlaf- und Aufwachzeit, ergibt den Schlafrhythmus-Score");
-  L.appendChild(mk("div", "setH", "Bewertung 1 bis 10"));
+  sec("Bewertung 1 bis 10");
   QS.forEach(q => row(q.k, q.q, CI_FIXED.includes(q.k) ? "Immer an, die Statistik baut darauf auf" : ""));
-  L.appendChild(mk("div", "setH", "Ja oder Nein"));
+  sec("Ja oder Nein");
   YN.forEach(y => row(y.k, y.q, ""));
   row("sick", "Bist du gerade krank?", "Für die Karte Immunsystem im Profil");
 }
