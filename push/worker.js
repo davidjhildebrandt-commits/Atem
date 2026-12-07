@@ -1,9 +1,18 @@
 // Push server for the Habit Tracker (Cloudflare Worker + one Durable Object).
-// The app sends its push subscription and a list of reminders ({id, at, title, body});
+// Data kept here on purpose is minimal: per device only the push subscription and the next reminders as {id, at}
+// (id = kind of reminder, at = time). No texts, goals or other personal values. A device's entry is deleted
+// as soon as it has no reminders left or the push service reports it gone.
+// The app sends its push subscription and a list of reminders ({id, at});
 // the Durable Object wakes up at the right time (alarm) and sends a Web Push (RFC 8291 + VAPID).
 // VAPID keys are created on first use and kept in Durable Object storage, so no secrets are needed.
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
+// fixed texts per reminder kind, so no personal content has to be sent or stored
+const TEXT = {
+  fi: ["Noch 1 Stunde fasten", "Dein Fastenziel ist in einer Stunde erreicht."],
+  fw: ["Noch 1 Stunde bis zum Ziel", "Dein Wasserfasten erreicht in einer Stunde das Ziel."],
+  ee: ["Essfenster schließt in 1 Stunde", "Nach der letzten Mahlzeit „Fasten starten“ tippen."],
+};
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ "Content-Type": "application/json" }, CORS) });
 
 export default {
@@ -85,9 +94,10 @@ export class Hub {
       let gone = false;
       for (const j of due) {
         if (Date.now() - j.at > 30 * 60e3) continue;   // missed by more than 30 min: skip
-        try { const s = await this.send(v.sub, { title: j.title, body: j.body, tag: j.id }); if (s === 404 || s === 410) gone = true; } catch (e) {}
+        const tx = TEXT[j.id] || ["Habit Tracker", "Erinnerung"];
+        try { const s = await this.send(v.sub, { title: tx[0], body: tx[1], tag: j.id }); if (s === 404 || s === 410) gone = true; } catch (e) {}
       }
-      if (gone) await this.st.delete(k); else await this.st.put(k, v);
+      if (gone || !v.jobs.length) await this.st.delete(k); else await this.st.put(k, v);
     }
     await this.arm();
   }
@@ -103,8 +113,10 @@ export class Hub {
       if (url.pathname === "/schedule") {
         const jobs = (Array.isArray(b.jobs) ? b.jobs : []).slice(0, 20)
           .filter(j => j && Number(j.at) > 0)
-          .map(j => ({ id: String(j.id || "").slice(0, 40), at: Number(j.at), title: String(j.title || "").slice(0, 80), body: String(j.body || "").slice(0, 200) }));
-        await this.st.put(k, { sub: b.sub, jobs, t: Date.now() });
+          .filter(j => TEXT[j.id] && Number(j.at) < Date.now() + 40 * 864e5)
+          .map(j => ({ id: String(j.id), at: Number(j.at) }));
+        if (jobs.length) await this.st.put(k, { sub: { endpoint: b.sub.endpoint, keys: { p256dh: b.sub.keys.p256dh, auth: b.sub.keys.auth } }, jobs });
+        else await this.st.delete(k);
         await this.arm();
         return json({ ok: true, jobs: jobs.length });
       }
