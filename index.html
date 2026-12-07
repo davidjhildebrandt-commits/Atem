@@ -958,13 +958,13 @@
         <div class="row2"><button class="go" id="fGoIF">Fasten starten</button><button class="sec" id="fAltIF">Andere Zeit</button></div>
       </div>
       <div class="stats">
-        <div class="stat"><b id="fStreak">0</b><span>Tage in Folge</span><small class="sub2" id="fBest"></small></div>
+        <div class="stat"><b id="fStreak">0</b><span id="fStreakL">Tage in Folge</span><small class="sub2" id="fBest"></small></div>
         <div class="stat"><b id="fAvgF">–</b><span>Ø Fasten</span><small class="sub2">letzte 7 Tage</small></div>
         <div class="stat"><b id="fAvgE">–</b><span>Ø Essfenster</span><small class="sub2">letzte 7 Tage</small></div>
       </div>
       <div class="card">
         <h3><span>Ziel</span><small id="fGoalSub"></small></h3>
-        <div class="muted info" style="margin-bottom:10px">Stunden Fasten : Stunden Essfenster. Ein Tag zählt für die Serie, wenn an diesem Tag ein Fasten mit mindestens dem Ziel endet, das beim Start galt (Wasserfasten zählt immer). „Fasten starten“ tippst du nach der letzten Mahlzeit, „Fasten beenden“ bei der ersten. Daraus ergibt sich dein Essfenster.</div>
+        <div class="muted info" style="margin-bottom:10px">Stunden Fasten : Stunden Essfenster. Ein Tag zählt für die Serie, wenn an diesem Tag ein Fasten mit mindestens dem Ziel endet, das beim Start galt (Wasserfasten zählt immer). „Fasten starten“ tippst du nach der letzten Mahlzeit, „Fasten beenden“ bei der ersten. Daraus ergibt sich dein Essfenster. Wie viele Fastentage pro Woche du anpeilst, stellst du im Profil unter Einstellungen → Ziele ein. Bei weniger als täglich zählt die Serie Wochen, in denen du das erreicht hast.</div>
         <div class="fGoal" id="fGoal"></div>
       </div>
       <div class="card">
@@ -990,7 +990,7 @@
         <button class="lnk" id="fEdW" style="display:none">Beginn ändern</button>
       </div>
       <div class="stats">
-        <div class="stat"><b id="fWN">0</b><span>Wasserfasten</span><small class="sub2">insgesamt</small></div>
+        <div class="stat"><b id="fWN">0</b><span>Fastentage</span><small class="sub2">letzte 12 Monate</small></div>
         <div class="stat"><b id="fWMax">–</b><span>Längstes</span><small class="sub2" id="fWMaxSub"></small></div>
         <div class="stat"><b id="fWLast">–</b><span>Zuletzt</span><small class="sub2" id="fWLastSub"></small></div>
       </div>
@@ -1038,7 +1038,7 @@
     </div>
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele in den letzten 30 Tagen erreicht hast. Tägliche Habits: Tage mit Eintrag (heute zählt erst, wenn erledigt). Habits mit Wochenziel: Tage mit Eintrag gegen Ziel × 30/7; mehr als das Ziel ist möglich, der Balken endet bei 100 %. Die Zahl oben ist der Durchschnitt aller Balken. Die Ziele stellst du in den Einstellungen ein.</div>
+      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele in den letzten 30 Tagen erreicht hast. Tägliche Habits: Tage mit Eintrag (heute zählt erst, wenn erledigt). Habits mit Wochenziel: Tage mit Eintrag gegen Ziel × 30/7; mehr als das Ziel ist möglich, der Balken endet bei 100 %. Intervallfasten zählt Tage, an denen ein Fasten sein Stundenziel erreicht hat. Wasserfasten zählt Fastentage der letzten 12 Monate gegen dein Jahresziel. Die Zahl oben ist der Durchschnitt aller Balken. Die Ziele stellst du in den Einstellungen ein.</div>
       <div id="ovCons"></div>
     </div>
     <div class="card" id="mxCard">
@@ -1069,8 +1069,8 @@
       <div id="featList"></div>
     </div>
     <div class="card" id="goalCard">
-      <h3><span>Ziele</span><small>pro Woche</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Wie oft willst du was machen? 7× heißt täglich. Die Ziele gelten für Heute-Liste, Serien, Wochenansicht und Konsistenz.</div>
+      <h3><span>Ziele</span></h3>
+      <div class="muted info" style="margin-bottom:8px">Wie oft willst du was machen? 7× pro Woche heißt täglich. Die Ziele gelten für Heute-Liste, Serien, Wochenansicht und Konsistenz. Intervallfasten zählt Tage pro Woche, an denen ein Fasten sein Stundenziel erreicht (Wasserfasten zählt mit). Wasserfasten zählt Fastentage pro Jahr, gemessen an den letzten 12 Monaten.</div>
       <div id="goalList"></div>
     </div>
     <div class="card">
@@ -1731,14 +1731,18 @@ const H = id => HABITS.find(h => h.id === id);
 HABITS.forEach(h => h.f0 = h.freq);
 let goals = lsGet("atem.goals", {}) || {};
 const gymDefN = () => { try { return Math.min(7, Math.max(1, gymPlanIds().filter(id => id !== "E" && id !== "S").length)); } catch (e) { return 2; } };
+/* Fasten: "if" = Intervallfasten in days per week (1–7, default täglich), "water" = Wasserfasten in days per year
+   (1–60, default 3 = one 3-day fast). A fasting day is a day on which a fast reached its goal (fastOK). */
+const goalMax = id => id === "water" ? 60 : 7;
 function goalN(id) {
-  const v = Number(goals[id]); if (v >= 1 && v <= 7) return v;
+  const v = Number(goals[id]); if (v >= 1 && v <= goalMax(id)) return v;
+  if (id === "water") return 3;
   const h = H(id); if (h) return h.f0 === "day" ? 7 : 1;
   return id === "gym" ? gymDefN() : 7;
 }
 function applyGoals() { HABITS.forEach(h => { if (h.id === "checkin") { h.n = 7; return; } h.n = goalN(h.id); h.freq = h.n === 7 ? "day" : "week"; }); }
 applyGoals();
-const goalTxt = n => n === 7 ? "täglich" : n + "× pro Woche";
+const goalTxt = (n, id) => id === "water" ? n + (n === 1 ? " Tag" : " Tage") + " pro Jahr" : n === 7 ? "täglich" : n + "× pro Woche";
 const goalShort = n => n === 7 ? "täglich" : n + "× pro Woche";
 /* ================= features (Profil → Funktionen) =================
    The user can hide features they don't use daily. Hidden = not in tab bar, Heute list, week view, day sheet and Statistik.
@@ -1854,11 +1858,11 @@ function paintGoals() {
   const L = $("goalList"); if (!L) return; L.textContent = "";
   const row = (id, name, color) => {
     const n = goalN(id), r = mk("div", "goalRow"), dot = mk("span", "dot"); dot.style.background = color; r.appendChild(dot);
-    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); tx.appendChild(mk("small", "", goalTxt(n))); r.appendChild(tx);
-    const st = mk("span", "gStp"), mi = mk("button", "", "−"), v = mk("b", "", n === 7 ? "7×" : n + "×"), pl = mk("button", "", "+");
+    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); tx.appendChild(mk("small", "", goalTxt(n, id))); r.appendChild(tx);
+    const mx = goalMax(id), st = mk("span", "gStp"), mi = mk("button", "", "−"), v = mk("b", "", id === "water" ? String(n) : n + "×"), pl = mk("button", "", "+");
     mi.setAttribute("aria-label", name + " seltener"); pl.setAttribute("aria-label", name + " öfter");
-    mi.disabled = n <= 1; pl.disabled = n >= 7;
-    const set = d => { goals[id] = Math.max(1, Math.min(7, n + d)); lsSet("atem.goals", goals); applyGoals(); paintGoals(); renderAll(); };
+    mi.disabled = n <= 1; pl.disabled = n >= mx;
+    const set = d => { goals[id] = Math.max(1, Math.min(mx, n + d)); lsSet("atem.goals", goals); applyGoals(); paintGoals(); renderAll(); };
     mi.addEventListener("click", () => set(-1)); pl.addEventListener("click", () => set(1));
     st.appendChild(mi); st.appendChild(v); st.appendChild(pl); r.appendChild(st);
     L.appendChild(r);
@@ -1870,6 +1874,7 @@ function paintGoals() {
   if (subOn("gym")) row("gym", "Gym", "var(--c-gymc)");
   if (subOn("timer")) row("train", "Intervall", "var(--c-hiit)");
   if (subOn("stretch")) row("stretch", "Dehnen", "var(--c-stretch)");
+  if (featOn("fasten")) { L.appendChild(mk("div", "goalSec", "Fasten")); row("if", "Intervallfasten", "var(--org)"); row("water", "Wasserfasten", "#b6d3ea"); }
 }
 /* Training gear: Gym / Dehnen / Intervall one by one (at least one stays on, otherwise the gear would be gone too) */
 function paintTSubs() {
@@ -2560,6 +2565,16 @@ function renderOverview() {
     const per = goalN("stretch"), nS = keys.filter(k => D(k).gym.some(e => e.plan === "S")).length;
     if (per === 7) { let done = 0, tot = 0; keys.forEach(k => { const d = D(k).gym.some(e => e.plan === "S"); if (k !== tk || d) { tot++; if (d) done++; } }); consRow("Dehnen", "var(--c-stretch)", tot ? Math.round(done / tot * 100) : 0, done + "/" + keys.length); }
     else sesRow("Dehnen", "var(--c-stretch)", nS, per);
+  }
+  // Fasten with its goals (only once the kind was tracked): Intervallfasten days in 30 days like a habit, Wasserfasten days in the last 12 months against the yearly goal
+  if (featOn("fasten")) {
+    const FL = fastsAll(true), WA = FL.filter(f => f.kind === "water");
+    if (FL.some(f => f.kind === "if")) {
+      const per = goalN("if");
+      if (per === 7) { let done = 0, tot = 0; keys.forEach(k => { const d = fastOK(k, FL); if (k !== tk || d) { tot++; if (d) done++; } }); consRow("Intervallfasten", "var(--org)", tot ? Math.round(done / tot * 100) : 0, done + "/" + keys.length); }
+      else sesRow("Intervallfasten", "var(--org)", keys.filter(k => fastOK(k, FL)).length, per);
+    }
+    if (WA.length) { const n = waterYearN(WA), g = goalN("water"); consRow("Wasserfasten", "#b6d3ea", Math.min(100, Math.round(n / g * 100)), n + "/" + g); }
   }
   const score = pcs.length ? Math.round(pcs.reduce((a, b) => a + b, 0) / pcs.length) : 0;
   $("ovScore").textContent = score + " %";
@@ -4083,6 +4098,19 @@ function fBest(L) {
   while (d <= end) { run = fastOK(dkey(d), L) ? run + 1 : 0; best = Math.max(best, run); d = addDays(d, 1); }
   return best;
 }
+/* goals (Einstellungen → Ziele): Intervallfasten n days per week, Wasserfasten n days per year (last 12 months) */
+function ifWeekN(L, mon) { let c = 0; for (let i = 0; i < 7; i++) if (fastOK(dkey(addDays(mon, i)), L)) c++; return c; }
+function ifWeekStreak(L) {
+  const n = goalN("if"); let w = monday(new Date()); if (ifWeekN(L, w) < n) w = addDays(w, -7);
+  let c = 0; while (c < 520 && ifWeekN(L, w) >= n) { c++; w = addDays(w, -7); } return c;
+}
+function ifWeekBest(L) {
+  if (!L.length) return 0;
+  const n = goalN("if"), end = new Date(); let w = monday(new Date(L[0].t)), best = 0, run = 0;
+  while (w <= end) { run = ifWeekN(L, w) >= n ? run + 1 : 0; best = Math.max(best, run); w = addDays(w, 7); }
+  return best;
+}
+function waterYearN(WA) { let c = 0; for (let i = 0; i < 365; i++) if (fastOK(dkey(addDays(new Date(), -i)), WA)) c++; return c; }
 // eating periods: gaps between consecutive fasts (last meal → first meal), longer gaps count as not tracked
 const EAT_MAX = 20 * HR;
 function eatPeriods(L) {
@@ -4185,8 +4213,12 @@ function renderFast() {
   $("fIF").style.display = fSub === "if" ? "" : "none"; $("fW").style.display = fSub === "water" ? "" : "none";
   const L = fastsAll(true), done = L.filter(f => !f.active), P = eatPeriods(L);
   // stats
-  const s = fStreak(L), b = fBest(L);
-  $("fStreak").textContent = "🔥 " + s; $("fBest").textContent = "Rekord " + b + (b === 1 ? " Tag" : " Tage");
+  // streak follows the Intervallfasten goal: täglich → days in a row, n× pro Woche → weeks in a row with n fasting days
+  const ifN = goalN("if"), wkG = ifN < 7, s = wkG ? ifWeekStreak(L) : fStreak(L), b = wkG ? ifWeekBest(L) : fBest(L);
+  $("fStreak").textContent = "🔥 " + s; $("fStreakL").textContent = wkG ? (s === 1 ? "Woche" : "Wochen") + " in Folge" : "Tage in Folge";
+  $("fBest").textContent = "Rekord " + b + (wkG ? (b === 1 ? " Woche" : " Wochen") : (b === 1 ? " Tag" : " Tage"));
+  const wN = waterYearN(L.filter(f => f.kind === "water")), wG = goalN("water");
+  $("fWN").textContent = wN + "/" + wG; $("fWN").parentNode.title = "Ziel " + goalTxt(wG, "water");
   const wk = [], from = addDays(new Date(), -6).getTime();
   for (let i = 0; i < 7; i++) wk.push(dkey(addDays(new Date(), -i)));
   const fs = done.filter(f => f.kind === "if" && f.end >= kdate(dkey(new Date(from))).getTime());
@@ -4230,7 +4262,6 @@ function renderFast() {
   const ws = done.filter(f => f.kind === "water").reverse(), LW = $("fListW"); LW.textContent = "";
   if (!ws.length) LW.appendChild(mk("div", "muted", "Noch kein Wasserfasten eingetragen."));
   ws.forEach(f => fastRow(LW, f));
-  $("fWN").textContent = ws.length;
   const mx = ws.reduce((m, f) => !m || f.end - f.t > m.end - m.t ? f : m, null);
   $("fWMax").textContent = mx ? (mx.end - mx.t >= 48 * HR ? Math.floor((mx.end - mx.t) / 864e5) + " T" : Math.floor((mx.end - mx.t) / HR) + " h") : "–";
   $("fWMaxSub").textContent = mx ? longT(mx.end - mx.t) : "";
