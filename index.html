@@ -25,7 +25,7 @@
   body{touch-action:manipulation;-webkit-user-select:none;user-select:none}
   button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   button:disabled{opacity:.4;cursor:default}
-  .screen{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;-webkit-overflow-scrolling:touch}
   .screen.on{display:flex}
   .screen>*{flex:none}
   .wrap{max-width:560px;width:100%;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 16px 0}
@@ -382,6 +382,31 @@
 #timer .chip{height:46px;width:46px;flex:none;padding:0;font-size:20px!important;border-radius:10px;background:#1c1c1c;color:var(--mute);font-size:13px;font-weight:500;white-space:nowrap;border:1px solid #ffffff1a}
 #timer .chip[aria-pressed=true]{background:var(--yb);color:var(--y);border-color:#ffd25755}
 #timer .tog{display:flex;gap:10px}
+#timer .exAdd{width:100%;min-height:46px;margin-top:6px;border-radius:10px;border:1px dashed #ffffff30;color:var(--org);font-weight:600;font-size:15px}
+#timer .ex .exDel{height:46px;width:40px;flex:none;border-radius:10px;color:var(--mute);font-size:20px}
+#timer .ivSeg{margin-bottom:14px;background:var(--card)}
+#timer.run .ivSeg{display:none}
+#timer:not([data-mode=emom]) .emomOnly{display:none}
+.emTot{display:flex;align-items:baseline;gap:10px;margin:2px 0 8px}
+.emTot b{font-size:28px;font-weight:700}
+.emTot .d{font-weight:600}
+.emRow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #ffffff10;font-size:15px}
+.emRow .v{white-space:nowrap;color:var(--mute)}
+.emRow .v b{color:var(--txt);font-weight:600}
+.emUp{color:#4fc98a}.emDown{color:#ff7a8a}
+.emSt{padding:10px 0;border-top:1px solid #ffffff12}
+.emSt:first-child{border-top:0}
+.emSt .hd{display:flex;align-items:center;gap:10px}
+.emSt{text-align:left}
+.emSt .hd .nm{flex:1;min-width:0;font-weight:600}
+.emSt .hd .nm small{display:block;font-weight:400;color:var(--mute);font-size:12px;margin-top:2px}
+.emSt .stp{display:flex;align-items:center;gap:6px}
+.emSt .stp button{width:44px;height:44px;border-radius:50%;background:#ffffff14;font-size:22px;font-weight:600;color:var(--txt)}
+.emSt .stp b{min-width:42px;text-align:center;font-size:24px;font-weight:700}
+.emSt .rds{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.emSt .rds label{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--mute)}
+.emSt .rds input{width:44px;height:38px;border-radius:10px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);text-align:center;font:600 16px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+.emSt .rds input.off{color:#ff7a8a}
 #timer .tog button{flex:1;min-height:48px;border-radius:12px;background:var(--tc);color:var(--mute);font-weight:500;font-size:15px}
 #timer .tog button[aria-pressed=true]{color:var(--txt);background:#3a3a42}
 #timer .tnote{font-size:13px;color:var(--mute);text-align:center;margin:4px 8px 0}
@@ -477,7 +502,11 @@
 .gDay.today .wd{color:var(--org)}
 .gDay .pl{min-width:30px;height:26px;padding:0 4px;border-radius:8px;background:#333;display:grid;place-items:center;font-size:12px;font-weight:600;color:#666}
 .gDay .pl.on{background:linear-gradient(140deg,#f08a24,#e2551d);color:#1b0a02}
-.gDay .st{font-size:9px;min-height:11px}
+.gDay .st,.gDay .iv{font-size:9px;min-height:11px}
+.gDay .iv.on{color:var(--org)}
+.twNav{display:flex;align-items:center;justify-content:space-between;margin:-2px 0 8px;font-size:13px;color:var(--mute)}
+.twNav button{width:36px;height:32px;border-radius:10px;background:#ffffff10;color:var(--txt);font-size:20px;line-height:1}
+.twNav button:disabled{opacity:.3}
 .gDay .st.on{color:#4fc98a}
 .gRules p{font-size:13px;line-height:1.5;color:#d6d6d6;margin:0 0 8px}
 .gRules b{font-weight:600;color:var(--txt)}
@@ -751,13 +780,10 @@
 <!-- ================= TAB: INTERVALL ================= -->
 <section id="timer" class="screen">
   <div class="wrap tWrap">
-  <div class="hello tHello"><div><h1>Training</h1><div class="dt">Intervall-Timer für HIIT und EMOM</div></div><button class="iconBtn" id="tSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div class="hello tHello"><div><h1>Training</h1></div><button class="iconBtn" id="tSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   <div class="seg subSeg"><button data-sub="gym">Gym</button><button data-sub="stretch">Dehnen</button><button data-sub="timer">Intervall</button></div>
+  <div class="seg ivSeg" id="t-mode"><button data-m="hiit">HIIT</button><button data-m="emom">EMOM</button></div>
   <header class="top" id="t-top">
-    <div class="tbar">
-      <span class="tName">Intervall</span>
-      <button class="ic" id="t-openLoad" aria-label="Training laden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    </div>
     <div class="phase" id="t-phase">Bereit</div>
     <div class="ringw">
       <svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="45"/><circle class="fg" id="t-ring" cx="50" cy="50" r="45" stroke-dasharray="282.74" stroke-dashoffset="0"/></svg>
@@ -766,23 +792,15 @@
     <button class="play" id="t-play" aria-label="Start"><svg viewBox="0 0 24 24" id="t-pico"><path d="M8 5v14l11-7z"/></svg></button>
   </header>
   <main class="panel">
-    <div class="card hist">
-      <h3><span>Diese Woche</span><small>1× pro Woche</small></h3>
-      <div id="ivWeek"></div>
-    </div>
-    <div class="card hist fold" data-fold="ivlist">
-      <h3 class="fh"><span>Letzte Einheiten</span></h3>
-      <div id="ivList"></div>
-      <div class="addRow keep"><button class="ghost" id="ivAdd">+ Einheit nachtragen</button><button class="ghost" id="ivAddE">+ EMOM-Wdh. nachtragen</button></div>
+    <div class="card hist emomOnly" id="emCard">
+      <h3><span>Fortschritt</span><small id="emSub"></small></h3>
+      <div id="emProg"></div>
     </div>
     <div class="setup">
-      <button class="row load" data-open="load"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="l">Vorheriges Training laden</span><span style="font-size:22px;color:var(--mute)">»</span></button>
       <button class="row w" data-edit="work"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg><span class="l">Belastung</span><span class="v" id="t-v-work"></span></button>
       <button class="row p" data-edit="rest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg><span class="l">Pause</span><span class="v" id="t-v-rest"></span></button>
-      <button class="row u" data-edit="count"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M13 6l-4 7h4l-2 5 5-8h-4z" fill="currentColor"/></svg><span class="l">Übungen</span><span class="v" id="t-v-count"></span></button>
       <button class="row k" data-edit="rounds"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span class="l">Runden</span><span class="v" id="t-v-rounds"></span></button>
-      <button class="row rp" data-edit="roundRest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="l">Rundenpause</span><span class="v" id="t-v-roundRest"></span></button>
-      <div class="exs"><h2>Übungen (werden angesagt) · ⇄ = Seitenwechsel zur Hälfte</h2><div id="t-exlist"></div></div>
+      <div class="exs"><h2>Übungen (werden angesagt) · ⇄ = Seitenwechsel zur Hälfte</h2><div id="t-exlist"></div><button class="exAdd" id="t-exAdd">+ Übung hinzufügen</button></div>
       <div class="tog"><button id="t-tVoice" aria-pressed="true">Sprache</button><button id="t-tBeep" aria-pressed="true">Töne</button><button id="t-tPrep" aria-pressed="true">10 s Vorlauf</button></div>
       <p class="tnote">Bildschirm bleibt während des Trainings an. Stummschalter am iPhone aus, damit du die Töne hörst.</p>
     </div>
@@ -790,6 +808,21 @@
       <div class="ctl"><button id="t-back">⏮ Zurück</button><button id="t-pause2">Pause</button><button id="t-next">Weiter ⏭</button></div>
       <div class="q2" id="t-queue"></div>
       <button class="row" id="t-stop" style="justify-content:center;color:var(--r);font-weight:600">Training beenden</button>
+    </div>
+    <div class="card hist" style="margin-top:14px">
+      <h3><span>Diese Woche</span><small>1× pro Woche</small></h3>
+      <div id="ivWeek"></div>
+    </div>
+    <div class="card hist emomOnly">
+      <h3><span>Progressive Overload</span><small>EMOM, letzte 60 Tage</small></h3>
+      <div class="muted info" style="margin-bottom:6px">Pro Übung die Wiederholungen aller Runden einer EMOM-Einheit über die letzten 60 Tage. Die gestrichelte Linie zeigt den Trend, die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Nachgetragene Einheiten ohne Wdh. zählen nicht mit. Tippen zeigt die Historie.</div>
+      <div class="muted" id="ovEmomSub"></div>
+      <div id="ovEmom"></div>
+    </div>
+    <div class="card hist fold" data-fold="ivlist">
+      <h3 class="fh"><span>Letzte Einheiten</span></h3>
+      <div id="ivList"></div>
+      <button class="ghost full keep" id="ivAdd" style="margin-top:10px">+ Einheit nachtragen</button>
     </div>
   </main>
   </div>
@@ -800,26 +833,16 @@
     <div class="fine" id="t-eFine"></div>
     <button class="ok" data-close>Fertig</button>
   </div></div>
-  <div class="sheet" id="t-sLoad"><div class="sh">
-    <h3>Training laden<button data-close aria-label="Schließen">×</button></h3>
-    <div id="t-loadList"></div>
-    <div class="save"><input id="t-saveName" placeholder="Aktuelles speichern als …" maxlength="40"><button id="t-saveBtn">Speichern</button></div>
-  </div></div>
 </section>
 
 <!-- ================= TAB: TRAINING ================= -->
 <section id="tab-gym" class="screen">
   <div class="wrap">
     <div id="gymHome">
-      <div class="hello"><div><h1>Training</h1><div class="dt" id="gPlanDt">Plan eingefroren seit Dezember 2026</div></div><button class="iconBtn" id="gSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+      <div class="hello"><div><h1>Training</h1><div class="dt" id="gPlanDt"></div></div><button class="iconBtn" id="gSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
       <div class="seg subSeg"><button data-sub="gym">Gym</button><button data-sub="stretch">Dehnen</button><button data-sub="timer">Intervall</button></div>
       <div id="gSubGym">
         <div id="gPlans"></div>
-        <div class="card">
-          <h3><span>Diese Woche</span><small id="gWkSum"></small></h3>
-          <div class="gWeek" id="gWeek"></div>
-          <div class="muted info" id="gWkInfo" style="margin-top:10px">Mo Full Body A, danach Zone 2. Do Full Body B (nach den Arbeitstagen ruhig ohne Seated Row und Back Extension). Sa im Park: HIIT und Calisthenics-EMOM unter Intervall. Dehnroutine täglich.</div>
-        </div>
         <div class="card fold" data-fold="gymwarm">
           <h3 class="fh"><span>Aufwärmen und Regeln</span><small>8–12 min</small></h3>
           <div class="gRules">
@@ -845,7 +868,6 @@
           <div id="gHist"></div>
           <button class="ghost full keep" id="gAdd" style="margin-top:10px">+ Workout nachtragen</button>
         </div>
-</div>
       </div>
       <div id="gSubStr" style="display:none">
         <div id="gStrPlans"></div>
@@ -970,6 +992,11 @@
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
       <div id="ovCons"></div>
+    </div>
+    <div class="card" id="twCard">
+      <h3><span>Training</span><small id="twSum"></small></h3>
+      <div class="twNav"><button id="twPrev" aria-label="Woche zurück">‹</button><span id="twLbl">Diese Woche</span><button id="twNext" aria-label="Woche vor">›</button></div>
+      <div class="gWeek" id="gWeek"></div>
     </div>
     <div class="card">
       <h3><span>Immunsystem</span><small>aus dem Check-in</small></h3>
@@ -1172,8 +1199,18 @@
     <h3 id="trTitle">Training geschafft</h3>
     <p id="trSub">Als HIIT &amp; EMOM eintragen?</p>
     <button class="pbtn" id="trHiit" style="background:var(--c-hiit)">Eintragen</button>
-    <button class="pbtn org" id="trEmom" style="margin-top:0">Eintragen + EMOM-Wdh. loggen</button>
     <button class="sbtn" id="trNo">Nicht eintragen</button>
+  </div>
+</div>
+
+<div class="modal" id="emRepM">
+  <div class="box">
+    <h3 id="emRepT">EMOM geschafft</h3>
+    <p id="emRepP" style="margin-bottom:8px">Vorausgefüllt mit deinen Wdh. vom letzten Mal. Mit − und + änderst du alle Runden einer Übung, darunter einzelne Runden.</p>
+    <div id="emRepL" style="max-height:52vh;overflow:auto;margin-bottom:10px"></div>
+    <button class="pbtn org" id="emRepOk">Speichern</button>
+    <button class="sbtn" id="emRepOnly">Nur als erledigt eintragen</button>
+    <button class="sbtn" id="emRepNo">Nicht eintragen</button>
   </div>
 </div>
 
@@ -1247,14 +1284,14 @@
 <div class="modal" id="gAddM">
   <div class="box">
     <h3 id="gAddT">Workout nachtragen</h3>
-    <p id="gAddP" style="margin-bottom:6px">Ein vergangenes Workout aus deinem Plan mit den Werten von damals erfassen. Übungen und Sätze bleiben wie im Plan.</p>
+    <p id="gAddP" style="margin-bottom:6px">Trägt ein komplettes Workout aus deinem Plan ein. Es zählt für Habit, Wochenübersicht und Konsistenz. Gewichte und Wiederholungen werden nicht erfasst, darum zählt es nicht für Progressive Overload.</p>
     <div class="set" style="margin-bottom:10px">
       <div id="gAddPlW"><label>Workout</label><select class="fIn" id="gAddPl"></select></div>
       <label>Beginn</label><input type="datetime-local" class="fIn" id="gAddWhen">
       <label>Dauer in Minuten</label><input type="text" inputmode="numeric" class="fIn" id="gAddDur" autocomplete="off">
       <div class="fErr" id="gAddErr"></div>
     </div>
-    <button class="pbtn org" id="gAddOk">Weiter zu den Sätzen</button>
+    <button class="pbtn org" id="gAddOk">Eintragen</button>
     <button class="sbtn" id="gAddNo">Abbrechen</button>
   </div>
 </div>
@@ -2186,8 +2223,32 @@ function renderImmune() {
     row.appendChild(left); L.appendChild(row);
   });
 }
+/* training of one week (Mo–So) in Profil: gym workouts, Intervall and Dehnen per day */
+let twOff = 0;
+function renderTrainWeek() {
+  const card = $("twCard"), show = subOn("gym") || subOn("stretch") || subOn("timer");
+  card.style.display = show ? "" : "none"; if (!show) return;
+  const tk = todayK(), m = addDays(monday(new Date()), twOff * 7), W = $("gWeek"); W.textContent = ""; let nG = 0, nI = 0, nS = 0;
+  for (let i = 0; i < 7; i++) {
+    const k = dkey(addDays(m, i)), g = D(k).gym, c = mk("div", "gDay" + (k === tk ? " today" : ""));
+    c.appendChild(mk("span", "wd", WD[i]));
+    const tr = g.filter(e => e.plan !== "S" && e.plan !== "E"), sx = g.some(e => e.plan === "S"), iv = D(k).train.length > 0 || g.some(e => e.plan === "E");
+    nG += tr.length; if (iv) nI++; if (sx) nS++;
+    c.appendChild(mk("span", "pl" + (tr.length ? " on" : ""), tr.length ? tr.map(e => /^[AB]$/.test(e.plan) ? e.plan : /^u\d+$/.test(e.plan) ? e.plan.slice(1) : "•").join("+") : "·"));
+    c.appendChild(mk("span", "iv" + (iv ? " on" : ""), iv ? "Intervall" : ""));
+    c.appendChild(mk("span", "st" + (sx ? " on" : ""), sx ? "Dehnen" : ""));
+    W.appendChild(c);
+  }
+  const end = addDays(m, 6), f = d => d.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
+  $("twLbl").textContent = twOff === 0 ? "Diese Woche" : twOff === -1 ? "Letzte Woche" : f(m) + " – " + f(end);
+  $("twNext").disabled = twOff >= 0;
+  $("twSum").textContent = [subOn("gym") ? nG + (nG === 1 ? " Workout" : " Workouts") : "", subOn("timer") ? nI + "× Intervall" : "", subOn("stretch") ? nS + "× Dehnen" : ""].filter(Boolean).join(" · ");
+}
+on("twPrev", () => { twOff--; renderTrainWeek(); });
+on("twNext", () => { if (twOff < 0) { twOff++; renderTrainWeek(); } });
 function renderOverview() {
   const tk = todayK(), now = new Date(), keys = last30();
+  renderTrainWeek();
   // consistency
   const C = $("ovCons"); C.textContent = ""; const pcs = [];
   AH().forEach(h => {
@@ -2214,9 +2275,16 @@ function renderOverview() {
     r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %"; C.appendChild(r);
   };
   if (subOn("gym")) {
-    const per = Math.max(1, gymPlanIds().filter(id => id !== "E" && id !== "S").length), exp = Math.round(per * 30 / 7);
-    const n = keys.reduce((a, k) => a + D(k).gym.filter(e => e.plan !== "S" && e.plan !== "E").length, 0);
-    consRow("Gym", "var(--c-gymc)", Math.min(100, Math.round(n / exp * 100)), n + "/" + exp);
+    // per week: workouts up to the number of templates count (an extra workout does not push it over 100 %), same 4 + 1 weeks as the weekly habits
+    const per = Math.max(1, gymPlanIds().filter(id => id !== "E" && id !== "S").length), cur = monday(now);
+    let got = 0, want = 0, wk = 0, wkOk = 0;
+    for (let w = 4; w >= 0; w--) {
+      const m = addDays(cur, -7 * w); let n = 0;
+      for (let i = 0; i < 7; i++) n += D(dkey(addDays(m, i))).gym.filter(e => e.plan !== "S" && e.plan !== "E").length;
+      if (w === 0 && n < per) continue;   // the running week counts once its target is reached
+      got += Math.min(n, per); want += per; wk++; if (n >= per) wkOk++;
+    }
+    consRow("Gym", "var(--c-gymc)", want ? Math.round(got / want * 100) : 0, wkOk + "/" + wk + " Wo.");
   }
   if (subOn("stretch")) {
     let done = 0, tot = 0; keys.forEach(k => { const d = D(k).gym.some(e => e.plan === "S"); if (k !== tk || d) { tot++; if (d) done++; } });
@@ -2270,20 +2338,98 @@ function renderOverview() {
 let trPending = null;
 window.HT_offerTraining = info => {
   trPending = info;
+  if (info.mode === "emom") return openEmomReps(info);
   $("trTitle").textContent = info.completed ? "Training geschafft" : "Training beendet";
   $("trSub").textContent = (info.name ? info.name + " · " : "") + fmtMS(info.dur) + " min. Als HIIT & EMOM eintragen?";
-  $("trEmom").style.display = /emom|calisthenics/i.test(info.name || "") ? "" : "none";
   $("trainM").classList.add("on");
 };
-const trainLbl = x => x.kind === "emom" ? "EMOM" : x.kind === "hiit" ? "HIIT" : "HIIT & EMOM";
+const trainLbl = x => x.mode === "emom" || x.kind === "emom" ? "EMOM" : x.mode === "hiit" || x.kind === "hiit" ? "HIIT" : "HIIT & EMOM";
 function logTrain(kind) {
   const info = trPending || { dur: 0 }; trPending = null;
   $("trainM").classList.remove("on");
-  edit(todayK(), d => d.train.push({ id: rid(), t: Date.now(), kind, name: info.name || "", sec: Math.round(info.dur || 0), manual: !!info.manual }));
+  edit(todayK(), d => d.train.push(Object.assign({ id: rid(), t: Date.now(), kind, name: info.name || "", sec: Math.round(info.dur || 0), manual: !!info.manual }, info.mode ? { mode: info.mode } : {})));
 }
 on("trHiit", () => logTrain("train"));
-on("trEmom", () => { logTrain("train"); window.HT_logEmom && window.HT_logEmom(); });
 on("trNo", () => { trPending = null; $("trainM").classList.remove("on"); });
+
+/* ---------- EMOM: actual reps ----------
+   During an EMOM the phone stays in the pocket, so reps are confirmed once at the end: every station comes prefilled
+   with what you did last time, − / + change all rounds of a station, the small fields below fix single rounds
+   (e.g. the last round fell short). Rounds that were not reached start at 0. Saved as plan "E" in days[k].gym,
+   which feeds the EMOM card and EMOM progressive overload in Intervall. */
+const emKey = n => String(n || "").split(",")[0].trim().toLowerCase();
+function emX(n, i, all) {
+  const E = PLAN("E"), k = emKey(n);
+  if (E) { const hit = E.ex.find(pe => emKey(exName(pe.x)) === k); if (hit) return hit.x; if (E.ex.length === all.length && E.ex[i]) return E.ex[i].x; }
+  return "s:" + (String(n || "").split(",")[0].trim() || "Übung " + (i + 1));
+}
+const emAll = () => gymAll().filter(r => r.e.plan === "E" && !r.e.quick && (r.e.ex || []).some(x => x.sets.length));
+let emRep = null;
+function openEmomReps(info) {
+  const ex = (info.ex || []).filter(x => String(x.n || "").trim()), R = Math.max(1, info.rounds || 1), done = Math.min(R, info.done == null ? R : info.done);
+  emRep = { info, st: ex.map((x, i) => {
+    const id = emX(x.n, i, ex), pv = lastOf(id), per = pv ? Math.max(...pv.sets.map(q => q.r || 0)) : 10;
+    return { x: id, n: String(x.n).split(",")[0].trim(), rd: Array.from({ length: R }, (_, r) => r < done ? per : 0), last: pv ? pv.sets.map(q => q.r || 0) : null };
+  }) };
+  $("emRepT").textContent = info.completed ? "EMOM geschafft" : "EMOM beendet";
+  const L = $("emRepL"); L.textContent = "";
+  emRep.st.forEach(st => {
+    const w = mk("div", "emSt"), hd = mk("div", "hd"), nm = mk("span", "nm", st.n);
+    if (st.last) nm.appendChild(mk("small", "", "letztes Mal " + st.last.join(" · ")));
+    hd.appendChild(nm);
+    const stp = mk("div", "stp"), mi = mk("button", "", "−"), val = mk("b"), pl = mk("button", "", "+");
+    stp.appendChild(mi); stp.appendChild(val); stp.appendChild(pl); hd.appendChild(stp); w.appendChild(hd);
+    const rds = mk("div", "rds"), ins = [];
+    st.rd.forEach((v, r) => {
+      const lb = mk("label"), inp = mk("input"); inp.inputMode = "numeric"; inp.setAttribute("aria-label", st.n + " Runde " + (r + 1));
+      inp.addEventListener("input", () => { st.rd[r] = Math.max(0, parseInt(inp.value, 10) || 0); paint(); });
+      inp.addEventListener("focus", () => setTimeout(() => { try { inp.select(); } catch (e) {} }, 0));
+      lb.appendChild(inp); lb.appendChild(document.createTextNode("R" + (r + 1))); rds.appendChild(lb); ins.push(inp);
+    });
+    w.appendChild(rds);
+    const mainV = () => { const on = st.rd.filter(v => v > 0); return on.length ? Math.max(...on) : 0; };
+    function paint() { val.textContent = mainV(); const m = mainV(); ins.forEach((inp, r) => { if (document.activeElement !== inp) inp.value = st.rd[r]; inp.classList.toggle("off", st.rd[r] < m); }); }
+    const step = d => { const m = mainV(); st.rd = st.rd.map(v => v === m || (m === 0 && v === 0) ? Math.max(0, v + d) : v); if (m === 0 && d > 0) st.rd = st.rd.map(() => 1); paint(); };
+    mi.addEventListener("click", () => step(-1)); pl.addEventListener("click", () => step(1));
+    paint();
+    L.appendChild(w);
+  });
+  if (!emRep.st.length) L.appendChild(mk("div", "muted", "Keine Übungen im EMOM."));
+  $("emRepM").classList.add("on");
+}
+function emSave(withReps) {
+  const r = emRep; emRep = null; $("emRepM").classList.remove("on"); if (!r) return;
+  trPending = r.info; logTrain("train");
+  if (!withReps) return;
+  const end = Date.now(), t = end - Math.round((r.info.dur || 0) * 1000);
+  const ex = r.st.map(st => ({ x: st.x, nc: false, sets: st.rd.filter(v => v > 0).map(v => ({ r: v })) })).filter(e => e.sets.length);
+  if (ex.length) edit(dkey(new Date(t)), d => d.gym.push({ id: rid(), t, end, plan: "E", name: r.info.name || "EMOM", ex }));
+}
+on("emRepOk", () => emSave(true));
+on("emRepOnly", () => emSave(false));
+on("emRepNo", () => { emRep = null; trPending = null; $("emRepM").classList.remove("on"); });
+
+/* EMOM card: the last session against the one before, per station (sum of all rounds) */
+function renderEmom() {
+  const B = $("emProg"); if (!B) return; B.textContent = "";
+  const L = emAll(), a = L[0], b = L[1], sum = e => e.ex.reduce((s, x) => s + x.sets.reduce((t, q) => t + (q.r || 0), 0), 0);
+  if (!a) { $("emSub").textContent = ""; B.appendChild(mk("div", "muted", "Nach deiner ersten EMOM-Einheit siehst du hier den Vergleich mit der letzten.")); renderEmomStats(); return; }
+  $("emSub").textContent = "letzte Einheit: " + agoT(a.e.t);
+  const tot = mk("div", "emTot"); tot.appendChild(mk("b", "", sum(a.e) + " Wdh."));
+  if (b) { const d = sum(a.e) - sum(b.e); tot.appendChild(mk("span", "d " + (d > 0 ? "emUp" : d < 0 ? "emDown" : ""), (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d) + " vs. davor")); }
+  else tot.appendChild(mk("span", "muted", "erste Einheit"));
+  B.appendChild(tot);
+  a.e.ex.forEach(it => {
+    const row = mk("div", "emRow"); row.appendChild(mk("span", "", exName(it.x)));
+    const v = mk("span", "v"); v.appendChild(mk("b", "", it.sets.map(q => q.r).join("·")));
+    const p = b && b.e.ex.find(y => y.x === it.x);
+    if (p) { const d = it.sets.reduce((t, q) => t + q.r, 0) - p.sets.reduce((t, q) => t + (q.r || 0), 0); v.appendChild(mk("span", d > 0 ? "emUp" : d < 0 ? "emDown" : "", "  " + (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d))); }
+    row.appendChild(v); B.appendChild(row);
+  });
+  B.appendChild(mk("div", "muted", "Nächstes Mal: 1 Wdh. mehr pro Station. Schaffst du alles in 30–40 s, kommt eine Runde dazu."));
+  renderEmomStats();
+}
+window.HT_ivModeChanged = () => renderIntervall();
 function renderIntervall() {
   const W = $("ivWeek"); W.textContent = ""; const m = monday(new Date());
   ["train"].forEach(id => {
@@ -2292,10 +2438,10 @@ function renderIntervall() {
     const ck = mk("span", "chk" + (done ? " on" : "")); ck.innerHTML = CHECK; if (done) ck.style.background = h.color; row.appendChild(ck);
     const nm = mk("span", "nm", h.name); nm.appendChild(mk("small", "", done ? "diese Woche erledigt" : "diese Woche noch offen")); row.appendChild(nm);
     const st = mk("span", "st"); st.appendChild(mk("b", "", "🔥 " + s)); st.appendChild(document.createTextNode(unit(h, s))); row.appendChild(st);
-    if (!done) { const add = mk("button", "ghost", "+ erledigt"); add.style.marginLeft = "6px"; add.addEventListener("click", () => { trPending = { dur: 0, manual: true }; logTrain(id); }); row.appendChild(add); }
+    if (!done) { const add = mk("button", "ghost", "+ erledigt"); add.style.marginLeft = "6px"; add.addEventListener("click", () => { trPending = { dur: 0, manual: true, mode: window.HT_ivMode ? window.HT_ivMode() : undefined }; logTrain(id); }); row.appendChild(add); }
     W.appendChild(row);
   });
-  { const b = mk("button", "ghost full", "EMOM-Wiederholungen eintragen"); b.style.marginTop = "8px"; b.addEventListener("click", () => window.HT_logEmom && window.HT_logEmom()); W.appendChild(b); }
+  renderEmom();
   const L = $("ivList"); L.textContent = "";
   const items = entriesOf("train", 8);
   if (!items.length) L.appendChild(mk("div", "muted", "Noch keine Einheit eingetragen."));
@@ -2759,23 +2905,36 @@ function bestE1(x, before) {
   gymAll().forEach(({ e }) => { if (before && e.t >= before) return; (e.ex || []).forEach(i => { if (i.x === x && !i.nc) i.sets.forEach(s => { if (b == null || e1(s) > b) b = e1(s); }); }); });
   return b;
 }
-function goalOf(pe, prev) {
-  if (!pe.hi) return "";
-  if (!prev) return "Erstes Mal: Gewicht wählen, mit dem " + pe.lo + "–" + pe.hi + " saubere Wdh. gehen.";
-  if (prev.sets.length >= pe.s && prev.sets.every(s => s.r >= pe.hi)) return "Letztes Mal überall " + pe.hi + "+ Wdh.: jetzt mehr Gewicht (+2,5 kg bzw. kleinste Stufe).";
-  return "Gleiches Gewicht, mehr Wdh. als letztes Mal (bis " + pe.hi + ", dann mehr Gewicht).";
+/* double progression, worked out per exercise from its last comparable session:
+   first time → choose a start weight; all sets at the top of the range → more weight; otherwise → same weight, more reps */
+function goalOf(pe, prev, x) {
+  const k = kindOf(x), wk = k === "w" || k === "plus";
+  if (!wk && k !== "reps") return "";
+  const rng = pe.lo && pe.hi ? pe.lo + "–" + pe.hi : pe.band || "";
+  if (!prev) return wk ? "Erste Einheit: Startgewicht wählen, mit dem " + (rng ? rng + " " : "") + "saubere Wdh. gehen (1–2 Wdh. vor Versagen)." : "Erste Einheit: so viele saubere Wdh. wie möglich, das ist dein Startwert.";
+  const sets = prev.sets, reps = sets.map(q => q.r || 0), rT = reps.join(" · ");
+  const w = Math.max(0, ...sets.map(q => q.w || 0)), when = agoT(prev.e.t).replace(/^Vor /, "vor ").replace(/^Gestern/, "gestern").replace(/^Gerade eben/, "gerade eben");
+  const last = "Letztes Mal (" + when + "): " + (wk && w ? kgT(w) + " kg × " : "") + rT + (wk && w ? "" : " Wdh.") + ". ";
+  if (!pe.hi) return wk && w ? last + "Nächstes Ziel: gleiches Gewicht, 1 Wdh. mehr pro Satz." : last + "Nächstes Ziel: 1 Wdh. mehr pro Satz.";
+  const top = sets.length >= pe.s && reps.every(r => r >= pe.hi);
+  if (top) {
+    if (wk && w) { const step = k === "plus" || w >= 20 ? 2.5 : 1.25; return "⬆ Mehr Gewicht. " + last + "Alle Sätze an der Obergrenze, jetzt " + kgT(w + step) + " kg" + (w < 20 && k !== "plus" ? " (oder kleinste Stufe)" : "") + " und wieder bei " + (pe.lo || pe.hi) + " Wdh. anfangen."; }
+    return "⬆ Schwerer machen. " + last + "Obergrenze " + pe.hi + " überall geschafft: schwerere Variante oder Zusatzgewicht.";
+  }
+  const goal = reps.map(r => Math.min(pe.hi, r + 1)).concat(Array(Math.max(0, pe.s - reps.length)).fill(pe.lo || pe.hi)).slice(0, Math.max(pe.s, reps.length));
+  return "➕ Mehr Wdh. " + last + "Ziel" + (wk && w ? " mit " + kgT(w) + " kg" : "") + ": " + goal.join(" · ") + " (bis " + pe.hi + ", dann mehr Gewicht).";
 }
 
 /* ---------- running workout (kept in localStorage so closing the app loses nothing) ---------- */
 let GA = lsGet("atem.gymActive", null), grBuilt = null, grPh = [], gMenuI = null;
 if (GA && (!GA.ex || !PLAN(GA.plan) || GA.ex.length !== PLAN(GA.plan).ex.length)) GA = null;
 const gaSave = () => lsSet("atem.gymActive", GA);
-function gBeep(f, len, at) {
+function gBeep(f, len, at, vol) {
   try {
     const gAc = window.htAudio(); if (!gAc) return;
     const o = gAc.createOscillator(), g = gAc.createGain(), t = gAc.currentTime + (at || 0);
     o.frequency.value = f; o.connect(g); g.connect(gAc.destination);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
     o.start(t); o.stop(t + len + 0.05);
   } catch (e) {}
 }
@@ -2792,16 +2951,22 @@ function startPlan(pid, past) {
   GA = { id: rid(), plan: pid, t0: past ? past.t0 : Date.now(), past: past ? past.sec : 0, rest: null, ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: Array.from({ length: pe.s }, () => kindOf(pe.x) === "time" ? { sec: STR_SEC, d: false } : { w: "", r: "", km: "", tm: "", d: false }) })) };
   gaSave(); $("gPrevM").classList.remove("on"); renderGym(); $("tab-gym").scrollTop = 0;
 }
-/* ---------- Nachtragen: a past workout of the plan (exercises and sets stay as planned) ---------- */
+/* ---------- Nachtragen: a complete past workout of the plan (Gym, Dehnen) or an Intervall session (HIIT/EMOM).
+   Saved straight away without sets (quick:1, ex:[]), so it counts for habit, week and consistency but never for progressive overload. */
 let gAddFix = null;
 function openGymAdd(fix) {
   gAddFix = fix || null;
-  const ids = (fix ? [fix] : gymPlanIds()).filter(id => PLAN(id)), sel = $("gAddPl"); sel.textContent = "";
-  if (!ids.length) { gAsk("", "Kein Trainingsplan", "Auf diesem Gerät ist noch kein Plan für dieses Training. Importiere zuerst deinen Strong-Export oder ein Backup mit deinem Plan.", [{ t: "OK", cls: "dark" }]); return; }
-  ids.forEach(id => { const o = mk("option", "", PLAN(id).name); o.value = id; sel.appendChild(o); });
-  $("gAddPlW").style.display = fix ? "none" : "";
-  $("gAddT").textContent = fix === "S" ? "Dehnen nachtragen" : fix === "E" ? "EMOM-Wdh. nachtragen" : "Workout nachtragen";
-  const dur = fix === "S" ? 15 : fix === "E" ? 20 : 60, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
+  const sel = $("gAddPl"); sel.textContent = "";
+  let opts;
+  if (fix === "I") opts = (window.HT_ivPresets ? window.HT_ivPresets() : []).map(p => [p.mode, p.name]);
+  else opts = (fix ? [fix] : gymPlanIds()).filter(id => PLAN(id)).map(id => [id, PLAN(id).name]);
+  if (!opts.length) { gAsk("", "Kein Trainingsplan", "Auf diesem Gerät ist noch kein Plan für dieses Training. Importiere zuerst deinen Strong-Export oder ein Backup mit deinem Plan.", [{ t: "OK", cls: "dark" }]); return; }
+  opts.forEach(([v, n]) => { const o = mk("option", "", n); o.value = v; sel.appendChild(o); });
+  $("gAddPlW").style.display = opts.length > 1 ? "" : "none";
+  $("gAddT").textContent = fix === "S" ? "Dehnen nachtragen" : fix === "I" ? "Intervall nachtragen" : "Workout nachtragen";
+  $("gAddP").textContent = fix === "I" ? "Trägt eine komplette Einheit ein. Sie zählt für HIIT & EMOM und die Wochenübersicht. Wiederholungen werden nicht erfasst, darum zählt sie nicht für Progressive Overload."
+    : "Trägt ein komplettes " + (fix === "S" ? "Dehnen" : "Workout aus deinem Plan") + " ein. Es zählt für " + (fix === "S" ? "Dehnen" : "die Wochenübersicht") + " und die Konsistenz. Gewichte und Wiederholungen werden nicht erfasst, darum zählt es nicht für Progressive Overload.";
+  const dur = fix === "S" ? 15 : fix === "I" ? 25 : 60, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
   $("gAddWhen").value = toLoc(t.getTime()); $("gAddWhen").max = toLoc(Date.now());
   $("gAddDur").value = String(dur); $("gAddErr").textContent = "";
   $("gAddM").classList.add("on");
@@ -2811,14 +2976,17 @@ on("gStrAdd", () => openGymAdd("S"));
 on("gAddNo", () => $("gAddM").classList.remove("on"));
 on("gAddOk", () => {
   const pid = $("gAddPl").value, t0 = fromLoc($("gAddWhen").value), min = parseInt($("gAddDur").value, 10), err = t => { $("gAddErr").textContent = t; };
-  if (!PLAN(pid)) return err("Bitte ein Workout wählen.");
+  if (!pid || (gAddFix !== "I" && !PLAN(pid))) return err("Bitte ein Workout wählen.");
   if (!t0) return err("Bitte Datum und Uhrzeit wählen.");
   if (!(min >= 1 && min <= 600)) return err("Dauer zwischen 1 und 600 Minuten.");
   if (t0 + min * 6e4 > Date.now() + 6e4) return err("Das Workout würde erst in der Zukunft enden.");
-  if (GA) return err("Es läuft gerade ein Workout. Beende es zuerst.");
   $("gAddM").classList.remove("on");
-  if (gSub === "timer") setSub("gym");
-  startPlan(pid, { t0, sec: min * 60 });
+  const k = dkey(new Date(t0));
+  if (gAddFix === "I") {
+    edit(k, d => d.train.push({ id: rid(), t: t0, kind: "train", mode: pid, name: "", sec: min * 60, manual: true }));
+    return;
+  }
+  edit(k, d => d.gym.push({ id: rid(), t: t0, end: t0 + min * 6e4, plan: pid, late: Date.now(), quick: 1, ex: [] }));
 });
 function pctOf(i) {
   const ae = GA.ex[i], k = kindOf(ae.x); if (k === "time") return null;
@@ -2852,7 +3020,7 @@ function buildRun() {
     if (pe.band) card.appendChild(mk("div", "gBand", pe.band));
     if (ex.note) card.appendChild(mk("div", "gNote", ex.note));
     if (ae.nc) card.appendChild(mk("div", "gGoal nc", "Nicht vergleichbar: zählt nicht für Progressive Overload."));
-    else if (k === "w" || k === "plus") { const g = goalOf(pe, prev); if (g) card.appendChild(mk("div", "gGoal", g)); }
+    else { const g = goalOf(pe, prev, ae.x); if (g) card.appendChild(mk("div", "gGoal", g)); }
     const tb = mk("div", "gSets " + k);
     const hr = mk("div", "gRow gHd");
     const cols = k === "time" ? ["Satz", "Vorher", "Zeit"] : k === "reps" ? ["Satz", "Vorher", ae.x === "lunges" ? "Schritte" : "Wdh."] : k === "hold" ? ["Satz", "Vorher", "Sek."] : k === "cardio" ? ["Satz", "Vorher", "km", "Zeit"] : ["Satz", "Vorher", k === "plus" ? "+kg" : "kg", "Wdh."];
@@ -2938,6 +3106,7 @@ function saveGym(withOpen) {
   entry.ex.forEach(e => { if (e.nc || kindOf(e.x) === "time") return; const b = bestE1(e.x, entry.t), t = topOf(e.sets); if (b != null && e1(t) > b + 1e-9) prs.push(exName(e.x).split(" (")[0] + ": " + setT(e.x, t)); });
   const vol = entry.ex.reduce((a, e) => a + (e.nc || kindOf(e.x) === "cardio" || kindOf(e.x) === "time" ? 0 : e.sets.reduce((b, s) => b + s.w * s.r, 0)), 0);
   const nSets = entry.ex.reduce((a, e) => a + e.sets.length, 0);
+  if (wl && st.phase === "idle" && !cw) lockOff();
   GA = null; gaSave(); grBuilt = null;
   edit(k, d => d.gym.push(entry));
   $("gSumT").textContent = planName(entry.plan) + " gespeichert";
@@ -2960,7 +3129,7 @@ function finishGym() {
     { t: "Offene Sätze verwerfen", cls: "redt", fn: () => saveGym(false) },
     { t: "Abbrechen", cls: "dark" }]);
 }
-function discardGym() { GA = null; gaSave(); grBuilt = null; renderGym(); $("tab-gym").scrollTop = 0; }
+function discardGym() { if (wl && st.phase === "idle" && !cw) lockOff(); GA = null; gaSave(); grBuilt = null; renderGym(); $("tab-gym").scrollTop = 0; }
 on("grFin", finishGym);
 on("grCancel", () => gAsk("", "Workout abbrechen?", "Möchtest du dieses Workout wirklich abbrechen? Jeder Fortschritt wird verloren gehen.", [{ t: "Workout abbrechen", cls: "red", fn: discardGym }, { t: "Fortsetzen", cls: "dark" }]));
 on("gSumOk", () => $("gSumM").classList.remove("on"));
@@ -2971,7 +3140,7 @@ on("grRestX", () => { if (GA) { GA.rest = null; gaSave(); gTick(); } $("gRestM")
 on("grRestOk", () => $("gRestM").classList.remove("on"));
 
 /* ---------- ticking: elapsed time and rest timer ---------- */
-let restDoneAt = 0;
+let restDoneAt = 0, gLastSec = null;
 function gTick() {
   if (!GA) return;
   const el = GA.past || Math.floor((Date.now() - GA.t0) / 1000);
@@ -2982,17 +3151,21 @@ function gTick() {
     const left = Math.ceil((GA.rest.end - Date.now()) / 1000);
     if (left <= 0) {
       const d = $("gd-" + GA.rest.i + "-" + GA.rest.j); if (d) { d.classList.remove("on"); d.lastChild.textContent = pauseT(PLAN(GA.plan).ex[GA.rest.i].p); d.firstChild.style.width = "0"; }
-      GA.rest = null; gaSave(); restDoneAt = Date.now(); gBeep(880, 0.18); gBeep(1175, 0.25, 0.22); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+      // end of the rest: clear rising three-tone signal (like the Intervall timer) + vibration
+      const late = Date.now() - GA.rest.end;
+      GA.rest = null; gaSave(); restDoneAt = Date.now(); if (late < 60000) { gBeep(880, 0.25, 0, 0.6); gBeep(1175, 0.25, 0.28, 0.6); gBeep(1568, 0.5, 0.56, 0.7); } try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
       $("gRestM").classList.remove("on");
     } else {
       const pc = Math.max(0, Math.min(100, left / GA.rest.dur * 100));
+      if (left <= 3 && left !== gLastSec) gBeep(660, 0.09, 0, 0.35);   // 3-2-1 before the end
+      gLastSec = left; lockOn();   // keep the screen on while the rest runs, so the signal is heard
       chip.classList.add("on"); chip.lastChild.textContent = fmtMS(left);
       const d = $("gd-" + GA.rest.i + "-" + GA.rest.j);
       if (d) { if (!d.classList.contains("on")) d.dataset.p = d.lastChild.textContent; d.classList.add("on"); d.lastChild.textContent = fmtMS(left); d.firstChild.style.width = pc + "%"; }
       $("grRestBig").textContent = fmtMS(left); $("grRestBar").style.width = pc + "%";
     }
   }
-  if (!GA.rest) { chip.classList.remove("on"); chip.lastChild.textContent = Date.now() - restDoneAt < 3000 ? "0:00" : ""; }
+  if (!GA.rest) { if (wl && st.phase === "idle" && !cw) lockOff(); chip.classList.remove("on"); chip.lastChild.textContent = Date.now() - restDoneAt < 3000 ? "0:00" : ""; }
 }
 setInterval(() => { if (GA) gTick(); }, 250);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && GA) gTick(); });
@@ -3024,6 +3197,7 @@ function paintGymDet() {
   $("gDetT").textContent = planName(e.plan, e) + (e.src === "strong" ? " (aus Strong)" : "");
   $("gDetS").textContent = dayLbl(gDet.k) + " · " + new Date(e.t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr" + (e.end && e.end - e.t > 30000 ? " · " + durT((e.end - e.t) / 1000) : "");
   const B = $("gDetB"); B.textContent = "";
+  if (e.quick) B.appendChild(mk("div", "muted", "Komplett nachgetragen, ohne Gewichte und Wiederholungen. Zählt nicht für Progressive Overload."));
   (e.ex || []).forEach(it => {
     const w = mk("div", "gDx" + (it.nc ? " nc" : "")), h = mk("div", "gDxH");
     const nb = mk("button", "gExN", exName(it.x)); nb.addEventListener("click", () => openExHist(it.x)); h.appendChild(nb);
@@ -3090,7 +3264,6 @@ function setSub(v) {
 document.querySelectorAll(".subSeg").forEach(seg => seg.addEventListener("click", e => { const b = e.target.closest("button"); if (b) setSub(b.dataset.sub); }));
 function tplCard(p, all, tk, now) {
   const card = mk("div", "card gTplC"), h = mk("h3"), l = mk("span"); l.appendChild(document.createTextNode(p.name));
-  if (p.wd === now.getDay()) { l.appendChild(document.createTextNode(" ")); l.appendChild(mk("span", "gToday", "heute")); }
   if (p.id === "S" && D(tk).gym.some(e => e.plan === "S")) { l.appendChild(document.createTextNode(" ")); l.appendChild(mk("span", "gToday ok", "✓ heute")); }
   h.appendChild(l);
   const last = all.find(r => r.e.plan === p.id);
@@ -3116,7 +3289,7 @@ function histList(L, list) {
     left.appendChild(mk("div", "t", dayLbl(k) + " · " + planName(e.plan, e)));
     const sets = (e.ex || []).reduce((a, x) => a + x.sets.length, 0), nc = (e.ex || []).filter(x => x.nc).length;
     const dur = e.end && e.end - e.t > 30000 ? durT((e.end - e.t) / 1000) : "";
-    left.appendChild(mk("div", "r", [dur, sets + (sets === 1 ? " Satz" : " Sätze"), nc ? nc + " nicht vergleichbar" : "", e.src === "strong" ? "aus Strong" : ""].filter(Boolean).join(" · ")));
+    left.appendChild(mk("div", "r", [dur, e.quick ? "nachgetragen, ohne Sätze" : sets + (sets === 1 ? " Satz" : " Sätze"), nc ? nc + " nicht vergleichbar" : "", e.src === "strong" ? "aus Strong" : ""].filter(Boolean).join(" · ")));
     row.appendChild(left); row.appendChild(mk("span", "gChev", "›"));
     row.addEventListener("click", () => openGymDet(k, e.id));
     L.appendChild(row);
@@ -3142,18 +3315,7 @@ function renderGym() {
     gymPlanIds().filter(id => PLAN(id)).forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
     if (!gymPlanIds().length) P.appendChild(mk("div", "muted", "Noch kein Trainingsplan auf diesem Gerät. Importiere deinen Strong-Export über das Zahnrad oben oder im Profil ein Backup, das deinen Plan enthält."));
     paintMyPlan();
-    const m = monday(now), W = $("gWeek"); W.textContent = ""; let nG = 0;
-    for (let i = 0; i < 7; i++) {
-      const k = dkey(addDays(m, i)), g = D(k).gym, c = mk("div", "gDay" + (k === tk ? " today" : ""));
-      c.appendChild(mk("span", "wd", WD[i]));
-      const tr = g.filter(e => e.plan !== "S"), sx = g.some(e => e.plan === "S");
-      nG += tr.length;
-      c.appendChild(mk("span", "pl" + (tr.length ? " on" : ""), tr.length ? tr.map(e => /^[ABE]$/.test(e.plan) ? e.plan : /^u\d+$/.test(e.plan) ? e.plan.slice(1) : "•").join("+") : "·"));
-      c.appendChild(mk("span", "st" + (sx ? " on" : ""), sx ? "Dehnen" : ""));
-      W.appendChild(c);
-    }
-    $("gWkSum").textContent = nG + (nG === 1 ? " Workout" : " Workouts") + " diese Woche";
-    histList($("gHist"), all.filter(r => r.e.plan !== "S"));
+    histList($("gHist"), all.filter(r => r.e.plan !== "S" && r.e.plan !== "E"));
     renderGymStats();
   }
   paintGymDet();
@@ -3163,11 +3325,25 @@ function renderGym() {
 /* ---------- progressive overload per exercise (bottom of the Gym sub tab) ---------- */
 const volT = (x, v) => { const k = kindOf(x); if (k === "cardio") return kgT(Math.round(v * 10) / 10) + " km"; if (k === "hold") return Math.round(v) + " s"; if (k === "reps") return Math.round(v) + " Wdh."; return Math.round(v).toLocaleString("de-DE") + " kg"; };
 function renderGymStats() {
-  const B = $("ovGym"); B.textContent = ""; let any = false;
+  const B = $("ovGym"); B.textContent = "";
+  const any = poRows(B, (myOn() ? gymPlanIds() : ["A", "B"].filter(id => PLAN(id))).map(pid => [planName(pid), PLAN(pid).ex.map(pe => pe.x)]));
+  $("ovGymSub").textContent = any ? "" : "Sobald du Workouts speicherst, siehst du hier deinen Fortschritt.";
+}
+/* EMOM progressive overload (Intervall → EMOM): the plan's EMOM stations plus every station that has EMOM reps */
+function renderEmomStats() {
+  const B = $("ovEmom"); if (!B) return; B.textContent = "";
+  const xs = PLAN("E") ? PLAN("E").ex.map(pe => pe.x) : [];
+  emAll().forEach(({ e }) => e.ex.forEach(it => { if (!xs.includes(it.x)) xs.push(it.x); }));
+  const any = xs.length && poRows(B, [[null, xs]]);
+  $("ovEmomSub").textContent = any ? "" : "Sobald du EMOM-Wiederholungen speicherst, siehst du hier deinen Fortschritt.";
+}
+/* groups: [[title|null, [exercise ids]]] → one sparkline row per exercise; returns whether any row has data */
+function poRows(B, groups) {
+  let any = false;
   const DAYS = 60, now = Date.now(), cut = now - DAYS * 864e5;
-  (myOn() ? gymPlanIds() : ["A", "B", "E"].filter(id => PLAN(id))).forEach(pid => {
-    B.appendChild(mk("div", "gStH", planName(pid)));
-    PLAN(pid).ex.forEach(({ x }) => {
+  groups.forEach(([title, xs]) => {
+    if (title) B.appendChild(mk("div", "gStH", title));
+    xs.forEach(x => {
       const pts = [];   // newest first: { t, v }
       gymAll().forEach(({ e }) => (e.ex || []).forEach(it => { if (it.x === x && !it.nc && it.sets.length) pts.push({ t: e.t, v: volOf(x, it.sets) }); }));
       const row = mk("button", "gSt"); row.appendChild(mk("span", "nm", exName(x)));
@@ -3199,13 +3375,11 @@ function renderGymStats() {
       B.appendChild(row);
     });
   });
-  $("ovGymSub").textContent = any ? "" : "Sobald du Workouts speicherst, siehst du hier deinen Fortschritt.";
+  return any;
 }
 
 /* ---------- EMOM reps after the interval timer ---------- */
-window.HT_logEmom = () => { setSub("gym"); startPlan("E"); };
-on("ivAdd", () => openEdit(todayK(), "train", null));
-on("ivAddE", () => openGymAdd("E"));
+on("ivAdd", () => openGymAdd("I"));
 
 /* ---------- one-time import of the Strong history (strong-import.json, made from the user's Strong CSV export) ---------- */
 function importStrong(j) {
@@ -3383,8 +3557,8 @@ function scApply() {
 const SC_HOW = "So wird ein Workout zur Vorlage: Öffne es in Strong in der Historie, bearbeite es und setze „habit:“ vor den Namen, z. B. „habit: Gym A - Full Body“. Groß- und Kleinschreibung ist egal. Gibt es einen Namen mehrmals, zählt das letzte markierte Workout (Übungen, Reihenfolge, Sätze). Dann in Strong unter Einstellungen die Daten als CSV exportieren und die Datei hier auswählen.";
 function paintMyPlan() {
   const own = myOn();
-  $("gPlanDt").textContent = own ? "Dein Plan aus Strong" : "Plan eingefroren seit Dezember 2026";
-  $("gWkInfo").style.display = own ? "none" : "";
+  $("gPlanDt").textContent = own ? "Dein Plan aus Strong" : "";
+  $("gPlanDt").style.display = own ? "" : "none";
   $("gMySub").textContent = own ? "seit " + new Date(MY.t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" }) : "";
   $("gMyTxt").textContent = own
     ? "Deine Vorlagen und dein Verlauf kommen aus deinem Strong-Export. Ein neuer Export ergänzt neue Workouts; enthält er markierte Workouts, werden die Vorlagen daraus neu gebaut."
@@ -3777,10 +3951,23 @@ const PRESETS=(()=>{let pl=null;try{pl=JSON.parse(localStorage.getItem("atem.pla
  return p.length?p:[{name:"HIIT (Beispiel)",work:40,rest:20,rounds:3,roundRest:60,ex:[{n:"Jumping Jacks"},{n:"Kniebeugen"},{n:"Mountain Climbers"}]}];})();
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
-let cfg=store.get("emom.cfg",clone(PRESETS[0]));
-if(!cfg||!Array.isArray(cfg.ex)||!cfg.ex.length)cfg=clone(PRESETS[0]);
+/* two sub tabs, HIIT and EMOM, each with its own settings (emom.cfgs {hiit, emom}); the round rest is gone */
+const isEm=n=>/emom|calisthenics/i.test(n||"");
+const presetFor=m=>clone(PRESETS.find(p=>isEm(p.name)===(m==="emom"))||(m==="emom"?{name:"EMOM",work:40,rest:20,rounds:5,ex:[{n:"Übung 1"}]}:PRESETS[0]));
+const okCfg=c=>c&&Array.isArray(c.ex)&&c.ex.length;
+let cfgs=store.get("emom.cfgs",null);
+if(!cfgs||typeof cfgs!=="object"){cfgs={};const old=store.get("emom.cfg",null);if(okCfg(old))cfgs[isEm(old.name)?"emom":"hiit"]=old}
+["hiit","emom"].forEach(m=>{if(!okCfg(cfgs[m]))cfgs[m]=presetFor(m)});
+let mode=store.get("emom.mode",null);if(mode!=="hiit"&&mode!=="emom")mode=isEm((store.get("emom.cfg",null)||{}).name)?"emom":"hiit";
+let cfg=cfgs[mode];
 let opt=store.get("emom.opt",{voice:true,beep:true,prep:true});
-const save=()=>{store.set("emom.cfg",cfg);store.set("emom.opt",opt)};
+const save=()=>{cfgs[mode]=cfg;store.set("emom.cfgs",cfgs);store.set("emom.mode",mode);store.set("emom.opt",opt)};
+T.dataset.mode=mode;
+function setMode(m){if(run||m===mode)return;save();mode=m;cfg=cfgs[m];T.dataset.mode=m;render();if(window.HT_ivModeChanged)window.HT_ivModeChanged()}
+$("mode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)setMode(b.dataset.m)});
+window.HT_ivMode=()=>mode;
+window.HT_ivCfg=()=>clone(cfg);
+window.HT_ivPresets=()=>[{mode:"hiit",name:"HIIT"},{mode:"emom",name:"EMOM"}];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 const short=n=>String(n||"Übung").split(",")[0].trim()||"Übung";
@@ -3791,8 +3978,7 @@ function build(){
  for(let r=1;r<=cfg.rounds;r++)for(let i=0;i<E;i++){
   seg.push({t:"work",d:cfg.work,i,r});
   if(r===cfg.rounds&&i===E-1)break;
-  if(i===E-1&&cfg.roundRest>0)seg.push({t:"rr",d:cfg.roundRest,i:0,r:r+1});
-  else if(cfg.rest>0)seg.push({t:"rest",d:cfg.rest,i:(i+1)%E,r:i===E-1?r+1:r});
+  if(cfg.rest>0)seg.push({t:"rest",d:cfg.rest,i:(i+1)%E,r:i===E-1?r+1:r});
  }
  return seg;
 }
@@ -3876,12 +4062,14 @@ function finish(){
  $("top").dataset.p="done";$("phase").textContent="Geschafft!";
  $("time").textContent="00:00";$("exn").textContent="Training beendet";$("sub").textContent="";$("ring").style.strokeDashoffset=0;
  setPlay(false);setTimeout(()=>{if(!run)idle()},6000);
- if(window.HT_offerTraining)window.HT_offerTraining({name:cfg.name||"",dur,completed:true});
+ if(window.HT_offerTraining)window.HT_offerTraining({name:cfg.name||"",dur,completed:true,mode,rounds:cfg.rounds,done:cfg.rounds,ex:clone(cfg.ex)});
 }
 function stop(){
  const dur=run?Math.round(doneSecs()):0,full=run?total(run.seg):1;
+ // rounds finished: the round of the current segment, minus one if that round's last station is not over yet
+ let done=0;if(run){const s=run.seg[run.k];done=s?(s.r-(s.t==="work"&&s.i===cfg.ex.length-1&&elapsed()>=s.d-1?0:1)):cfg.rounds;if(s&&s.t==="rest"&&s.i===0)done=s.r-1}
  clearInterval(iv);iv=null;run=null;wake(false);if(hasTTS)speechSynthesis.cancel();T.classList.remove("run");tabbar(true);idle();
- if(dur>=full*0.5&&window.HT_offerTraining)window.HT_offerTraining({name:cfg.name||"",dur,completed:false});
+ if(dur>=full*0.5&&window.HT_offerTraining)window.HT_offerTraining({name:cfg.name||"",dur,completed:false,mode,rounds:cfg.rounds,done:Math.max(0,done),ex:clone(cfg.ex)});
 }
 function togglePause(){
  if(!run)return start();
@@ -3907,22 +4095,25 @@ function idle(){
 }
 const TOG=[["tVoice","voice"],["tBeep","beep"],["tPrep","prep"]];
 function render(){
- $("v-work").textContent=mmss(cfg.work);$("v-rest").textContent=mmss(cfg.rest);$("v-count").textContent=cfg.ex.length;
- $("v-rounds").textContent=cfg.rounds+"×";$("v-roundRest").textContent=mmss(cfg.roundRest);
- $("exlist").innerHTML=cfg.ex.map((x,i)=>'<div class="ex"><b>'+(i+1)+'</b><input data-i="'+i+'" value="'+esc(x.n)+'" aria-label="Übung '+(i+1)+'"><button class="chip" data-sw="'+i+'" aria-pressed="'+!!x.sw+'" aria-label="Seitenwechsel ansagen" title="Seitenwechsel zur Hälfte ansagen">⇄</button></div>').join("");
+ $("v-work").textContent=mmss(cfg.work);$("v-rest").textContent=mmss(cfg.rest);
+ $("v-rounds").textContent=cfg.rounds+"×";
+ document.querySelectorAll("#t-mode [data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+ $("exlist").innerHTML=cfg.ex.map((x,i)=>'<div class="ex"><b>'+(i+1)+'</b><input data-i="'+i+'" value="'+esc(x.n)+'" aria-label="Übung '+(i+1)+'"><button class="chip" data-sw="'+i+'" aria-pressed="'+!!x.sw+'" aria-label="Seitenwechsel ansagen" title="Seitenwechsel zur Hälfte ansagen">⇄</button>'+(cfg.ex.length>1?'<button class="exDel" data-del="'+i+'" aria-label="Übung '+(i+1)+' entfernen">×</button>':'')+'</div>').join("");
  TOG.forEach(([id,k])=>$(id).setAttribute("aria-pressed",!!opt[k]));
  if(!run)idle();save();
 }
 $("exlist").addEventListener("input",e=>{const i=e.target.dataset.i;if(i!=null){cfg.ex[i].n=e.target.value;save()}});
 $("exlist").addEventListener("change",()=>{if(!run)idle()});
-$("exlist").addEventListener("click",e=>{const b=e.target.closest("[data-sw]");if(b){const x=cfg.ex[b.dataset.sw];x.sw=x.sw?0:1;render()}});
+$("exlist").addEventListener("click",e=>{const b=e.target.closest("[data-sw]");if(b){const x=cfg.ex[b.dataset.sw];x.sw=x.sw?0:1;render()}
+ const d=e.target.closest("[data-del]");if(d&&!run&&cfg.ex.length>1){cfg.ex.splice(Number(d.dataset.del),1);render()}});
+$("exAdd").onclick=()=>{if(run||cfg.ex.length>=20)return;cfg.ex.push({n:""});render();const ins=T.querySelectorAll("#t-exlist input");const l=ins[ins.length-1];if(l){l.placeholder="Übung "+cfg.ex.length;l.focus()}};
 TOG.forEach(([id,k])=>$(id).onclick=()=>{opt[k]=!opt[k];if(k==="voice"&&!opt.voice&&hasTTS)speechSynthesis.cancel();render()});
 
-const ED={work:["Belastung",5,600,"t"],rest:["Pause",0,600,"t"],roundRest:["Rundenpause",0,900,"t"],rounds:["Runden",1,50,"n"],count:["Übungen",1,20,"n"]};
+const ED={work:["Belastung",5,600,"t"],rest:["Pause",0,600,"t"],rounds:["Runden",1,50,"n"]};
 let ek=null;
-const getV=k=>k==="count"?cfg.ex.length:cfg[k];
+const getV=k=>cfg[k];
 function setV(k,v){const lo=ED[k][1],hi=ED[k][2];v=Math.min(hi,Math.max(lo,v));
- if(k==="count"){while(cfg.ex.length<v)cfg.ex.push({n:"Übung "+(cfg.ex.length+1)});cfg.ex.length=v}else cfg[k]=v;
+ cfg[k]=v;
  $("eVal").textContent=ED[k][3]==="t"?mmss(v):v;render()}
 function openEdit(k){if(run)return;ek=k;const d=ED[k];$("eTitle").textContent=d[0];
  $("eFine").innerHTML=d[3]==="t"?[-60,-1,1,60].map(x=>'<button data-d="'+x+'">'+(x>0?"+":"−")+(Math.abs(x)===60?"1 min":"1 s")+'</button>').join(""):"";
@@ -3933,22 +4124,6 @@ $("ePlus").onclick=()=>setV(ek,getV(ek)+stepOf());
 $("eFine").onclick=e=>{const b=e.target.closest("[data-d]");if(b)setV(ek,getV(ek)+Number(b.dataset.d))};
 T.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
 
-function listLoad(){
- const mine=store.get("emom.saved",[]);
- const item=(c,src,i)=>'<div class="li"><button class="pick" data-src="'+src+'" data-i="'+i+'">'+esc(c.name)+'<small>'+mmss(c.work)+' / '+mmss(c.rest)+' · '+c.ex.length+' Übungen · '+c.rounds+' Runden'+(src==="p"?" · Vorlage":"")+'</small></button>'+(src==="m"?'<button class="del" data-del="'+i+'" aria-label="Löschen">×</button>':"")+'</div>';
- $("loadList").innerHTML=PRESETS.map((c,i)=>item(c,"p",i)).join("")+mine.map((c,i)=>item(c,"m",i)).join("");
-}
-$("loadList").onclick=e=>{
- const d=e.target.closest("[data-del]");
- if(d){const m=store.get("emom.saved",[]);m.splice(Number(d.dataset.del),1);store.set("emom.saved",m);return listLoad()}
- const p=e.target.closest(".pick");if(!p)return;
- const src=p.dataset.src==="p"?PRESETS:store.get("emom.saved",[]);cfg=clone(src[Number(p.dataset.i)]);
- $("sLoad").classList.remove("on");render();
-};
-$("saveBtn").onclick=()=>{const n=$("saveName").value.trim()||("Training "+new Date().toLocaleDateString("de-DE"));
- const m=store.get("emom.saved",[]).filter(x=>x.name!==n);const c=clone(cfg);c.name=n;cfg.name=n;m.unshift(c);store.set("emom.saved",m);$("saveName").value="";listLoad();render()};
-const openLoad=()=>{if(run)return;listLoad();$("sLoad").classList.add("on")};
-$("openLoad").onclick=openLoad;T.querySelector("[data-open=load]").onclick=openLoad;
 T.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s||e.target.closest("[data-close]"))s.classList.remove("on")}));
 /* the bottom sheets live inside the tab, so hide the tab bar while one is open (otherwise it covers their buttons) */
 const sheetObs=new MutationObserver(()=>{const open=[...T.querySelectorAll(".sheet")].some(x=>x.classList.contains("on"));tabbar(!open&&!run)});
