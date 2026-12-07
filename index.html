@@ -83,6 +83,21 @@
   .ciView .mini{display:flex;gap:2px;align-items:end;height:18px}
   .ciView .mini i{width:4px;border-radius:2px;background:#3a3a3a}
   .ciView .mini i.f{background:var(--org)}
+  .slpQ .slpHd{display:grid;grid-template-columns:1fr 1fr;text-align:center;background:#1c1c1c;border-radius:14px;padding:10px 6px;margin-bottom:6px}
+  .slpCol small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+  .slpCol b{display:block;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--txt);line-height:1.2}
+  .slpCol span{font-size:12px;color:var(--mute)}
+  .slpBox{position:relative;max-width:300px;margin:0 auto}
+  .slpDial{width:100%;display:block;touch-action:none}
+  .slpDial .slpNum{fill:#888;font-size:13px;font-weight:500}.slpDial .slpNum.big{fill:#ddd;font-size:15px}
+  .slpDial .slpKnob,.slpDial .slpArc{cursor:grab}
+  .slpDur{text-align:center;font-size:22px;font-weight:600;color:var(--txt);margin-top:2px}
+  .slpHint{text-align:center;font-size:12px;color:var(--mute);margin-top:2px}
+  .slpStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  .slpStats div{background:#333;border-radius:12px;padding:8px 4px;text-align:center}
+  .slpStats b{display:block;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+  .slpStats span{font-size:11px;color:var(--mute);white-space:nowrap}
+  .slpChart svg{width:100%;display:block;overflow:visible}
   .greet{background:linear-gradient(140deg,#123f42,#0b2c2e);border-radius:20px;padding:18px;margin-bottom:14px}
   .greet h2{margin:0 0 4px;font-size:19px;font-weight:500}
   .greet p{margin:0;color:#b9cfcf;font-size:14px}
@@ -967,6 +982,12 @@
       <div class="cbBox" id="cbBox"></div>
       <div class="cbFocus" id="cbFocus"></div>
     </div>
+    <div class="card" id="slpCard">
+      <h3><span>Schlafrhythmus <b id="slpScore" class="scoreIn">–</b></span><small>letzte 14 Nächte</small></h3>
+      <div class="muted info" style="margin-bottom:8px">Aus der Schlafzeit im Check-in. Score 0 bis 100: Dauer (40 Punkte, voll bei 7 bis 9 Stunden), Einschlafen vor Mitternacht (20, ab 2 Uhr 0) und Regelmäßigkeit (40, Abweichung von Einschlaf- und Aufwachzeit zu den 7 Nächten davor, ab 90 Minuten 0). Ohne Vornächte zählen nur Dauer und Mitternacht.</div>
+      <div class="slpStats" id="slpStats"></div>
+      <div class="slpChart" id="slpChart"></div>
+    </div>
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
       <div id="ovCons"></div>
@@ -1566,11 +1587,11 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 /* ================= habits & streaks ================= */
 const HABITS = [
   { id: "checkin", name: "Check-in", freq: "day", color: "var(--c-checkin)", tab: "tab-checkin", has: d => !!d.checkin },
+  { id: "infrarot", name: "Infrarottherapie", short: "Infrarot", freq: "day", color: "var(--c-infra)", small: true, has: d => d.small.some(x => x.h === "infrarot") },
   { id: "atem", short: "Atem", name: "Atemübung", freq: "day", color: "var(--c-atem)", tab: "tab-atem", has: d => d.sessions.length > 0 },
   { id: "kalt", short: "Kälte", name: "Cold Exposure", freq: "day", color: "var(--c-kalt)", tab: "tab-kalt", has: d => d.cold.length > 0 },
-  { id: "infrarot", name: "Infrarottherapie", short: "Infrarot", freq: "day", color: "var(--c-infra)", small: true, has: d => d.small.some(x => x.h === "infrarot") },
-  { id: "lesen", name: "Lesen 10 Seiten", short: "Lesen", freq: "day", color: "var(--c-read)", small: true, has: d => d.small.some(x => x.h === "lesen") },
   { id: "journal", name: "Journalen", short: "Journal", freq: "day", color: "var(--c-journal)", small: true, has: d => d.small.some(x => x.h === "journal") },
+  { id: "lesen", name: "Lesen 10 Seiten", short: "Lesen", freq: "day", color: "var(--c-read)", small: true, has: d => d.small.some(x => x.h === "lesen") },
   { id: "train", name: "HIIT & EMOM", short: "HIIT/EMOM", freq: "week", color: "var(--c-hiit)", tab: "timer", has: d => d.train.length > 0 || d.gym.some(e => e.plan === "E") },
 ];
 const H = id => HABITS.find(h => h.id === id);
@@ -1718,13 +1739,13 @@ const QS = [
   { k: "focus", q: "Wie konzentriert warst du gestern?", lo: "gar nicht", hi: "sehr", short: "Fokus", off: true },
 ];
 const YN = [
+  { k: "screen", q: "Warst du gestern in der Stunde vor dem Schlafen am Bildschirm?", short: "Bildschirm vorm Schlafen", lbl: "Bildschirm 1 h vor dem Schlafen" },
+  { k: "late", q: "Hast du gestern in den 3 Stunden vor dem Schlafen gegessen?", short: "Essen vorm Schlafen", lbl: "Essen vor dem Schlafen" },
+  { k: "out", q: "Warst du gestern mindestens 30 Minuten draußen?", short: "Draußen", lbl: "30 min draußen" },
+  { k: "caf", q: "Hattest du gestern nach 14 Uhr Koffein?", short: "Koffein spät", lbl: "Koffein nach 14 Uhr" },
   { k: "alc", q: "Hast du gestern Alkohol getrunken?", short: "Alkohol", lbl: "Alkohol" },
-  { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft", lbl: "Kiffen" },
   { k: "smoke", q: "Hast du gestern geraucht?", short: "Geraucht", lbl: "Rauchen" },
-  { k: "caf", q: "Hattest du gestern nach 14 Uhr Koffein?", short: "Koffein spät", lbl: "Koffein nach 14 Uhr", off: true },
-  { k: "late", q: "Hast du gestern in den 3 Stunden vor dem Schlafen gegessen?", short: "Spät gegessen", lbl: "Spät gegessen", off: true },
-  { k: "screen", q: "Warst du gestern in der Stunde vor dem Schlafen am Handy?", short: "Handy vorm Schlafen", lbl: "Handy vor dem Schlafen", off: true },
-  { k: "out", q: "Warst du gestern mindestens 30 Minuten draußen?", short: "Draußen", lbl: "30 min draußen", off: true },
+  { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft", lbl: "Kiffen" },
 ];
 /* which questions the check-in asks (Check-in gear). atem.ciQs = {key: true|false}; missing = default (off: true → default off).
    Energie and Stimmung always stay: the statistics are built on them. "sick" is the Krank question. */
@@ -1732,12 +1753,99 @@ const CI_FIXED = ["energy", "mood"];
 let ciQs = lsGet("atem.ciQs", {}) || {};
 const qOn = k => CI_FIXED.includes(k) || (k in ciQs ? !!ciQs[k] : !([...QS, ...YN].find(q => q.k === k) || {}).off);
 const QSon = () => QS.filter(q => qOn(q.k)), YNon = () => YN.filter(y => qOn(y.k));
-const ciBlank = () => { const d = { sick: 0 }; YN.forEach(y => d[y.k] = 0); return d; };
+/* previous check-in before day k (up to 14 days back), for values that carry over */
+const prevCi = k => { for (let i = 1; i <= 14; i++) { const c = D(dkey(addDays(kdate(k), -i))).checkin; if (c) return c; } return null; };
+/* new draft: all Ja/Nein default Nein; krank takes the previous check-in's answer (no switching every day while ill);
+   sleep window starts from the last one entered */
+const ciBlank = (k = todayK()) => {
+  const d = { sick: 0 }; YN.forEach(y => d[y.k] = 0);
+  const p = prevCi(k); if (p && p.sick === 1) { d.sick = 1; d.sickNote = p.sickNote || ""; }
+  let ps = null; for (let i = 1; i <= 30 && !ps; i++) { const c = D(dkey(addDays(kdate(k), -i))).checkin; if (c && c.bed != null && c.up != null) ps = c; }
+  d.bed = ps ? ps.bed : 23 * 60; d.up = ps ? ps.up : 7 * 60;
+  return d;
+};
+/* ---------- sleep window + Schlafrhythmus score ----------
+   checkin.bed / checkin.up = minutes after midnight (0–1439) of last night's bedtime and this morning's wake-up.
+   Score 0–100 = Dauer (40: 7–9 h full) + vor Mitternacht (20: full until 0:00, 0 at 2:00)
+   + Regelmäßigkeit (40: Ø deviation of bed and wake time from the previous up to 7 nights, 0 min full, 90 min → 0).
+   Without earlier nights the score is built from duration and midnight only. */
+const SLP_ON = () => qOn("bedT");
+const hm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const slpDur = c => ((c.up - c.bed) % 1440 + 1440) % 1440;
+const durTxt = m => Math.floor(m / 60) + " Std." + (m % 60 ? " " + (m % 60) + " Min." : "");
+const bedRel = b => b >= 720 ? b - 1440 : b;   // minutes relative to midnight, negative = before
+const hasSlp = c => c && c.bed != null && c.up != null;
+function sleepScore(k) {
+  const c = D(k).checkin; if (!hasSlp(c)) return null;
+  const dur = slpDur(c), h = dur / 60, rel = bedRel(c.bed);
+  const pDur = h >= 7 && h <= 9 ? 1 : h < 7 ? Math.max(0, (h - 5) / 2) : Math.max(0, 1 - (h - 9) / 2);
+  const pMid = rel <= 0 ? 1 : Math.max(0, 1 - rel / 120);
+  const prev = []; for (let i = 1; i <= 7; i++) { const p = D(dkey(addDays(kdate(k), -i))).checkin; if (hasSlp(p)) prev.push(p); }
+  let dev = null, sc;
+  if (prev.length) {
+    const mb = prev.reduce((a, p) => a + bedRel(p.bed), 0) / prev.length, mu = prev.reduce((a, p) => a + p.up, 0) / prev.length;
+    dev = (Math.abs(rel - mb) + Math.abs(c.up - mu)) / 2;
+    sc = pDur * 40 + pMid * 20 + Math.max(0, 1 - dev / 90) * 40;
+  } else sc = (pDur * 40 + pMid * 20) / 60 * 100;
+  return { score: Math.round(sc), dur, rel, dev: dev == null ? null : Math.round(dev), n: prev.length };
+}
+/* clock dial like Apple's sleep schedule, in the app's look: 24 h, 0 on top, two handles, drag the arc to move both */
+function sleepDial(dr, onChange) {
+  const w = mk("div", "q slpQ");
+  const hd = mk("div", "slpHd");
+  const col = (ic, t) => { const c = mk("div", "slpCol"); c.appendChild(mk("small", "", ic + " " + t)); const b = mk("b"); c.appendChild(b); const s2 = mk("span"); c.appendChild(s2); hd.appendChild(c); return [b, s2]; };
+  const [bB, bS] = col("🌙", "Eingeschlafen"), [uB, uS] = col("☀️", "Aufgewacht");
+  w.appendChild(mk("div", "ql")).appendChild(mk("span", "", "Wann hast du geschlafen?"));
+  w.appendChild(hd);
+  const NS = "http://www.w3.org/2000/svg", el = (t, a) => { const e = document.createElementNS(NS, t); for (const x in a) e.setAttribute(x, a[x]); return e; };
+  const R = 112, svg = el("svg", { viewBox: "-150 -150 300 300", class: "slpDial", role: "img" });
+  svg.appendChild(el("circle", { r: R, fill: "none", stroke: "#1c1c1c", "stroke-width": 44 }));
+  const face = el("g", {});
+  for (let i = 0; i < 96; i++) { const a = i / 96 * 2 * Math.PI, big = i % 4 === 0, r1 = 84, r2 = big ? 76 : 80; face.appendChild(el("line", { x1: Math.sin(a) * r1, y1: -Math.cos(a) * r1, x2: Math.sin(a) * r2, y2: -Math.cos(a) * r2, stroke: big ? "#777" : "#4a4a4a", "stroke-width": big ? 1.6 : 1 })); }
+  for (let hh = 0; hh < 24; hh += 2) { const a = hh / 24 * 2 * Math.PI, t = el("text", { x: Math.sin(a) * 62, y: -Math.cos(a) * 62 + 5, "text-anchor": "middle", class: "slpNum" + (hh % 6 ? "" : " big") }); t.textContent = hh; face.appendChild(t); }
+  svg.appendChild(face);
+  const arc = el("path", { fill: "none", stroke: "url(#slpGrad)", "stroke-width": 36, "stroke-linecap": "round", class: "slpArc" });
+  const defs = el("defs", {}), gr = el("linearGradient", { id: "slpGrad", x1: 0, y1: 0, x2: 1, y2: 1 });
+  gr.appendChild(el("stop", { offset: 0, "stop-color": "#f6a54a" })); gr.appendChild(el("stop", { offset: 1, "stop-color": "#e0662a" })); defs.appendChild(gr); svg.appendChild(defs);
+  svg.appendChild(arc);
+  const knob = (ic) => { const g = el("g", { class: "slpKnob" }); g.appendChild(el("circle", { r: 17, fill: "#2a2a2a" })); const t = el("text", { y: 6, "text-anchor": "middle", "font-size": 16 }); t.textContent = ic; g.appendChild(t); svg.appendChild(g); return g; };
+  const kB = knob("🌙"), kU = knob("☀️");
+  const durEl = mk("div", "slpDur");
+  const pos = m => { const a = m / 1440 * 2 * Math.PI; return [Math.sin(a) * R, -Math.cos(a) * R]; };
+  const paint = () => {
+    const [x1, y1] = pos(dr.bed), [x2, y2] = pos(dr.up), d = slpDur(dr);
+    arc.setAttribute("d", "M" + x1.toFixed(1) + " " + y1.toFixed(1) + " A" + R + " " + R + " 0 " + (d > 720 ? 1 : 0) + " 1 " + x2.toFixed(1) + " " + y2.toFixed(1));
+    kB.setAttribute("transform", "translate(" + x1.toFixed(1) + " " + y1.toFixed(1) + ")"); kU.setAttribute("transform", "translate(" + x2.toFixed(1) + " " + y2.toFixed(1) + ")");
+    bB.textContent = hm(dr.bed); uB.textContent = hm(dr.up);
+    bS.textContent = bedRel(dr.bed) <= 0 ? "vor Mitternacht" : "nach Mitternacht"; uS.textContent = "heute";
+    durEl.textContent = durTxt(d);
+    svg.setAttribute("aria-label", "Schlaf von " + hm(dr.bed) + " bis " + hm(dr.up) + ", " + durTxt(d));
+  };
+  const ang = ev => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 300 - 150, y = (ev.clientY - r.top) / r.height * 300 - 150; let a = Math.atan2(x, -y); if (a < 0) a += 2 * Math.PI; return a / (2 * Math.PI) * 1440; };
+  const snap = m => ((Math.round(m / 5) * 5) % 1440 + 1440) % 1440;
+  let drag = null;
+  const start = (which, ev) => { ev.preventDefault(); ev.stopPropagation(); drag = { which, m0: ang(ev), bed: dr.bed, up: dr.up }; svg.setPointerCapture(ev.pointerId); };
+  kB.addEventListener("pointerdown", e => start("bed", e)); kU.addEventListener("pointerdown", e => start("up", e)); arc.addEventListener("pointerdown", e => start("both", e));
+  svg.addEventListener("pointermove", ev => {
+    if (!drag) return; ev.preventDefault();
+    const m = ang(ev);
+    if (drag.which === "both") { let dlt = m - drag.m0; if (dlt > 720) dlt -= 1440; if (dlt < -720) dlt += 1440; dr.bed = snap(drag.bed + dlt); dr.up = snap(drag.up + dlt); }
+    else { const nv = snap(m), other = drag.which === "bed" ? dr.up : dr.bed, d = drag.which === "bed" ? ((other - nv) % 1440 + 1440) % 1440 : ((nv - other) % 1440 + 1440) % 1440; if (d >= 30 && d <= 1200) dr[drag.which] = nv; }
+    paint();
+  });
+  const end = () => { if (drag) { drag = null; onChange && onChange(); } };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  const box = mk("div", "slpBox"); box.appendChild(svg); box.appendChild(durEl); w.appendChild(box);
+  w.appendChild(mk("div", "slpHint", "Ziehe Mond und Sonne oder den ganzen Bogen."));
+  paint();
+  return w;
+}
 function toggleSmall(k, id) { edit(k, d => { if (d.small.some(x => x.h === id)) d.small = d.small.filter(x => x.h !== id); else d.small.push({ id: rid(), h: id, t: Date.now() }); }); }
 const ciComplete = () => QSon().every(q => ciDraft[q.k]) && YNon().every(y => ciDraft[y.k] === 0 || ciDraft[y.k] === 1);
 let ciDraft = ciBlank(), ciEditing = false, ciKey = todayK();
 function buildCiForm() {
   const f = $("ciForm"); f.textContent = "";
+  if (SLP_ON()) f.appendChild(sleepDial(ciDraft));
   QSon().forEach(q => {
     const w = mk("div", "q");
     const l = mk("div", "ql"); l.appendChild(mk("span", "", q.q)); const val = mk("b", "", ciDraft[q.k] || ""); l.appendChild(val); w.appendChild(l);
@@ -1781,8 +1889,8 @@ function buildCiForm() {
 function openCheckin(k) {
   ciKey = k || todayK();
   const c = D(ciKey).checkin;
-  ciDraft = ciBlank();
-  if (c) { QS.forEach(q => { if (c[q.k]) ciDraft[q.k] = c[q.k]; }); YN.forEach(y => ciDraft[y.k] = c[y.k] === 1 ? 1 : 0); ciDraft.sick = c.sick === 1 ? 1 : 0; ciDraft.sickNote = c.sickNote || ""; }
+  ciDraft = ciBlank(ciKey);
+  if (c) { QS.forEach(q => { if (c[q.k]) ciDraft[q.k] = c[q.k]; }); YN.forEach(y => ciDraft[y.k] = c[y.k] === 1 ? 1 : 0); ciDraft.sick = c.sick === 1 ? 1 : 0; ciDraft.sickNote = c.sickNote || ""; if (hasSlp(c)) { ciDraft.bed = c.bed; ciDraft.up = c.up; } }
   ciEditing = true; renderCheckin(); showTab("tab-checkin");
 }
 on("ciSave", () => {
@@ -1792,6 +1900,7 @@ on("ciSave", () => {
   const c = Object.assign({}, D(k).checkin || {}, { t: Date.now(), s: 10 });
   QSon().forEach(q => c[q.k] = ciDraft[q.k]); YNon().forEach(y => c[y.k] = ciDraft[y.k]);
   if (qOn("sick")) { c.sick = ciDraft.sick; c.sickNote = c.sick === 1 ? String(ciDraft.sickNote || "").trim().slice(0, 120) : ""; }
+  if (SLP_ON()) { c.bed = ciDraft.bed; c.up = ciDraft.up; }
   edit(k, d => { d.checkin = c; });
   ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll();
 });
@@ -1808,6 +1917,8 @@ function paintCiSet() {
     else r.addEventListener("click", () => { ciQs[k] = !qOn(k); lsSet("atem.ciQs", ciQs); paintCiSet(); if (ciEditing || !D(todayK()).checkin) buildCiForm(); renderAll(); });
     L.appendChild(r);
   };
+  L.appendChild(mk("div", "setH", "Schlaf"));
+  row("bedT", "Wann hast du geschlafen?", "Einschlaf- und Aufwachzeit, ergibt den Schlafrhythmus-Score");
   L.appendChild(mk("div", "setH", "Bewertung 1 bis 10"));
   QS.forEach(q => row(q.k, q.q, CI_FIXED.includes(q.k) ? "Immer an, die Statistik baut darauf auf" : ""));
   L.appendChild(mk("div", "setH", "Ja oder Nein"));
@@ -1833,6 +1944,11 @@ function renderCheckin() {
   if (showForm) buildCiForm();
   if (c) {
     const box = $("ciValues"); box.textContent = "";
+    if (hasSlp(c)) {
+      const ss = sleepScore(tk), r = mk("div", "vr"); r.appendChild(mk("span", "", "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " · " + durTxt(slpDur(c))));
+      const b = mk("b", "", "Rhythmus " + ss.score); b.style.fontWeight = "500"; b.style.color = "var(--org)"; r.appendChild(b);
+      box.appendChild(r);
+    }
     QS.filter(q => c[q.k]).forEach(q => {
       const r = mk("div", "vr"); r.appendChild(mk("span", "", q.short));
       const m = mk("span", "mini"); for (let v = 1; v <= 10; v++) { const i = mk("i", v <= c[q.k] ? "f" : ""); i.style.height = (6 + v * 1.2) + "px"; m.appendChild(i); }
@@ -2214,9 +2330,15 @@ function renderOverview() {
     r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %"; C.appendChild(r);
   };
   if (subOn("gym")) {
-    const per = Math.max(1, gymPlanIds().filter(id => id !== "E" && id !== "S").length), exp = Math.round(per * 30 / 7);
-    const n = keys.reduce((a, k) => a + D(k).gym.filter(e => e.plan !== "S" && e.plan !== "E").length, 0);
-    consRow("Gym", "var(--c-gymc)", Math.min(100, Math.round(n / exp * 100)), n + "/" + exp);
+    // per week: workouts count up to the weekly target (extra sessions don't push it past 100 %); last 4 weeks + this week once reached
+    const per = Math.max(1, gymPlanIds().filter(id => id !== "E" && id !== "S").length), cur = monday(now);
+    let n = 0, exp = 0;
+    for (let w = 4; w >= 0; w--) {
+      const m = addDays(cur, -7 * w); let c = 0;
+      for (let i = 0; i < 7; i++) c += D(dkey(addDays(m, i))).gym.filter(e => e.plan !== "S" && e.plan !== "E").length;
+      if (w > 0 || c >= per) { n += Math.min(c, per); exp += per; }
+    }
+    consRow("Gym", "var(--c-gymc)", exp ? Math.round(n / exp * 100) : 0, n + "/" + exp);
   }
   if (subOn("stretch")) {
     let done = 0, tot = 0; keys.forEach(k => { const d = D(k).gym.some(e => e.plan === "S"); if (k !== tk || d) { tot++; if (d) done++; } });
@@ -2226,6 +2348,7 @@ function renderOverview() {
   $("ovScore").textContent = score + " %";
   // habits per day (stacked) + energy/mood
   renderCombo();
+  renderSleep();
   const nextCi = k => D(dkey(addDays(kdate(k), 1))).checkin;
   // effects
   const E = $("ovEffect"); E.textContent = "";
@@ -2373,7 +2496,7 @@ function renderDay() {
     const item = (txt, del) => { const it = mk("div", "it"); it.appendChild(mk("span", "", txt)); const b = mk("button", "del", "Löschen"); b.addEventListener("click", del); it.appendChild(b); sec.appendChild(it); };
     if (h.id === "checkin" && d.checkin) {
       const c = d.checkin;
-      item(QS.filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }));
+      item((hasSlp(c) ? "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " (" + sleepScore(k).score + ") · " : "") + QS.filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }));
     }
     if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + " Runden · bestes Halten " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
     if (h.id === "kalt") d.cold.forEach(s => item((s.type === "Dusche" ? "Kalte Dusche" : (s.type || "Kälte")) + (s.sec ? " · " + fmtMS(s.sec) + " min" : ""), () => removeEntry(k, "cold", s.id)));
@@ -2403,12 +2526,14 @@ const CB_FB = ["#4fc3a1", "#e57373", "#90a4ae", "#c58af9", "#ffb74d"];
 function cbMarkers() {
   const yest = q => /gestern/i.test(q.q || "");
   const rate = QS.map((q, i) => ({ k: q.k, name: q.short, kind: "line", shift: yest(q), color: CB_COL[q.k] || CB_FB[i % CB_FB.length] }));
+  // Schlafrhythmus score (0–100) drawn on the 1–10 scale; shown when the sleep question is on or there are sleep entries
+  if (SLP_ON() || Object.keys(days).some(k => hasSlp(D(k).checkin))) rate.unshift({ k: "slp", name: "Schlafrhythmus", kind: "line", shift: false, color: "#a3e1ff", sc: true });
   const yn = YN.concat([{ k: "sick", q: "Bist du krank?", short: "Krank" }]).map((q, i) => ({ k: q.k, name: q.short, kind: "dot", shift: yest(q), color: CB_COL[q.k] || CB_FB[(i + 2) % CB_FB.length] }));
   // only questions that are switched on in the check-in, or that already have answers
-  const act = m => typeof qOn !== "function" || m.k === "sick" || qOn(m.k) || Object.keys(days).some(k => { const c = D(k).checkin; return c && c[m.k] != null && c[m.k] !== 0; });
+  const act = m => typeof qOn !== "function" || m.k === "sick" || m.sc || qOn(m.k) || Object.keys(days).some(k => { const c = D(k).checkin; return c && c[m.k] != null && c[m.k] !== 0; });
   return rate.concat(yn).filter(act);
 }
-const cbVal = (m, k) => { const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin; if (!c) return null; const v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); return n >= 1 && n <= 10 ? n : null; };
+const cbVal = (m, k) => { if (m.sc) { const r = sleepScore(k); return r ? Math.max(1, r.score / 10) : null; } const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin; if (!c) return null; const v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); return n >= 1 && n <= 10 ? n : null; };
 function renderCombo() {
   const box = $("cbBox"); if (!box) return;
   const n = CB.r === 30 ? 30 : 7, t = new Date(), keys = []; for (let i = n - 1; i >= 0; i--) keys.push(dkey(addDays(t, -i)));
@@ -2484,7 +2609,7 @@ function renderCombo() {
   svg.querySelectorAll(".hrow").forEach(g => g.addEventListener("click", e => { e.stopPropagation(); hideTip(); CB.f = CB.f === g.dataset.h ? null : g.dataset.h; cbSave(); renderCombo(); }));
   const tipFor = k => {
     const out = [];
-    MS.forEach(m => { if (CB.off[m.k]) return; const v = cbVal(m, k); if (m.kind === "line") { if (v != null) out.push(esc(m.name) + ": <b>" + v + "</b>"); } else if (v === 1) out.push(esc(m.name) + ": <b>ja</b>"); });
+    MS.forEach(m => { if (CB.off[m.k]) return; const v = cbVal(m, k); if (m.kind === "line") { if (v != null) out.push(esc(m.name) + ": <b>" + (m.sc ? sleepScore(k).score + "/100" : v) + "</b>"); } else if (v === 1) out.push(esc(m.name) + ": <b>ja</b>"); });
     const hd = HS.filter(h => doneOn(h, k)).map(h => esc(h.short || h.name));
     out.push(hd.length ? "✓ " + hd.join(", ") : "keine Habits");
     return out.join("<br>");
@@ -2507,10 +2632,45 @@ function renderCombo() {
       const a = yes.map(k => cbVal(m, k)).filter(v => v != null), b = no.map(k => cbVal(m, k)).filter(v => v != null);
       if (!a.length || !b.length) return null;
       const av = a.reduce((x, z) => x + z, 0) / a.length, bv = b.reduce((x, z) => x + z, 0) / b.length;
+      if (m.sc) return esc(m.name) + " <b>" + Math.round(av * 10) + "</b> mit, " + Math.round(bv * 10) + " ohne";
       return esc(m.name) + " <b>" + n1(av) + "</b> mit, " + n1(bv) + " ohne";
     }).filter(Boolean);
     F.innerHTML = "<b>" + esc(h.name) + "</b> an " + yes.length + " von " + n + " Tagen. " + (parts.length ? "Ø " + parts.join(" · ") + "." : "Für einen Vergleich fehlen in diesem Zeitraum noch Check-ins mit und ohne.");
   } else if (lines.length && HS.length) F.innerHTML = '<span class="muted">Tippe auf ein Habit, um seine Tage oben im Befinden hervorzuheben.</span>';
+}
+/* Profil card Schlafrhythmus: Ø score, Ø duration, Ø bedtime, nights before midnight + one bar per night (bed → wake) */
+function renderSleep() {
+  const card = $("slpCard"); if (!card) return;
+  const t = new Date(), keys = []; for (let i = 13; i >= 0; i--) keys.push(dkey(addDays(t, -i)));
+  const any = Object.keys(days).some(k => hasSlp(D(k).checkin));
+  card.style.display = SLP_ON() || any ? "" : "none"; if (card.style.display) return;
+  const nights = keys.map(k => ({ k, c: D(k).checkin, r: sleepScore(k) })).filter(x => x.r);
+  const S = $("slpStats"); S.textContent = "";
+  const st = (v, l) => { const d = mk("div"); d.appendChild(mk("b", "", v)); d.appendChild(mk("span", "", l)); S.appendChild(d); };
+  const av = f => nights.reduce((a, x) => a + f(x), 0) / nights.length;
+  $("slpScore").textContent = nights.length ? Math.round(av(x => x.r.score)) : "–";
+  if (nights.length) {
+    const d = Math.round(av(x => x.r.dur));
+    st(Math.floor(d / 60) + ":" + String(d % 60).padStart(2, "0"), "Ø Dauer"); st(hm(av(x => x.r.rel)), "Ø Schlafen"); st(hm(av(x => x.c.up)), "Ø Wach");
+    st(nights.filter(x => x.r.rel <= 0).length + "/" + nights.length, "vor 0 Uhr");
+  }
+  const C = $("slpChart");
+  if (!nights.length) { C.innerHTML = '<div class="muted" style="text-align:center;padding:10px 0">Noch keine Schlafzeiten. Trag sie im Check-in ein.</div>'; return; }
+  // y: 18:00 (top) → 12:00 (bottom)
+  const W = CW, L = 30, R = 4, T = 14, Hh = 150, pw = W - L - R, n = keys.length, slot = pw / n, X = i => L + slot * (i + .5);
+  const Y = m => T + (((m - 1080) % 1440 + 1440) % 1440) / 1080 * Hh;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + (T + Hh + 18) + '" role="img" aria-label="Schlafzeiten der letzten 14 Nächte">';
+  [1080, 1200, 1320, 0, 120, 240, 360, 480, 600, 720].forEach(m => s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(m) + '" y2="' + Y(m) + '" stroke="' + (m === 0 ? "#ffffff40" : "#ffffff12") + '"' + (m === 0 ? ' stroke-dasharray="3 3"' : '') + '/><text class="ax" x="' + (L - 4) + '" y="' + (Y(m) + 3) + '" text-anchor="end">' + String(m / 60).padStart(2, "0") + '</text>');
+  keys.forEach((k, i) => {
+    const r = sleepScore(k), c = D(k).checkin, d = kdate(k);
+    if (r) {
+      const y1 = Y(c.bed), y2 = Y(c.up), col = r.score >= 80 ? "#4fc98a" : r.score >= 60 ? "var(--org)" : "#ff7a8a", bw = Math.min(14, slot - 4);
+      if (y2 > y1) s += '<rect x="' + (X(i) - bw / 2).toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (y2 - y1).toFixed(1) + '" rx="' + (bw / 2).toFixed(1) + '" fill="' + col + '"><title>' + hm(c.bed) + "–" + hm(c.up) + " · " + durTxt(r.dur) + " · Score " + r.score + '</title></rect>';
+      s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (Math.max(T, y1) - 3).toFixed(1) + '" text-anchor="middle" style="fill:#ccc;font-size:8.5px">' + r.score + '</text>';
+    }
+    if (i % 2 === 1 || i === n - 1) s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (T + Hh + 13) + '" text-anchor="middle">' + d.getDate() + "." + (d.getMonth() + 1) + '.</text>';
+  });
+  C.innerHTML = s + '</svg>';
 }
 on("cbSeg", e => { const b = e.target.closest("button"); if (!b) return; CB.r = Number(b.dataset.r); cbSave(); hideTip(); renderCombo(); });
 
@@ -2571,7 +2731,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   if (st.phase !== "idle" || cw) lockOn();
   // new day while the app stayed open → re-render and ask for today's check-in
-  if (lastDay !== todayK()) { lastDay = todayK(); ciEditing = false; renderAll(); if (!D(lastDay).checkin && st.phase === "idle" && !(window.HT_timerRunning && window.HT_timerRunning())) showTab("tab-checkin"); }
+  if (lastDay !== todayK()) { lastDay = todayK(); ciEditing = false; ciDraft = ciBlank(); renderAll(); if (!D(lastDay).checkin && st.phase === "idle" && !(window.HT_timerRunning && window.HT_timerRunning())) showTab("tab-checkin"); }
 });
 let lastDay = todayK();
 
