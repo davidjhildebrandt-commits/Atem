@@ -2252,15 +2252,17 @@ document.addEventListener("scroll", hideTip, true);
    3) one strip per habit; the habit's name sits as a small caption above its strip.
    Tapping a habit highlights its days behind the lines and shows Ø with/without.
    Answers about "gestern" are moved to the day they describe. */
-let CB = Object.assign({ r: 7, off: { sleep: 1, wake: 1 }, f: null }, lsGet("atem.cb", {}) || {});
+let CB = Object.assign({ r: 7, off: { sleep: 1, wake: 1, calm: 1, focus: 1 }, f: null }, lsGet("atem.cb", {}) || {});
 const cbSave = () => lsSet("atem.cb", CB);
-const CB_COL = { sleep: "#5b8def", wake: "#e6c84a", energy: "var(--s-energy)", mood: "var(--s-mood)", alc: "#d0577e", weed: "#7cc35a", smoke: "#b8a48a", sick: "#e9e4da" };
+const CB_COL = { sleep: "#5b8def", wake: "#e6c84a", energy: "var(--s-energy)", mood: "var(--s-mood)", alc: "#d0577e", weed: "#7cc35a", smoke: "#b8a48a", caf: "#a1785c", late: "#7e8cc8", screen: "#4fb3c9", out: "#c58af9", calm: "#4fc3a1", focus: "#e57373", sick: "#e9e4da" };
 const CB_FB = ["#4fc3a1", "#e57373", "#90a4ae", "#c58af9", "#ffb74d"];
 function cbMarkers() {
   const yest = q => /gestern/i.test(q.q || "");
   const rate = QS.map((q, i) => ({ k: q.k, name: q.short, kind: "line", shift: yest(q), color: CB_COL[q.k] || CB_FB[i % CB_FB.length] }));
   const yn = YN.concat([{ k: "sick", q: "Bist du krank?", short: "Krank" }]).map((q, i) => ({ k: q.k, name: q.short, kind: "dot", shift: yest(q), color: CB_COL[q.k] || CB_FB[(i + 2) % CB_FB.length] }));
-  return rate.concat(yn);
+  // only questions that are switched on in the check-in, or that already have answers
+  const act = m => typeof qOn !== "function" || m.k === "sick" || qOn(m.k) || Object.keys(days).some(k => { const c = D(k).checkin; return c && c[m.k] != null && c[m.k] !== 0; });
+  return rate.concat(yn).filter(act);
 }
 const cbVal = (m, k) => { const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin; if (!c) return null; const v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); return n >= 1 && n <= 10 ? n : null; };
 function renderCombo() {
@@ -2297,7 +2299,8 @@ function renderCombo() {
     if (!keys.some(k => lines.some(m => cbVal(m, k) != null))) s += '<text class="ax" x="' + (L + pw / 2) + '" y="' + (LT + LH / 2) + '" text-anchor="middle" style="font-size:11px">Noch keine Check-ins in diesem Zeitraum</text>';
   }
   // yes/no rows: caption above, dots on the days with "Ja"
-  dots.forEach(m => {
+  // yes/no rows only where something happened in this period (the chip still lists them)
+  dots.filter(m => keys.some(k => cbVal(m, k) === 1)).forEach(m => {
     const vs = keys.map(k => cbVal(m, k)), yes = vs.filter(v => v === 1).length;
     s += '<circle cx="' + (L + 4) + '" cy="' + (y + 5.5) + '" r="3.5" fill="' + m.color + '"/><text class="cap" x="' + (L + 12) + '" y="' + (y + 9) + '">' + esc(m.name) + '</text><text class="cnt" x="' + (W - R) + '" y="' + (y + 9) + '" text-anchor="end">' + (yes ? yes + "×" : "–") + '</text>';
     y += 13;
@@ -2308,7 +2311,7 @@ function renderCombo() {
     });
     y += 14;
   });
-  if (dots.length) { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (y + 2) + '" y2="' + (y + 2) + '" stroke="#ffffff18"/>'; y += 8; }
+  if (dots.some(m => keys.some(k => cbVal(m, k) === 1))) { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (y + 2) + '" y2="' + (y + 2) + '" stroke="#ffffff18"/>'; y += 8; }
   // habit strips
   const rows = [];
   HS.forEach(h => {
