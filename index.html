@@ -790,7 +790,8 @@
         </div>
         <div class="card" id="gMyCard">
           <h3><span>Eigener Plan aus Strong</span><small id="gMySub"></small></h3>
-          <div class="muted" id="gMyTxt" style="margin-bottom:10px"></div>
+          <div class="muted" id="gMyTxt" style="margin-bottom:8px"></div>
+          <div class="muted" id="gMyHow" style="margin-bottom:10px;font-size:13px;line-height:1.45"></div>
           <button class="sbtn" id="gMyImp">Strong-Export (CSV) auswählen</button>
           <button class="sbtn gDel" id="gMyDel" style="margin-top:8px;display:none">Eigenen Plan entfernen</button>
           <input type="file" id="gMyFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" style="display:none">
@@ -1213,7 +1214,8 @@
   <div class="box gBox">
     <h3>Aus Strong übernehmen</h3>
     <p id="scSum"></p>
-    <div style="text-align:left;font-size:13px;color:var(--mute);margin:0 0 2px">Diese Workouts werden deine Vorlagen:</div>
+    <div class="muted" id="scHow" style="text-align:left;font-size:13px;margin:0 0 10px;line-height:1.45"></div>
+    <div id="scLbl" style="text-align:left;font-size:13px;color:var(--mute);margin:0 0 2px">Deine Vorlagen:</div>
     <div id="scList"></div>
     <div id="scDemo"></div>
     <button class="pbtn org" id="scGo" style="margin-top:14px">Übernehmen</button>
@@ -3087,7 +3089,7 @@ function parseStrong(txt) {
     const date = g(cDate), exn = g(cEx); if (!date || !exn) return;
     const t = new Date(date.replace(" ", "T")).getTime(); if (!isFinite(t)) return;
     const name = g(cName) || "Workout", key = (cNo >= 0 && g(cNo) ? g(cNo) + "|" : "") + date + "|" + name;
-    let w = map.get(key); if (!w) { w = { key, t, dur: scDur(g(cDur)), name, ex: [] }; map.set(key, w); }
+    let w = map.get(key); if (!w) { w = { key, t, dur: scDur(g(cDur)), raw: name, mark: SC_MARK.test(name), name: scClean(name) || "Workout", ex: [] }; map.set(key, w); }
     let e = w.ex.find(z => z.n === exn); if (!e) { e = { n: exn, x: "s:" + exn, sets: [], rest: [] }; w.ex.push(e); }
     const ord = g(cOrd).toLowerCase(), sec = scNum(g(cS));
     if (ord.startsWith("rest")) { if (sec > 0) e.rest.push(sec); return; }
@@ -3114,41 +3116,41 @@ function scKinds(ws) {
   return k;
 }
 const scSet = (s, k) => k === "cardio" ? { km: s.km, sec: s.sec } : k === "hold" ? { sec: s.sec } : { w: s.w, r: s.r };
-/* templates from the workouts: names used at least twice in the last 120 days of the export (else the latest three names), at most 8 */
+/* Templates come only from workouts the person marked in Strong: workout name starting with "habit:" (any case, spaces
+   around the colon allowed), e.g. "habit: Gym A - Full Body". Per marked name the latest marked workout is the template. */
+const SC_MARK = /^\s*habit\s*:\s*/i;
+const scClean = n => String(n || "").replace(SC_MARK, "").replace(/\s+/g, " ").trim();
+const scKey = n => scClean(n).toLowerCase();
 function scTemplates(ws, kinds) {
-  const last = ws[ws.length - 1].t, by = new Map();
-  ws.forEach(w => { const a = by.get(w.name) || []; a.push(w); by.set(w.name, a); });
-  let names = [...by.entries()].filter(([, a]) => a.filter(w => last - w.t < 120 * 864e5).length >= 2).map(([n]) => n);
-  if (!names.length) names = [...by.keys()].slice(-3);
-  names.sort((a, b) => by.get(b)[by.get(b).length - 1].t - by.get(a)[by.get(a).length - 1].t);
-  names = names.slice(0, 8);
-  return names.map(n => {
-    const list = by.get(n), recent = list.slice(-3), lastW = recent[recent.length - 1];
+  const by = new Map();
+  ws.forEach(w => { if (!w.mark) return; const k = scKey(w.raw); if (k) by.set(k, w); });   // oldest first, so the latest wins
+  return [...by.entries()].sort((a, b) => b[1].t - a[1].t).slice(0, 12).map(([key, lastW]) => {
+    const list = ws.filter(w => scKey(w.raw) === key);
     const wdc = [0, 0, 0, 0, 0, 0, 0]; list.slice(-8).forEach(w => wdc[new Date(w.t).getDay()]++);
     const top = wdc.indexOf(Math.max(...wdc)), wd = wdc[top] >= Math.max(2, Math.ceil(list.slice(-8).length * 0.6)) ? top : null;
     const ex = lastW.ex.map(e => {
-      const k = kinds[e.x], seen = recent.map(w => w.ex.find(z => z.x === e.x)).filter(Boolean);
-      const cnt = {}; seen.forEach(z => cnt[z.sets.length] = (cnt[z.sets.length] || 0) + 1);
-      const s = Math.max(1, Math.min(10, +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || b - a)[0]));
-      const rests = seen.flatMap(z => z.rest).sort((a, b) => a - b);
+      const k = kinds[e.x], rests = e.rest.slice().sort((a, b) => a - b);
       const p = rests.length ? Math.round(rests[rests.length >> 1] / 15) * 15 : k === "cardio" ? 0 : k === "hold" ? 60 : 90;
-      const pe = { x: e.x, s, p };
+      const pe = { x: e.x, s: Math.max(1, Math.min(10, e.sets.length)), p };
       if (k === "w" || k === "reps") {
-        const rs = seen.flatMap(z => z.sets.map(q => q.r)).filter(r => r > 0);
+        const rs = e.sets.map(q => q.r).filter(r => r > 0);
         if (rs.length) { const lo = Math.min(...rs), hi = Math.min(30, Math.max(...rs)); if (hi > lo) { pe.lo = lo; pe.hi = hi; pe.band = lo + "-" + hi; } else pe.band = lo + " Wdh."; }
       }
       return pe;
     });
-    return { name: n, n: list.length, lastT: lastW.t, wd, ex };
+    return { name: scClean(lastW.raw), key, n: list.length, lastT: lastW.t, wd, ex };
   });
 }
 let SC = null;   // pending import shown in the dialog
 function scOpen(txt) {
   const ws = parseStrong(txt), kinds = scKinds(ws), tpls = scTemplates(ws, kinds);
+  $("scHow").textContent = SC_HOW;
   const demo = gymAll().filter(r => String(r.e.id).startsWith("strong-")).length;
   SC = { ws, kinds, tpls, on: tpls.map(() => true), demo: false, nDemo: demo };
   const f = d => new Date(d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" });
-  $("scSum").textContent = ws.length + (ws.length === 1 ? " Workout" : " Workouts") + " vom " + f(ws[0].t) + " bis " + f(ws[ws.length - 1].t) + " gefunden. Strong exportiert keine Vorlagen, darum leitet die App sie aus deinen Workouts ab.";
+  $("scSum").textContent = ws.length + (ws.length === 1 ? " Workout" : " Workouts") + " vom " + f(ws[0].t) + " bis " + f(ws[ws.length - 1].t) + " gefunden. " + (tpls.length ? (tpls.length === 1 ? "1 markiertes Workout wird deine Vorlage." : tpls.length + " markierte Workouts werden deine Vorlagen.") : "Keins davon ist mit „habit:“ markiert, darum kommen nur die Workouts in den Verlauf" + (myOn() ? " und deine bisherigen Vorlagen bleiben." : ", Vorlagen entstehen keine."));
+  $("scHow").style.display = tpls.length ? "none" : "";
+  $("scLbl").style.display = tpls.length ? "" : "none";
   const L = $("scList"); L.textContent = "";
   tpls.forEach((tp, i) => {
     const b = mk("button", "gMenuRow gNc on"); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", "true");
@@ -3174,14 +3176,15 @@ function scApply() {
   if (!SC) return;
   const { ws, kinds } = SC, chosen = SC.tpls.filter((_, i) => SC.on[i]);
   const plans = chosen.map((tp, i) => ({ id: "u" + (i + 1), name: tp.name, wd: tp.wd, ex: tp.ex }));
-  const pid = n => (plans.find(p => p.name === n) || { id: "X" }).id;
+  const pid = n => (plans.find(p => scKey(p.name) === scKey(n)) || { id: "X" }).id;
   if (SC.demo) Object.keys(days).forEach(k => { const d = D(k); if (d.gym.some(e => String(e.id).startsWith("strong-"))) { days[k] = norm(Object.assign({}, d, { gym: d.gym.filter(e => !String(e.id).startsWith("strong-")) })); saveDay(k); } });
   lsSet("atem.strongV", Math.max(2, lsGet("atem.strongV", 0)));   // the bundled history does not come back
   let n = 0;
   ws.forEach(w => {
     const k = dkey(new Date(w.t)), id = "sc-" + scHash(w.key);
-    if (D(k).gym.some(e => e.id === id || (e.src === "strong" && Math.abs(e.t - w.t) < 120000))) return;   // already there (also from the earlier import)
-    const entry = { id, t: w.t, end: w.t + w.dur * 1000, plan: pid(w.name), name: w.name, src: "strong", ex: w.ex.map(e => ({ x: e.x, nc: false, sets: e.sets.map(s => scSet(s, kinds[e.x])) })) };
+    const have = D(k).gym.find(e => e.id === id || (e.src === "strong" && Math.abs(e.t - w.t) < 120000));   // already there (also from an earlier import)
+    if (have) { const np = pid(w.raw); if (np !== "X" && (have.plan !== np || have.name !== w.name)) { have.plan = np; have.name = w.name; saveDay(k); } return; }
+    const entry = { id, t: w.t, end: w.t + w.dur * 1000, plan: pid(w.raw), name: w.name, src: "strong", ex: w.ex.map(e => ({ x: e.x, nc: false, sets: e.sets.map(s => scSet(s, kinds[e.x])) })) };
     days[k] = mergeDay({ gym: [entry] }, days[k]); saveDay(k); n++;
   });
   if (plans.length) {
@@ -3196,14 +3199,16 @@ function scApply() {
   renderAll();
   $("gMyNote").textContent = $("impNote").textContent = n + (n === 1 ? " Workout" : " Workouts") + " aus Strong übernommen" + (plans.length ? ", " + plans.length + (plans.length === 1 ? " Vorlage." : " Vorlagen.") : ".");
 }
+const SC_HOW = "So wird ein Workout zur Vorlage: Öffne es in Strong in der Historie, bearbeite es und setze „habit:“ vor den Namen, z. B. „habit: Gym A - Full Body“. Groß- und Kleinschreibung ist egal. Gibt es einen Namen mehrmals, zählt das letzte markierte Workout (Übungen, Reihenfolge, Sätze). Dann in Strong unter Einstellungen die Daten als CSV exportieren und die Datei hier auswählen.";
 function paintMyPlan() {
   const own = myOn();
   $("gPlanDt").textContent = own ? "Dein Plan aus Strong" : "Plan eingefroren seit Dezember 2026";
   $("gWkInfo").style.display = own ? "none" : "";
   $("gMySub").textContent = own ? "seit " + new Date(MY.t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" }) : "";
   $("gMyTxt").textContent = own
-    ? "Deine Vorlagen und dein Verlauf kommen aus deinem Strong-Export. Ein neuer Export ergänzt neue Workouts und baut die Vorlagen neu."
-    : "Du nutzt Strong? Exportiere dort deine Daten als CSV (Profil › Einstellungen › Daten exportieren) und wähle die Datei hier aus. Deine Workouts kommen in den Verlauf, und aus deinen regelmäßigen Workouts werden deine Vorlagen.";
+    ? "Deine Vorlagen und dein Verlauf kommen aus deinem Strong-Export. Ein neuer Export ergänzt neue Workouts; enthält er markierte Workouts, werden die Vorlagen daraus neu gebaut."
+    : "Du nutzt Strong? Dann kannst du deine Workouts und deine Vorlagen hierher übernehmen.";
+  $("gMyHow").textContent = SC_HOW;
   $("gMyDel").style.display = own ? "" : "none";
 }
 window.HT_strongPick = () => $("gMyFile").click();
@@ -3216,7 +3221,7 @@ $("gMyFile").addEventListener("change", async e => {
 });
 on("scGo", scApply);
 on("scX", () => { SC = null; $("scM").classList.remove("on"); });
-on("gMyDel", () => gAsk("", "Eigenen Plan entfernen?", "Deine Vorlagen aus Strong verschwinden, die Standard-Vorlagen kommen zurück. Dein Verlauf bleibt erhalten.", [
+on("gMyDel", () => gAsk("", "Eigenen Plan entfernen?", "Deine Vorlagen aus Strong verschwinden. Dein Verlauf bleibt erhalten.", [
   { t: "Entfernen", cls: "red", fn: () => { MY = MY ? { v: 1, t: MY.t, plans: [], k: MY.k } : null; lsSet("atem.myPlan", MY); if (GA && !PLAN(GA.plan)) { GA = null; gaSave(); grBuilt = null; } renderAll(); } },
   { t: "Abbrechen", cls: "dark" }]));
 
