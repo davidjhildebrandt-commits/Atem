@@ -317,6 +317,7 @@
   .dsec .dh .l{display:flex;align-items:center;gap:8px}
   .dsec .it{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#ccc;padding:3px 0 3px 18px;gap:8px}
   .dsec .it .del{color:#e88;font-size:13px;padding:6px 8px;min-height:36px}
+  .dsec .it .edt{color:#ccc;font-size:13px;padding:6px 8px;min-height:36px;margin-left:auto}
   .dsec .add{font-size:13px;padding:8px 12px;border-radius:10px;background:#3a3a3a;min-height:36px}
   .stat .sub2{display:block;font-size:11px;color:var(--mute);margin-top:4px;min-height:1em}
   .stat .up{color:#4fc98a}.stat .down{color:#ff7a8a}
@@ -2168,7 +2169,7 @@ function renderCheckin() {
   $("ciFormCard").style.display = showForm ? "" : "none";
   $("ciDoneCard").style.display = showForm ? "none" : "";
   $("ciCancel").style.display = ciEditing && (D(ciKey).checkin || ciKey !== tk) ? "" : "none";
-  $("ciFormTitle").textContent = ciKey === tk ? "Check-in" : "Check-in nachtragen";
+  $("ciFormTitle").textContent = ciEditing && D(ciKey).checkin ? "Check-in bearbeiten" : ciKey === tk ? "Check-in" : "Check-in nachtragen";
   $("ciFormSub").textContent = ciKey === tk ? "1 bis 10" : kdate(ciKey).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
   if (showForm) buildCiForm();
   if (c) {
@@ -2826,7 +2827,8 @@ function renderWeek() {
       const c = mk("button", "cell" + (d > now ? " fut" : "") + (k === tk ? " tc" : "") + (!done && wdone ? " wkdone" : ""));
       c.setAttribute("aria-label", h.name + " " + d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) + (done ? ": erledigt" : ": offen"));
       if (done) { c.style.background = h.color; c.innerHTML = CHECK; }
-      c.addEventListener("click", () => openDay(k));
+      // check-in row: tapping a past day opens that day's check-in directly (edit or nachtragen)
+      c.addEventListener("click", () => { if (h.id === "checkin" && d <= now) openCheckin(k); else openDay(k); });
       g.appendChild(c);
     }
   });
@@ -2862,10 +2864,10 @@ function renderDay() {
       hd.appendChild(add);
     } else if (!done) hd.appendChild(mk("span", "muted", "–"));
     sec.appendChild(hd);
-    const item = (txt, del) => { const it = mk("div", "it"); it.appendChild(mk("span", "", txt)); const b = mk("button", "del", "Löschen"); b.addEventListener("click", del); it.appendChild(b); sec.appendChild(it); };
+    const item = (txt, del, onEdit) => { const it = mk("div", "it"); it.appendChild(mk("span", "", txt)); if (onEdit) { const e = mk("button", "edt", "Bearbeiten"); e.addEventListener("click", onEdit); it.appendChild(e); } const b = mk("button", "del", "Löschen"); b.addEventListener("click", del); it.appendChild(b); sec.appendChild(it); };
     if (h.id === "checkin" && d.checkin) {
       const c = d.checkin;
-      item((hasSlp(c) ? "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " · Rhythmus " + n1(sleepScore(k).score) + " · " : "") + QS.filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }));
+      item((hasSlp(c) ? "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " · Rhythmus " + n1(sleepScore(k).score) + " · " : "") + QS.filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }), () => { $("dayM").classList.remove("on"); openCheckin(k); });
     }
     if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + " Runden · bestes Halten " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
     if (h.id === "kalt") d.cold.forEach(s => item((s.type === "Dusche" ? "Kalte Dusche" : (s.type || "Kälte")) + (s.sec ? " · " + fmtMS(s.sec) + " min" : ""), () => removeEntry(k, "cold", s.id)));
