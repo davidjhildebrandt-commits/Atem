@@ -225,6 +225,8 @@
   .fTl .fBar i.f{background:#5b9a9c88}
   .fTl .fBar i.e{background:var(--org);border-radius:4px}
   .fTl .fBar i.n{background:#fff;width:2px;margin-left:-1px;opacity:.7}
+  .fTl .fBar i.z{background:#a3e1ff;width:3px;margin-left:-1.5px;border-radius:2px}
+  .ciAuto{font-size:12px;color:var(--mute);margin-top:6px}
   .fTl .v{font-size:12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   .fTl .ax{display:grid;grid-template-columns:52px 1fr 50px;gap:8px;font-size:10px;color:var(--mute);margin-top:4px}
   .fTl .ax div{display:flex;justify-content:space-between}
@@ -971,9 +973,9 @@
       </div>
       <div class="card">
         <h3><span>Essfenster</span><small id="fTlSub">letzte 14 Tage</small></h3>
-        <div class="muted info" style="margin-bottom:10px">Jede Zeile ist ein Tag von 0 bis 24 Uhr. Gezeigt werden die letzten 14 Tage, aber nur bis zum Tag deines ersten getrackten Fastens. Orange: Essfenster (erste bis letzte Mahlzeit). Türkis: Fasten. Rechts die Länge des Essfensters.</div>
+        <div class="muted info" style="margin-bottom:10px">Jede Zeile ist ein Tag von 0 bis 24 Uhr. Gezeigt werden die letzten 14 Tage, aber nur bis zum Tag deines ersten getrackten Fastens. Orange: Essfenster (erste bis letzte Mahlzeit). Türkis: Fasten. Hellblauer Strich: Einschlafen laut Check-in, so siehst du den Abstand zur letzten Mahlzeit. Weniger als 3 Stunden zählt im Profil als „Spät gegessen“. Rechts die Länge des Essfensters.</div>
         <div class="fTl" id="fTl"></div>
-        <div class="lgd" id="fTlLgd" style="margin-top:10px"><span><i style="background:var(--org)"></i>Essfenster</span><span><i style="background:#5b9a9c88"></i>Fasten</span></div>
+        <div class="lgd" id="fTlLgd" style="margin-top:10px"><span><i style="background:var(--org)"></i>Essfenster</span><span><i style="background:#5b9a9c88"></i>Fasten</span><span><i style="background:#a3e1ff;width:3px"></i>Eingeschlafen</span></div>
       </div>
       <div class="card fold" data-fold="flistif">
         <h3 class="fh"><span>Letzte Fastenzeiten</span></h3>
@@ -1032,7 +1034,7 @@
     </div>
     <div class="card" id="cbCard">
       <h3><span>Habits und Befinden</span><small id="cbRange">letzte 7 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Alles auf einer Zeitachse. Tippe auf einen Tag für Details. Tippe auf einen Check-in-Wert, um ihn ein- oder auszublenden. Tippe auf ein Habit, um seine Tage im Befinden hervorzuheben. Antworten zu „gestern“ stehen beim Tag, den sie beschreiben. Schlafqualität ist deine eigene Bewertung im Check-in. Schlafrhythmus berechnet die App aus deiner Schlafzeit (1 bis 10): Dauer (40 %, voll bei 7 bis 9 Stunden), Einschlafen vor Mitternacht (20 %, ab 2 Uhr 0) und Regelmäßigkeit gegenüber den 7 Nächten davor (40 %, ab 90 Minuten Abweichung 0). Training fasst Gym, HIIT und EMOM zusammen; in der Woche steht im Feld, was du gemacht hast (A, B, HIIT, EMOM).</div>
+      <div class="muted info" style="margin-bottom:8px">Alles auf einer Zeitachse. Tippe auf einen Tag für Details. Tippe auf einen Check-in-Wert, um ihn ein- oder auszublenden. Tippe auf ein Habit, um seine Tage im Befinden hervorzuheben. Antworten zu „gestern“ stehen beim Tag, den sie beschreiben. Spät gegessen (weniger als 3 Stunden zwischen letzter Mahlzeit und Einschlafen) berechnet die App aus Fasten und Schlafzeit, wenn du zum Einschlafen schon gefastet hast; sonst zählt deine Antwort im Check-in. Schlafqualität ist deine eigene Bewertung im Check-in. Schlafrhythmus berechnet die App aus deiner Schlafzeit (1 bis 10): Dauer (40 %, voll bei 7 bis 9 Stunden), Einschlafen vor Mitternacht (20 %, ab 2 Uhr 0) und Regelmäßigkeit gegenüber den 7 Nächten davor (40 %, ab 90 Minuten Abweichung 0). Training fasst Gym, HIIT und EMOM zusammen; in der Woche steht im Feld, was du gemacht hast (A, B, HIIT, EMOM).</div>
       <div class="seg cbSeg" id="cbSeg"><button data-r="7">Woche</button><button data-r="30">Monat</button></div>
       <div class="cbChips" id="cbChips"></div>
       <div class="cbBox" id="cbBox"></div>
@@ -1045,7 +1047,7 @@
     </div>
     <div class="card" id="mxCard">
       <h3><span>Was dir gut tut</span><small>alle Daten</small></h3>
-      <div class="muted info" style="margin-bottom:6px">Wie hängen deine Habits mit deinem Befinden zusammen? Jedes Feld vergleicht die Bewertung an Tagen mit und ohne das Habit (Energie, Stimmung: derselbe Tag; Schlaf und Aufstehen: die Nacht und der Morgen danach). Grün bis +5 = an Tagen mit dem Habit deutlich besser, gelb 0 = kein Unterschied, rot bis −5 = deutlich schlechter. Gemessen am Unterschied im Verhältnis zur üblichen Schwankung (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Tag, an dem du das Habit gemacht hast. Ein Zusammenhang, kein Beweis.</div>
+      <div class="muted info" style="margin-bottom:6px">Wie hängen deine Habits mit deinem Befinden zusammen? Jedes Feld vergleicht die Bewertung an Tagen mit und ohne das Habit (Energie, Stimmung: derselbe Tag; Schlaf und Aufstehen: die Nacht und der Morgen danach). Grün bis +5 = an Tagen mit dem Habit deutlich besser, gelb 0 = kein Unterschied, rot bis −5 = deutlich schlechter. Gemessen am Unterschied im Verhältnis zur üblichen Schwankung (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Tag, an dem du das Habit gemacht hast. Spät gegessen kommt, wo möglich, aus Fasten und Schlafzeit (letzte Mahlzeit weniger als 3 Stunden vor dem Einschlafen). Ein Zusammenhang, kein Beweis.</div>
       <div id="ovEffect"></div>
     </div>
     <div class="card">
@@ -1986,6 +1988,30 @@ function sleepScore(k, cc) {
   } else sc = (pDur * .4 + pMid * .2) / .6;
   return { score: Math.round((1 + 9 * sc) * 10) / 10, dur, rel, dev: dev == null ? null : Math.round(dev), n: prev.length };
 }
+/* ---------- Spät gegessen: last meal before falling asleep ----------
+   "Fasten starten" is tapped after the last meal, so a fast that was running when you fell asleep started at your last meal.
+   checkin.bed of day k = falling asleep in the night before: from 12:00 on day k−1, before 12:00 on day k.
+   Gap < LATE_H hours → "Spät gegessen". Without a fast running at that moment (or without sleep time) the app can't tell:
+   then only the check-in answer counts. A check-in answer the user tapped wins over the computed value; an untouched
+   answer saved while the computed value was there is marked lateA and stays computed (fasts may be edited later). */
+const LATE_H = 3;
+let _fl = null, _flT = 0;
+const fastsC = () => { const t = Date.now(); if (!_fl || t - _flT > 1500) { _fl = fastsAll(true); _flT = t; } return _fl; };
+function bedAt(k, c) {
+  c = c || D(k).checkin; if (!hasSlp(c)) return null;
+  const d = c.bed >= 720 ? addDays(kdate(k), -1) : kdate(k); d.setHours(0, c.bed, 0, 0); return d.getTime();
+}
+function mealGap(k, c) {
+  const B = bedAt(k, c); if (B == null || B > Date.now()) return null;
+  const f = fastsC().filter(x => x.t <= B && x.end >= B).pop();
+  return f ? { t: f.t, ms: B - f.t, bed: B, late: B - f.t < LATE_H * HR ? 1 : 0 } : null;
+}
+function lateVal(k) {   // for the check-in of day k (= the evening before)
+  const c = D(k).checkin, a = c && (c.late === 0 || c.late === 1) ? c.late : null;
+  if (a != null && !c.lateA) return a;
+  const g = mealGap(k); return g ? g.late : a;
+}
+const gapTxt = ms => { const m = Math.round(ms / 6e4); return m >= 1440 ? Math.floor(m / 1440) + " T " + Math.floor(m % 1440 / 60) + " h" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : ""); };
 /* short haptic tick. Android: navigator.vibrate. iOS has no vibrate API; since iOS 18 Safari gives a tick when a
    <input type=checkbox switch> is toggled, also when that happens through a click on its label from code. Needs a user
    gesture in progress (tap or drag), elsewhere it simply stays silent. */
@@ -2073,7 +2099,8 @@ const ciComplete = () => QSon().every(q => ciDraft[q.k]) && YNon().every(y => ci
 let ciDraft = ciBlank(), ciEditing = false, ciKey = todayK();
 function buildCiForm() {
   const f = $("ciForm"); f.textContent = "";
-  if (SLP_ON()) f.appendChild(sleepDial(ciDraft));
+  if (SLP_ON()) f.appendChild(sleepDial(ciDraft, () => lateHint && lateHint()));
+  let lateHint = null;
   QSon().forEach(q => {
     const w = mk("div", "q");
     const l = mk("div", "ql"); l.appendChild(mk("span", "", q.q)); const val = mk("b", "", ciDraft[q.k] || ""); l.appendChild(val); w.appendChild(l);
@@ -2090,12 +2117,24 @@ function buildCiForm() {
   });
   YNon().forEach(y => {
     const w = mk("div", "q"), l = mk("div", "ql"); l.appendChild(mk("span", "", y.q)); w.appendChild(l);
-    const seg = mk("div", "seg yn");
+    const seg = mk("div", "seg yn"), bs = [];
     [[0, "Nein"], [1, "Ja"]].forEach(([v, t]) => {
       const b = mk("button", ciDraft[y.k] === v ? "on" : "", t); b.setAttribute("aria-pressed", ciDraft[y.k] === v);
-      b.addEventListener("click", () => { ciDraft[y.k] = v; buildCiForm(); }); seg.appendChild(b);
+      b.addEventListener("click", () => { ciDraft[y.k] = v; if (y.k === "late") ciDraft.lateSet = 1; buildCiForm(); }); seg.appendChild(b); bs.push([v, b]);
     });
-    w.appendChild(seg); f.appendChild(w);
+    w.appendChild(seg);
+    if (y.k === "late") {
+      // answered from Fasten + sleep time while the user hasn't tapped; the hint follows the sleep dial
+      const hn = mk("div", "ciAuto");
+      lateHint = () => {
+        const g = mealGap(ciKey, SLP_ON() ? ciDraft : null);
+        if (g && !ciDraft.lateSet) { ciDraft.late = g.late; bs.forEach(([v, b]) => { b.classList.toggle("on", v === g.late); b.setAttribute("aria-pressed", v === g.late); }); }
+        hn.textContent = g ? "Aus Fasten und Schlafzeit: letzte Mahlzeit um " + clk(g.t) + ", " + gapTxt(g.ms) + " vor dem Einschlafen" + (ciDraft.lateSet && ciDraft.late !== g.late ? ". Deine Antwort zählt." : ".") : "";
+        hn.style.display = g ? "" : "none";
+      };
+      lateHint(); w.appendChild(hn);
+    }
+    f.appendChild(w);
   });
   if (qOn("sick")) {
     const w = mk("div", "q"), l = mk("div", "ql"); l.appendChild(mk("span", "", "Bist du gerade krank?")); w.appendChild(l);
@@ -2118,7 +2157,7 @@ function openCheckin(k) {
   ciKey = k || todayK();
   const c = D(ciKey).checkin;
   ciDraft = ciBlank(ciKey);
-  if (c) { QS.forEach(q => { if (c[q.k]) ciDraft[q.k] = c[q.k]; }); YN.forEach(y => ciDraft[y.k] = c[y.k] === 1 ? 1 : 0); ciDraft.sick = c.sick === 1 ? 1 : 0; ciDraft.sickNote = c.sickNote || ""; if (hasSlp(c)) { ciDraft.bed = c.bed; ciDraft.up = c.up; } }
+  if (c) { QS.forEach(q => { if (c[q.k]) ciDraft[q.k] = c[q.k]; }); YN.forEach(y => ciDraft[y.k] = c[y.k] === 1 ? 1 : 0); if ((c.late === 0 || c.late === 1) && !c.lateA) ciDraft.lateSet = 1; ciDraft.sick = c.sick === 1 ? 1 : 0; ciDraft.sickNote = c.sickNote || ""; if (hasSlp(c)) { ciDraft.bed = c.bed; ciDraft.up = c.up; } }
   ciEditing = true; renderCheckin(); showTab("tab-checkin");
 }
 on("ciSave", () => {
@@ -2127,6 +2166,7 @@ on("ciSave", () => {
   // only the questions that were asked are saved; answers to switched-off questions from an earlier check-in stay
   const c = Object.assign({}, D(k).checkin || {}, { t: Date.now(), s: 10 });
   QSon().forEach(q => c[q.k] = ciDraft[q.k]); YNon().forEach(y => c[y.k] = ciDraft[y.k]);
+  if (qOn("late")) { if (!ciDraft.lateSet && mealGap(k, SLP_ON() ? ciDraft : c)) c.lateA = 1; else delete c.lateA; }
   if (qOn("sick")) { c.sick = ciDraft.sick; c.sickNote = c.sick === 1 ? String(ciDraft.sickNote || "").trim().slice(0, 120) : ""; }
   if (SLP_ON()) { c.bed = ciDraft.bed; c.up = ciDraft.up; }
   edit(k, d => { d.checkin = c; });
@@ -2152,7 +2192,7 @@ function paintCiSet() {
   sec("Bewertung 1 bis 10");
   QS.forEach(q => row(q.k, q.q, "Im Profil: " + q.short));
   sec("Ja oder Nein");
-  YN.forEach(y => row(y.k, y.q, "Im Profil: " + y.short));
+  YN.forEach(y => row(y.k, y.q, "Im Profil: " + y.short + (y.k === "late" ? ". Mit Fasten und Schlafzeit beantwortet die App das selbst" : "")));
   row("sick", "Bist du gerade krank?", "Im Profil: Krank und Karte Immunsystem");
 }
 on("ciSetBtn", () => { paintCiSet(); $("ciSetM").classList.add("on"); });
@@ -2901,10 +2941,10 @@ function cbMarkers() {
   if (SLP_ON() || Object.keys(days).some(k => hasSlp(D(k).checkin))) rate.splice(QS[0].k === "sleep" ? 1 : 0, 0, { k: "slp", name: "Schlafrhythmus", kind: "line", shift: false, color: "#a3e1ff", sc: true });
   const yn = YN.concat([{ k: "sick", q: "Bist du krank?", short: "Krank" }]).map((q, i) => ({ k: q.k, name: q.short, kind: "dot", shift: yest(q), color: CB_COL[q.k] || CB_FB[(i + 2) % CB_FB.length] }));
   // only questions that are switched on in the check-in, or that already have answers
-  const act = m => typeof qOn !== "function" || m.k === "sick" || m.sc || qOn(m.k) || Object.keys(days).some(k => { const c = D(k).checkin; return c && c[m.k] != null && c[m.k] !== 0; });
+  const act = m => typeof qOn !== "function" || m.k === "sick" || m.sc || qOn(m.k) || Object.keys(days).some(k => { const c = D(k).checkin; return c && c[m.k] != null && c[m.k] !== 0; }) || (m.k === "late" && Object.keys(days).some(k => mealGap(k)));
   return rate.concat(yn).filter(act);
 }
-const cbVal = (m, k) => { if (m.sc) { const r = sleepScore(k); return r ? r.score : null; } const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin; if (!c) return null; const v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); return n >= 1 && n <= 10 ? n : null; };
+const cbVal = (m, k) => { if (m.sc) { const r = sleepScore(k); return r ? r.score : null; } if (m.k === "late") return lateVal(m.shift ? dkey(addDays(kdate(k), 1)) : k); const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin; if (!c) return null; const v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); return n >= 1 && n <= 10 ? n : null; };
 /* rows under the chart: habits in the user's order, then Training (Gym + HIIT + EMOM in one row; in the week view
    each day shows what was trained, like the former week card), and fasting (Check-in and Dehnen left out). Same rows feed the matrix "Was dir gut tut". */
 const CB_CHIP = {};   // chips use the same short names as everywhere else (YN.short)
@@ -3008,7 +3048,12 @@ function renderCombo() {
   svg.querySelectorAll(".hrow").forEach(g => g.addEventListener("click", e => { e.stopPropagation(); hideTip(); CB.f = CB.f === g.dataset.h ? null : g.dataset.h; cbSave(); renderCombo(); }));
   const tipFor = k => {
     const out = [];
-    MS.forEach(m => { if (CB.off[m.k]) return; const v = cbVal(m, k); if (m.kind === "line") { if (v != null) out.push(esc(m.name) + ": <b>" + n1(v) + "</b>"); } else if (v === 1) out.push(esc(m.name) + ": <b>ja</b>"); });
+    MS.forEach(m => {
+      if (CB.off[m.k]) return; const v = cbVal(m, k);
+      if (m.kind === "line") { if (v != null) out.push(esc(m.name) + ": <b>" + n1(v) + "</b>"); }
+      else if (m.k === "late") { const g = mealGap(dkey(addDays(kdate(k), 1))); if (g) out.push("Letzte Mahlzeit: <b>" + gapTxt(g.ms) + "</b> vor dem Einschlafen" + (v === 1 ? " (" + esc(m.name) + ")" : "")); else if (v === 1) out.push(esc(m.name) + ": <b>ja</b>"); }
+      else if (v === 1) out.push(esc(m.name) + ": <b>ja</b>");
+    });
     const hd = HS.filter(h => h.has(k)).map(h => esc(h.short || h.name) + (h.lbl ? " (" + esc(h.lbl(k)) + ")" : ""));
     out.push(hd.length ? "✓ " + hd.join(", ") : "keine Habits");
     return out.join("<br>");
@@ -4258,6 +4303,8 @@ function renderFast() {
     L.forEach(f => seg(f.t, f.end, "f"));
     P.forEach(p => seg(p[0], p[1], "e"));
     if (i === 0) { const n = mk("i", "n"); n.style.left = pct(Date.now(), s0); bar.appendChild(n); }
+    // falling asleep (from the check-ins of this day and the next), so the gap to the last meal is visible
+    [k, dkey(addDays(kdate(k), 1))].forEach(ck => { const B = bedAt(ck); if (B == null || B < s0 || B >= e0) return; const z = mk("i", "z"); z.style.left = pct(B, s0); const g = mealGap(ck); z.title = "Eingeschlafen " + clk(B) + (g ? ", " + gapTxt(g.ms) + " nach der letzten Mahlzeit" : ""); bar.appendChild(z); });
     r.appendChild(bar);
     const w = eatWin(k, P), cov = L.some(f => f.t <= s0 && f.end >= Math.min(e0, Date.now()));
     const v = mk("div", "v", w ? hT(w.len) + " h" : cov ? "0 h" : "–");
