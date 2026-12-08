@@ -1485,6 +1485,9 @@ function norm(v) {
 // check-in ratings were 1–5 until Dec 2026, now 1–10 (scale marker s:10); old values are doubled once so charts stay comparable
 function ciScale(c) {
   if (!c || typeof c !== "object") return null;
+  // Dec 2026 (USER): "Draußen" (out, 1 = 30 min outside) became "Nicht draußen gewesen" (noout, 1 = less than 30 min),
+  // phrased like the other Ja/Nein questions. Old answers are inverted under the new key; old backups migrate on import too.
+  if ("out" in c) { c = Object.assign({}, c); if (!("noout" in c) && (c.out === 0 || c.out === 1)) c.noout = 1 - c.out; delete c.out; }
   if (c.s === 10) return c;
   const o = Object.assign({}, c, { s: 10 });
   ["sleep", "wake", "energy", "mood"].forEach(f => { const v = Number(o[f]); if (v >= 1 && v <= 5) o[f] = v * 2; });
@@ -1936,7 +1939,7 @@ const QS = [
 const YN = [
   { k: "screen", q: "Warst du gestern in der Stunde vor dem Schlafen am Bildschirm?", short: "Bildschirm spät" },
   { k: "late", q: "Hast du gestern in den 3 Stunden vor dem Schlafen gegessen?", short: "Spät gegessen" },
-  { k: "out", q: "Warst du gestern mindestens 30 Minuten draußen?", short: "Draußen" },
+  { k: "noout", q: "Warst du gestern weniger als 30 Minuten draußen?", short: "Nicht draußen gewesen" },
   { k: "caf", q: "Hattest du gestern nach 14 Uhr Koffein?", short: "Koffein spät" },
   { k: "alc", q: "Hast du gestern Alkohol getrunken?", short: "Alkohol" },
   { k: "smoke", q: "Hast du gestern geraucht?", short: "Geraucht" },
@@ -1946,6 +1949,7 @@ const YN = [
    All questions can be switched off; statistics show a question while it is on or has answers. "sick" is the Krank question. */
 const CI_FIXED = [];   // USER (2026-12-07): every question can be switched off, Energie and Stimmung too
 let ciQs = lsGet("atem.ciQs", {}) || {};
+if ("out" in ciQs) { if (!("noout" in ciQs)) ciQs.noout = ciQs.out; delete ciQs.out; lsSet("atem.ciQs", ciQs); }   // key renamed out → noout
 const qOn = k => CI_FIXED.includes(k) || (k in ciQs ? !!ciQs[k] : !([...QS, ...YN].find(q => q.k === k) || {}).off);
 const QSon = () => QS.filter(q => qOn(q.k)), YNon = () => YN.filter(y => qOn(y.k));
 /* previous check-in before day k (up to 14 days back), for values that carry over */
@@ -2931,8 +2935,9 @@ document.addEventListener("scroll", hideTip, true);
    Tapping a habit highlights its days behind the lines and shows Ø with/without.
    Answers about "gestern" are moved to the day they describe. */
 let CB = Object.assign({ r: 7, off: { sleep: 1, wake: 1, calm: 1, focus: 1 }, f: null }, lsGet("atem.cb", {}) || {});
+if (CB.off && "out" in CB.off) { CB.off.noout = CB.off.out; delete CB.off.out; lsSet("atem.cb", CB); }   // key renamed out → noout
 const cbSave = () => lsSet("atem.cb", CB);
-const CB_COL = { sleep: "#5b8def", wake: "#e6c84a", energy: "var(--s-energy)", mood: "var(--s-mood)", alc: "#d0577e", weed: "#7cc35a", smoke: "#b8a48a", caf: "#a1785c", late: "#7e8cc8", screen: "#4fb3c9", out: "#c58af9", calm: "#4fc3a1", focus: "#e57373", sick: "#e9e4da" };
+const CB_COL = { sleep: "#5b8def", wake: "#e6c84a", energy: "var(--s-energy)", mood: "var(--s-mood)", alc: "#d0577e", weed: "#7cc35a", smoke: "#b8a48a", caf: "#a1785c", late: "#7e8cc8", screen: "#4fb3c9", noout: "#c58af9", calm: "#4fc3a1", focus: "#e57373", sick: "#e9e4da" };
 const CB_FB = ["#4fc3a1", "#e57373", "#90a4ae", "#c58af9", "#ffb74d"];
 function cbMarkers() {
   const yest = q => /gestern/i.test(q.q || "");
