@@ -1948,7 +1948,7 @@ const YN = [
   { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft" },
 ];
 /* which questions the check-in asks (Check-in gear). atem.ciQs = {key: true|false}; missing = default (off: true → default off).
-   All questions can be switched off; statistics show a question while it is on or has answers. "sick" is the Krank question. */
+   All questions can be switched off; Profil legend and matrix show only questions that are on (answers stay stored). "sick" is the Krank question. */
 const CI_FIXED = [];   // USER (2026-12-07): every question can be switched off, Energie and Stimmung too
 let ciQs = lsGet("atem.ciQs", {}) || {};
 if ("out" in ciQs) { if (!("noout" in ciQs)) ciQs.noout = ciQs.out; delete ciQs.out; lsSet("atem.ciQs", ciQs); }   // key renamed out → noout
@@ -2947,8 +2947,9 @@ function cbMarkers() {
   // Schlafrhythmus score (0–100) drawn on the 1–10 scale; shown when the sleep question is on or there are sleep entries
   if (SLP_ON() || Object.keys(days).some(k => hasSlp(D(k).checkin))) rate.splice(QS[0].k === "sleep" ? 1 : 0, 0, { k: "slp", name: "Schlafrhythmus", kind: "line", shift: false, color: "#a3e1ff", sc: true });
   const yn = YN.concat([{ k: "sick", q: "Bist du krank?", short: "Krank" }]).map((q, i) => ({ k: q.k, name: q.short, kind: "dot", shift: yest(q), color: CB_COL[q.k] || CB_FB[(i + 2) % CB_FB.length] }));
-  // only questions that are switched on in the check-in, or that already have answers
-  const act = m => typeof qOn !== "function" || m.k === "sick" || m.sc || qOn(m.k) || Object.keys(days).some(k => { const c = D(k).checkin; return c && c[m.k] != null && c[m.k] !== 0; }) || (m.k === "late" && Object.keys(days).some(k => mealGap(k)));
+  // USER (2026-12-08): only questions that are switched on in the check-in (old answers stay stored, they just aren't shown);
+  // Schlafrhythmus follows the sleep-window question. Feeds the legend of Habits und Befinden and the matrix "Was dir gut tut".
+  const act = m => typeof qOn !== "function" || qOn(m.sc ? "bedT" : m.k);
   return rate.concat(yn).filter(act);
 }
 const cbVal = (m, k) => { if (m.sc) { const r = sleepScore(k); return r ? r.score : null; } if (m.k === "late") return lateVal(m.shift ? dkey(addDays(kdate(k), 1)) : k); const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin; if (!c) return null; const v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); return n >= 1 && n <= 10 ? n : null; };
