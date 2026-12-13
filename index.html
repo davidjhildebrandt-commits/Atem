@@ -564,6 +564,14 @@
 .gMore{width:36px;height:32px;border-radius:10px;background:var(--card2);color:#ccc;font-size:11px;letter-spacing:1px;flex:none}
 .gBand{display:inline-block;margin:6px 4px 0;font-size:12px;font-weight:600;color:var(--org);background:#f08a241f;border-radius:8px;padding:3px 8px}
 .gNote{padding:6px 4px 0;color:var(--mute);font-size:13px;line-height:1.4}
+.gLast{margin:8px 4px 0;padding:7px 10px;border-radius:10px;background:#f08a2414;border-left:3px solid var(--org);font-size:13px;line-height:1.45;color:var(--txt);white-space:pre-wrap;overflow-wrap:anywhere}
+.gLast small{display:block;color:var(--mute);font-size:11px;font-weight:600;letter-spacing:.2px;margin-bottom:1px}
+.gNoteIn{display:block;width:100%;box-sizing:border-box;min-height:42px;margin:8px 0 0;padding:10px 12px;border-radius:10px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);font:16px/1.4 -apple-system,system-ui,sans-serif;resize:none;overflow:hidden;-webkit-user-select:text;user-select:text}
+.gNoteIn::placeholder{color:#777}
+.gNoteAdd{margin:6px 4px 0;font-size:13px;font-weight:600;color:var(--org);padding:4px 0}
+.gSesN h3{margin:0 0 2px;font-size:16px;font-weight:500}
+.gDxN{font-size:13px;color:var(--txt);margin-top:4px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.gDxN:before{content:"📝 "}
 .gGoal{padding:4px 4px 0;font-size:12px;color:#8fd6ae;line-height:1.4}
 .gBandR{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 4px 0}
 .gBandR .gBand{margin:0}
@@ -3457,6 +3465,38 @@ function paintDeload() {
   }
 }
 
+/* ---------- notes: per exercise in entry.xn {x: text}, for the whole workout in entry.note (both local only, part of the backup via days) ---------- */
+const NOTE_MAX = 500;
+/* latest note before `before`: for exercise x, or (x null) the workout note of plan pid */
+function lastNote(x, before, pid) {
+  for (const { k, e } of gymAll()) {
+    if (before && e.t >= before) continue;
+    const t = x ? (e.xn && e.xn[x]) : (e.plan === pid && e.note);
+    if (t) return { k, e, t };
+  }
+  return null;
+}
+function lastNoteEl(ln) {
+  const d = mk("div", "gLast"); d.appendChild(mk("small", "", "Letzte Notiz · " + dayLbl(ln.k))); d.appendChild(document.createTextNode(ln.t)); return d;
+}
+/* auto-growing text field; onSave(text) on every input (live) or on change (live=false) */
+function noteIn(val, ph, onSave, live) {
+  const t = mk("textarea", "gNoteIn"); t.rows = 1; t.maxLength = NOTE_MAX; t.placeholder = ph; t.value = val || "";
+  const grow = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
+  t.addEventListener("input", () => { grow(); if (live) onSave(t.value); });
+  if (!live) t.addEventListener("change", () => onSave(t.value));
+  requestAnimationFrame(grow);
+  return t;
+}
+/* note field that starts as a small "+ Notiz" button unless there is text already */
+function noteSlot(box, val, ph, onSave, live, label) {
+  if (val) { box.appendChild(noteIn(val, ph, onSave, live)); return; }
+  const b = mk("button", "gNoteAdd", label || "+ Notiz");
+  b.addEventListener("click", () => { const t = noteIn("", ph, onSave, live); b.replaceWith(t); t.focus(); });
+  box.appendChild(b);
+}
+const cleanNote = v => String(v || "").trim().slice(0, NOTE_MAX);
+
 /* ---------- running workout (kept in localStorage so closing the app loses nothing) ---------- */
 let GA = lsGet("atem.gymActive", null), grBuilt = null, grPh = [], gMenuI = null;
 if (GA && (!GA.ex || !PLAN(GA.plan) || GA.ex.length !== PLAN(GA.plan).ex.length)) GA = null;
@@ -3576,6 +3616,7 @@ function buildRun() {
     const g = ae.nc ? null : GA.dl ? null : goalOf(pe, prev, ae.x);
     if (pe.band || g) { const br = mk("div", "gBandR"); if (pe.band) br.appendChild(mk("span", "gBand", pe.band)); if (g) br.appendChild(mk("span", "gTip" + (g.c ? " " + g.c : ""), g.t)); card.appendChild(br); }
     if (ex.note) card.appendChild(mk("div", "gNote", ex.note));
+    const ln = lastNote(ae.x, GA.t0); if (ln) card.appendChild(lastNoteEl(ln));
     const tb = mk("div", "gSets " + k);
     const hr = mk("div", "gRow gHd");
     const cols = k === "time" ? ["Satz", "Vorher", "Zeit"] : k === "reps" ? ["Satz", "Vorher", ae.x === "lunges" ? "Schritte" : "Wdh."] : k === "hold" ? ["Satz", "Vorher", "Sek."] : k === "cardio" ? ["Satz", "Vorher", "km", "Zeit"] : ["Satz", "Vorher", k === "plus" ? "+kg" : "kg", "Wdh."];
@@ -3587,9 +3628,16 @@ function buildRun() {
       if (pe.p) { const dv = mk("div", "gDiv"); dv.id = "gd-" + i + "-" + j; dv.appendChild(mk("i")); dv.appendChild(mk("span", "", pauseT(pe.p))); dv.addEventListener("click", () => { if (GA.rest && GA.rest.i === i && GA.rest.j === j) $("gRestM").classList.add("on"); }); tb.appendChild(dv); }
     });
     card.appendChild(tb);
+    const nb2 = mk("div"); nb2.style.padding = "0 4px";
+    noteSlot(nb2, ae.note, "Notiz fürs nächste Mal, z. B. Sitzstufe 4, Gerät links", v => { ae.note = v; gaSave(); }, true);
+    card.appendChild(nb2);
     L.appendChild(card);
     paintPct(i);
   });
+  const sc = mk("div", "card gSesN"); sc.appendChild(mk("h3", "", "Notiz zur Einheit"));
+  const sl = lastNote(null, GA.t0, GA.plan); if (sl) sc.appendChild(lastNoteEl(sl));
+  sc.appendChild(noteIn(GA.note, "Wie lief es? Was nächstes Mal anders?", v => { GA.note = v; gaSave(); }, true));
+  L.appendChild(sc);
   gTick();
 }
 function setRow(i, j, prev) {
@@ -3657,6 +3705,9 @@ function saveGym(withOpen) {
     return { x: e.x, nc: !!e.nc, sets };
   }).filter(e => e.sets.length) };
   if (!entry.ex.length) { discardGym(); return; }
+  const xn = {}; GA.ex.forEach(e => { const t = cleanNote(e.note); if (t) xn[e.x] = t; });
+  if (Object.keys(xn).length) entry.xn = xn;
+  const sn = cleanNote(GA.note); if (sn) entry.note = sn;
   const prs = [];
   entry.ex.forEach(e => { if (entry.dl || e.nc || kindOf(e.x) === "time") return; const b = bestE1(e.x, entry.t), t = topOf(e.sets); if (b != null && e1(t) > b + 1e-9) prs.push(exName(e.x).split(" (")[0] + ": " + setT(e.x, t)); });
   const vol = entry.ex.reduce((a, e) => a + (e.nc || kindOf(e.x) === "cardio" || kindOf(e.x) === "time" ? 0 : e.sets.reduce((b, s) => b + s.w * s.r, 0)), 0);
@@ -3753,6 +3804,11 @@ function paintGymDet() {
   $("gDetS").textContent = dayLbl(gDet.k) + " · " + new Date(e.t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr" + (e.end && e.end - e.t > 30000 ? " · " + durT((e.end - e.t) / 1000) : "");
   const B = $("gDetB"); B.textContent = "";
   if (e.quick) B.appendChild(mk("div", "muted", "Komplett nachgetragen, ohne Gewichte und Wiederholungen. Zählt nicht für Progressive Overload."));
+  const g0 = gDet, setGN = (x, v) => edit(g0.k, d => { const y = d.gym.find(z => z.id === g0.id); if (!y) return; const t = cleanNote(v);
+    if (x) { y.xn = y.xn || {}; if (t) y.xn[x] = t; else delete y.xn[x]; if (!Object.keys(y.xn).length) delete y.xn; } else if (t) y.note = t; else delete y.note; });
+  const sb = mk("div", "gDx"); sb.appendChild(mk("div", "gDxH", "Notiz zur Einheit"));
+  noteSlot(sb, e.note, "Notiz zur ganzen Einheit", v => setGN(null, v), false);
+  B.appendChild(sb);
   (e.ex || []).forEach(it => {
     const w = mk("div", "gDx" + (it.nc ? " nc" : "")), h = mk("div", "gDxH");
     const nb = mk("button", "gExN", exName(it.x)); nb.addEventListener("click", () => openExHist(it.x)); h.appendChild(nb);
@@ -3764,6 +3820,7 @@ function paintGymDet() {
     }
     w.appendChild(h);
     w.appendChild(mk("div", "gDxS", it.sets.map(s => setT(it.x, s)).join("  ·  ") + (it.conv ? "  (umgerechnet " + (it.conv === 0.5 ? "×½" : "×2") + ", in Strong " + (it.conv === 0.5 ? "doppeltes" : "halbes") + " Gewicht)" : "")));
+    noteSlot(w, e.xn && e.xn[it.x], "Notiz zu dieser Übung", v => setGN(it.x, v), false);
     B.appendChild(w);
   });
 }
@@ -3797,6 +3854,7 @@ function openExHist(x) {
       const w = mk("div", "gDx" + (r.it.nc ? " nc" : ""));
       const h = mk("div", "gDxH"); h.appendChild(mk("span", "", dayLbl(r.k) + " · " + planName(r.e.plan, r.e))); if (r.it.nc) h.appendChild(mk("span", "gNcTag", "nicht vergleichbar")); w.appendChild(h);
       w.appendChild(mk("div", "gDxS", r.it.sets.map(s => setT(x, s)).join("  ·  ") + (r.it.conv ? "  (umgerechnet " + (r.it.conv === 0.5 ? "×½" : "×2") + ")" : "")));
+      if (r.e.xn && r.e.xn[x]) w.appendChild(mk("div", "gDxN", r.e.xn[x]));
       B.appendChild(w);
     });
   }
