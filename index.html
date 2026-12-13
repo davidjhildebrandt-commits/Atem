@@ -431,6 +431,7 @@
 #timer .ivSeg{margin-bottom:14px;background:var(--card)}
 #timer.run .ivSeg{display:none}
 #timer:not([data-mode=emom]) .emomOnly{display:none}
+#timer[data-mode=emom] .hiitOnly{display:none}
 .emTot{display:flex;align-items:baseline;gap:10px;margin:2px 0 8px}
 .emTot b{font-size:28px;font-weight:700}
 .emTot .d{font-weight:600}
@@ -863,6 +864,8 @@
       <button class="row k" data-edit="rounds"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span class="l">Runden</span><span class="v" id="t-v-rounds"></span></button>
       <div class="exs"><h2>Übungen (werden angesagt) · ⇄ = Seitenwechsel zur Hälfte</h2><div id="t-exlist"></div><button class="exAdd" id="t-exAdd">+ Übung hinzufügen</button></div>
       <div class="emomOnly gDlBar" id="amDue" style="display:none;margin:0 0 12px"></div>
+      <div class="hiitOnly emHint" style="margin:0 4px 12px">Vorher 5 min einlaufen mit Armkreisen, dann 2 × 20 Pogo Hops (kurzer Bodenkontakt) und 3 × 5 Broad Jumps voll erholt (Weite merken). Steigerung: erst eine 4. Runde, dann 45 s hart / 45 s Pause. Alle 2–3 Wochen stattdessen Bergsprints (6–8 × 10–15 s, 2 min Gehpause).</div>
+      <div class="emomOnly emHint" style="margin:0 4px 12px">Vorher Sehnenblock (ca. 7 min), 3 Runden: Spanish Squat 45 s, dann Wadenheben einbeinig 6 je Bein (3 s hoch, 3 s runter). Nach Runde 1 8 Scapula Pull-ups, nach Runde 2 aktiver Hang 30–45 s.</div>
       <div class="emomOnly emHint" style="margin:0 4px 12px">Wdh. so wählen, dass du nach 30–40 s fertig bist. Steigerung: erst 1 Wdh. mehr pro Station, dann eine sechste Runde.</div>
       <div class="tog"><button id="t-tVoice" aria-pressed="true">Sprache</button><button id="t-tBeep" aria-pressed="true">Töne</button><button id="t-tPrep" aria-pressed="true">10 s Vorlauf</button></div>
       <p class="tnote">Bildschirm bleibt während des Trainings an. Stummschalter am iPhone aus, damit du die Töne hörst.</p>
@@ -3348,6 +3351,25 @@ on("sumOk", closeSum); $("sumOk").addEventListener("pointerup", closeSum);
 /* The personal plan (exercises, notes, rep ranges, interval presets) is not part of the app code anymore.
    It lives only on the device in localStorage atem.plan { v:1, ex:{id:{n,k,note}}, plans:[{id,name,wd,ex:[...]}], presets:[...] }
    and travels with the JSON backup. Without it the Gym tab offers the Strong import or a backup import. */
+/* Plan update 2 (USER, 13.12.2026, final state from the Trainingsplan doc), once per device, flag atem.planV:
+   External Rotation Hold (band) in the warm-up of A and B, Incline Curl 8–12, shorter rests for Reverse Crunch / Face Pull / Triceps,
+   Seated Row on the machine, Chin Ups with top hold + negative. Ids stay the same, so the history keeps counting. */
+(() => {
+  if (lsGet("atem.planV", 1) >= 2) return;
+  const pl = lsGet("atem.plan", null);
+  if (!pl || !pl.ex || !Array.isArray(pl.plans)) return;   // no plan on this device yet (fresh install / other person)
+  const ex = pl.ex, P = id => pl.plans.find(p => p && p.id === id), pe = (pid, x) => ((P(pid) || {}).ex || []).find(e => e && e.x === x);
+  ex.erhold = { n: "External Rotation Hold (Band)", k: "hold", note: "Im Aufwärmen statt Armkreisen. Ellenbogen am Körper, Handtuch dazwischen, ca. 70 %. Arme im Wechsel ohne Extrapause." };
+  ["A", "B"].forEach(pid => { const p = P(pid); if (p && !p.ex.some(e => e.x === "erhold")) p.ex.unshift({ x: "erhold", s: 3, band: "30–45 s je Arm · Aufwärmen", p: 0 }); });
+  const ic = pe("A", "inclinecurl"); if (ic) Object.assign(ic, { band: "8-12", lo: 8, hi: 12, p: 90 });
+  const rc = pe("B", "revcrunch"); if (rc) rc.p = 60;
+  const fp = pe("B", "facepull"); if (fp) fp.p = 60;
+  const te = pe("B", "triext"); if (te) te.p = 75;
+  if (ex.seatedrow) ex.seatedrow = { ...ex.seatedrow, n: "Seated Row (Machine)", note: "Rudergerät mit Brustpolster, enger/neutraler Griff: Ellenbogen eng zur Hüfte ziehen." };
+  if (ex.chinups) ex.chinups = { ...ex.chinups, note: "Letzte Wdh. oben 10 s halten (Kinn über der Stange), dann 5 s ablassen." };
+  const cu = pe("E", "chinups"); if (cu) cu.band = "4–6 Wdh. + Top-Hold + Negativ · Minute 1, 5, 9, 13, 17";
+  pl.v = Math.max(pl.v || 1, 2); lsSet("atem.plan", pl); lsSet("atem.planV", 2);
+})();
 const PL = lsGet("atem.plan", null) || {};
 const EX = PL.ex && typeof PL.ex === "object" ? PL.ex : {};
 const PLANS = Array.isArray(PL.plans) ? PL.plans.filter(p => p && p.id && Array.isArray(p.ex)) : [];
