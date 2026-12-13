@@ -16,7 +16,7 @@
   :root{
     --bg:#1f1f1f; --bar:#0e3a3d; --card:#2a2a2a; --card2:#333; --txt:#f4f1ec; --mute:#9a9a9a;
     --org:#f08a24; --org2:#e2551d; --cream:#fff3dc; --teal:#5b9a9c;
-    --c-checkin:#25a46c; --c-atem:#d9731a; --c-kalt:#3a9fd6; --c-hiit:#e2557a; --c-emom:#9a7ee6; --c-infra:#eb6263; --c-journal:#00a888; --c-read:#d28e05; --c-gymc:#c86bd6; --c-stretch:#7fb85a;
+    --c-checkin:#25a46c; --c-atem:#d9731a; --c-kalt:#3a9fd6; --c-hiit:#e2557a; --c-emom:#9a7ee6; --c-infra:#eb6263; --c-journal:#00a888; --c-read:#d28e05; --c-gymc:#c86bd6; --c-stretch:#7fb85a; --c-z2:#6d7cf0;
     --tabh:52px; --tabpad:max(env(safe-area-inset-bottom) - 12px, 6px);
     --s-max:#9a7ee6; --s-avg:#d9731a; --s-ice:#2f7fd0; --s-shower:#22a6a0; --s-energy:#d9731a; --s-mood:#9a7ee6;
   }
@@ -428,8 +428,7 @@
 #timer .tog{display:flex;gap:10px}
 #timer .exAdd{width:100%;min-height:46px;margin-top:6px;border-radius:10px;border:1px dashed #ffffff30;color:var(--org);font-weight:600;font-size:15px}
 #timer .ex .exDel{height:46px;width:40px;flex:none;border-radius:10px;color:var(--mute);font-size:20px}
-#timer .ivSeg{margin-bottom:14px;background:var(--card)}
-#timer.run .ivSeg{display:none}
+#timer .ivSeg{display:none}
 #timer:not([data-mode=emom]) .emomOnly{display:none}
 #timer[data-mode=emom] .hiitOnly{display:none}
 .emTot{display:flex;align-items:baseline;gap:10px;margin:2px 0 8px}
@@ -530,9 +529,13 @@
 /* ---------- Training (same look as the other tabs; workflow modelled on gym-log apps) ---------- */
 :root{--c-gym:var(--org)}
 #tab-gym input{-webkit-user-select:text;user-select:text}
-.subSeg{margin-bottom:14px;background:var(--card)}
+.subSeg,.subSeg2{margin-bottom:14px;background:var(--card)}
 .subSeg button{min-height:40px}
-#timer.run .subSeg{visibility:hidden}
+.subSeg2{margin-top:-6px}
+.subSeg2 button{min-height:34px;font-size:14px}
+#timer.run .subSeg,#timer.run .subSeg2{visibility:hidden}
+.z2In{display:flex;gap:10px}
+.z2In>div{flex:1}
 .gTplC .gList{margin-bottom:12px}
 .gLi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 0;border-top:1px solid #ffffff10;font-size:14px}
 .gLi:first-child{border-top:0}
@@ -855,7 +858,7 @@
 <section id="timer" class="screen">
   <div class="wrap tWrap">
   <div class="hello tHello"><div><h1>Training</h1></div><button class="iconBtn" id="tSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-  <div class="seg subSeg"><button data-sub="gym">Gym</button><button data-sub="stretch">Dehnen</button><button data-sub="timer">Intervall</button></div>
+  <div class="seg subSeg"></div><div class="seg subSeg2"></div>
   <div class="seg ivSeg" id="t-mode"><button data-m="hiit">HIIT</button><button data-m="emom">EMOM</button></div>
   <header class="top" id="t-top">
     <div class="phase" id="t-phase">Bereit</div>
@@ -917,13 +920,13 @@
   <div class="wrap">
     <div id="gymHome">
       <div class="hello"><div><h1>Training</h1><div class="dt" id="gPlanDt"></div></div><button class="iconBtn" id="gSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-      <div class="seg subSeg"><button data-sub="gym">Gym</button><button data-sub="stretch">Dehnen</button><button data-sub="timer">Intervall</button></div>
+      <div class="seg subSeg"></div><div class="seg subSeg2"></div>
       <div id="gSubGym">
         <div id="gDlNote"></div>
         <div id="gPlans"></div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Übung der Verlauf des Volumens (Gewicht × Wdh. aller Sätze, bei Körpergewicht die Wdh., beim Rad die km) über die letzten 60 Tage, nach Datum aufgetragen. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
+          <div class="muted info" style="margin-bottom:6px">Pro Übung der Verlauf des Volumens (Gewicht × Wdh. aller Sätze, bei Körpergewicht die Wdh.) über die letzten 60 Tage, nach Datum aufgetragen. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
         </div>
@@ -940,6 +943,30 @@
           <h3 class="fh"><span>Letzte Einheiten</span></h3>
           <div id="gStrHist"></div>
           <button class="ghost full keep" id="gStrAdd" style="margin-top:10px">+ Einheit nachtragen</button>
+        </div>
+      </div>
+      <div id="gSubZ2" style="display:none">
+        <div class="card">
+          <h3><span>Zone 2</span><small id="z2Last"></small></h3>
+          <div class="muted info" style="margin-bottom:8px">Ruhiges Ausdauertraining, z. B. auf dem Rad. Trag nach der Einheit Dauer und Strecke ein. Zone-2-Einheiten aus deinen früheren Gym-Workouts zählen mit.</div>
+          <div class="set z2In" style="margin-bottom:0">
+            <div><label for="z2Min">Dauer in Minuten</label><input type="text" inputmode="numeric" class="fIn" id="z2Min" autocomplete="off"></div>
+            <div><label for="z2Km">Strecke in km</label><input type="text" inputmode="decimal" class="fIn" id="z2Km" autocomplete="off"></div>
+          </div>
+          <div class="fErr" id="z2Err"></div>
+          <button class="pbtn org" id="z2Ok">Eintragen</button>
+        </div>
+        <div class="muted" id="z2Wk" style="text-align:center;margin:-4px 0 14px"></div>
+        <div class="card">
+          <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
+          <div class="muted info" style="margin-bottom:6px">Strecke pro Einheit und Ø Tempo (km/h) über die letzten 60 Tage. Die gestrichelte Linie zeigt den Trend, die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Einheiten, die als nicht vergleichbar markiert sind, zählen nicht mit.</div>
+          <div class="muted" id="ovZ2Sub"></div>
+          <div id="ovZ2"></div>
+        </div>
+        <div class="card fold" data-fold="z2list">
+          <h3 class="fh"><span>Letzte Einheiten</span></h3>
+          <div id="z2List"></div>
+          <button class="ghost full keep" id="z2Add" style="margin-top:10px">+ Einheit nachtragen</button>
         </div>
       </div>
     </div>
@@ -1275,7 +1302,7 @@
 <div class="modal" id="trainM">
   <div class="box">
     <h3 id="trTitle">Training geschafft</h3>
-    <p id="trSub">Als Intervall eintragen?</p>
+    <p id="trSub">Als HIIT eintragen?</p>
     <button class="pbtn org" id="trHiit">Eintragen</button>
     <button class="sbtn" id="trNo">Nicht eintragen</button>
   </div>
@@ -1486,14 +1513,14 @@ function hexPath(r, rad) {
 /* ================= data store =================
    days: { "YYYY-MM-DD": { sessions:[atem], cold:[...], train:[...], checkin:{...}|null } }
    (old versions stored only `sessions`; those days keep working) */
-const LISTS = ["sessions", "cold", "train", "small", "gym", "fast"];
+const LISTS = ["sessions", "cold", "train", "small", "gym", "fast", "z2"];
 function norm(v) {
   v = v || {};
   const cold = Array.isArray(v.cold) ? v.cold.slice() : [];
   // older versions of this app kept ice baths in `ice` ({id,t,sec,temp}); they become cold entries of type Eisbad
   if (Array.isArray(v.ice)) v.ice.forEach(x => { if (x && !cold.some(c => c.id === String(x.id))) cold.push({ id: String(x.id || rid()), t: Number(x.t) || 0, sec: Math.max(0, Number(x.sec) || 0), type: "Eisbad", temp: x.temp == null || isNaN(Number(x.temp)) ? null : Number(x.temp) }); });
   return { sessions: Array.isArray(v.sessions) ? v.sessions.slice() : [], cold,
-           train: Array.isArray(v.train) ? v.train.slice() : [], small: Array.isArray(v.small) ? v.small.slice() : [], gym: Array.isArray(v.gym) ? v.gym.slice() : [], fast: Array.isArray(v.fast) ? v.fast.slice() : [], checkin: ciScale(v.checkin) };
+           train: Array.isArray(v.train) ? v.train.slice() : [], small: Array.isArray(v.small) ? v.small.slice() : [], gym: Array.isArray(v.gym) ? v.gym.slice() : [], fast: Array.isArray(v.fast) ? v.fast.slice() : [], z2: Array.isArray(v.z2) ? v.z2.slice() : [], checkin: ciScale(v.checkin) };
 }
 // check-in ratings were 1–5 until Dec 2026, now 1–10 (scale marker s:10); old values are doubled once so charts stay comparable
 function ciScale(c) {
@@ -1506,7 +1533,7 @@ function ciScale(c) {
   ["sleep", "wake", "energy", "mood"].forEach(f => { const v = Number(o[f]); if (v >= 1 && v <= 5) o[f] = v * 2; });
   return o;
 }
-const isEmpty = d => !d || (!d.sessions.length && !d.cold.length && !d.train.length && !d.small.length && !d.gym.length && !d.fast.length && !d.checkin);
+const isEmpty = d => !d || (!d.sessions.length && !d.cold.length && !d.train.length && !d.small.length && !d.gym.length && !d.fast.length && !d.z2.length && !d.checkin);
 function mergeDay(a, b) {
   a = norm(a); b = norm(b); const out = norm(b);
   LISTS.forEach(L => { const ids = new Set(b[L].map(x => x.id)); a[L].forEach(x => { if (!ids.has(x.id)) out[L].push(x); }); });
@@ -1602,7 +1629,7 @@ $("impFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const r = importBackup(JSON.parse(await f.text()));
-    $("impNote").textContent = r.n + " Einträge importiert." + (r.set ? " Einstellungen und Vorlagen übernommen, die App lädt neu." : r.pre ? " " + r.pre + (r.pre === 1 ? " Intervall-Vorlage" : " Intervall-Vorlagen") + " übernommen." : r.reload ? " Trainingsplan übernommen." : "");
+    $("impNote").textContent = r.n + " Einträge importiert." + (r.set ? " Einstellungen und Vorlagen übernommen, die App lädt neu." : r.pre ? " " + r.pre + (r.pre === 1 ? " Timer-Vorlage" : " Timer-Vorlagen") + " übernommen." : r.reload ? " Trainingsplan übernommen." : "");
     if (r.reload) bakReload();
   } catch (err) { $("impNote").textContent = "Backup konnte nicht gelesen werden."; }
   e.target.value = "";
@@ -1741,15 +1768,25 @@ const HABITS = [
   { id: "kalt", name: "Kälte", freq: "day", color: "var(--c-kalt)", tab: "tab-kalt", has: d => d.cold.length > 0 },
   { id: "journal", name: "Journaling", freq: "day", color: "var(--c-journal)", small: true, has: d => d.small.some(x => x.h === "journal") },
   { id: "lesen", name: "Lesen", goal: "10 Seiten", freq: "day", color: "var(--c-read)", small: true, has: d => d.small.some(x => x.h === "lesen") },
-  { id: "train", name: "Intervall", freq: "week", color: "var(--c-hiit)", tab: "timer", has: d => d.train.length > 0 || d.gym.some(e => e.plan === "E") },
+  /* HIIT and EMOM (USER, 13.12.2026): two habits with own goals (were one habit "train" until then). Both log into days[k].train
+     ({mode:"hiit"|"emom"}); EMOM reps also as gym plan "E". Old entries without a mode count by their name (EMOM / Calisthenics) or as HIIT. */
+  { id: "emom", name: "EMOM", freq: "week", color: "var(--c-emom)", tab: "timer", has: d => d.train.some(x => ivModeOf(x) === "emom") || d.gym.some(e => e.plan === "E") },
+  { id: "hiit", name: "HIIT", freq: "week", color: "var(--c-hiit)", tab: "timer", has: d => d.train.some(x => ivModeOf(x) === "hiit") },
+  /* Zone 2 (USER, 13.12.2026): own cardio habit under Training → Cardio. Own entries in days[k].z2 [{id,t,km,sec}];
+     the cycling of older gym workouts (exercise id "cycling", was the end of Gym A/B until planV 3) counts too. */
+  { id: "z2", name: "Zone 2", freq: "week", color: "var(--c-z2)", tab: "tab-gym", has: d => d.z2.length > 0 || d.gym.some(e => (e.ex || []).some(i => i.x === "cycling" && i.sets.length)) },
 ];
+const ivModeOf = x => x.mode === "emom" || x.mode === "hiit" ? x.mode : x.kind === "emom" || x.kind === "hiit" ? x.kind : /emom|calisthenics/i.test(x.name || "") ? "emom" : "hiit";
+const TRH = ["emom", "hiit", "z2"];   // habits that live in Training (not in the Check-in tab, own rows in Ziele / Konsistenz)
 const H = id => HABITS.find(h => h.id === id);
 /* ================= goals (Einstellungen → Ziele) =================
    Every habit and training part has a goal of 1–7 times per week; 7 = täglich. atem.goals = {id: n}, missing = default
-   (habit: its built-in rhythm, Gym: number of gym templates, Dehnen: täglich). h.freq / h.n follow the goal:
+   (habit: its built-in rhythm, Gym: number of gym templates, Mobility: täglich). h.freq / h.n follow the goal:
    weekly habits count as done for a week once they reached n days in it (Mo–So). */
 HABITS.forEach(h => h.f0 = h.freq);
 let goals = lsGet("atem.goals", {}) || {};
+// the old common goal of HIIT & EMOM (id "train") becomes the start value of both
+if (goals.train != null) { if (goals.emom == null) goals.emom = goals.train; if (goals.hiit == null) goals.hiit = goals.train; delete goals.train; lsSet("atem.goals", goals); }
 const gymDefN = () => { try { return Math.min(7, Math.max(1, gymPlanIds().filter(id => id !== "E" && id !== "S").length)); } catch (e) { return 2; } };
 /* Fasten: "if" = Intervallfasten in days per week (1–7, default täglich), "water" = Wasserfasten in days per year
    (1–60, default 3 = one 3-day fast). A fasting day is a day on which a fast reached its goal (fastOK). */
@@ -1772,25 +1809,39 @@ const FEATURES = [
   { id: "atem", name: "Atem", sub: "Reiter Atem", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
   { id: "kalt", name: "Kälte", sub: "Reiter Kälte", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
   { id: "fasten", name: "Fasten", sub: "Reiter Fasten", color: "var(--org)", tab: "tab-fast", habits: [] },
-  { id: "training", name: "Training", sub: "Reiter Training. Gym, Dehnen und Intervall wählst du dort über das Zahnrad", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
+  { id: "training", name: "Training", sub: "Reiter Training. Kraft, Mobility und Cardio wählst du dort über das Zahnrad", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
   { id: "infrarot", name: "Infrarot", sub: "Habit in der Heute-Liste", color: "var(--c-infra)", habits: ["infrarot"] },
   { id: "lesen", name: "Lesen", sub: "Habit in der Heute-Liste, 10 Seiten am Tag", color: "var(--c-read)", habits: ["lesen"] },
   { id: "journal", name: "Journaling", sub: "Habit in der Heute-Liste", color: "var(--c-journal)", habits: ["journal"] },
 ];
 let featOff = lsGet("atem.features", {}) || {};
+// Dec 2026: the old switch "Intervall" (training.timer) became two switches, EMOM (Kraft) and HIIT (Cardio)
+if (featOff["training.timer"] === false) { featOff["training.emom"] = false; featOff["training.hiit"] = false; }
+if ("training.timer" in featOff) { delete featOff["training.timer"]; lsSet("atem.features", featOff); }
 const featOn = id => featOff[id] !== false;
-/* Training's sub tabs can be hidden one by one (ids "training.gym" etc. in atem.features). Intervall carries the habit HIIT & EMOM. */
-const TSUBS = [
-  { id: "gym", name: "Gym", sub: "Workouts aus deinen Vorlagen" },
-  { id: "stretch", name: "Dehnen", sub: "Dehnroutine" },
-  { id: "timer", name: "Intervall", sub: "HIIT- und EMOM-Timer" },
+/* Training (USER, 13.12.2026): Kraft (Gym, EMOM), Mobility, Cardio (HIIT, Zone 2). Every leaf can be hidden on its own
+   (ids "training.gym" etc. in atem.features). EMOM and HIIT share the interval timer (section #timer) and the habit HIIT & EMOM. */
+const TGROUPS = [
+  { id: "kraft", name: "Kraft", kids: ["gym", "emom"] },
+  { id: "mob", name: "Mobility", kids: ["stretch"] },
+  { id: "cardio", name: "Cardio", kids: ["hiit", "z2"] },
 ];
+const TSUBS = [
+  { id: "gym", name: "Gym", sub: "Kraft · Workouts aus deinen Vorlagen" },
+  { id: "emom", name: "EMOM", sub: "Kraft · EMOM-Timer" },
+  { id: "stretch", name: "Mobility", sub: "Mobility-Routine" },
+  { id: "hiit", name: "HIIT", sub: "Cardio · HIIT-Timer" },
+  { id: "z2", name: "Zone 2", sub: "Cardio · Dauer und Strecke eintragen" },
+];
+const isIv = v => v === "emom" || v === "hiit";
 const subOn = id => featOn("training") && featOn("training." + id);
-const habitOn = h => { if (h.id === "train") return subOn("timer"); const f = FEATURES.find(f => f.habits.includes(h.id)); return !f || featOn(f.id); };
+const ivOn = () => subOn("emom") || subOn("hiit");
+const gymSideOn = () => subOn("gym") || subOn("stretch") || subOn("z2");
+const habitOn = h => { if (TRH.includes(h.id)) return subOn(h.id); const f = FEATURES.find(f => f.habits.includes(h.id)); return !f || featOn(f.id); };
 const AH = () => HABITS.filter(habitOn);   // active habits, in the user's order
-const CIH = () => AH().filter(h => h.id !== "train");   // habits in the Check-in tab (Heute + Woche); HIIT & EMOM lives only in Training → Intervall
+const CIH = () => AH().filter(h => !TRH.includes(h.id));   // habits in the Check-in tab (Heute + Woche); HIIT & EMOM and Zone 2 live only in Training
 const tabOn = id => {
-  if (id === "timer") return subOn("timer");
+  if (id === "timer") return ivOn();
   if (id === "tab-gym") return TSUBS.some(t => subOn(t.id));
   const f = FEATURES.find(f => f.tab === id); return !f || featOn(f.id);
 };
@@ -1823,6 +1874,9 @@ const unit = (h, n) => h.freq === "day" ? (n === 1 ? "Tag" : "Tage") : (n === 1 
 /* ================= tabs ================= */
 let curTab = "tab-checkin";
 let gSub = lsGet("atem.gymSub", "gym");
+// old sub tab "timer" (Intervall) → the timer mode it was on; the timer script reads emom.mode, so keep both in step
+if (gSub === "timer") { const m = lsGet("emom.mode", "hiit"); gSub = m === "emom" ? "emom" : "hiit"; lsSet("atem.gymSub", gSub); }
+if (isIv(gSub)) lsSet("emom.mode", gSub);
 let ciView = lsGet("atem.ciView", "today");
 function paintCiView() {
   $("todayCard").style.display = ciView === "week" ? "none" : "";
@@ -1832,7 +1886,7 @@ function paintCiView() {
 on("ciView", e => { const b = e.target.closest("button"); if (!b) return; ciView = b.dataset.v; lsSet("atem.ciView", ciView); paintCiView(); });
 function showTab(id) {
   if (!tabOn(id)) id = "tab-checkin";
-  if (id === "tab-gym" && !GA && !subOn("gym") && !subOn("stretch")) id = "timer";
+  if (id === "tab-gym" && !GA && !gymSideOn()) id = "timer";
   document.documentElement.classList.add("sbcover");
   curTab = id;
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
@@ -1843,7 +1897,7 @@ function showTab(id) {
 }
 document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => {
   if (window.HT_timerRunning && window.HT_timerRunning()) return;
-  if (b.dataset.tab === "tab-gym" && gSub === "timer" && !GA) { showTab("timer"); return; }
+  if (b.dataset.tab === "tab-gym" && isIv(gSub) && !GA) { showTab("timer"); return; }
   showTab(b.dataset.tab); if (b.dataset.tab === "tab-gym") renderGym();
 }));
 function showOverlay(id) {
@@ -1887,13 +1941,15 @@ function paintGoals() {
     st.appendChild(mi); st.appendChild(v); st.appendChild(pl); r.appendChild(st);
     L.appendChild(r);
   };
-  const hs = AH().filter(h => h.id !== "checkin" && h.id !== "train");
+  const hs = AH().filter(h => h.id !== "checkin" && !TRH.includes(h.id));
   if (hs.length) L.appendChild(mk("div", "goalSec", "Habits"));
   hs.forEach(h => row(h.id, h.name, h.color));
-  if (subOn("gym") || subOn("stretch") || subOn("timer")) L.appendChild(mk("div", "goalSec", "Training"));
+  if (TSUBS.some(t => subOn(t.id))) L.appendChild(mk("div", "goalSec", "Training"));
   if (subOn("gym")) row("gym", "Gym", "var(--c-gymc)");
-  if (subOn("timer")) row("train", "Intervall", "var(--c-hiit)");
-  if (subOn("stretch")) row("stretch", "Dehnen", "var(--c-stretch)");
+  if (subOn("emom")) row("emom", "EMOM", H("emom").color);
+  if (subOn("stretch")) row("stretch", "Mobility", "var(--c-stretch)");
+  if (subOn("hiit")) row("hiit", "HIIT", H("hiit").color);
+  if (subOn("z2")) row("z2", "Zone 2", H("z2").color);
   if (featOn("fasten")) {
     L.appendChild(mk("div", "goalSec", "Fasten")); row("if", "Intervallfasten", "var(--org)");
     // the interval is the same setting as the Ziel card in the Fasten tab (atem.fastGoal): a day counts once a fast reaches it
@@ -1903,7 +1959,7 @@ function paintGoals() {
     row("water", "Wasserfasten", "#b6d3ea");
   }
 }
-/* Training gear: Gym / Dehnen / Intervall one by one (at least one stays on, otherwise the gear would be gone too) */
+/* Training gear: Gym / EMOM / Mobility / HIIT / Zone 2 one by one (at least one stays on, otherwise the gear would be gone too) */
 function paintTSubs() {
   const L = $("tSubList"); L.textContent = "";
   TSUBS.forEach(t => {
@@ -1915,7 +1971,7 @@ function paintTSubs() {
     else r.addEventListener("click", () => {
       const id = "training." + t.id; if (o) featOff[id] = false; else delete featOff[id]; lsSet("atem.features", featOff);
       paintFeatures(); renderAll();
-      if (curTab === "timer" && !subOn("timer")) showTab("tab-gym"); else if (curTab === "tab-gym" && !subOn("gym") && !subOn("stretch")) showTab("timer");
+      if (curTab === "timer" || curTab === "tab-gym") setSub(gSub);
     });
     L.appendChild(r);
   });
@@ -2326,7 +2382,8 @@ function openEdit(k, list, id) {
   if (list === "sessions") ed.rounds = (x.rounds || []).slice();
   else if (list === "train") { ed.sec = x.sec || 0; ed.name = x.name || ""; ed.kind = x.kind || "train"; }
   else { ed.sec = id == null ? 120 : x.sec || 0; ed.type = id == null ? cType : x.type === "Eisbad" ? "Eisbad" : "Dusche"; ed.temp = x.temp != null ? x.temp : lsGet("atem.iceTemp", 5); }
-  const nm = { sessions: "Atem", cold: "Kälte", train: "Intervall" }[list];
+  if (list === "z2") { ed.sec = x.sec || 0; ed.km = x.km || 0; }
+  const nm = { sessions: "Atem", cold: "Kälte", train: trainLbl(id == null ? { mode: lsGet("emom.mode", "hiit") } : x), z2: "Zone 2" }[list];
   $("edTitle").textContent = nm + (id == null ? " nachtragen" : " bearbeiten");
   $("edSub").textContent = id == null ? "Zählt für Serie und Profil am gewählten Tag." : "Datum oder Uhrzeit ändern verschiebt den Eintrag.";
   $("edErr").textContent = "";
@@ -2335,7 +2392,15 @@ function openEdit(k, list, id) {
 function paintEdit() {
   const B = $("edBody"); B.textContent = "";
   const wf = whenField(ed.t, v => { ed.t = v; }); wf.className = "set"; wf.style.margin = "0 0 12px"; B.appendChild(wf);
-  if (ed.list === "train") {
+  if (ed.list === "z2") {
+    const set = mk("div", "set"); set.style.marginBottom = "0";
+    set.appendChild(mk("label", "", "Dauer (Minuten : Sekunden)"));
+    set.appendChild(mmssInput(ed.sec, v => { ed.sec = v; }));
+    set.appendChild(mk("label", "", "Strecke in km"));
+    const n = mk("input", "fIn"); n.type = "text"; n.inputMode = "decimal"; n.autocomplete = "off"; n.value = ed.km ? String(ed.km).replace(".", ",") : "";
+    n.addEventListener("input", () => { ed.km = gNum(n.value) || 0; }); set.appendChild(n);
+    B.appendChild(set);
+  } else if (ed.list === "train") {
     const set = mk("div", "set"); set.style.marginBottom = "0";
     set.appendChild(mk("label", "", "Name (optional)"));
     const n = mk("input", "fIn"); n.type = "text"; n.value = ed.name; n.placeholder = "z. B. Calisthenics EMOM"; n.maxLength = 40;
@@ -2387,6 +2452,7 @@ on("edSave", () => {
     x.t = e.t;
     if (e.list === "sessions") { x.rounds = e.rounds.filter(r => r > 0); x.manual = !x.rounds.length; }
     else if (e.list === "train") { x.kind = e.kind; x.name = (e.name || "").trim(); x.sec = e.sec; x.manual = true; }
+    else if (e.list === "z2") { x.sec = e.sec; x.km = Math.round((e.km || 0) * 100) / 100; }
     else { x.sec = e.sec; x.type = e.type; if (e.type === "Eisbad") { x.temp = e.temp; lsSet("atem.iceTemp", e.temp); } else delete x.temp; }
   };
   if (e.id == null) { const x = { id: rid(), late: Date.now() }; fill(x); edit(nk, d => d[e.list].push(x)); return; }
@@ -2601,7 +2667,7 @@ function renderOverview() {
   const tk = todayK(), now = new Date(), keys = last30();
   // consistency
   const C = $("ovCons"); C.textContent = ""; const pcs = [];
-  AH().forEach(h => {
+  const hRow = h => {
     let done = 0, tot = 0, lbl;
     if (h.freq === "day") {
       keys.forEach(k => { const d = doneOn(h, k); if (k !== tk || d) { tot++; if (d) done++; } });
@@ -2616,22 +2682,26 @@ function renderOverview() {
     const trk = mk("span", "trk"), bar = mk("i"); bar.style.width = pc + "%"; bar.style.background = h.color; trk.appendChild(bar); r.appendChild(trk);
     r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %";
     C.appendChild(r);
-  });
-  // Gym (target = number of gym templates per week) and Dehnen (daily), when switched on in Training
+  };
+  AH().filter(h => !TRH.includes(h.id)).forEach(hRow);
+  // Training in the order of the tab: Gym, EMOM, Mobility, HIIT, Zone 2 (each only when switched on)
   const consRow = (name, color, pc, lbl) => {
     pcs.push(pc);
     const r = mk("div", "cons"); r.appendChild(mk("span", "", name));
     const trk = mk("span", "trk"), bar = mk("i"); bar.style.width = pc + "%"; bar.style.background = color; trk.appendChild(bar); r.appendChild(trk);
     r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %"; C.appendChild(r);
   };
-  // Gym and Dehnen with their goals: sessions in the last 30 days against goal × 30/7; the count may pass the goal, the bar stops at 100 %
+  // Gym and Mobility with their goals: sessions in the last 30 days against goal × 30/7; the count may pass the goal, the bar stops at 100 %
   const sesRow = (name, color, n, per) => { const exp = Math.max(1, Math.round(per * 30 / 7)); consRow(name, color, Math.min(100, Math.round(n / exp * 100)), n + "/" + exp); };
   if (subOn("gym")) sesRow("Gym", "var(--c-gymc)", keys.reduce((a, k) => a + D(k).gym.filter(e => e.plan !== "S" && e.plan !== "E").length, 0), goalN("gym"));
+  if (subOn("emom")) hRow(H("emom"));
   if (subOn("stretch")) {
     const per = goalN("stretch"), nS = keys.filter(k => D(k).gym.some(e => e.plan === "S")).length;
-    if (per === 7) { let done = 0, tot = 0; keys.forEach(k => { const d = D(k).gym.some(e => e.plan === "S"); if (k !== tk || d) { tot++; if (d) done++; } }); consRow("Dehnen", "var(--c-stretch)", tot ? Math.round(done / tot * 100) : 0, done + "/" + keys.length); }
-    else sesRow("Dehnen", "var(--c-stretch)", nS, per);
+    if (per === 7) { let done = 0, tot = 0; keys.forEach(k => { const d = D(k).gym.some(e => e.plan === "S"); if (k !== tk || d) { tot++; if (d) done++; } }); consRow("Mobility", "var(--c-stretch)", tot ? Math.round(done / tot * 100) : 0, done + "/" + keys.length); }
+    else sesRow("Mobility", "var(--c-stretch)", nS, per);
   }
+  if (subOn("hiit")) hRow(H("hiit"));
+  if (subOn("z2")) hRow(H("z2"));
   // Fasten with its goals (only once the kind was tracked): Intervallfasten days in 30 days like a habit, Wasserfasten days in the last 12 months against the yearly goal
   if (featOn("fasten")) {
     const FL = fastsAll(true), WA = FL.filter(f => f.kind === "water");
@@ -2650,7 +2720,7 @@ function renderOverview() {
 }
 
 /* ================= Profil: Was dir gut tut (matrix) =================
-   Rows = habits, Training, Dehnen, fasting and the Ja/Nein answers of the check-in; columns = the 1–10 ratings
+   Rows = habits, Training, Zone 2, fasting and the Ja/Nein answers of the check-in; columns = the 1–10 ratings
    (Schlafqualität, Schlafrhythmus, Aufstehen, Energie, Stimmung, …). Time: a row on day k is compared with the rating
    that describes day k ("gestern" answers of the next check-in) or the night/morning after it (Schlaf, Aufstehen,
    Schlafrhythmus of the next check-in). Only days from the row's first "ja" on count, so older days without tracking
@@ -2734,10 +2804,10 @@ window.HT_offerTraining = info => {
   trPending = info;
   if (info.mode === "emom") return openEmomReps(info);
   $("trTitle").textContent = info.completed ? "Training geschafft" : "Training beendet";
-  $("trSub").textContent = (info.name ? info.name + " · " : "") + fmtMS(info.dur) + " min. Als Intervall eintragen?";
+  $("trSub").textContent = (info.name ? info.name + " · " : "") + fmtMS(info.dur) + " min. Als " + trainLbl(info) + " eintragen?";
   $("trainM").classList.add("on");
 };
-const trainLbl = x => x.mode === "emom" || x.kind === "emom" ? "EMOM" : x.mode === "hiit" || x.kind === "hiit" ? "HIIT" : "Intervall";
+const trainLbl = x => ivModeOf(x) === "emom" ? "EMOM" : "HIIT";
 function logTrain(kind) {
   const info = trPending || { dur: 0 }; trPending = null;
   $("trainM").classList.remove("on");
@@ -2847,7 +2917,7 @@ window.HT_ivModeChanged = () => renderIntervall();
 function renderIntervall() {
   renderEmom();
   const L = $("ivList"); L.textContent = "";
-  const items = entriesOf("train", 8);
+  const m = window.HT_ivMode ? window.HT_ivMode() : null, items = entriesOf("train", 400).filter(({ x }) => !m || ivModeOf(x) === m).slice(0, 8);
   if (!items.length) L.appendChild(mk("div", "muted", "Noch keine Einheit eingetragen."));
   items.forEach(({ k, x }) => {
     const row = mk("div", "sess"), left = mk("div");
@@ -2915,7 +2985,8 @@ function renderDay() {
           if (h.id === "atem") x.sessions.push({ id: rid(), t, rounds: [], manual: true });
           if (h.id === "kalt") x.cold.push({ id: rid(), t, sec: 0, type: cType });
           if (h.small) x.small.push({ id: rid(), h: h.id, t });
-          if (h.id === "train") x.train.push({ id: rid(), t, kind: "train", name: "", sec: 0, manual: true });
+          if (h.id === "emom" || h.id === "hiit") x.train.push({ id: rid(), t, kind: "train", mode: h.id, name: "", sec: 0, manual: true });
+          if (h.id === "z2") x.z2.push({ id: rid(), t, km: 0, sec: 0, manual: true });
         });
       });
       hd.appendChild(add);
@@ -2929,7 +3000,8 @@ function renderDay() {
     if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + " Runden · bestes Halten " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
     if (h.id === "kalt") d.cold.forEach(s => item((s.type === "Dusche" ? "Kalte Dusche" : (s.type || "Kälte")) + (s.sec ? " · " + fmtMS(s.sec) + " min" : ""), () => removeEntry(k, "cold", s.id)));
     if (h.small) d.small.filter(s => s.h === h.id).forEach(s => item("erledigt", () => removeEntry(k, "small", s.id)));
-    if (h.id === "train") d.train.forEach(s => item((s.name || trainLbl(s)) + (s.sec ? " · " + fmtMS(s.sec) + " min" : " · manuell"), () => removeEntry(k, "train", s.id)));
+    if (h.id === "z2") d.z2.forEach(s => item(z2Txt(s), () => removeEntry(k, "z2", s.id)));
+    if (h.id === "emom" || h.id === "hiit") d.train.filter(s => ivModeOf(s) === h.id).forEach(s => item((s.name || trainLbl(s)) + (s.sec ? " · " + fmtMS(s.sec) + " min" : " · manuell"), () => removeEntry(k, "train", s.id)));
     B.appendChild(sec);
   });
 }
@@ -2965,19 +3037,22 @@ function cbMarkers() {
 }
 const cbVal = (m, k) => { if (m.sc) { const r = sleepScore(k); return r ? r.score : null; } if (m.k === "late") return lateVal(m.shift ? dkey(addDays(kdate(k), 1)) : k); const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin; if (!c) return null; const v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); return n >= 1 && n <= 10 ? n : null; };
 /* rows under the chart: habits in the user's order, then Training (Gym + HIIT + EMOM in one row; in the week view
-   each day shows what was trained, like the former week card), and fasting (Check-in and Dehnen left out). Same rows feed the matrix "Was dir gut tut". */
+   each day shows what was trained, like the former week card), and fasting (Check-in and Mobility left out). Same rows feed the matrix "Was dir gut tut". */
 const CB_CHIP = {};   // chips use the same short names as everywhere else (YN.short)
 function trParts(k) {
   const g = D(k).gym, out = [], iv = [];
   g.filter(e => e.plan !== "S" && e.plan !== "E").forEach(e => out.push(/^[AB]$/.test(e.plan) ? e.plan : /^u\d+$/.test(e.plan) ? e.plan.slice(1) : "Gym"));
-  D(k).train.forEach(x => { const l = trainLbl(x); iv.push(l === "Intervall" ? "Int" : l); });
+  D(k).train.forEach(x => iv.push(trainLbl(x)));
   if (g.some(e => e.plan === "E")) iv.push("EMOM");
   return out.concat([...new Set(iv)]);
 }
 function cbRows() {
-  // Check-in and Dehnen are left out: they don't act on the Befinden markers (the check-in is how they are measured)
-  const rows = AH().filter(h => h.id !== "train" && h.id !== "checkin").map(h => ({ id: h.id, name: h.name, short: h.short || h.name, color: h.color, has: k => doneOn(h, k), wk: h.freq === "week" ? k => weekDone(h, monday(kdate(k))) : null }));
-  if (subOn("gym") || subOn("timer")) rows.push({ id: "training", name: "Training", short: "Training", sub: "Gym, Intervall", color: "var(--c-gymc)", has: k => trParts(k).length > 0, lbl: k => trParts(k).join("+") });
+  // Check-in and Mobility are left out: they don't act on the Befinden markers (the check-in is how they are measured)
+  const hRow = h => ({ id: h.id, name: h.name, short: h.short || h.name, color: h.color, has: k => doneOn(h, k), wk: h.freq === "week" ? k => weekDone(h, monday(kdate(k))) : null });
+  const rows = AH().filter(h => !TRH.includes(h.id) && h.id !== "checkin").map(hRow);
+  // Training = Gym, EMOM and HIIT in one row; Zone 2 has its own row (USER, 13.12.2026)
+  if (subOn("gym") || ivOn()) rows.push({ id: "training", name: "Training", short: "Training", sub: "Gym, EMOM, HIIT", color: "var(--c-gymc)", has: k => trParts(k).length > 0, lbl: k => trParts(k).join("+") });
+  if (subOn("z2")) rows.push(hRow(H("z2")));
   if (featOn("fasten")) {
     // Intervall- and Wasserfasten in one row like Training; the week view names which one (IF / Wasser). A day counts when the fast reached its goal.
     const L = fastsAll(true), IF = L.filter(f => f.kind === "if"), WA = L.filter(f => f.kind === "water");
@@ -3378,6 +3453,15 @@ on("sumOk", closeSum); $("sumOk").addEventListener("pointerup", closeSum);
   const cu = pe("E", "chinups"); if (cu) cu.band = "4–6 Wdh. + Top-Hold + Negativ · Minute 1, 5, 9, 13, 17";
   pl.v = Math.max(pl.v || 1, 2); lsSet("atem.plan", pl); lsSet("atem.planV", 2);
 })();
+/* Plan update 3 (USER, 13.12.2026): Zone 2 is its own habit under Training → Cardio, so Cycling (Indoor) leaves Gym A and B.
+   The exercise itself (id "cycling") stays in atem.plan.ex, so older workouts still show it and count for Zone 2. */
+(() => {
+  if (lsGet("atem.planV", 1) >= 3) return;
+  const pl = lsGet("atem.plan", null);
+  if (!pl || !pl.ex || !Array.isArray(pl.plans)) return;
+  pl.plans.forEach(p => { if (p && (p.id === "A" || p.id === "B") && Array.isArray(p.ex)) p.ex = p.ex.filter(e => !e || e.x !== "cycling"); });
+  pl.v = Math.max(pl.v || 1, 3); lsSet("atem.plan", pl); lsSet("atem.planV", 3);
+})();
 const PL = lsGet("atem.plan", null) || {};
 const EX = PL.ex && typeof PL.ex === "object" ? PL.ex : {};
 const PLANS = Array.isArray(PL.plans) ? PL.plans.filter(p => p && p.id && Array.isArray(p.ex)) : [];
@@ -3537,21 +3621,22 @@ function startPlan(pid, past) {
   GA = { id: rid(), plan: pid, t0: past ? past.t0 : Date.now(), past: past ? past.sec : 0, rest: null, ...(dl ? { dl: 1 } : {}), ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: gaSets(pe, dl) })) };
   gaSave(); $("gPrevM").classList.remove("on"); renderGym(); $("tab-gym").scrollTop = 0;
 }
-/* ---------- Nachtragen: a complete past workout of the plan (Gym, Dehnen) or an Intervall session (HIIT/EMOM).
+/* ---------- Nachtragen: a complete past workout of the plan (Gym, Mobility) or a HIIT / EMOM session.
    Saved straight away without sets (quick:1, ex:[]), so it counts for habit, week and consistency but never for progressive overload. */
 let gAddFix = null;
 function openGymAdd(fix) {
   gAddFix = fix || null;
   const sel = $("gAddPl"); sel.textContent = "";
   let opts;
-  if (fix === "I") opts = (window.HT_ivPresets ? window.HT_ivPresets() : []).map(p => [p.mode, p.name]);
+  const ivm = window.HT_ivMode ? window.HT_ivMode() : "hiit", ivN = ivm === "emom" ? "EMOM" : "HIIT";
+  if (fix === "I") opts = [[ivm, ivN]];
   else opts = (fix ? [fix] : gymPlanIds()).filter(id => PLAN(id)).map(id => [id, PLAN(id).name]);
   if (!opts.length) { gAsk("", "Kein Trainingsplan", "Auf diesem Gerät ist noch kein Plan für dieses Training. Importiere zuerst deinen Strong-Export oder ein Backup mit deinem Plan.", [{ t: "OK", cls: "dark" }]); return; }
   opts.forEach(([v, n]) => { const o = mk("option", "", n); o.value = v; sel.appendChild(o); });
   $("gAddPlW").style.display = opts.length > 1 ? "" : "none";
-  $("gAddT").textContent = fix === "S" ? "Dehnen nachtragen" : fix === "I" ? "Intervall nachtragen" : "Workout nachtragen";
-  $("gAddP").textContent = fix === "I" ? "Trägt eine komplette Einheit ein. Sie zählt für Intervall und die Wochenübersicht. Wiederholungen werden nicht erfasst, darum zählt sie nicht für Progressive Overload."
-    : "Trägt ein komplettes " + (fix === "S" ? "Dehnen" : "Workout aus deinem Plan") + " ein. Es zählt für " + (fix === "S" ? "Dehnen" : "die Wochenübersicht") + " und die Konsistenz. Gewichte und Wiederholungen werden nicht erfasst, darum zählt es nicht für Progressive Overload.";
+  $("gAddT").textContent = fix === "S" ? "Mobility nachtragen" : fix === "I" ? ivN + " nachtragen" : "Workout nachtragen";
+  $("gAddP").textContent = fix === "I" ? "Trägt eine komplette Einheit ein. Sie zählt für " + ivN + " und die Wochenübersicht. Wiederholungen werden nicht erfasst, darum zählt sie nicht für Progressive Overload."
+    : "Trägt " + (fix === "S" ? "eine komplette Mobility-Einheit" : "ein komplettes Workout aus deinem Plan") + " ein. " + (fix === "S" ? "Sie" : "Es") + " zählt für " + (fix === "S" ? "Mobility" : "die Wochenübersicht") + " und die Konsistenz. Gewichte und Wiederholungen werden nicht erfasst, darum zählt es nicht für Progressive Overload.";
   const dur = fix === "S" ? 15 : fix === "I" ? 25 : 60, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
   $("gAddWhen").value = toLoc(t.getTime()); $("gAddWhen").max = toLoc(Date.now());
   $("gAddDur").value = String(dur); $("gAddErr").textContent = "";
@@ -3721,7 +3806,7 @@ function saveGym(withOpen) {
   row("Dauer", fmtMS(Math.round((end - entry.t) / 1000)) + " min"); row("Sätze", String(nSets));
   if (vol) row("Volumen", kgT(Math.round(vol)) + " kg");
   const nc = entry.ex.filter(e => e.nc).length; if (nc) row("Nicht vergleichbar", nc + (nc === 1 ? " Übung" : " Übungen"));
-  $("gSumP").textContent = entry.plan === "S" ? "Gut gedehnt." : prs.length ? "Neue Bestwerte: " + prs.join(" · ") : "Stark. Nächstes Mal ein bisschen mehr.";
+  $("gSumP").textContent = entry.plan === "S" ? "Mobility erledigt." : prs.length ? "Neue Bestwerte: " + prs.join(" · ") : "Stark. Nächstes Mal ein bisschen mehr.";
   $("gSumM").classList.add("on");
   $("tab-gym").scrollTop = 0;
 }
@@ -3862,19 +3947,35 @@ function openExHist(x) {
 }
 on("gExOk", () => $("gExM").classList.remove("on"));
 
-/* ---------- Training tab (sub tabs: Gym / Dehnen / Intervall) ---------- */
+/* ---------- Training tab: Kraft (Gym, EMOM) / Mobility / Cardio (HIIT, Zone 2) ----------
+   Top segment = groups, second segment = the parts of the open group (only when it has more than one).
+   gSub is always a part ("gym", "emom", "stretch", "hiit", "z2"); EMOM and HIIT open the timer section. */
+let gLast = lsGet("atem.gymSub2", {}) || {};   // last part per group, so tapping "Cardio" goes back to where you were
+const grpOf = v => TGROUPS.find(g => g.kids.includes(v)) || TGROUPS[0];
 function paintSub() {
-  const n = TSUBS.filter(t => subOn(t.id)).length;
-  document.querySelectorAll(".subSeg").forEach(seg => seg.style.display = n > 1 ? "" : "none");
-  document.querySelectorAll(".subSeg button").forEach(b => { b.classList.toggle("on", b.dataset.sub === gSub); b.style.display = subOn(b.dataset.sub) ? "" : "none"; });
+  const gs = TGROUPS.filter(g => g.kids.some(subOn)), cur = grpOf(gSub), kids = cur.kids.filter(subOn);
+  document.querySelectorAll(".subSeg").forEach(seg => {
+    seg.textContent = ""; seg.style.display = gs.length > 1 ? "" : "none";
+    gs.forEach(g => { const b = mk("button", g === cur ? "on" : "", g.name); b.dataset.grp = g.id; seg.appendChild(b); });
+  });
+  document.querySelectorAll(".subSeg2").forEach(seg => {
+    seg.textContent = ""; seg.style.display = kids.length > 1 ? "" : "none";
+    kids.forEach(id => { const b = mk("button", id === gSub ? "on" : "", TSUBS.find(t => t.id === id).name); b.dataset.sub = id; seg.appendChild(b); });
+  });
 }
 function setSub(v) {
   if (window.HT_timerRunning && window.HT_timerRunning()) return;
-  gSub = v; lsSet("atem.gymSub", v); paintSub();
-  if (v === "timer") showTab("timer"); else { showTab("tab-gym"); renderGym(); }
-  lsSet("atem.lastTab", v === "timer" ? "timer" : "tab-gym");
+  if (!subOn(v)) { const t = TSUBS.find(t => subOn(t.id)); if (!t) return; v = t.id; }
+  gSub = v; lsSet("atem.gymSub", v); gLast[grpOf(v).id] = v; lsSet("atem.gymSub2", gLast); paintSub();
+  if (isIv(v)) { lsSet("emom.mode", v); if (window.HT_ivSetMode) window.HT_ivSetMode(v); showTab("timer"); } else { showTab("tab-gym"); renderGym(); }
+  lsSet("atem.lastTab", isIv(v) ? "timer" : "tab-gym");
 }
-document.querySelectorAll(".subSeg").forEach(seg => seg.addEventListener("click", e => { const b = e.target.closest("button"); if (b) setSub(b.dataset.sub); }));
+document.querySelectorAll(".subSeg").forEach(seg => seg.addEventListener("click", e => {
+  const b = e.target.closest("button[data-grp]"); if (!b) return;
+  const g = TGROUPS.find(x => x.id === b.dataset.grp), l = gLast[g.id];
+  setSub(g.kids.includes(l) && subOn(l) ? l : g.kids.find(subOn));
+}));
+document.querySelectorAll(".subSeg2").forEach(seg => seg.addEventListener("click", e => { const b = e.target.closest("button[data-sub]"); if (b) setSub(b.dataset.sub); }));
 function tplCard(p, all, tk, now) {
   const card = mk("div", "card gTplC"), h = mk("h3"), l = mk("span"); l.appendChild(document.createTextNode(p.name));
   if (p.id === "S" && D(tk).gym.some(e => e.plan === "S")) { l.appendChild(document.createTextNode(" ")); l.appendChild(mk("span", "gToday ok", "✓ heute")); }
@@ -3915,13 +4016,15 @@ function renderGym() {
   $("tab-gym").classList.toggle("running", !!GA);
   paintSub();
   if (GA) { if (grBuilt !== GA.id) buildRun(); gTick(); return; }
-  const tk = todayK(), now = new Date(), all = gymAll(), st = gSub === "stretch";
-  $("gSubGym").style.display = st ? "none" : "";
+  const tk = todayK(), now = new Date(), all = gymAll(), st = gSub === "stretch", z2 = gSub === "z2";
+  $("gSubGym").style.display = st || z2 ? "none" : "";
   $("gSubStr").style.display = st ? "" : "none";
-  if (st) {
-    const P = $("gStrPlans"); P.textContent = ""; if (PLAN("S")) P.appendChild(tplCard(PLAN("S"), all, tk, now)); else P.appendChild(mk("div", "muted emptyNote", "Noch keine Dehnroutine. Sie kommt mit deinem Plan aus einem Backup."));
+  $("gSubZ2").style.display = z2 ? "" : "none";
+  if (z2) renderZ2();
+  else if (st) {
+    const P = $("gStrPlans"); P.textContent = ""; if (PLAN("S")) P.appendChild(tplCard(PLAN("S"), all, tk, now)); else P.appendChild(mk("div", "muted emptyNote", "Noch keine Mobility-Routine. Sie kommt mit deinem Plan aus einem Backup."));
     const m = monday(now); let n = 0; for (let i = 0; i < 7; i++) if (D(dkey(addDays(m, i))).gym.some(e => e.plan === "S")) n++;
-    $("gStrWk").textContent = "Diese Woche an " + n + (n === 1 ? " Tag" : " Tagen") + " gedehnt.";
+    $("gStrWk").textContent = "Mobility diese Woche an " + n + (n === 1 ? " Tag" : " Tagen") + ".";
     histList($("gStrHist"), all.filter(r => r.e.plan === "S"));
   } else {
     const P = $("gPlans"); P.textContent = "";
@@ -3961,7 +4064,18 @@ function poRows(B, groups) {
     xs.forEach(x => {
       const pts = [];   // newest first: { t, v }
       gymAll().forEach(({ e }) => !e.dl && (e.ex || []).forEach(it => { if (it.x === x && !it.nc && it.sets.length) pts.push({ t: e.t, v: volOf(x, it.sets) }); }));
-      const row = mk("button", "gSt"); row.appendChild(mk("span", "nm", exName(x)));
+      if (poRow(B, exName(x), pts, v => volT(x, v), () => openExHist(x))) any = true;
+    });
+  });
+  return any;
+}
+/* one sparkline row: pts newest first { t, v }; returns true when there is data */
+function poRow(B, name, pts, fmtV, click) {
+  let any = false;
+  const DAYS = 60, now = Date.now(), cut = now - DAYS * 864e5;
+  {
+    {
+      const row = mk("button", "gSt"); row.appendChild(mk("span", "nm", name));
       const sp = mk("span", "sp"), val = mk("span", "v");
       if (pts.length) {
         any = true;
@@ -3983,15 +4097,60 @@ function poRows(B, groups) {
         if (!win.length) val.appendChild(mk("small", "na", "kein Workout"));
         else if (base && base !== pts[0] && base.v) { const pc = Math.round((pts[0].v / base.v - 1) * 100); val.appendChild(mk("b", pc > 0 ? "up" : pc < 0 ? "down" : "", (pc > 0 ? "+" : pc < 0 ? "−" : "±") + Math.abs(pc) + " %")); }
         else val.appendChild(mk("small", "na", "1 Workout"));
-        row.title = "Zuletzt " + volT(x, pts[0].v);
+        row.title = "Zuletzt " + fmtV(pts[0].v);
       } else val.appendChild(mk("small", "na", "keine Daten"));
       row.appendChild(sp); row.appendChild(val);
-      row.addEventListener("click", () => openExHist(x));
+      if (click) row.addEventListener("click", click);
       B.appendChild(row);
-    });
-  });
+    }
+  }
   return any;
 }
+
+/* ---------- Zone 2 (Training → Cardio) ----------
+   Own entries in days[k].z2 [{ id, t, km, sec }] plus the cycling of older gym workouts (exercise "cycling"). */
+const z2Txt = z => [z.sec ? durT(z.sec) : "", z.km ? kgT(Math.round(z.km * 10) / 10) + " km" : "", z.km && z.sec ? kgT(Math.round(z.km / z.sec * 36000) / 10) + " km/h" : ""].filter(Boolean).join(" · ") || "manuell eingetragen";
+function z2All() {
+  const out = [];
+  Object.keys(days).forEach(k => {
+    D(k).z2.forEach(z => out.push({ k, t: z.t || 0, km: z.km || 0, sec: z.sec || 0, z }));
+    D(k).gym.forEach(e => (e.ex || []).forEach(i => { if (i.x === "cycling" && i.sets.length) out.push({ k, t: e.t, km: i.sets.reduce((a, s) => a + (s.km || 0), 0), sec: i.sets.reduce((a, s) => a + (s.sec || 0), 0), e, nc: !!i.nc }); }));
+  });
+  return out.sort((a, b) => b.t - a.t);
+}
+function renderZ2() {
+  const all = z2All(), last = all.find(r => r.km || r.sec);
+  $("z2Last").textContent = all.length ? agoT(all[0].t) : "noch nie";
+  $("z2Min").placeholder = last && last.sec ? String(Math.round(last.sec / 60)) : "45";
+  $("z2Km").placeholder = last && last.km ? kgT(Math.round(last.km * 10) / 10) : "";
+  const m = monday(new Date()); let n = 0; for (let i = 0; i < 7; i++) if (H("z2").has(D(dkey(addDays(m, i))))) n++;
+  $("z2Wk").textContent = "Zone 2 diese Woche an " + n + (n === 1 ? " Tag" : " Tagen") + ", Ziel " + goalShort(goalN("z2")) + ".";
+  const B = $("ovZ2"); B.textContent = "";
+  const ok = all.filter(r => !r.nc), km = ok.filter(r => r.km > 0).map(r => ({ t: r.t, v: r.km })), sp = ok.filter(r => r.km > 0 && r.sec > 0).map(r => ({ t: r.t, v: r.km / r.sec * 3600 }));
+  const a = poRow(B, "Strecke", km, v => kgT(Math.round(v * 10) / 10) + " km"), b = poRow(B, "Ø Tempo", sp, v => kgT(Math.round(v * 10) / 10) + " km/h");
+  $("ovZ2Sub").textContent = a || b ? "" : "Sobald du Einheiten einträgst, siehst du hier deinen Fortschritt.";
+  const L = $("z2List"); L.textContent = "";
+  if (!all.length) L.appendChild(mk("div", "muted", "Noch keine Einheit eingetragen."));
+  all.slice(0, 10).forEach(r => {
+    const row = mk("div", "sess"), left = mk("div");
+    left.appendChild(mk("div", "t", dayLbl(r.k) + " · " + hhmm(r.t) + (r.e ? " · im " + planName(r.e.plan, r.e) : "")));
+    left.appendChild(mk("div", "r", z2Txt(r) + (r.nc ? " · nicht vergleichbar" : "")));
+    row.appendChild(left);
+    if (r.z) { const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(r.k, "z2", r.z.id)); row.appendChild(acts(() => openEdit(r.k, "z2", r.z.id), del)); }
+    else { const b = mk("button", "edt", "Workout"); b.addEventListener("click", () => openGymDet(r.k, r.e.id)); const w = mk("div", "acts"); w.appendChild(b); row.appendChild(w); }
+    L.appendChild(row);
+  });
+}
+on("z2Ok", () => {
+  const min = gNum($("z2Min").value), km = gNum($("z2Km").value), err = t => { $("z2Err").textContent = t; };
+  if (!min && !km) return err("Bitte Dauer oder Strecke eintragen.");
+  if (min && min > 600) return err("Dauer höchstens 600 Minuten.");
+  if (km && km > 500) return err("Strecke höchstens 500 km.");
+  err(""); $("z2Min").value = ""; $("z2Km").value = "";
+  const t = Date.now();
+  edit(todayK(), d => d.z2.push({ id: rid(), t, km: Math.round((km || 0) * 100) / 100, sec: Math.round((min || 0) * 60) }));
+});
+on("z2Add", () => openEdit(todayK(), "z2", null));
 
 /* ---------- EMOM reps after the interval timer ---------- */
 on("ivAdd", () => openGymAdd("I"));
@@ -4581,7 +4740,7 @@ if (location.hash === "#timer" && tabOn("timer")) showTab("timer");
 else if (location.hash === "#fasten" && tabOn("tab-fast")) showTab("tab-fast");
 else if (D(todayK()).checkin) showTab(lsGet("atem.lastTab", "tab-checkin"));
 else showTab("tab-checkin");
-document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => lsSet("atem.lastTab", b.dataset.tab === "tab-gym" && gSub === "timer" && !GA ? "timer" : b.dataset.tab)));
+document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => lsSet("atem.lastTab", b.dataset.tab === "tab-gym" && isIv(gSub) && !GA ? "timer" : b.dataset.tab)));
 })();
 </script>
 <script>
@@ -4615,6 +4774,7 @@ T.dataset.mode=mode;
 function setMode(m){if(run||m===mode)return;save();mode=m;cfg=cfgs[m];T.dataset.mode=m;render();if(window.HT_ivModeChanged)window.HT_ivModeChanged()}
 $("mode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)setMode(b.dataset.m)});
 window.HT_ivMode=()=>mode;
+window.HT_ivSetMode=m=>{if(m==="hiit"||m==="emom")setMode(m)};
 window.HT_ivCfg=()=>clone(cfg);
 window.HT_ivPresets=()=>[{mode:"hiit",name:"HIIT"},{mode:"emom",name:"EMOM"}];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -4779,7 +4939,7 @@ const sheetObs=new MutationObserver(()=>{const open=[...T.querySelectorAll(".she
 T.querySelectorAll(".sheet").forEach(s=>sheetObs.observe(s,{attributes:true,attributeFilter:["class"]}));
 
 $("play").onclick=togglePause;$("pause2").onclick=togglePause;$("stop").onclick=stop;$("back").onclick=()=>jump(-1);$("next").onclick=()=>jump(1);
-render();
+render();if(window.HT_ivModeChanged)window.HT_ivModeChanged();
 }
 </script>
 </body>
