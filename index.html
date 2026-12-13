@@ -592,6 +592,7 @@
 .gTip.up{color:#4fc98a;background:#4fc98a29}
 .gDlBar{background:#7f8cff1f;border:1px solid #7f8cff44;color:#c9d1ff;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.45}
 .gDlBar button{display:block;margin-top:6px;color:#9db4ff;font-weight:600;font-size:13px;padding:4px 0}
+.gTplHint{font-size:13px;margin:-4px 0 8px}
 .emHint{font-size:13px;color:var(--mute);line-height:1.45;margin:12px 4px 0}
 .amRow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #ffffff10;font-size:14px}
 .amRow:first-child{border-top:0}.amRow span:last-child{color:var(--mute);text-align:right}
@@ -886,7 +887,6 @@
       <div class="exs"><h2>Übungen (werden angesagt) · ⇄ = Seitenwechsel zur Hälfte</h2><div id="t-exlist"></div><button class="exAdd" id="t-exAdd">+ Übung hinzufügen</button></div>
       <div class="emomOnly gDlBar" id="amDue" style="display:none;margin:0 0 12px"></div>
       <div class="hiitOnly emHint" style="margin:0 4px 12px">Vorher 5 min einlaufen mit Armkreisen, dann 2 × 20 Pogo Hops (kurzer Bodenkontakt) und 3 × 5 Broad Jumps voll erholt (Weite merken). Steigerung: erst eine 4. Runde, dann 45 s hart / 45 s Pause. Alle 2–3 Wochen stattdessen Bergsprints (6–8 × 10–15 s, 2 min Gehpause).</div>
-      <div class="emomOnly emHint" style="margin:0 4px 12px">Vorher Sehnenblock (ca. 7 min), 3 Runden: Spanish Squat 45 s, dann Wadenheben einbeinig 6 je Bein (3 s hoch, 3 s runter). Nach Runde 1 8 Scapula Pull-ups, nach Runde 2 aktiver Hang 30–45 s.</div>
       <div class="emomOnly emHint" style="margin:0 4px 12px">Wdh. so wählen, dass du nach 30–40 s fertig bist. Steigerung: erst 1 Wdh. mehr pro Station, dann eine sechste Runde.</div>
       <div class="tog"><button id="t-tVoice" aria-pressed="true">Sprache</button><button id="t-tBeep" aria-pressed="true">Töne</button><button id="t-tPrep" aria-pressed="true">10 s Vorlauf</button></div>
       <p class="tnote">Bildschirm bleibt während des Trainings an. Stummschalter am iPhone aus, damit du die Töne hörst.</p>
@@ -954,6 +954,12 @@
       <div id="gSubStr" style="display:none">
         <div id="gStrPlans"></div>
         <div class="muted" id="gStrWk" style="text-align:center;margin:-4px 0 14px"></div>
+        <div class="card" id="ovSehC">
+          <h3><span>Progressive Overload Sehnen</span><small>letzte 60 Tage</small></h3>
+          <div class="muted info" style="margin-bottom:6px">Pro Sehnen-Übung der Verlauf über die letzten 60 Tage: bei Halteübungen die Sekunden aller Sätze, sonst die Wdh. Die gestrichelte Linie zeigt den Trend, die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Ältere ER-Hold-Sätze aus den Gym-Workouts zählen mit. Tippen zeigt die Historie.</div>
+          <div class="muted" id="ovSehSub"></div>
+          <div id="ovSeh"></div>
+        </div>
         <div class="card fold" data-fold="strhist">
           <h3 class="fh"><span>Letzte Einheiten</span></h3>
           <div id="gStrHist"></div>
@@ -1805,7 +1811,7 @@ HABITS.forEach(h => h.f0 = h.freq);
 let goals = lsGet("atem.goals", {}) || {};
 // the old common goal of HIIT & EMOM (id "train") becomes the start value of both
 if (goals.train != null) { if (goals.emom == null) goals.emom = goals.train; if (goals.hiit == null) goals.hiit = goals.train; delete goals.train; lsSet("atem.goals", goals); }
-const gymDefN = () => { try { return Math.min(7, Math.max(1, gymPlanIds().filter(id => id !== "E" && id !== "S").length)); } catch (e) { return 2; } };
+const gymDefN = () => { try { return Math.min(7, Math.max(1, gymPlanIds().filter(id => !notGym(id)).length)); } catch (e) { return 2; } };
 /* Fasten: "if" = Intervallfasten in days per week (1–7, default täglich), "water" = Wasserfasten in days per year
    (1–60, default 3 = one 3-day fast). A fasting day is a day on which a fast reached its goal (fastOK). */
 const goalMax = id => id === "water" ? 60 : 7;
@@ -2711,7 +2717,7 @@ function renderOverview() {
   };
   // Gym and Mobility with their goals: sessions in the last 30 days against goal × 30/7; the count may pass the goal, the bar stops at 100 %
   const sesRow = (name, color, n, per) => { const exp = Math.max(1, Math.round(per * 30 / 7)); consRow(name, color, Math.min(100, Math.round(n / exp * 100)), n + "/" + exp); };
-  if (subOn("gym")) sesRow("Gym", "var(--c-gymc)", keys.reduce((a, k) => a + D(k).gym.filter(e => e.plan !== "S" && e.plan !== "E").length, 0), goalN("gym"));
+  if (subOn("gym")) sesRow("Gym", "var(--c-gymc)", keys.reduce((a, k) => a + D(k).gym.filter(e => !notGym(e.plan)).length, 0), goalN("gym"));
   if (subOn("emom")) hRow(H("emom"));
   if (subOn("stretch")) {
     const per = goalN("stretch"), nS = keys.filter(k => D(k).gym.some(e => e.plan === "S")).length;
@@ -3059,7 +3065,7 @@ const cbVal = (m, k) => { if (m.sc) { const r = sleepScore(k); return r ? r.scor
 const CB_CHIP = {};   // chips use the same short names as everywhere else (YN.short)
 function trParts(k) {
   const g = D(k).gym, out = [], iv = [];
-  g.filter(e => e.plan !== "S" && e.plan !== "E").forEach(e => out.push(/^[AB]$/.test(e.plan) ? e.plan : /^u\d+$/.test(e.plan) ? e.plan.slice(1) : "Gym"));
+  g.filter(e => !notGym(e.plan)).forEach(e => out.push(/^[AB]$/.test(e.plan) ? e.plan : /^u\d+$/.test(e.plan) ? e.plan.slice(1) : "Gym"));
   D(k).train.forEach(x => iv.push(trainLbl(x)));
   if (g.some(e => e.plan === "E")) iv.push("EMOM");
   return out.concat([...new Set(iv)]);
@@ -3480,6 +3486,31 @@ on("sumOk", closeSum); $("sumOk").addEventListener("pointerup", closeSum);
   pl.plans.forEach(p => { if (p && (p.id === "A" || p.id === "B") && Array.isArray(p.ex)) p.ex = p.ex.filter(e => !e || e.x !== "cycling"); });
   pl.v = Math.max(pl.v || 1, 3); lsSet("atem.plan", pl); lsSet("atem.planV", 3);
 })();
+/* Plan update 4 (USER, 13.12.2026): the tendon work leaves Gym and EMOM and moves to Training → Mobility as two own templates:
+   "R" Sehnen Schulter (External Rotation Hold, before the gym; was the warm-up of Gym A and B) and
+   "T" Sehnenblock (Spanish Squat, slow single-leg calf raises, Scapula Pull-ups, active hang; before the EMOM, was a hint text there).
+   Same exercises and times as in the plan doc; the id erhold stays, so the ER Hold sets of older gym workouts keep counting. */
+(() => {
+  if (lsGet("atem.planV", 1) >= 4) return;
+  const pl = lsGet("atem.plan", null);
+  if (!pl || !pl.ex || !Array.isArray(pl.plans)) return;
+  const ex = pl.ex;
+  pl.plans.forEach(p => { if (p && (p.id === "A" || p.id === "B") && Array.isArray(p.ex)) p.ex = p.ex.filter(e => !e || e.x !== "erhold"); });
+  if (!ex.erhold) ex.erhold = { n: "External Rotation Hold (Band)", k: "hold" };
+  ex.erhold.note = "Statt Armkreisen vor dem Gym. Ellenbogen am Körper, Handtuch dazwischen, ca. 70 %. Arme im Wechsel ohne Extrapause.";
+  ex.spansquat = { n: "Spanish Squat", k: "hold", note: "Band hinter den Knien, Schienbeine senkrecht, ca. 90° halten. 3 Runden im Wechsel mit dem Wadenheben." };
+  ex.calfslow = { n: "Wadenheben einbeinig (langsam)", k: "reps", note: "3 s hoch, 3 s runter. Wdh. je Bein." };
+  ex.scappull = { n: "Scapula Pull-ups", k: "reps", note: "Nach Runde 1. Arme gestreckt, nur die Schulterblätter ziehen." };
+  ex.activehang = { n: "Aktiver Hang", k: "hold", note: "Nach Runde 2. Schultern weg von den Ohren." };
+  const add = t => { if (!pl.plans.some(p => p && p.id === t.id)) pl.plans.push(t); };
+  add({ id: "R", name: "Sehnen Schulter", hint: "Vor dem Gym, ca. 3 min", ex: [{ x: "erhold", s: 3, band: "30–45 s je Arm", p: 0 }] });
+  add({ id: "T", name: "Sehnenblock", hint: "Vor dem EMOM, ca. 7 min · 3 Runden", ex: [
+    { x: "spansquat", s: 3, band: "45 s", p: 0 },
+    { x: "calfslow", s: 3, band: "6 je Bein", p: 0 },
+    { x: "scappull", s: 1, band: "8 Wdh. · nach Runde 1", p: 0 },
+    { x: "activehang", s: 1, band: "30–45 s · nach Runde 2", p: 0 }] });
+  pl.v = Math.max(pl.v || 1, 4); lsSet("atem.plan", pl); lsSet("atem.planV", 4);
+})();
 const PL = lsGet("atem.plan", null) || {};
 const EX = PL.ex && typeof PL.ex === "object" ? PL.ex : {};
 const PLANS = Array.isArray(PL.plans) ? PL.plans.filter(p => p && p.id && Array.isArray(p.ex)) : [];
@@ -3489,12 +3520,14 @@ const STR_SEC = 30;
    { v:1, t, plans:[{ id:"u1", name, wd, ex:[{ x:"s:Name", s, band, lo, hi, p }] }], k:{ "s:Name": "w"|"reps"|"hold"|"cardio" } } */
 let MY = lsGet("atem.myPlan", null);
 const myOn = () => !!(MY && Array.isArray(MY.plans) && MY.plans.length);
+/* plans that are not gym workouts: S Mobility-Routine, R / T Sehnen (both in the Mobility sub tab), E EMOM reps */
+const MOBP = ["S", "R", "T"], isMobP = id => MOBP.includes(id), notGym = id => isMobP(id) || id === "E";
 const PLAN = id => (myOn() && MY.plans.find(p => p.id === id)) || PLANS.find(p => p.id === id);
 const planName = (id, e) => e && e.name ? e.name : (PLAN(id) || { name: "Training" }).name;
 const exName = x => EX[x] ? EX[x].n : String(x).replace(/^s:/, "");
 const exInfo = x => EX[x] || { n: exName(x) };
 const kindOf = x => (EX[x] || {}).k || (MY && MY.k && MY.k[x]) || "w";
-const gymPlanIds = () => myOn() ? MY.plans.map(p => p.id) : PLANS.filter(p => p.id !== "S" && p.id !== "E").map(p => p.id);
+const gymPlanIds = () => myOn() ? MY.plans.map(p => p.id) : PLANS.filter(p => !notGym(p.id)).map(p => p.id);
 const gNum = v => { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) && n >= 0 ? n : null; };
 const gSec = v => { const s = String(v == null ? "" : v).trim(); if (!s) return null; if (s.includes(":")) { const [m, x] = s.split(":"); const a = gNum(m), b = gNum(x || "0"); return a == null || b == null ? null : Math.round(a * 60 + b); } const m = gNum(s); return m == null ? null : Math.round(m * 60); };
 const kgT = w => String(Math.round(w * 100) / 100).replace(".", ",");
@@ -3648,7 +3681,7 @@ function gaDeload(on) {
 /* past: {t0, sec} for a back-dated workout of the frozen plan */
 function startPlan(pid, past) {
   const p = PLAN(pid); if (!p) return; gBeep(880, 0.01);
-  const dl = !past && pid !== "S" && pid !== "E" && dlDue();
+  const dl = !past && !notGym(pid) && dlDue();
   GA = { id: rid(), plan: pid, t0: past ? past.t0 : Date.now(), past: past ? past.sec : 0, rest: null, ...(dl ? { dl: 1 } : {}), ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: gaSets(pe, dl) })) };
   gaSave(); $("gPrevM").classList.remove("on"); renderGym(); $("tab-gym").scrollTop = 0;
 }
@@ -3661,13 +3694,13 @@ function openGymAdd(fix) {
   let opts;
   const ivm = window.HT_ivMode ? window.HT_ivMode() : "hiit", ivN = ivm === "emom" ? "EMOM" : "HIIT";
   if (fix === "I") opts = [[ivm, ivN]];
-  else opts = (fix ? [fix] : gymPlanIds()).filter(id => PLAN(id)).map(id => [id, PLAN(id).name]);
+  else opts = (fix === "S" ? MOBP : fix ? [fix] : gymPlanIds()).filter(id => PLAN(id)).map(id => [id, PLAN(id).name]);
   if (!opts.length) { gAsk("", "Kein Trainingsplan", "Auf diesem Gerät ist noch kein Plan für dieses Training. Importiere zuerst deinen Strong-Export oder ein Backup mit deinem Plan.", [{ t: "OK", cls: "dark" }]); return; }
   opts.forEach(([v, n]) => { const o = mk("option", "", n); o.value = v; sel.appendChild(o); });
   $("gAddPlW").style.display = opts.length > 1 ? "" : "none";
-  $("gAddT").textContent = fix === "S" ? "Mobility nachtragen" : fix === "I" ? ivN + " nachtragen" : "Workout nachtragen";
+  $("gAddT").textContent = fix === "S" ? "Einheit nachtragen" : fix === "I" ? ivN + " nachtragen" : "Workout nachtragen";
   $("gAddP").textContent = fix === "I" ? "Trägt eine komplette Einheit ein. Sie zählt für " + ivN + " und die Wochenübersicht. Wiederholungen werden nicht erfasst, darum zählt sie nicht für Progressive Overload."
-    : "Trägt " + (fix === "S" ? "eine komplette Mobility-Einheit" : "ein komplettes Workout aus deinem Plan") + " ein. " + (fix === "S" ? "Sie" : "Es") + " zählt für " + (fix === "S" ? "Mobility" : "die Wochenübersicht") + " und die Konsistenz. Gewichte und Wiederholungen werden nicht erfasst, darum zählt es nicht für Progressive Overload.";
+    : "Trägt " + (fix === "S" ? "eine komplette Einheit (Mobility-Routine oder Sehnen)" : "ein komplettes Workout aus deinem Plan") + " ein. " + (fix === "S" ? "Die Mobility-Routine zählt für Mobility und die Konsistenz, Sehnen-Einheiten stehen in der Liste." : "Es zählt für die Wochenübersicht und die Konsistenz.") + " Gewichte und Wiederholungen werden nicht erfasst, darum zählt es nicht für Progressive Overload.";
   const dur = fix === "S" ? 15 : fix === "I" ? 25 : 60, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
   $("gAddWhen").value = toLoc(t.getTime()); $("gAddWhen").max = toLoc(Date.now());
   $("gAddDur").value = String(dur); $("gAddErr").textContent = "";
@@ -3840,7 +3873,7 @@ function saveGym(withOpen) {
   const dv = tfDelta({ k, e: entry }); if (dv != null) row("Volumen zur letzten Einheit", pcT(dv));
   const SF = $("gSumF"); SF.textContent = "";
   if (tfAsks(entry) && TF.some(f => f.ask && tfOn(f))) { SF.appendChild(mk("div", "tfSumH", "Trainingsfaktoren")); const fb = mk("div"); SF.appendChild(fb); tfForm(fb, k, entry.id); }
-  $("gSumP").textContent = entry.plan === "S" ? "Mobility erledigt." : prs.length ? "Neue Bestwerte: " + prs.join(" · ") : "Stark. Nächstes Mal ein bisschen mehr.";
+  $("gSumP").textContent = entry.plan === "S" ? "Mobility erledigt." : isMobP(entry.plan) ? "Sehnen erledigt." : prs.length ? "Neue Bestwerte: " + prs.join(" · ") : "Stark. Nächstes Mal ein bisschen mehr.";
   $("gSumM").classList.add("on");
   $("tab-gym").scrollTop = 0;
 }
@@ -4018,10 +4051,11 @@ document.querySelectorAll(".subSeg").forEach(seg => seg.addEventListener("click"
 document.querySelectorAll(".subSeg2").forEach(seg => seg.addEventListener("click", e => { const b = e.target.closest("button[data-sub]"); if (b) setSub(b.dataset.sub); }));
 function tplCard(p, all, tk, now) {
   const card = mk("div", "card gTplC"), h = mk("h3"), l = mk("span"); l.appendChild(document.createTextNode(p.name));
-  if (p.id === "S" && D(tk).gym.some(e => e.plan === "S")) { l.appendChild(document.createTextNode(" ")); l.appendChild(mk("span", "gToday ok", "✓ heute")); }
+  if (isMobP(p.id) && D(tk).gym.some(e => e.plan === p.id)) { l.appendChild(document.createTextNode(" ")); l.appendChild(mk("span", "gToday ok", "✓ heute")); }
   h.appendChild(l);
   const last = all.find(r => r.e.plan === p.id);
   h.appendChild(mk("small", "", last ? agoT(last.e.t) : "noch nie")); card.appendChild(h);
+  if (p.hint) card.appendChild(mk("div", "muted gTplHint", p.hint));
   const ul = mk("div", "gList");
   p.ex.forEach(pe => {
     const r = mk("button", "gLi"); r.appendChild(mk("span", "c", pe.s + " ×"));
@@ -4032,7 +4066,7 @@ function tplCard(p, all, tk, now) {
     ul.appendChild(r);
   });
   card.appendChild(ul);
-  const b = mk("button", "pbtn org", "Workout beginnen"); b.addEventListener("click", () => startPlan(p.id)); card.appendChild(b);
+  const b = mk("button", "pbtn org", isMobP(p.id) ? "Starten" : "Workout beginnen"); b.addEventListener("click", () => startPlan(p.id)); card.appendChild(b);
   return card;
 }
 function histList(L, list) {
@@ -4062,10 +4096,16 @@ function renderGym() {
   $("gSubZ2").style.display = z2 ? "" : "none";
   if (z2) renderZ2();
   else if (st) {
-    const P = $("gStrPlans"); P.textContent = ""; if (PLAN("S")) P.appendChild(tplCard(PLAN("S"), all, tk, now)); else P.appendChild(mk("div", "muted emptyNote", "Noch keine Mobility-Routine. Sie kommt mit deinem Plan aus einem Backup."));
+    const P = $("gStrPlans"); P.textContent = ""; if (!PLAN("S")) P.appendChild(mk("div", "muted emptyNote", "Noch keine Mobility-Routine. Sie kommt mit deinem Plan aus einem Backup."));
+    MOBP.filter(id => PLAN(id)).forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
     const m = monday(now); let n = 0; for (let i = 0; i < 7; i++) if (D(dkey(addDays(m, i))).gym.some(e => e.plan === "S")) n++;
     $("gStrWk").textContent = "Mobility diese Woche an " + n + (n === 1 ? " Tag" : " Tagen") + ".";
-    histList($("gStrHist"), all.filter(r => r.e.plan === "S"));
+    histList($("gStrHist"), all.filter(r => isMobP(r.e.plan)));
+    const SB = $("ovSeh"); SB.textContent = "";
+    const sg = ["R", "T"].filter(id => PLAN(id));
+    $("ovSehC").style.display = sg.length ? "" : "none";
+    const anyS = poRows(SB, sg.map(id => [planName(id), PLAN(id).ex.map(pe => pe.x)]));
+    $("ovSehSub").textContent = anyS ? "" : "Sobald du Sehnen-Einheiten speicherst, siehst du hier deinen Fortschritt.";
   } else {
     const P = $("gPlans"); P.textContent = "";
     gymPlanIds().filter(id => PLAN(id)).forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
@@ -4073,7 +4113,7 @@ function renderGym() {
     if (dlDue()) DN.appendChild(mk("div", "gDlBar", "Deload fällig: dein nächstes Workout wird leichter, mit halben Sätzen und ca. 60 % vom letzten Gewicht. Im Workout kannst du es abwählen."));
     if (!gymPlanIds().length) P.appendChild(mk("div", "muted emptyNote", "Noch kein Trainingsplan auf diesem Gerät. Importiere deinen Strong-Export über das Zahnrad oben oder in den Einstellungen ein Backup, das deinen Plan enthält."));
     paintMyPlan();
-    histList($("gHist"), all.filter(r => r.e.plan !== "S" && r.e.plan !== "E"));
+    histList($("gHist"), all.filter(r => !notGym(r.e.plan)));
     renderGymStats();
   }
   paintGymDet();
@@ -4113,7 +4153,7 @@ const TF = [
 ];
 let tfOff = lsGet("atem.tf", {}) || {};
 const tfOn = f => tfOff[f.k] !== true && (!f.on || f.on());
-const tfAsks = e => e && !e.quick && e.plan !== "S" && e.plan !== "E";
+const tfAsks = e => e && !e.quick && !notGym(e.plan);
 /* fast running at the start → 1; fasting tracked around the workout but none running → 0 (eating window); else unknown */
 function tfFast(e) {
   if (!featOn("fasten")) return null;
