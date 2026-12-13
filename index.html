@@ -569,7 +569,10 @@
 .gNote{padding:6px 4px 0;color:var(--mute);font-size:13px;line-height:1.4}
 .gLast{margin:8px 4px 0;padding:7px 10px;border-radius:10px;background:#f08a2414;border-left:3px solid var(--org);font-size:13px;line-height:1.45;color:var(--txt);white-space:pre-wrap;overflow-wrap:anywhere}
 .gLast small{display:block;color:var(--mute);font-size:11px;font-weight:600;letter-spacing:.2px;margin-bottom:1px}
-.gNoteIn{display:block;width:100%;box-sizing:border-box;min-height:42px;margin:8px 0 0;padding:10px 12px;border-radius:10px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);font:16px/1.4 -apple-system,system-ui,sans-serif;resize:none;overflow:hidden;-webkit-user-select:text;user-select:text}
+.gNoteW{position:relative;margin:8px 0 0}
+.gNoteDel{position:absolute;top:5px;right:5px;width:32px;height:32px;border-radius:9px;color:#999;font-size:20px;line-height:1;background:transparent}
+.gNoteDel:active{background:#ffffff14}
+.gNoteIn{display:block;width:100%;box-sizing:border-box;min-height:42px;margin:0;padding:10px 40px 10px 12px;border-radius:10px;border:1px solid #ffffff1a;background:#1c1c1c;color:var(--txt);font:16px/1.4 -apple-system,system-ui,sans-serif;resize:none;overflow:hidden;-webkit-user-select:text;user-select:text}
 .gNoteIn::placeholder{color:#777}
 .tfQ{margin:10px 0 0}.tfQ .ql{font-size:14px;margin-bottom:6px}
 .tfSumH{font-size:13px;font-weight:600;color:var(--mute);margin-top:12px;text-align:left}
@@ -578,6 +581,7 @@
 .tfMx th.tfH{font-weight:500;font-size:11px;color:#bbb;padding-bottom:2px}
 .tfMx td.tfN{text-align:center;font-size:12px;color:#ddd;font-variant-numeric:tabular-nums}
 .gNoteAdd{margin:6px 4px 0;font-size:13px;font-weight:600;color:var(--org);padding:4px 0}
+.gNoteBox{padding:0 4px 6px}
 .gSesN h3{margin:0 0 2px;font-size:16px;font-weight:500}
 .gDxN{font-size:13px;color:var(--txt);margin-top:4px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .gDxN:before{content:"📝 "}
@@ -3577,21 +3581,34 @@ function lastNote(x, before, pid) {
 function lastNoteEl(ln) {
   const d = mk("div", "gLast"); d.appendChild(mk("small", "", "Letzte Notiz · " + dayLbl(ln.k))); d.appendChild(document.createTextNode(ln.t)); return d;
 }
-/* auto-growing text field; onSave(text) on every input (live) or on change (live=false) */
-function noteIn(val, ph, onSave, live) {
-  const t = mk("textarea", "gNoteIn"); t.rows = 1; t.maxLength = NOTE_MAX; t.placeholder = ph; t.value = val || "";
+/* auto-growing text field with a delete button (×); onSave(text) on every input (live) or on change (live=false).
+   onDel(): called after the × cleared and saved the note (e.g. to fold back to "+ Notiz"). Returns the wrapper; wrapper._t = textarea */
+function noteIn(val, ph, onSave, live, onDel) {
+  const w = mk("div", "gNoteW"), t = mk("textarea", "gNoteIn"), x = mk("button", "gNoteDel", "×");
+  t.rows = 1; t.maxLength = NOTE_MAX; t.placeholder = ph; t.value = val || "";
+  x.setAttribute("aria-label", "Notiz löschen");
   const grow = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
-  t.addEventListener("input", () => { grow(); if (live) onSave(t.value); });
+  const paintX = () => { x.style.visibility = t.value.trim() || onDel ? "" : "hidden"; };
+  t.addEventListener("input", () => { grow(); paintX(); if (live) onSave(t.value); });
   if (!live) t.addEventListener("change", () => onSave(t.value));
-  requestAnimationFrame(grow);
-  return t;
+  x.addEventListener("mousedown", e => e.preventDefault());   // keep focus handling simple: no blur/change before the delete
+  x.addEventListener("click", () => {
+    const had = !!t.value.trim(); t.value = ""; grow(); paintX();
+    if (onDel) { if (had || live) onSave(""); onDel(); } else onSave("");
+  });
+  w.appendChild(t); w.appendChild(x); w._t = t;
+  paintX(); requestAnimationFrame(grow);
+  return w;
 }
-/* note field that starts as a small "+ Notiz" button unless there is text already */
+/* note field that starts as a small "+ Notiz" button unless there is text already; × deletes it and folds back */
 function noteSlot(box, val, ph, onSave, live, label) {
-  if (val) { box.appendChild(noteIn(val, ph, onSave, live)); return; }
-  const b = mk("button", "gNoteAdd", label || "+ Notiz");
-  b.addEventListener("click", () => { const t = noteIn("", ph, onSave, live); b.replaceWith(t); t.focus(); });
-  box.appendChild(b);
+  const btn = () => {
+    const b = mk("button", "gNoteAdd", label || "+ Notiz");
+    b.addEventListener("click", () => { const w = field(""); b.replaceWith(w); w._t.focus(); });
+    return b;
+  };
+  const field = v => { const w = noteIn(v, ph, onSave, live, () => { if (w.isConnected) w.replaceWith(btn()); }); return w; };
+  box.appendChild(val ? field(val) : btn());
 }
 const cleanNote = v => String(v || "").trim().slice(0, NOTE_MAX);
 
@@ -3716,6 +3733,9 @@ function buildRun() {
     if (pe.band || g) { const br = mk("div", "gBandR"); if (pe.band) br.appendChild(mk("span", "gBand", pe.band)); if (g) br.appendChild(mk("span", "gTip" + (g.c ? " " + g.c : ""), g.t)); card.appendChild(br); }
     if (ex.note) card.appendChild(mk("div", "gNote", ex.note));
     const ln = lastNote(ae.x, GA.t0); if (ln) card.appendChild(lastNoteEl(ln));
+    const nb2 = mk("div", "gNoteBox");
+    noteSlot(nb2, ae.note, "Notiz fürs nächste Mal, z. B. Sitzstufe 4, Gerät links", v => { ae.note = v; gaSave(); }, true);
+    card.appendChild(nb2);
     const tb = mk("div", "gSets " + k);
     const hr = mk("div", "gRow gHd");
     const cols = k === "time" ? ["Satz", "Vorher", "Zeit"] : k === "reps" ? ["Satz", "Vorher", ae.x === "lunges" ? "Schritte" : "Wdh."] : k === "hold" ? ["Satz", "Vorher", "Sek."] : k === "cardio" ? ["Satz", "Vorher", "km", "Zeit"] : ["Satz", "Vorher", k === "plus" ? "+kg" : "kg", "Wdh."];
@@ -3727,9 +3747,6 @@ function buildRun() {
       if (pe.p) { const dv = mk("div", "gDiv"); dv.id = "gd-" + i + "-" + j; dv.appendChild(mk("i")); dv.appendChild(mk("span", "", pauseT(pe.p))); dv.addEventListener("click", () => { if (GA.rest && GA.rest.i === i && GA.rest.j === j) $("gRestM").classList.add("on"); }); tb.appendChild(dv); }
     });
     card.appendChild(tb);
-    const nb2 = mk("div"); nb2.style.padding = "0 4px";
-    noteSlot(nb2, ae.note, "Notiz fürs nächste Mal, z. B. Sitzstufe 4, Gerät links", v => { ae.note = v; gaSave(); }, true);
-    card.appendChild(nb2);
     L.appendChild(card);
     paintPct(i);
   });
@@ -3927,8 +3944,8 @@ function paintGymDet() {
       h.appendChild(t);
     }
     w.appendChild(h);
-    w.appendChild(mk("div", "gDxS", it.sets.map(s => setT(it.x, s)).join("  ·  ") + (it.conv ? "  (umgerechnet " + (it.conv === 0.5 ? "×½" : "×2") + ", in Strong " + (it.conv === 0.5 ? "doppeltes" : "halbes") + " Gewicht)" : "")));
     noteSlot(w, e.xn && e.xn[it.x], "Notiz zu dieser Übung", v => setGN(it.x, v), false);
+    w.appendChild(mk("div", "gDxS", it.sets.map(s => setT(it.x, s)).join("  ·  ") + (it.conv ? "  (umgerechnet " + (it.conv === 0.5 ? "×½" : "×2") + ", in Strong " + (it.conv === 0.5 ? "doppeltes" : "halbes") + " Gewicht)" : "")));
     B.appendChild(w);
   });
 }
