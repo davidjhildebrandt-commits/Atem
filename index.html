@@ -557,7 +557,6 @@
 .subSeg,.subSeg2{margin-bottom:14px;background:var(--card)}
 .subSeg button{min-height:40px}
 .navSeg{margin-bottom:14px;background:var(--card)}
-.audN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nemBar{height:5px;border-radius:3px;background:var(--fill);overflow:hidden;margin:8px 0 6px}
 .nemBar i{display:block;height:100%;border-radius:3px;background:var(--c-nem);transition:width .25s}
 .nemG{display:flex;gap:10px;border-top:1px solid #ffffff10;padding:4px 0}
@@ -1478,19 +1477,16 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
       <label>Töne</label>
       <div class="seg" data-k="sound"><button data-v="1">An</button><button data-v="0">Aus</button></div>
       <label>Hintergrund</label>
-      <div class="seg" data-k="pan"><button data-v="1">Handpan</button><button data-v="2">Musik</button><button data-v="3">Audiopaket</button><button data-v="0">Aus</button></div>
+      <div class="seg" data-k="pan"><button data-v="1">Handpan</button><button data-v="3">Audiopaket</button><button data-v="0">Aus</button></div>
       <div id="mvolW"><label>Lautstärke</label>
       <div class="seg" data-k="mvol"><button data-v="0.25">Leise</button><button data-v="0.5">Mittel</button><button data-v="1">Laut</button></div></div>
     </div>
-    <div class="setH">Eigene Audiodateien</div>
+    <div class="setH">Audiopaket</div>
     <div class="setGrp">
-      <div class="muted" style="margin-bottom:6px;font-size:13px;line-height:1.45">Ein Audiopaket (ZIP) bringt für jede Phase eine eigene Tonspur mit, passend zu Atemzügen, Tempo und Erholungsatem. Ohne Paket kannst du Musik und Ansagen einzeln laden: Musik läuft in Schleife, Ansagen kommen zu Beginn der Phase. Die Dateien bleiben nur auf diesem Gerät und sind nicht im Backup.</div>
+      <div class="muted" style="margin-bottom:6px;font-size:13px;line-height:1.45">Eine ZIP-Datei mit einer eigenen Tonspur für jede Phase, passend zu Atemzügen, Tempo und Erholungsatem. Sie bleibt nur auf diesem Gerät und ist nicht im Backup.</div>
       <div id="pkRow"></div>
       <div class="fErr" id="pkErr" role="status"></div>
-      <div id="audList"></div>
-      <div class="fErr" id="audErr"></div>
-      <input type="file" id="audFile" accept="audio/*,.mp3,.m4a,.aac,.wav" style="display:none">
-      <input type="file" id="pkFile" accept=".zip,application/zip,audio/*,.mp3,.m4a,.aac,.wav" multiple style="display:none">
+      <input type="file" id="pkFile" accept=".zip,application/zip" style="display:none">
     </div>
     <button class="pbtn" id="setOk">Fertig</button>
   </div>
@@ -3067,24 +3063,24 @@ function renderQuick() {
 }
 
 /* ================= settings (Atem) ================= */
-const DEF = { rounds: 4, breaths: 40, tempo: 3.5, recover: 15, sound: 1, pan: 1, mvol: 0.5 };   // pan = background: 0 off, 1 handpan, 2 own music file, 3 audio pack
+const DEF = { rounds: 4, breaths: 40, tempo: 3.5, recover: 15, sound: 1, pan: 1, mvol: 0.5 };   // pan = background: 0 off, 1 handpan, 3 audio pack (2 was a single music file, removed)
 let S = Object.assign({}, DEF, lsGet("atem.settings", {}));
+if (S.pan === 2) S.pan = 1;
 if (S.tempo === 3.3) S.tempo = 3.5;   // "Normal" was 3.3 s per breath before the timing was matched
 function paintSettings() {
   document.querySelectorAll("#setM .seg[data-k]").forEach(seg => {
     seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", String(S[seg.dataset.k]) === b.dataset.v));
   });
-  $("mvolW").style.display = S.pan >= 2 ? "" : "none";
+  $("mvolW").style.display = S.pan === 3 ? "" : "none";
   $("startTitle").textContent = S.rounds + " Runden · " + S.breaths + " Atemzüge";
 }
 document.querySelectorAll("#setM .seg[data-k]").forEach(seg => seg.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (seg.dataset.k === "pan" && b.dataset.v === "2" && !AUD.f.music) { audPick("music"); return; }   // needs a file first
   if (seg.dataset.k === "pan" && b.dataset.v === "3" && !Object.keys(PK.f).length) { $("pkFile").click(); return; }
   S[seg.dataset.k] = Number(b.dataset.v); lsSet("atem.settings", S); paintSettings(); paintPk();
 }));
-on("openSettings", () => { paintAud(); $("pkErr").textContent = ""; paintPk(); $("setM").classList.add("on"); });
-on("setOk", () => { audPreStop(); $("setM").classList.remove("on"); });
+on("openSettings", () => { $("pkErr").textContent = ""; paintPk(); $("setM").classList.add("on"); });
+on("setOk", () => { $("setM").classList.remove("on"); });
 $("miniHex").innerHTML = '<path d="' + hexPath(100) + '" fill="url(#gOuter)"/><path d="' + hexPath(80) + '" fill="url(#gMid)"/><path d="' + hexPath(62) + '" fill="url(#gRing)"/><path d="' + hexPath(50) + '" fill="url(#gCream)"/>';
 
 /* datetime-local helpers (also used by Fasten) */
@@ -4067,74 +4063,17 @@ function chime(freq) {
   });
 }
 
-/* ================= own audio files (Atem gear) =================
-   Music and spoken cues the user picks from the device. They live only in IndexedDB "habits-audio" (store f, key = slot,
-   {name, blob}): never uploaded, not in the backup, not part of the repo. Music plays through a media element (long files are
-   not decoded into memory), cues are short and decoded once so they can start at any moment without a tap. */
-const AUD_SLOTS = [["music", "Musik"], ["breath", "Ansage Atmen"], ["hold", "Ansage Halten"], ["recover", "Ansage Erholungsatem"], ["end", "Ansage Ende"]];
-const AUD = { f: {}, buf: {}, url: null, slot: null, src: null, pre: null };
-const MUS = { el: null, ctx: null, g: null };
 const audDb = () => new Promise((ok, no) => { const q = indexedDB.open("habits-audio", 1); q.onupgradeneeded = () => q.result.createObjectStore("f"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
 async function audTx(mode, fn) { const db = await audDb(); try { return await new Promise((ok, no) => { const t = db.transaction("f", mode), q = fn(t.objectStore("f")); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); } finally { db.close(); } }
 // offline context: decoding needs no tap and leaves the shared one alone
 const audDecode = async blob => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, a = new O(1, 1, 44100), b = await blob.arrayBuffer(); return new Promise((ok, no) => { const p = a.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(() => {}); }); };
 const audMeta = url => new Promise((ok, no) => { const x = new Audio(); x.preload = "metadata"; x.onloadedmetadata = ok; x.onerror = no; setTimeout(no, 8000); x.src = url; });
-/* make a file ready to play; throws when the browser can't read it */
-async function audReady(slot, blob) {
-  if (slot === "music") {
-    const url = URL.createObjectURL(blob);
-    try { await audMeta(url); } catch (e) { URL.revokeObjectURL(url); throw e; }
-    if (AUD.url) URL.revokeObjectURL(AUD.url); AUD.url = url;
-  } else AUD.buf[slot] = await audDecode(blob);
-}
-function audPick(slot) { AUD.slot = slot; $("audErr").textContent = ""; $("audFile").click(); }
-$("audFile").addEventListener("change", async e => {
-  const f = e.target.files[0], slot = AUD.slot, err = t => { $("audErr").textContent = t; }; e.target.value = ""; if (!f || !slot) return;
-  if (f.size > (slot === "music" ? 200 : 15) * 1048576) return err("Die Datei ist zu groß (höchstens " + (slot === "music" ? "200" : "15") + " MB).");
-  audPreStop(); err("Wird geladen …");
-  try { await audReady(slot, f); } catch (x) { return err("Diese Datei kann das Gerät nicht abspielen. MP3 und M4A gehen, kopiergeschützte Dateien nicht."); }
-  AUD.f[slot] = { name: f.name, blob: f }; err("");
-  if (slot === "music") { S.pan = 2; lsSet("atem.settings", S); paintSettings(); }
-  paintAud();
-  try { await audTx("readwrite", s => s.put({ name: f.name, blob: f }, slot)); } catch (x) { err("Speichern hat nicht geklappt, vermutlich ist zu wenig Platz. Die Datei gilt nur bis zum Schließen der App."); }
-});
-async function audDrop(slot) {
-  audPreStop(); delete AUD.f[slot]; delete AUD.buf[slot];
-  if (slot === "music") { if (AUD.url) URL.revokeObjectURL(AUD.url); AUD.url = null; if (S.pan === 2) { S.pan = 1; lsSet("atem.settings", S); paintSettings(); } }
-  paintAud(); try { await audTx("readwrite", s => s.delete(slot)); } catch (e) {}
-}
-function audPreStop() { const p = AUD.pre; AUD.pre = null; if (p) { p.el.pause(); URL.revokeObjectURL(p.url); paintAud(); } }
-function audPreview(slot) {
-  const same = AUD.pre && AUD.pre.slot === slot; audPreStop(); if (same) return;
-  const url = URL.createObjectURL(AUD.f[slot].blob), el = new Audio(url); AUD.pre = { slot, el, url };
-  el.onended = audPreStop; el.play().catch(audPreStop); paintAud();
-}
-function paintAud() {
-  const L = $("audList"); L.textContent = "";
-  AUD_SLOTS.forEach(([slot, name]) => {
-    const f = AUD.f[slot], row = mk("div", "sess"), l = mk("div"), a = mk("div", "acts"); l.style.minWidth = "0";
-    l.appendChild(mk("div", "t", name)); const n = mk("div", "r audN", f ? f.name : "keine Datei"); l.appendChild(n);
-    if (f) {
-      const p = mk("button", "edt", AUD.pre && AUD.pre.slot === slot ? "Stopp" : "Anhören"), d = mk("button", "del", "Entfernen");
-      p.addEventListener("click", () => audPreview(slot)); d.addEventListener("click", () => audDrop(slot)); a.appendChild(p); a.appendChild(d);
-    } else { const b = mk("button", "edt", "Datei wählen"); b.setAttribute("aria-label", name + ": Datei wählen"); b.addEventListener("click", () => audPick(slot)); a.appendChild(b); }
-    row.appendChild(l); row.appendChild(a); L.appendChild(row);
-  });
-}
-(async () => {
-  for (const [slot] of AUD_SLOTS) try {
-    const f = await audTx("readonly", s => s.get(slot)); if (!f || !f.blob) continue;
-    AUD.f[slot] = f; if (slot === "music") AUD.url = URL.createObjectURL(f.blob); else await audReady(slot, f.blob);
-  } catch (e) {}
-})();
 /* ================= audio pack (ZIP) =================
    One track per phase, recognised by file name: atmen_<30|35|40>_<langsam|normal|schnell>, halten, erholung_<10|15|20>, ping.
-   A track starts together with its phase, so its length has to match the timing below. Names of single files (musik,
-   ansage_atmen, ansage_halten, ansage_erholung, ansage_ende) go to the slots above. Stored in the same IndexedDB, key "p:"+name.
+   A track starts together with its phase, so its length has to match the timing below. A ZIP is always imported as a whole and replaces the pack before. Stored only in IndexedDB "habits-audio" (store f, key "p:"+name): never uploaded, not in the backup, not in the repo.
    Long tracks play through media elements that are started once during the tap on "Start" (iOS allows later plays only then). */
 const PK = { f: {}, buf: {}, el: {}, url: {}, ctx: null, cur: null, src: null };
 const PK_NAME = /^(atmen_(30|35|40)_(langsam|normal|schnell)|halten|erholung_(10|15|20)|ping)$/;
-const PK_ONE = { musik: "music", ansage_atmen: "breath", ansage_halten: "hold", ansage_erholung: "recover", ansage_ende: "end" };
 const PK_TEMPO = { 4: "langsam", 3.5: "normal", 2.6: "schnell" };
 const PK_MIME = { m4a: "audio/mp4", mp4: "audio/mp4", aac: "audio/aac", mp3: "audio/mpeg", wav: "audio/wav" };
 const pkKey = ph => ph === "breath" ? "atmen_" + S.breaths + "_" + PK_TEMPO[S.tempo] : ph === "hold" ? "halten" : "erholung_" + S.recover;
@@ -4161,29 +4100,28 @@ async function unzip(file) {
   return out;
 }
 $("pkFile").addEventListener("change", async e => {
-  const files = [...e.target.files], say = t => { $("pkErr").textContent = t; }; $("pkErr").style.color = ""; e.target.value = ""; if (!files.length) return;
-  if (files.reduce((a, f) => a + f.size, 0) > 300 * 1048576) return say("Das ist zu groß (höchstens 300 MB).");
-  audPreStop(); say("Wird geladen …");
-  let list = []; const skip = [], bad = [];
-  try { for (const f of files) if (/\.zip$/i.test(f.name) || /zip/.test(f.type)) list.push(...await unzip(f)); else list.push({ name: f.name, blob: async () => f }); }
-  catch (x) { return say("Diese ZIP-Datei lässt sich nicht lesen. Bitte lade sie noch einmal herunter."); }
-  let got = 0, full = false;
+  const file = e.target.files[0], say = (t, ok) => { $("pkErr").style.color = ok ? "var(--mute)" : ""; $("pkErr").textContent = t; }; e.target.value = ""; if (!file) return;
+  if (file.size > 300 * 1048576) return say("Das ist zu groß (höchstens 300 MB).");
+  say("Wird geladen …", true);
+  let list; try { list = await unzip(file); } catch (x) { return say("Diese ZIP-Datei lässt sich nicht lesen. Bitte lade sie noch einmal herunter."); }
+  const f = {}, bad = [];
   for (const it of list) {
-    const base = it.name.split("/").pop(); if (!base || base[0] === "." || /^__MACOSX/.test(it.name)) continue;
-    const m = /^(.*)\.([a-z0-9]+)$/i.exec(base), key = m && m[1].toLowerCase().replace(/ \(?\d+\)?$/, "").replace(/[ -]/g, "_"), type = m && PK_MIME[m[2].toLowerCase()], one = key && PK_ONE[key];
-    if (!type || !(one || PK_NAME.test(key))) { skip.push(base); continue; }
+    const base = it.name.split("/").pop(), m = /^(.*)\.([a-z0-9]+)$/i.exec(base), key = m && m[1].toLowerCase(), type = m && PK_MIME[m[2].toLowerCase()];
+    if (!type || !PK_NAME.test(key) || /^__MACOSX/.test(it.name)) continue;
     try {
-      const rec = { name: base, blob: new Blob([await (await it.blob()).arrayBuffer()], { type }) };
-      if (one) { await audReady(one, rec.blob); AUD.f[one] = rec; }
-      else { const u = URL.createObjectURL(rec.blob); try { await audMeta(u); } finally { URL.revokeObjectURL(u); } PK.f[key] = rec; delete PK.buf[key]; }
-      got++; try { await audTx("readwrite", s => s.put(rec, one || "p:" + key)); } catch (x) { full = true; }
+      const blob = new Blob([await (await it.blob()).arrayBuffer()], { type }), u = URL.createObjectURL(blob);
+      try { await audMeta(u); } finally { URL.revokeObjectURL(u); }
+      f[key] = { name: base, blob };
     } catch (x) { bad.push(base); }
   }
-  if (Object.keys(PK.f).length && got) { S.pan = 3; lsSet("atem.settings", S); paintSettings(); }
-  paintAud(); paintPk(); const de = n => n === 1 ? "1 Datei" : n + " Dateien";
-  $("pkErr").style.color = got && !bad.length && !full ? "var(--mute)" : "";
-  say(!got ? "Keine passenden Audiodateien gefunden. Erwartet werden Namen wie atmen_40_normal.m4a, halten.m4a oder erholung_15.m4a."
-    : de(got) + " übernommen." + (skip.length ? " Nicht erkannt: " + skip.join(", ") + "." : "") + (bad.length ? " Nicht abspielbar: " + bad.join(", ") + "." : "") + (full ? " Speichern hat nicht geklappt, vermutlich ist zu wenig Platz. Die Dateien gelten nur bis zum Schließen der App." : ""));
+  const ks = Object.keys(f), no = bad.length ? " Nicht abspielbar: " + bad.join(", ") + "." : "";
+  if (!ks.length) return say("Das ist kein passendes Audiopaket." + no);   // the pack before stays
+  const old = Object.keys(PK.f).filter(k => !f[k]); PK.f = f; PK.buf = {};
+  S.pan = 3; lsSet("atem.settings", S); paintSettings(); paintPk();
+  // one transaction: the stored pack is either the old or the new one, never a mix
+  try { await audTx("readwrite", s => { old.forEach(k => s.delete("p:" + k)); let q; ks.forEach(k => { q = s.put(f[k], "p:" + k); }); return q; }); }
+  catch (x) { return say("Speichern hat nicht geklappt, vermutlich ist zu wenig Platz. Das Paket gilt nur bis zum Schließen der App."); }
+  say("Audiopaket übernommen." + no, !no);
 });
 async function pkDrop() {
   const ks = Object.keys(PK.f); PK.f = {}; PK.buf = {}; if (S.pan === 3) { S.pan = 1; lsSet("atem.settings", S); paintSettings(); }
@@ -4194,7 +4132,7 @@ function paintPk() {
   W.textContent = ""; const row = mk("div", "sess"), l = mk("div"), a = mk("div", "acts"); l.style.minWidth = "0";
   l.appendChild(mk("div", "t", "Audiopaket"));
   l.appendChild(mk("div", "r", !n ? "kein Paket geladen" : miss.length ? "Fehlt für deine Einstellung: " + miss.join(", ") : n + (n === 1 ? " Datei" : " Dateien") + ", passt zu deiner Einstellung"));
-  const b = mk("button", "edt", n ? "Ersetzen" : "ZIP laden"); b.addEventListener("click", () => { audPreStop(); $("pkFile").click(); }); a.appendChild(b);
+  const b = mk("button", "edt", n ? "Ersetzen" : "ZIP laden"); b.addEventListener("click", () => $("pkFile").click()); a.appendChild(b);
   if (n) { const d = mk("button", "del", "Entfernen"); d.addEventListener("click", pkDrop); a.appendChild(d); }
   row.appendChild(l); row.appendChild(a); W.appendChild(row);
 }
@@ -4229,36 +4167,11 @@ function pkStop(fade) {
   if (!PK.ctx) return; const old = PK.el; pkQuiet(fade || 0.01); PK.el = {}; PK.ctx = null;
   setTimeout(() => Object.values(old).forEach(x => { x.el.onended = null; x.el.pause(); URL.revokeObjectURL(x.url); }), (fade || 0) * 1000 + 100);
 }
-function pkCheck() {   // like musCheck: after a call or a locked screen
+function pkCheck() {   // after a call or a locked screen
   if (!PK.ctx || st.phase === "idle") return; const a = window.htAudio(), at = (performance.now() - st.t0) / 1000;
   if (a !== PK.ctx) { pkStart(); pkPlay(st.phase, at); } else if (PK.cur && PK.el[PK.cur].el.paused) PK.el[PK.cur].el.play().catch(() => {});
 }
-function musStart(at) {
-  const a = window.htAudio(); if (!a || !AUD.url) return;
-  const el = new Audio(AUD.url), g = a.createGain(); el.loop = true;
-  g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(S.mvol, a.currentTime + 2);
-  a.createMediaElementSource(el).connect(g); g.connect(a.destination);
-  if (at) el.currentTime = at;
-  el.play().catch(() => {}); Object.assign(MUS, { el, ctx: a, g });
-}
-function musStop(fade) {
-  const { el, ctx, g } = MUS; if (!el) return; MUS.el = null;
-  if (!fade) { el.pause(); return; }
-  const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fade); setTimeout(() => el.pause(), fade * 1000 + 100);
-}
-/* after a call or a locked screen the shared context may be a new one: hook the music up again at the same spot */
-function musCheck() { if (!MUS.el) return; const a = window.htAudio(); if (a !== MUS.ctx) { const at = MUS.el.currentTime; musStop(0); musStart(at); } else if (MUS.el.paused) MUS.el.play().catch(() => {}); }
-function musDuck(sec) {
-  if (!MUS.el) return; const g = MUS.g.gain, t = MUS.ctx.currentTime;
-  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(S.mvol * 0.3, t + 0.2); g.setValueAtTime(S.mvol * 0.3, t + 0.2 + sec); g.linearRampToValueAtTime(S.mvol, t + sec + 1.4);
-}
-function cueStop() { if (AUD.src) { try { AUD.src.stop(); } catch (e) {} AUD.src = null; } }
-/* spoken cue of a phase; returns false when there is no file for it, so the caller can use its tone */
-function cue(slot) {
-  cueStop(); const b = AUD.f[slot] && AUD.buf[slot], a = b && window.htAudio(); if (!a) return false;
-  const s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(); AUD.src = s; panDuck(b.duration); return true;
-}
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { musCheck(); pkCheck(); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pkCheck(); });
 
 /* ================= handpan ambience (synthesised, no sound files) =================
    Soft notes of a D-Kurd handpan scale, played at random, slow intervals during the session.
@@ -4305,20 +4218,18 @@ function panTick() {
 }
 function panStart() {
   if (!S.pan || PAN.on) return;
-  if (S.pan === 2 && AUD.url) { musStart(); return; }   // without a file (e.g. new device) the handpan plays
-  if (S.pan === 3 && (PK.f[pkKey("breath")] || PK.f[pkKey("hold")])) { pkStart(); return; }
+  if (S.pan === 3 && (PK.f[pkKey("breath")] || PK.f[pkKey("hold")])) { pkStart(); return; }   // without a pack (e.g. new device) the handpan plays
   const a = window.htAudio(); if (!a) return;
   panBus(a); PAN.on = true;
   const g = PAN.out.gain, t = a.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(1, t + 2.5);
   PAN.timer = setTimeout(panTick, 600);
 }
 function panStop() {
-  musStop(1.5); pkStop(1.5);
+  pkStop(1.5);
   PAN.on = false; clearTimeout(PAN.timer);
   if (PAN.out) { const a = PAN.out.context, g = PAN.out.gain, t = a.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + 1.5); }
 }
 function panDuck(sec) {   // keep the cue tones on top
-  musDuck(sec);
   if (!PAN.on || !PAN.duck) return;
   const a = PAN.duck.context, g = PAN.duck.gain, t = a.currentTime;
   g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.25, t + 0.08); g.setValueAtTime(0.25, t + sec); g.linearRampToValueAtTime(1, t + sec + 1.2);
@@ -4359,7 +4270,7 @@ function drawBreath(p, n) {
 }
 function setBar() { $("roundLbl").textContent = "Runde " + st.round + " / " + S.rounds; }
 function startSession() {
-  audio(); audPreStop();
+  audio();
   st.round = 1; st.holds = []; st.sid = rid(); st.startT = Date.now(); st.dayKey = todayK();
   showOverlay("session"); lockOn();
   panStart();
@@ -4368,7 +4279,7 @@ function startSession() {
 function startBreathing() {
   st.phase = "breath"; st.breath = 0; st.lastCycle = -1; st._ex = -1; st.t0 = performance.now();
   setBar(); st.lg = -1;
-  if (!pkPlay("breath")) cue("breath");
+  pkPlay("breath");
   $("phaseTitle").textContent = "Atme " + S.breaths + " Mal tief";
   $("hint").textContent = "Zweimal tippen, um in die Retention zu gehen.";
   el.bG.style.display = ""; el.hG.style.display = "none";
@@ -4376,7 +4287,7 @@ function startBreathing() {
 }
 function startHold() {
   st.phase = "hold"; st.t0 = performance.now(); st.min = 0;
-  pkPlay("hold") || cue("hold") || chime(392);
+  pkPlay("hold") || chime(392);
   $("phaseTitle").textContent = "Ausatmen und halten";
   const prev = st.holds.length ? fmt(st.holds[st.holds.length - 1]) : null;
   $("hint").innerHTML = (prev ? "<b>Vorherige Runde: " + prev + "</b>" : "") + "Zweimal tippen für den Erholungsatemzug.";
@@ -4387,13 +4298,13 @@ function startRecover() {
   st.holds.push(Math.floor((performance.now() - st.t0) / 1000));
   recordProgress();
   st.phase = "recover"; st.t0 = performance.now(); st.lg = -1;
-  if (!pkPlay("recover")) { cue("recover"); breathSound(true, REC_IN); }
+  if (!pkPlay("recover")) breathSound(true, REC_IN);
   $("phaseTitle").textContent = "Tief einatmen und halten";
   $("hint").textContent = "";
 }
 function endRecover() {
   const last = st.round >= S.rounds;
-  if (PK.ctx && PK.buf.ping) pkBuf("ping"); else if (!(last && cue("end"))) chime(523);
+  if (PK.ctx && PK.buf.ping) pkBuf("ping"); else chime(523);
   if (last) { finish(true); return; }
   st.round++; startBreathing();
 }
@@ -4437,7 +4348,6 @@ function recordProgress() {
 function finish(completed) {
   cancelAnimationFrame(st.raf);
   if (st.phase === "hold") { const h = Math.floor((performance.now() - st.t0) / 1000); if (h > 5) { st.holds.push(h); recordProgress(); } }
-  if (!completed) cueStop();
   st.phase = "idle"; lockOff(); panStop();
   showTab("tab-atem"); renderAll();
   if (!st.holds.length) return;
@@ -4457,7 +4367,7 @@ function finish(completed) {
 let lastTap = 0;
 $("stage").addEventListener("pointerdown", e => {
   if (st.phase === "idle") return;
-  musCheck(); pkCheck();
+  pkCheck();
   const now = performance.now();
   if (now - lastTap < 380) {
     lastTap = 0;
@@ -4474,7 +4384,7 @@ const closeSum = () => { $("sumM").classList.remove("on"); showTab("tab-atem"); 
 on("sumOk", closeSum); $("sumOk").addEventListener("pointerup", closeSum);
 
 /* tap on the dark backdrop closes info dialogs */
-["sumM", "setM", "dayM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { if (id === "setM") audPreStop(); $(id).classList.remove("on"); if (id === "dayM") dayK = null; } }));
+["sumM", "setM", "dayM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "dayM") dayK = null; } }));
 
 /* ================= Training (Full Body A / B + Stretching Routine) =================
    The plan is frozen on purpose: exercises, sets and order live only here in the code.
