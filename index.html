@@ -1003,9 +1003,38 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .fRingW .rf{transition-duration:.35s}
 .dayBar i{transition-duration:.25s}
 .fold.opening>:not(.fh):not(.keep){animation:fi .2s ease-out}
+/* ---------- Liquid Glass (navigation only, content stays plain) ----------
+   The selected field is .glass both at rest and while gliding (.glz, see "Liquid Glass" in the script), so nothing jumps at the end. */
+:root{--glass:linear-gradient(180deg,#ffffff2e,#ffffff17);--rimlight:inset 0 1px 0 #ffffff3d,inset 0 -1px 0 #ffffff14,inset 0 0 0 .5px #ffffff26,0 2px 8px #0000004d;--tabh:58px}
+.seg button.on,.seg.line .ln,.glz,.tabbar button.on::before{background:var(--glass);box-shadow:var(--rimlight)}
+.seg.line .ln>button.on,.seg.line .lk button.on{background:none;box-shadow:none}
+.seg,.tabbar .in{position:relative}
+.seg button,.seg .ln{position:relative;z-index:1}
+.glz{position:absolute;z-index:0;pointer-events:none;will-change:transform}
+.gliding.seg button.on,.gliding.seg .ln,.gliding button.on::before{background:none!important;box-shadow:none!important}
+.glz.ul{background:var(--org);box-shadow:none;z-index:2}
+.sliding .lk .on span{border-color:transparent!important}
+.tabbar{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;padding:0 12px var(--tabpad);pointer-events:none}
+.tabbar::before{content:"";position:absolute;inset:-14px 0 0;background:linear-gradient(transparent,var(--bg) 72%);opacity:.94}
+.tabbar .in{pointer-events:auto;padding:4px;border-radius:29px;background:color-mix(in srgb,#2a2624 88%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 0 #ffffff33,inset 0 0 0 .5px #ffffff2b,0 8px 24px #00000073}
+.tabbar button{height:calc(var(--tabh) - 8px);z-index:1;color:#cfc8c1}
+.tabbar button.on::before{display:block;top:0;left:0;right:0;bottom:0;height:auto;border-radius:25px;z-index:-1}
+.tabbar .badge{top:4px}
+.tabbar button{white-space:nowrap}
+.tabbar button.on{color:#ffb061}
+@media (max-width:359px){.tabbar button{font-size:10px;letter-spacing:-.01em}.tabbar{padding-left:8px;padding-right:8px}}
+html.shortvp{--tabpad:4px}
+.iconBtn,#abBar{background:var(--glass),var(--card);box-shadow:var(--rimlight)}
+#abBar{border-radius:24px}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.tabbar .in{background:#2a2624;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:no-preference){
+  .seg button,.tabbar button{transition:color .2s}
+  .tabbar button svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+  .tabbar button:active svg{transform:scale(.86)}
+}
 @media (prefers-reduced-motion:no-preference){
   .box{transform:scale(.96);transition:transform .18s ease-out}
-  .modal.on .box{transform:none;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+  .modal.on .box{transform:none;transition:transform .34s cubic-bezier(.3,1.35,.5,1)}
   #timer .sheet,#timer .sheet.on{transition-duration:.25s}
   #timer .sh{transform:translateY(100%);transition:transform .25s ease-in}
   #timer .sheet.on .sh{transform:none;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
@@ -2427,6 +2456,58 @@ function showOverlay(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
   $("tabbar").classList.add("hide");
 }
+
+/* ---------- Liquid Glass: the selected field glides to the tapped tab ----------
+   Before the tap is handled the positions are noted, afterwards the new ones are compared (rows are rebuilt and may sit on another
+   screen by then). The new page is drawn before the movement starts, and only one small layer moves, so it stays smooth. */
+const GLIDE = 420;
+const glPill = g => g && [...g.querySelectorAll(".ln,button.on")].find(e => e.offsetParent && !e.parentNode.closest(".ln"));
+const glRow = t => t.closest && t.closest(".seg,.tabbar .in");
+const glShown = g => g && g.isConnected && g.offsetParent !== null || !!(g && g.closest(".tabbar") && g.getClientRects().length);
+const glLine = g => { const x = g.querySelector(".lk .on span"); if (!x) return null; const r = x.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, top: r.bottom - 2, height: 2 }; };
+function glNote(g) {
+  const p = glPill(g); if (!p) return null;
+  const w = {}; g.querySelectorAll("button").forEach(b => { w[b.textContent] = b.getBoundingClientRect().left; });
+  return { g, kind: ["navSeg", "subSeg"].find(c => g.classList.contains(c)), r: p.getBoundingClientRect(), u: glLine(g), w };
+}
+function glide(g, a, n, rad, cls) {
+  const G = g.getBoundingClientRect(), e = mk("i", cls === "sliding" ? "glz ul" : "glz"); e.setAttribute("aria-hidden", "true");
+  e.style.cssText = "left:" + (n.left - G.left - g.clientLeft + g.scrollLeft) + "px;top:" + (n.top - G.top - g.clientTop) + "px;width:" + n.width + "px;height:" + n.height + "px;border-radius:" + rad + ";transform-origin:0 50%";
+  g.appendChild(e); g.classList.add(cls);
+  // the leading edge runs ahead with a small overshoot, the trailing edge follows: the drop stretches and settles
+  const fast = t => 1 + 1.9 * Math.pow(t - 1, 3) + .9 * Math.pow(t - 1, 2), slow = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
+  const right = n.left + n.right > a.left + a.right, K = [], sq = cls === "sliding" ? 0 : .07;
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20, L = a.left + (n.left - a.left) * (right ? slow(t) : fast(t)), R = a.right + (n.right - a.right) * (right ? fast(t) : slow(t));
+    const sx = Math.max(8, R - L) / n.width;   // the radius is divided by the stretch, so the ends stay round
+    K.push({ borderRadius: (parseFloat(rad) / sx).toFixed(2) + "px / " + rad, transform: "translateX(" + (L - n.left).toFixed(2) + "px) scale(" + sx.toFixed(4) + "," + (1 - sq * Math.sin(Math.PI * t)).toFixed(4) + ")" });
+  }
+  const an = e.animate(K, { duration: GLIDE, easing: "linear" }), end = () => { if (!e.isConnected) return; e.remove(); g.classList.remove(cls); };
+  an.onfinish = end; an.oncancel = end;
+}
+function glPlay(o) {
+  let g = o.g;
+  if (!glShown(g) && o.kind) g = [...document.querySelectorAll(".screen.on ." + o.kind)].find(glShown);
+  const p = glShown(g) && glPill(g); if (!p) return;
+  const n = p.getBoundingClientRect(), a = o.r, u = glLine(g);
+  g.querySelectorAll(".glz").forEach(x => x.remove()); g.classList.remove("gliding", "sliding");
+  if (Math.abs(n.left - a.left) < 1 && Math.abs(n.width - a.width) < 1) {   // only the sub tab changed: its line glides
+    if (u && o.u && Math.abs(u.left - o.u.left) > 1) glide(g, o.u, u, "1px", "sliding");
+    return;
+  }
+  glide(g, a, n, g.classList.contains("in") ? "25px" : getComputedStyle(p).borderRadius, "gliding");
+  if (g.classList.contains("line")) {
+    g.querySelectorAll("button").forEach(b => {
+      const x = o.w[b.textContent], d = x == null ? 0 : x - b.getBoundingClientRect().left;
+      if (x == null) b.animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }], { duration: GLIDE });
+      else if (Math.abs(d) > 1) b.animate([{ transform: "translateX(" + d + "px)" }, { transform: "none" }], { duration: GLIDE, easing: "cubic-bezier(.2,.8,.2,1)" });
+    });
+    const lk = g.querySelector(".lk"); if (lk) lk.animate([{ backgroundColor: "transparent" }, { backgroundColor: "transparent", offset: .35 }, {}], { duration: GLIDE });
+  }
+}
+let glO = null;
+document.addEventListener("click", ev => { const g = !calmMotion.matches && ev.target.closest && ev.target.closest("button") && glRow(ev.target); glO = g ? glNote(g) : null; }, true);
+window.addEventListener("click", () => { const o = glO; glO = null; if (o) glPlay(o); });
 
 function fixSub() { if (!subOn(gSub)) { const t = TSUBS.find(t => subOn(t.id)); if (t) { gSub = t.id; lsSet("atem.gymSub", gSub); } } }
 function paintFeatures() {
