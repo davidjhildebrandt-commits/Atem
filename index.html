@@ -16,7 +16,7 @@
   :root{
     --bg:#1f1f1f; --bar:#0e3a3d; --card:#2a2a2a; --card2:#333; --txt:#f4f1ec; --mute:#9a9a9a;
     --org:#f08a24; --org2:#e2551d; --cream:#fff3dc; --teal:#5b9a9c;
-    --c-checkin:#25a46c; --c-atem:#d9731a; --c-kalt:#3a9fd6; --c-hiit:#e2557a; --c-emom:#9a7ee6; --c-infra:#eb6263; --c-journal:#00a888; --c-read:#d28e05; --c-gymc:#c86bd6; --c-stretch:#7fb85a; --c-z2:#6d7cf0;
+    --c-checkin:#25a46c; --c-atem:#d9731a; --c-kalt:#3a9fd6; --c-hiit:#e2557a; --c-emom:#9a7ee6; --c-infra:#eb6263; --c-journal:#00a888; --c-read:#d28e05; --c-gymc:#c86bd6; --c-stretch:#7fb85a; --c-z2:#6d7cf0; --c-nem:#3fb3a6;
     --tabh:52px; --tabpad:max(env(safe-area-inset-bottom) - 12px, 6px);
     --s-max:#9a7ee6; --s-avg:#d9731a; --s-ice:#2f7fd0; --s-shower:#22a6a0; --s-energy:#d9731a; --s-mood:#9a7ee6;
   }
@@ -549,12 +549,23 @@
 .subSeg,.subSeg2{margin-bottom:14px;background:var(--card)}
 .subSeg button{min-height:40px}
 .navSeg{margin-bottom:14px;background:var(--card)}
+#tab-nem .navSeg button,#tab-fast .navSeg button{flex:1 1 auto;padding:10px 12px}
+.nemT{display:flex;align-items:center;justify-content:space-between;min-height:36px;margin-top:8px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.nemT button{color:var(--org);font-size:13px;font-weight:600;padding:8px 0 8px 12px;min-height:36px}
+.nemDays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.nemDays button{height:42px;border-radius:10px;background:#1c1c1c;color:#aaa;font-size:14px}
+.nemDays button.on{background:var(--bar);color:#fff}
+.nemTm{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.nemTm .fIn{flex:1}.nemTm button{width:40px;height:40px;border-radius:50%;background:#3a3a3a;color:#e88;font-size:18px;flex:none}
+.nemHint{background:#ffffff0a;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.45;color:var(--mute)}
+.nemHint button{display:block;color:var(--org);font-weight:600;font-size:13px;padding:8px 0 2px}
 .subSeg2{margin-top:-6px}
 .subSeg2 button{min-height:34px;font-size:14px}
 #timer.run .subSeg,#timer.run .subSeg2{visibility:hidden}
 .z2In{display:flex;gap:10px}
 .z2In>div{flex:1}
 .gTplC .gList{margin-bottom:12px}
+.scAsk{text-align:left;font-size:13px;line-height:1.45;margin-bottom:8px}.scMap{max-height:40vh;overflow:auto;text-align:left;margin-bottom:10px}.scMap .set{margin:0 0 10px}
 .gLi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 0;border-top:1px solid #ffffff10;font-size:14px}
 .gLi:first-child{border-top:0}
 .gLi .c{color:var(--mute);width:28px;flex:none;font-variant-numeric:tabular-nums}
@@ -614,7 +625,7 @@
 .emHint{font-size:13px;color:var(--mute);line-height:1.45;margin:12px 4px 0}
 .amRow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #ffffff10;font-size:14px}
 .amRow:first-child{border-top:0}.amRow span:last-child{color:var(--mute);text-align:right}
-.dlWk{margin:4px 0 10px}
+
 .gGoal.nc{color:#f0c25a}
 .gSets{padding:6px 0 0}
 .gRow{display:grid;grid-template-columns:28px minmax(0,1fr) 64px 60px 44px;gap:6px;align-items:center;padding:4px;border-radius:12px}
@@ -955,11 +966,17 @@
 <section id="tab-gym" class="screen">
   <div class="wrap">
     <div id="gymHome">
-      <div class="hello"><div><h1>Training</h1><div class="dt" id="gPlanDt"></div></div><button class="iconBtn" id="gSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+      <div class="hello"><h1>Training</h1><button class="iconBtn" id="gSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
       <div class="seg subSeg"></div><div class="seg subSeg2"></div>
       <div id="gSubGym">
-        <div id="gDlNote"></div>
-        <div id="gPlans"></div>
+        <div class="card">
+          <h3><span>Strong-Import</span><small id="scLast"></small></h3>
+          <div class="muted info" style="margin-bottom:8px">Dein Gym-Training planst und trackst du in Strong. In Strong: Profil › Einstellungen › Daten exportieren, die CSV-Datei sichern und hier auswählen. Nimm ruhig jedes Mal den ganzen Export, vorhandene Workouts werden nicht doppelt eingetragen. Die Datei wird nur auf diesem Gerät gelesen.</div>
+          <div class="muted" id="gWk" style="margin-bottom:10px"></div>
+          <button class="pbtn org" id="gMyImp" style="margin-top:0">Strong-Export (CSV) auswählen</button>
+          <input type="file" id="gMyFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" style="display:none">
+          <div class="muted" id="gMyNote" style="margin-top:8px"></div>
+        </div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
           <div class="muted info" style="margin-bottom:6px">Pro Übung der Verlauf des Volumens (Gewicht × Wdh. aller Sätze, bei Körpergewicht die Wdh.) über die letzten 60 Tage, nach Datum aufgetragen. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
@@ -968,13 +985,12 @@
         </div>
         <div class="card">
           <h3><span>Trainingsfaktoren</span><small>alle Workouts</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Was macht dein Training stärker? Jedes Workout wird mit dem letzten Workout desselben Plans verglichen: pro Übung das Volumen (Gewicht × Wdh., bei Körpergewicht die Wdh., bei Halteübungen die Sekunden), gemittelt über alle Übungen, die in beiden vorkommen. Zone 2, Mobility, Deload, nachgetragene Workouts und „Nicht vergleichbar“ zählen nicht. Wirkung vergleicht Workouts mit und ohne den Faktor: grün bis +5 = mit dem Faktor deutlich mehr Volumen, rot bis −5 = deutlich weniger (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Workout mit dem Faktor, mindestens 5 mit und 5 ohne. Nüchtern kommt aus dem Fasten (beim Start lief ein Fasten), Mobility vorher aus einer Mobility-Einheit in den 2 Stunden davor; deine Antwort nach dem Workout zählt immer. Atem und Kälte vorher: am selben Tag vor dem Workout. Alkohol am Vortag kommt aus dem Check-in. Welche Faktoren gefragt werden, stellst du im Zahnrad ein. Ein Zusammenhang, kein Beweis.</div>
+          <div class="muted info" style="margin-bottom:6px">Was macht dein Training stärker? Jedes Workout wird mit dem letzten Workout desselben Plans verglichen: pro Übung das Volumen (Gewicht × Wdh., bei Körpergewicht die Wdh., bei Halteübungen die Sekunden), gemittelt über alle Übungen, die in beiden vorkommen. Zone 2, Mobility, Deload, nachgetragene Workouts und „Nicht vergleichbar“ zählen nicht. Wirkung vergleicht Workouts mit und ohne den Faktor: grün bis +5 = mit dem Faktor deutlich mehr Volumen, rot bis −5 = deutlich weniger (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Workout mit dem Faktor, mindestens 5 mit und 5 ohne. Nüchtern kommt aus dem Fasten (beim Start lief ein Fasten), Mobility vorher aus einer Mobility-Einheit in den 2 Stunden davor; deine Antwort im Workout zählt immer. Atem und Kälte vorher: am selben Tag vor dem Workout. Alkohol am Vortag kommt aus dem Check-in. Welche Faktoren gefragt werden, stellst du im Zahnrad ein. Ein Zusammenhang, kein Beweis.</div>
           <div id="ovTF"></div>
         </div>
         <div class="card fold" data-fold="gymhist">
           <h3 class="fh"><span>Letzte Workouts</span></h3>
           <div id="gHist"></div>
-          <button class="ghost full keep" id="gAdd" style="margin-top:10px">+ Workout nachtragen</button>
         </div>
       </div>
       <div id="gSubStr" style="display:none">
@@ -1030,6 +1046,38 @@
       </div>
       <div id="grList"></div>
       <button class="ghost full gCancel" id="grCancel">Workout abbrechen</button>
+    </div>
+  </div>
+  <div class="tabspace"></div>
+</section>
+
+<!-- ================= TAB: NAHRUNGSERGÄNZUNGSMITTEL ================= -->
+<section id="tab-nem" class="screen">
+  <div class="wrap">
+    <div class="hello"><h1 data-gt="food">Ernährung</h1><button class="iconBtn" id="nSetBtn" aria-label="Ernährung-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="seg navSeg" data-g="food"></div>
+    <div class="card">
+      <div class="wkHead">
+        <h3 id="nemDayL">Heute</h3>
+        <div class="nav">
+          <button id="nemPrev" aria-label="Ein Tag zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button id="nemNext" aria-label="Ein Tag vor"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="muted" id="nemSum"></div>
+      <div id="nemToday"></div>
+      <div id="nemPushHint"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="nemStreak">0</b><span>Tage in Folge</span><small class="sub2">alles genommen</small></div>
+      <div class="stat"><b id="nem7">–</b><span>Genommen</span><small class="sub2">letzte 7 Tage</small></div>
+      <div class="stat"><b id="nem30">–</b><span>Genommen</span><small class="sub2">letzte 30 Tage</small></div>
+    </div>
+    <div class="card">
+      <h3><span>Mein Plan</span><small id="nemN"></small></h3>
+      <div class="muted info" style="margin-bottom:8px">Lege fest, was du an welchen Tagen um wie viel Uhr nimmst. Änderungen gelten ab heute, vergangene Tage behalten ihren alten Plan. Vergessen abzuhaken? Geh oben mit den Pfeilen zum Tag zurück.</div>
+      <div id="nemList"></div>
+      <button class="ghost full" id="nemAdd" style="margin-top:10px">+ Nahrungsergänzungsmittel hinzufügen</button>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -1297,27 +1345,34 @@
     <div class="setGrp" id="tSubList"></div>
     <div class="setH">Trainingsfaktoren</div>
     <div class="setGrp" id="tfSet"></div>
-    <div class="setH">Deload</div>
-    <div class="setGrp" id="dlSet"></div>
-    <div class="setH">Eigener Plan aus Strong <small id="gMySub"></small></div>
-    <div class="setGrp">
-    <div class="muted" id="gMyTxt" style="margin-bottom:8px"></div>
-    <div class="muted" id="gMyHow" style="margin-bottom:10px;font-size:13px;line-height:1.45"></div>
-    <button class="sbtn" id="gMyImp">Strong-Export (CSV) auswählen</button>
-    <button class="sbtn gDel" id="gMyDel" style="margin-top:8px;display:none">Eigenen Plan entfernen</button>
-    <input type="file" id="gMyFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" style="display:none">
-    <div class="muted" id="gMyNote" style="margin-top:8px;min-height:1em"></div>
-    </div>
     <button class="pbtn" id="gSetOk">Fertig</button>
+  </div>
+</div>
+
+<div class="modal" id="nemM">
+  <div class="box setBox">
+    <h3 id="nemMT">Hinzufügen</h3>
+    <div class="set" style="margin-bottom:10px">
+      <label for="nemName">Name</label><input type="text" class="fIn" id="nemName" maxlength="40" autocomplete="off" placeholder="z. B. Magnesium">
+      <label for="nemDose">Menge (optional)</label><input type="text" class="fIn" id="nemDose" maxlength="40" autocomplete="off" placeholder="z. B. 1 Kapsel">
+      <label>Tage</label><div class="nemDays" id="nemDays"></div>
+      <label>Uhrzeit</label><div id="nemTimes"></div>
+      <button class="ghost full" id="nemTmAdd">+ Uhrzeit</button>
+      <button class="fPRow" id="nemRem" role="switch" style="margin-top:8px"><span>Erinnern</span><i></i></button>
+      <div class="fErr" id="nemErr"></div>
+    </div>
+    <button class="pbtn org" id="nemOk">Speichern</button>
+    <button class="sbtn" id="nemNo">Abbrechen</button>
+    <button class="sbtn gDel" id="nemDel" style="margin-top:8px">Aus dem Plan entfernen</button>
   </div>
 </div>
 
 <div class="modal" id="fSetM">
   <div class="box setBox">
-    <h3>Fasten</h3>
+    <h3>Ernährung</h3>
     <div class="setH">Erinnerungen aufs iPhone</div>
     <div class="setGrp">
-    <div class="muted" style="margin-bottom:10px">Eine Mitteilung 1 Stunde bevor dein Fastenziel erreicht ist und 1 Stunde bevor dein Essfenster laut Ziel schließt. Die Zeiten gehen an deinen eigenen kleinen Push-Server und kommen auch bei geschlossener App. Funktioniert nur in der App vom Home-Bildschirm.</div>
+    <div class="muted" style="margin-bottom:10px">Mitteilungen zu den Uhrzeiten deiner Nahrungsergänzungsmittel, 1 Stunde bevor dein Fastenziel erreicht ist und 1 Stunde bevor dein Essfenster laut Ziel schließt. An deinen eigenen kleinen Push-Server gehen nur die Zeiten, keine Namen. Sie kommen auch bei geschlossener App. Funktioniert nur in der App vom Home-Bildschirm.</div>
     <div id="fPush"></div>
     </div>
     <button class="pbtn" id="fSetOk">Fertig</button>
@@ -1425,16 +1480,6 @@
   </div>
 </div>
 
-<div class="modal" id="gPrevM">
-  <div class="box gBox gPrev">
-    <h3 id="gPrevT"></h3>
-    <p id="gPrevS"></p>
-    <div id="gPrevB"></div>
-    <button class="pbtn org" id="gPrevGo">Workout beginnen</button>
-    <button class="sbtn" id="gPrevX" style="margin-top:8px">Schließen</button>
-  </div>
-</div>
-
 <div class="modal" id="gMenuM">
   <div class="box gBox">
     <h3 id="gMenuT"></h3>
@@ -1520,10 +1565,7 @@
   <div class="box gBox">
     <h3>Aus Strong übernehmen</h3>
     <p id="scSum"></p>
-    <div class="muted" id="scHow" style="text-align:left;font-size:13px;margin:0 0 10px;line-height:1.45"></div>
-    <div id="scLbl" style="text-align:left;font-size:13px;color:var(--mute);margin:0 0 2px">Deine Vorlagen:</div>
     <div id="scList"></div>
-    <div id="scDemo"></div>
     <button class="pbtn org" id="scGo">Übernehmen</button>
     <button class="sbtn" id="scX">Abbrechen</button>
   </div>
@@ -1602,14 +1644,14 @@ function hexPath(r, rad) {
 /* ================= data store =================
    days: { "YYYY-MM-DD": { sessions:[atem], cold:[...], train:[...], checkin:{...}|null } }
    (old versions stored only `sessions`; those days keep working) */
-const LISTS = ["sessions", "cold", "train", "small", "gym", "fast", "z2", "quick"];
+const LISTS = ["sessions", "cold", "train", "small", "gym", "fast", "z2", "quick", "nem"];
 function norm(v) {
   v = v || {};
   const cold = Array.isArray(v.cold) ? v.cold.slice() : [];
   // older versions of this app kept ice baths in `ice` ({id,t,sec,temp}); they become cold entries of type Eisbad
   if (Array.isArray(v.ice)) v.ice.forEach(x => { if (x && !cold.some(c => c.id === String(x.id))) cold.push({ id: String(x.id || rid()), t: Number(x.t) || 0, sec: Math.max(0, Number(x.sec) || 0), type: "Eisbad", temp: x.temp == null || isNaN(Number(x.temp)) ? null : Number(x.temp) }); });
   return { sessions: Array.isArray(v.sessions) ? v.sessions.slice() : [], cold,
-           train: Array.isArray(v.train) ? v.train.slice() : [], small: Array.isArray(v.small) ? v.small.slice() : [], gym: Array.isArray(v.gym) ? v.gym.slice() : [], fast: Array.isArray(v.fast) ? v.fast.slice() : [], z2: Array.isArray(v.z2) ? v.z2.slice() : [], quick: Array.isArray(v.quick) ? v.quick.slice() : [], checkin: ciScale(v.checkin) };
+           train: Array.isArray(v.train) ? v.train.slice() : [], small: Array.isArray(v.small) ? v.small.slice() : [], gym: Array.isArray(v.gym) ? v.gym.slice() : [], fast: Array.isArray(v.fast) ? v.fast.slice() : [], z2: Array.isArray(v.z2) ? v.z2.slice() : [], quick: Array.isArray(v.quick) ? v.quick.slice() : [], nem: Array.isArray(v.nem) ? v.nem.slice() : [], checkin: ciScale(v.checkin) };
 }
 // check-in ratings were 1–5 until Dec 2026, now 1–10 (scale marker s:10); old values are doubled once so charts stay comparable
 function ciScale(c) {
@@ -1622,7 +1664,7 @@ function ciScale(c) {
   ["sleep", "wake", "energy", "mood"].forEach(f => { const v = Number(o[f]); if (v >= 1 && v <= 5) o[f] = v * 2; });
   return o;
 }
-const isEmpty = d => !d || (!d.sessions.length && !d.cold.length && !d.train.length && !d.small.length && !d.gym.length && !d.fast.length && !d.z2.length && !d.quick.length && !d.checkin);
+const isEmpty = d => !d || (!d.sessions.length && !d.cold.length && !d.train.length && !d.small.length && !d.gym.length && !d.fast.length && !d.z2.length && !d.quick.length && !d.nem.length && !d.checkin);
 function mergeDay(a, b) {
   a = norm(a); b = norm(b); const out = norm(b);
   LISTS.forEach(L => { const ids = new Set(b[L].map(x => x.id)); a[L].forEach(x => { if (!ids.has(x.id)) out[L].push(x); }); });
@@ -1905,6 +1947,7 @@ const goalShort = n => n === 7 ? "täglich" : n + "× pro Woche";
 const FEATURES = [
   { id: "atem", name: "Atem", sub: "Reiter Wim Hof", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
   { id: "kalt", name: "Kälte", sub: "Reiter Wim Hof", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
+  { id: "nem", name: "Nahrungsergänzungsmittel", sub: "Reiter Ernährung", color: "var(--c-nem)", tab: "tab-nem", habits: [] },
   { id: "fasten", name: "Fasten", sub: "Reiter Ernährung", color: "var(--org)", tab: "tab-fast", habits: [] },
   { id: "training", name: "Training", sub: "Reiter Training. Kraft, Mobility und Cardio wählst du dort über das Zahnrad", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
   { id: "infrarot", name: "Infrarot", sub: "Habit in der Heute-Liste", color: "var(--c-infra)", habits: ["infrarot"] },
@@ -1926,7 +1969,7 @@ const TGROUPS = [
   { id: "cardio", name: "Cardio", kids: ["hiit", "z2"] },
 ];
 const TSUBS = [
-  { id: "gym", name: "Gym", sub: "Kraft · Workouts aus deinen Vorlagen" },
+  { id: "gym", name: "Gym", sub: "Kraft · Fortschritt aus deinem Strong-Export" },
   { id: "emom", name: "EMOM", sub: "Kraft · EMOM-Timer" },
   { id: "stretch", name: "Mobility", sub: "Mobility-Routine" },
   { id: "hiit", name: "HIIT", sub: "Cardio · HIIT-Timer" },
@@ -1980,12 +2023,12 @@ let gSub = lsGet("atem.gymSub", "gym");
 // old sub tab "timer" (Intervall) → the timer mode it was on; the timer script reads emom.mode, so keep both in step
 if (gSub === "timer") { const m = lsGet("emom.mode", "hiit"); gSub = m === "emom" ? "emom" : "hiit"; lsSet("atem.gymSub", gSub); }
 if (isIv(gSub)) lsSet("emom.mode", gSub);
-/* Tabs with sub tabs of their own (USER, 30.12.2026): Wim Hof = Atem + Kälte, Ernährung = Fasten (more to come). Every sub tab
+/* Tabs with sub tabs of their own (USER, 30.12.2026): Wim Hof = Atem + Kälte, Ernährung = Nahrungsergänzungsmittel + Fasten. Every sub tab
    stays its own .screen; the tab bar button (data-nav) opens the one used last (atem.navSub). With only one sub tab
    switched on, title and tab bar show its name and the segment disappears. */
 const NAVG = [
   { id: "wim", name: "Wim Hof", tabs: [["tab-atem", "Atem"], ["tab-kalt", "Kälte"]] },
-  { id: "food", name: "Ernährung", tabs: [["tab-fast", "Fasten"]] },
+  { id: "food", name: "Ernährung", tabs: [["tab-nem", "Nahrungsergänzungsmittel"], ["tab-fast", "Fasten"]] },
 ];
 let navLast = lsGet("atem.navSub", {}) || {};
 const navOf = id => NAVG.find(g => g.tabs.some(t => t[0] === id));
@@ -2180,17 +2223,18 @@ function paintTSubs() {
     L.appendChild(r);
   });
 }
-const openTSet = () => { paintTSubs(); paintMyPlan(); paintDeload(); paintTFSet(); $("gSetM").classList.add("on"); };
+const openTSet = () => { paintTSubs(); paintTFSet(); $("gSetM").classList.add("on"); };
 on("gSetBtn", openTSet); on("tSetBtn", openTSet);
 on("gSetOk", () => $("gSetM").classList.remove("on"));
-on("fSetBtn", () => { paintPush(); $("fSetM").classList.add("on"); });
+const openFSet = () => { paintPush(); $("fSetM").classList.add("on"); };
+on("fSetBtn", openFSet); on("nSetBtn", openFSet);
 on("fSetOk", () => $("fSetM").classList.remove("on"));
 ["setM", "ciSetM", "gSetM", "fSetM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).classList.remove("on"); }));
 /* X top right in every pop-up that has a plain "close" action: it presses that button, so saving/re-rendering stays the same.
    Pop-ups that ask a real question (end exercise? log this training?) keep only their own buttons. */
 const MX = { setM: "setOk", ciSetM: "ciSetOk", gSetM: "gSetOk", fSetM: "fSetOk", abM: "abOk", sumM: "sumOk", coldM: "cCancel", editM: "edCancel",
-  amM: "amNo", dayM: "dayOk", gPrevM: "gPrevX", gMenuM: "gMenuOk", gRestM: "grRestOk", gDetM: "gDetOk", gExM: "gExOk", gSumM: "gSumOk",
-  quickM: "qkCancel", custM: "cuNo", ailM: "ailNo", gAddM: "gAddNo", fEdM: "fEdNo", scM: "scX" };
+  amM: "amNo", dayM: "dayOk", gMenuM: "gMenuOk", gRestM: "grRestOk", gDetM: "gDetOk", gExM: "gExOk", gSumM: "gSumOk",
+  quickM: "qkCancel", custM: "cuNo", ailM: "ailNo", gAddM: "gAddNo", nemM: "nemNo", fEdM: "fEdNo", scM: "scX" };
 Object.entries(MX).forEach(([m, btn]) => {
   const box = $(m) && $(m).querySelector(".box"); if (!box || !$(btn)) return;
   const x = mk("button", "mX", "×"); x.setAttribute("aria-label", "Schließen");
@@ -2565,6 +2609,7 @@ function renderCheckin() {
     row.addEventListener("click", () => { if (hb.small) toggleSmall(tk, hb.id); else if (hb.id === "checkin") { if (!D(tk).checkin) openCheckin(tk); } else showTab(hb.tab); });
     L.appendChild(row);
   });
+  nemRow(L);
   $("todayCount").textContent = n + " von " + ah.length + " erledigt";
 }
 
@@ -3608,7 +3653,7 @@ document.querySelectorAll(".info").forEach(inf => {
   if (head.classList.contains("nav")) head.prepend(b); else if (head.tagName === "SMALL") head.after(b); else head.appendChild(b);
 });
 function renderAll() {
-  renderCheckin(); renderQuick(); renderAtem(); renderKalt(); renderIntervall(); renderGym(); renderFast(); renderOverview(); renderAil(); renderImmune(); renderWeek();
+  renderCheckin(); renderQuick(); renderAtem(); renderKalt(); renderIntervall(); renderGym(); renderNem(); renderFast(); renderOverview(); renderAil(); renderImmune(); renderWeek();
   if (dayK && $("dayM").classList.contains("on")) renderDay();
 }
 
@@ -3916,8 +3961,8 @@ const PL = lsGet("atem.plan", null) || {};
 const EX = PL.ex && typeof PL.ex === "object" ? PL.ex : {};
 const PLANS = Array.isArray(PL.plans) ? PL.plans.filter(p => p && p.id && Array.isArray(p.ex)) : [];
 const STR_SEC = 30;
-/* Own plan of another person, taken over from their Strong export (see "Eigener Plan aus Strong" below).
-   It lives only in localStorage atem.myPlan and never replaces the frozen plan above in the code:
+/* What the Strong import remembers, localStorage atem.myPlan: kinds of the imported exercises (k) and the time of the last import (t).
+   plans = templates from an older version of the import, only used for names now:
    { v:1, t, plans:[{ id:"u1", name, wd, ex:[{ x:"s:Name", s, band, lo, hi, p }] }], k:{ "s:Name": "w"|"reps"|"hold"|"cardio" } } */
 let MY = lsGet("atem.myPlan", null);
 const myOn = () => !!(MY && Array.isArray(MY.plans) && MY.plans.length);
@@ -3974,33 +4019,9 @@ function goalOf(pe, prev, x) {
   if (pe.hi && sets.length >= pe.s && reps.every(r => r >= pe.hi)) return { t: wk && w ? "⬆ Mehr Gewicht, wieder bei " + (pe.lo || pe.hi) + " Wdh." : "⬆ Schwerere Variante", c: "up" };
   return { t: wk && w ? "➕ Gleiches Gewicht, mehr Wdh." : "➕ Mehr Wdh." };
 }
-/* ---------- Deload (optional, Training gear): every N weeks one gym workout with half the sets and ~60 % of the last weight.
-   atem.deload { on, wk:6|7|8, since (ms, when switched on) }. Deload workouts are saved with dl:1 and left out of
-   "Vorher", %, goals, PRs and progressive overload, like nicht-vergleichbare entries. */
-let DL = Object.assign({ on: false, wk: 8, since: 0 }, lsGet("atem.deload", {}));
-const dlSave = () => lsSet("atem.deload", DL);
-function dlDue() {
-  if (!DL.on) return false;
-  const last = gymAll().find(r => r.e.dl);
-  const base = Math.max(DL.since || 0, last ? last.e.t : 0);
-  return Date.now() - base >= DL.wk * 7 * 864e5;
-}
+/* Deload workouts (dl:1) come only from older entries of the former gym tracking; they stay out of "Vorher", %, PRs and
+   progressive overload, like nicht-vergleichbare entries. */
 const dlW = w => w ? Math.max(0, Math.round(w * 0.6 / 2.5) * 2.5) : 0;
-function paintDeload() {
-  const B = $("dlSet"); if (!B) return; B.textContent = "";
-  const r = mk("button", "featRow" + (DL.on ? " on" : "")); r.setAttribute("role", "switch"); r.setAttribute("aria-checked", DL.on ? "true" : "false");
-  const tx = mk("span", "tx"); tx.appendChild(mk("b", "", "Deload-Workout automatisch"));
-  tx.appendChild(mk("small", "", "Alle " + DL.wk + " Wochen ein leichteres Gym-Workout: halbe Sätze, ca. 60 % Gewicht, schon eingetragen. Kein Muss, hilft bei zwickenden Gelenken oder Stillstand."));
-  r.appendChild(tx); r.appendChild(mk("span", "sw"));
-  r.addEventListener("click", () => { DL.on = !DL.on; if (DL.on) DL.since = Date.now(); dlSave(); paintDeload(); renderGym(); });
-  B.appendChild(r);
-  if (DL.on) {
-    const sg = mk("div", "seg dlWk");
-    [6, 7, 8].forEach(n => { const b = mk("button", n === DL.wk ? "on" : "", n + " Wochen"); b.addEventListener("click", () => { DL.wk = n; dlSave(); paintDeload(); renderGym(); }); sg.appendChild(b); });
-    B.appendChild(sg);
-  }
-}
-
 /* ---------- notes: per exercise in entry.xn {x: text}, for the whole workout in entry.note (both local only, part of the backup via days) ---------- */
 const NOTE_MAX = 500;
 /* latest note before `before`: for exercise x, or (x null) the workout note of plan pid */
@@ -4082,32 +4103,30 @@ function gaDeload(on) {
 /* past: {t0, sec} for a back-dated workout of the frozen plan */
 function startPlan(pid, past) {
   const p = PLAN(pid); if (!p) return; gBeep(880, 0.01);
-  const dl = !past && !notGym(pid) && dlDue();
-  GA = { id: rid(), plan: pid, t0: past ? past.t0 : Date.now(), past: past ? past.sec : 0, rest: null, ...(dl ? { dl: 1 } : {}), ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: gaSets(pe, dl) })) };
-  gaSave(); $("gPrevM").classList.remove("on"); renderGym(); $("tab-gym").scrollTop = 0;
+  GA = { id: rid(), plan: pid, t0: past ? past.t0 : Date.now(), past: past ? past.sec : 0, rest: null, ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: gaSets(pe) })) };
+  gaSave(); renderGym(); $("tab-gym").scrollTop = 0;
 }
 /* ---------- Nachtragen: a complete past workout of the plan (Gym, Mobility) or a HIIT / EMOM session.
    Saved straight away without sets (quick:1, ex:[]), so it counts for habit, week and consistency but never for progressive overload. */
 let gAddFix = null;
-function openGymAdd(fix) {
-  gAddFix = fix || null;
+function openGymAdd(fix) {   // "S" Mobility, "I" HIIT / EMOM
+  gAddFix = fix;
   const sel = $("gAddPl"); sel.textContent = "";
   let opts;
   const ivm = window.HT_ivMode ? window.HT_ivMode() : "hiit", ivN = ivm === "emom" ? "EMOM" : "HIIT";
   if (fix === "I") opts = [[ivm, ivN]];
-  else opts = (fix === "S" ? MOBP : fix ? [fix] : gymPlanIds()).filter(id => PLAN(id)).map(id => [id, PLAN(id).name]);
-  if (!opts.length) { gAsk("", "Kein Trainingsplan", "Auf diesem Gerät ist noch kein Plan für dieses Training. Importiere zuerst deinen Strong-Export oder ein Backup mit deinem Plan.", [{ t: "OK", cls: "dark" }]); return; }
+  else opts = MOBP.filter(id => PLAN(id)).map(id => [id, PLAN(id).name]);
+  if (!opts.length) { gAsk("", "Kein Trainingsplan", "Auf diesem Gerät ist noch kein Plan für dieses Training. Importiere zuerst ein Backup mit deinem Plan.", [{ t: "OK", cls: "dark" }]); return; }
   opts.forEach(([v, n]) => { const o = mk("option", "", n); o.value = v; sel.appendChild(o); });
   $("gAddPlW").style.display = opts.length > 1 ? "" : "none";
-  $("gAddT").textContent = fix === "S" ? "Einheit nachtragen" : fix === "I" ? ivN + " nachtragen" : "Workout nachtragen";
+  $("gAddT").textContent = fix === "S" ? "Einheit nachtragen" : ivN + " nachtragen";
   $("gAddP").textContent = fix === "I" ? "Trägt eine komplette Einheit ein. Sie zählt für " + ivN + " und die Wochenübersicht. Wiederholungen werden nicht erfasst, darum zählt sie nicht für Progressive Overload."
-    : "Trägt " + (fix === "S" ? "eine komplette Einheit (Mobility-Routine oder Sehnen)" : "ein komplettes Workout aus deinem Plan") + " ein. " + (fix === "S" ? "Die Mobility-Routine zählt für Mobility und die Konsistenz, Sehnen-Einheiten stehen in der Liste." : "Es zählt für die Wochenübersicht und die Konsistenz.") + " Gewichte und Wiederholungen werden nicht erfasst, darum zählt es nicht für Progressive Overload.";
-  const dur = fix === "S" ? 15 : fix === "I" ? 25 : 60, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
+    : "Trägt eine komplette Einheit (Mobility-Routine oder Sehnen) ein. Die Mobility-Routine zählt für Mobility und die Konsistenz, Sehnen-Einheiten stehen in der Liste. Einzelne Sätze werden nicht erfasst, darum zählt sie nicht für Progressive Overload.";
+  const dur = fix === "S" ? 15 : 25, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
   $("gAddWhen").value = toLoc(t.getTime()); $("gAddWhen").max = toLoc(Date.now());
   $("gAddDur").value = String(dur); $("gAddErr").textContent = "";
   $("gAddM").classList.add("on");
 }
-on("gAdd", () => openGymAdd());
 on("gStrAdd", () => openGymAdd("S"));
 on("gAddNo", () => $("gAddM").classList.remove("on"));
 on("gAddOk", () => {
@@ -4329,24 +4348,7 @@ function gTick() {
 setInterval(() => { if (GA) gTick(); }, 250);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && GA) gTick(); });
 
-/* ---------- template preview, history, exercise history ---------- */
-function openPreview(pid) {
-  const p = PLAN(pid), last = gymAll().find(r => r.e.plan === pid);
-  $("gPrevT").textContent = p.name;
-  $("gPrevS").textContent = last ? "Zuletzt durchgeführt: " + agoT(last.e.t) : "Noch nie durchgeführt";
-  const B = $("gPrevB"); B.textContent = "";
-  p.ex.forEach(pe => {
-    const r = mk("button", "gPvRow"); r.appendChild(mk("span", "ic", exName(pe.x).charAt(0)));
-    const t = mk("span", "tx"); t.appendChild(mk("b", "", pe.s + " × " + exName(pe.x))); t.appendChild(mk("small", "", pe.band || (kindOf(pe.x) === "time" ? "je 0:30" : "")));
-    r.appendChild(t);
-    const pv = lastOf(pe.x); r.appendChild(mk("span", "lv", pv && kindOf(pe.x) !== "time" ? setT(pe.x, topOf(pv.sets)) : ""));
-    r.addEventListener("click", () => openExHist(pe.x));
-    B.appendChild(r);
-  });
-  $("gPrevGo").onclick = () => startPlan(pid);
-  $("gPrevM").classList.add("on");
-}
-on("gPrevX", () => $("gPrevM").classList.remove("on"));
+/* ---------- history, exercise history ---------- */
 let gDet = null;
 function openGymDet(k, id) { gDet = { k, id }; paintGymDet(); $("gDetM").classList.add("on"); }
 function paintGymDet() {
@@ -4452,7 +4454,7 @@ document.querySelectorAll(".subSeg").forEach(seg => seg.addEventListener("click"
 document.querySelectorAll(".subSeg2").forEach(seg => seg.addEventListener("click", e => { const b = e.target.closest("button[data-sub]"); if (b) setSub(b.dataset.sub); }));
 function tplCard(p, all, tk, now) {
   const card = mk("div", "card gTplC"), h = mk("h3"), l = mk("span"); l.appendChild(document.createTextNode(p.name));
-  if (isMobP(p.id) && D(tk).gym.some(e => e.plan === p.id)) { l.appendChild(document.createTextNode(" ")); l.appendChild(mk("span", "gToday ok", "✓ heute")); }
+  if (D(tk).gym.some(e => e.plan === p.id)) { l.appendChild(document.createTextNode(" ")); l.appendChild(mk("span", "gToday ok", "✓ heute")); }
   h.appendChild(l);
   const last = all.find(r => r.e.plan === p.id);
   h.appendChild(mk("small", "", last ? agoT(last.e.t) : "noch nie")); card.appendChild(h);
@@ -4467,7 +4469,7 @@ function tplCard(p, all, tk, now) {
     ul.appendChild(r);
   });
   card.appendChild(ul);
-  const b = mk("button", "pbtn org", isMobP(p.id) ? "Starten" : "Workout beginnen"); b.addEventListener("click", () => startPlan(p.id)); card.appendChild(b);
+  const b = mk("button", "pbtn org", "Starten"); b.addEventListener("click", () => startPlan(p.id)); card.appendChild(b);
   return card;
 }
 function histList(L, list) {
@@ -4508,25 +4510,27 @@ function renderGym() {
     const anyS = poRows(SB, sg);
     $("ovSehSub").textContent = anyS ? "" : "Sobald du Sehnen-Einheiten speicherst, siehst du hier deinen Fortschritt.";
   } else {
-    const P = $("gPlans"); P.textContent = "";
-    gymPlanIds().filter(id => PLAN(id)).forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
-    const DN = $("gDlNote"); DN.textContent = "";
-    if (dlDue()) DN.appendChild(mk("div", "gDlBar", "Deload fällig: dein nächstes Workout wird leichter, mit halben Sätzen und ca. 60 % vom letzten Gewicht. Im Workout kannst du es abwählen."));
-    if (!gymPlanIds().length) P.appendChild(mk("div", "muted emptyNote", "Noch kein Trainingsplan auf diesem Gerät. Importiere deinen Strong-Export über das Zahnrad oben oder in den Einstellungen ein Backup, das deinen Plan enthält."));
-    paintMyPlan();
+    const m = monday(now); let n = 0; for (let i = 0; i < 7; i++) n += D(dkey(addDays(m, i))).gym.filter(e => !notGym(e.plan)).length;
+    $("gWk").textContent = "Diese Woche " + n + (n === 1 ? " Workout" : " Workouts") + ", Ziel " + goalShort(goalN("gym")) + ".";
+    const li = all.find(r => r.e.src === "strong" && !notGym(r.e.plan)); $("scLast").textContent = li ? "Stand " + dayLbl(li.k) : "";
     histList($("gHist"), all.filter(r => !notGym(r.e.plan)));
     renderGymStats();
   }
   paintGymDet();
 }
-["gDetM", "gExM", "gSumM", "gPrevM", "gMenuM", "gRestM", "scM", "gAddM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "gDetM") gDet = null; } }));
+["gDetM", "gExM", "gSumM", "gMenuM", "gRestM", "scM", "gAddM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "gDetM") gDet = null; } }));
 
 /* ---------- progressive overload per exercise (bottom of the Gym sub tab) ---------- */
 const volT = (x, v) => { const k = kindOf(x); if (k === "cardio") return kgT(Math.round(v * 10) / 10) + " km"; if (k === "hold") return Math.round(v) + " s"; if (k === "reps") return Math.round(v) + " Wdh."; return Math.round(v).toLocaleString("de-DE") + " kg"; };
 function renderGymStats() {
   const B = $("ovGym"); B.textContent = "";
-  const any = poRows(B, (myOn() ? gymPlanIds() : ["A", "B"].filter(id => PLAN(id))).map(pid => [planName(pid), PLAN(pid).ex.map(pe => pe.x)]));
-  $("ovGymSub").textContent = any ? "" : "Sobald du Workouts speicherst, siehst du hier deinen Fortschritt.";
+  // every exercise of the last 60 days, under the workout it was last done in (cycling counts for Zone 2)
+  const cut = Date.now() - 60 * 864e5, gs = new Map(), seen = new Set(), all = gymAll().filter(r => !notGym(r.e.plan));
+  all.filter(r => r.e.t >= cut).forEach(({ e }) => (e.ex || []).forEach(it => {
+    if (it.x === "cycling" || !it.sets.length || seen.has(it.x)) return;
+    seen.add(it.x); const n = planName(e.plan, e); if (!gs.has(n)) gs.set(n, []); gs.get(n).push(it.x);
+  }));
+  $("ovGymSub").textContent = poRows(B, [...gs]) ? "" : all.length ? "Kein Workout in den letzten 60 Tagen. Importiere deinen aktuellen Strong-Export." : "Sobald du deinen Strong-Export importierst, siehst du hier deinen Fortschritt.";
   renderTF();
 }
 
@@ -4535,8 +4539,8 @@ function renderGymStats() {
    are stored on the gym entry as f {key: 0|1}; workouts saved since this feature carry fq:1 (questions were asked), so an
    untouched question counts as Nein there, like in the check-in, while older workouts stay unknown.
    Factors with auto() are prefilled while untapped: Nüchtern from Fasten (a fast was running when the workout started;
-   USER decision), Mobility vorher from a Mobility session that ended up to 2 h before. Kaisernatron is a plain toggle for
-   now; once the planned Ernährung tab logs NEMs with a time, its entries can feed auto() the same way.
+   USER decision), Mobility vorher from a Mobility session that ended up to 2 h before. Kaisernatron is
+   prefilled with Ja when a supplement with "Natron" in its name was ticked in the 3 h before (days[k].nem).
    Factors without a question (ask:false) come only from other data: Atem / Kälte earlier that day, Alkohol from the
    check-in of the workout day (it describes the evening before).
    Quality = volume change against the last workout of the same plan: per exercise in both (not nicht vergleichbar, no
@@ -4546,7 +4550,7 @@ function renderGymStats() {
 const TF_PRE = 2 * 36e5;
 const TF = [
   { k: "fast", q: "Nüchtern trainiert?", short: "Nüchtern", ask: true, auto: r => tfFast(r.e) },
-  { k: "natron", q: "Kaisernatron vor dem Training?", short: "Kaisernatron", ask: true },
+  { k: "natron", q: "Kaisernatron vor dem Training?", short: "Kaisernatron", ask: true, auto: r => tfNatron(r.e) },
   { k: "stretch", q: "Mobility vor dem Training?", short: "Mobility vorher", ask: true, auto: r => tfStretch(r.e) },
   { k: "atem", short: "Atem vorher", on: () => featOn("atem"), auto: r => D(r.k).sessions.some(s => s.t && s.t < r.e.t) ? 1 : 0 },
   { k: "kalt", short: "Kälte vorher", on: () => featOn("kalt"), auto: r => D(r.k).cold.some(c => c.t && c.t < r.e.t) ? 1 : 0 },
@@ -4568,6 +4572,7 @@ function tfFastHint(e) {
   const p = L.filter(x => !x.active && x.end < e.t).pop();
   return p && e.t - p.end < 24 * 36e5 ? "Aus dem Fasten: Essfenster offen seit " + clk(p.end) + " Uhr." : "Aus dem Fasten.";
 }
+function tfNatron(e) { return D(dkey(new Date(e.t))).nem.some(x => /natron/i.test(x.name || "") && x.t <= e.t + 6e4 && x.t >= e.t - 3 * 36e5) ? 1 : null; }
 function tfStretch(e) {
   const hit = gymAll().some(({ e: s }) => s.plan === "S" && (s.end || s.t) <= e.t + 6e4 && (s.end || s.t) >= e.t - TF_PRE);
   return hit ? 1 : null;
@@ -4580,11 +4585,13 @@ function tfVal(f, r) {
 function tfSet(k, id, key, v) {
   edit(k, d => { const y = d.gym.find(z => z.id === id); if (!y) return; y.f = Object.assign({}, y.f); if (v == null) delete y.f[key]; else y.f[key] = v; if (!Object.keys(y.f).length) delete y.f; });
 }
+/* workouts of the same kind: same former plan, or (Strong import without a plan) the same name */
+const tfKey = e => PLANS.some(p => p.id === e.plan) ? e.plan : "n:" + scKey(e.name || e.plan);
 /* % volume change against the last comparable workout of the same plan, or null */
 function tfDelta(r, all) {
   const e = r.e; if (!tfAsks(e) || e.dl || !e.ex) return null;
   all = all || gymAll();
-  const prev = all.find(p => p.e.t < e.t && p.e.plan === e.plan && !p.e.dl && !p.e.quick && p.e.ex && p.e.ex.length);
+  const prev = all.find(p => p.e.t < e.t && !notGym(p.e.plan) && tfKey(p.e) === tfKey(e) && !p.e.dl && !p.e.quick && p.e.ex && p.e.ex.length);
   if (!prev) return null;
   let s = 0, n = 0;
   e.ex.forEach(it => {
@@ -4611,7 +4618,7 @@ function tfForm(box, k, id) {
     w.appendChild(seg);
     const a = f.auto ? f.auto(r) : null;
     if (a != null) {
-      const hn = mk("div", "ciAuto", f.k === "fast" ? tfFastHint(e) : "Aus deinen Einheiten: Mobility in den 2 Stunden vorher.");
+      const hn = mk("div", "ciAuto", f.k === "fast" ? tfFastHint(e) : f.k === "natron" ? "Aus deinen Nahrungsergänzungsmitteln: in den 3 Stunden vorher genommen." : "Aus deinen Einheiten: Mobility in den 2 Stunden vorher.");
       if (tapped && e.f[f.k] !== a) hn.textContent += " Deine Antwort zählt.";
       w.appendChild(hn);
     }
@@ -4623,7 +4630,7 @@ function renderTF() {
   const all = gymAll(), rows = TF.filter(tfOn);
   const pts = all.slice().reverse().map(r => ({ r, d: tfDelta(r, all) })).filter(p => p.d != null);   // oldest first
   if (!rows.length) { B.appendChild(mk("div", "muted", "Alle Trainingsfaktoren sind im Zahnrad abgeschaltet.")); return; }
-  if (!pts.length) { B.appendChild(mk("div", "muted", "Sobald du ein Workout zum zweiten Mal speicherst, vergleicht die App das Volumen mit dem letzten Mal und zeigt hier, was dein Training stärkt.")); return; }
+  if (!pts.length) { B.appendChild(mk("div", "muted", "Sobald ein Workout zum zweiten Mal importiert ist, vergleicht die App das Volumen mit dem letzten Mal und zeigt hier, was dein Training stärkt.")); return; }
   const cell = f => {
     const i0 = pts.findIndex(p => tfVal(f, p.r) === 1), yes = [], no = [];
     if (i0 >= 0) pts.slice(i0).forEach(p => { const x = tfVal(f, p.r); if (x === 1) yes.push(p.d); else if (x === 0) no.push(p.d); });
@@ -4665,7 +4672,7 @@ function paintTFSet() {
   TF.filter(f => !f.on || f.on()).forEach(f => {
     const on = tfOff[f.k] !== true, r = mk("button", "featRow" + (on ? " on" : "")); r.setAttribute("role", "switch"); r.setAttribute("aria-checked", on ? "true" : "false");
     const tx = mk("span", "tx"); tx.appendChild(mk("b", "", f.short));
-    tx.appendChild(mk("small", "", f.ask ? (f.k === "fast" ? "Frage nach dem Workout, vorbelegt aus dem Fasten" : f.k === "stretch" ? "Frage nach dem Workout, vorbelegt aus deinen Mobility-Einheiten" : "Frage nach dem Workout") : f.k === "alc" ? "Automatisch aus dem Check-in" : "Automatisch: Einheit am selben Tag vor dem Workout"));
+    tx.appendChild(mk("small", "", f.ask ? (f.k === "fast" ? "Antwort im Workout, vorbelegt aus dem Fasten" : f.k === "stretch" ? "Antwort im Workout, vorbelegt aus deinen Mobility-Einheiten" : "Antwort im Workout unter „Letzte Workouts“") : f.k === "alc" ? "Automatisch aus dem Check-in" : "Automatisch: Einheit am selben Tag vor dem Workout"));
     r.appendChild(tx); r.appendChild(mk("span", "sw"));
     r.addEventListener("click", () => { if (on) tfOff[f.k] = true; else delete tfOff[f.k]; lsSet("atem.tf", tfOff); paintTFSet(); renderGym(); });
     B.appendChild(r);
@@ -4797,11 +4804,11 @@ function importStrong(j) {
 window.HT_importStrong = j => { const n = importStrong(j); renderAll(); return n; };
 // The history is no longer bundled with the app (personal data stays on the device). Entries already imported (ids strong-*) stay untouched.
 
-/* ---------- Eigener Plan aus Strong (for other people using the app) ----------
-   Strong's CSV export ("Daten exportieren") holds only finished workouts, one row per set; templates are not in it.
-   So the templates are derived from the workouts: every workout name that came up at least twice lately becomes
-   a template, with the exercise order of its last session, the usual number of working sets and the rep range.
-   The frozen plan in the code stays untouched: the own plan sits in atem.myPlan and can be removed again. */
+/* ---------- Strong import ----------
+   Gym workouts are planned and logged in Strong (USER, 30.12.2026); the app only takes over the CSV export ("Daten exportieren",
+   finished workouts, one row per set). Exercises that the app knows from its earlier own gym log (atem.plan.ex) keep their id, so
+   the progress goes on in one line: same name automatically, others by the choice in the import dialog (atem.exMap
+   {Strong name: exercise id}). Everything else gets the id "s:<Strong name>", its kind sits in atem.myPlan.k. */
 function csvRows(txt) {
   txt = txt.replace(/^﻿/, "");
   const first = txt.split(/\r?\n/, 1)[0], sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : first.includes("\t") && !first.includes(",") ? "\t" : ",";
@@ -4868,115 +4875,93 @@ function scKinds(ws) {
   });
   return k;
 }
-const scSet = (s, k) => k === "cardio" ? { km: s.km, sec: s.sec } : k === "hold" ? { sec: s.sec } : { w: s.w, r: s.r };
-/* Templates come only from workouts the person marked in Strong: workout name starting with "habit:" (any case, spaces
-   around the colon allowed), e.g. "habit: Gym A - Full Body". Per marked name the latest marked workout is the template. */
+const scSet = (s, k) => k === "cardio" ? { km: s.km, sec: s.sec } : k === "hold" || k === "time" ? { sec: s.sec } : { w: s.w, r: s.r };
+/* older versions made templates from workouts named "habit: …"; the marker is still taken off the name */
 const SC_MARK = /^\s*habit\s*:\s*/i;
 const scClean = n => String(n || "").replace(SC_MARK, "").replace(/\s+/g, " ").trim();
 const scKey = n => scClean(n).toLowerCase();
-function scTemplates(ws, kinds) {
-  const by = new Map();
-  ws.forEach(w => { if (!w.mark) return; const k = scKey(w.raw); if (k) by.set(k, w); });   // oldest first, so the latest wins
-  return [...by.entries()].sort((a, b) => b[1].t - a[1].t).slice(0, 12).map(([key, lastW]) => {
-    const list = ws.filter(w => scKey(w.raw) === key);
-    const wdc = [0, 0, 0, 0, 0, 0, 0]; list.slice(-8).forEach(w => wdc[new Date(w.t).getDay()]++);
-    const top = wdc.indexOf(Math.max(...wdc)), wd = wdc[top] >= Math.max(2, Math.ceil(list.slice(-8).length * 0.6)) ? top : null;
-    const ex = lastW.ex.map(e => {
-      const k = kinds[e.x], rests = e.rest.slice().sort((a, b) => a - b);
-      const p = rests.length ? Math.round(rests[rests.length >> 1] / 15) * 15 : k === "cardio" ? 0 : k === "hold" ? 60 : 90;
-      const pe = { x: e.x, s: Math.max(1, Math.min(10, e.sets.length)), p };
-      if (k === "w" || k === "reps") {
-        const rs = e.sets.map(q => q.r).filter(r => r > 0);
-        if (rs.length) { const lo = Math.min(...rs), hi = Math.min(30, Math.max(...rs)); if (hi > lo) { pe.lo = lo; pe.hi = hi; pe.band = lo + "-" + hi; } else pe.band = lo + " Wdh."; }
-      }
-      return pe;
-    });
-    return { name: scClean(lastW.raw), key, n: list.length, lastT: lastW.t, wd, ex };
-  });
+let exMap = lsGet("atem.exMap", {}) || {};
+const exNorm = n => String(n).toLowerCase().replace(/\s+/g, " ").trim();
+const exAuto = n => Object.keys(EX).find(id => exNorm(EX[id].n) === exNorm(n));
+const exId = n => exMap[n] && EX[exMap[n]] ? exMap[n] : exMap[n] === "" ? "s:" + n : exAuto(n) || "s:" + n;
+/* which kind of session a workout is: a known plan by name, stretching routines → Mobility, else a gym workout ("X") */
+const scPlan = w => { const p = [...PLANS, ...(MY && MY.plans || [])].find(p => scKey(p.name) === scKey(w.raw)); return p ? p.id : /stretch|dehn|mobility/i.test(w.raw) ? "S" : "X"; };
+const scCls = id => isMobP(id) ? "m" : id === "E" ? "e" : "g";
+/* the entry a workout already has here: imported before, or logged in the app at the same time */
+function scHave(w) {
+  const id = "sc-" + scHash(w.key), c = scCls(scPlan(w)), L = D(dkey(new Date(w.t))).gym;
+  return L.find(e => e.id === id || (e.src === "strong" && Math.abs(e.t - w.t) < 120000))
+    || L.find(e => e.src !== "strong" && scCls(e.plan) === c && w.t < (e.end || e.t) + 6e5 && w.t + w.dur * 1000 > e.t - 6e5);
 }
 let SC = null;   // pending import shown in the dialog
 function scOpen(txt) {
-  const ws = parseStrong(txt), kinds = scKinds(ws), tpls = scTemplates(ws, kinds);
-  $("scHow").textContent = SC_HOW;
-  const demo = gymAll().filter(r => String(r.e.id).startsWith("strong-")).length;
-  SC = { ws, kinds, tpls, on: tpls.map(() => true), demo: false, nDemo: demo };
+  const ws = parseStrong(txt); SC = { ws, kinds: scKinds(ws), map: {} };
   const f = d => new Date(d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" });
-  $("scSum").textContent = ws.length + (ws.length === 1 ? " Workout" : " Workouts") + " vom " + f(ws[0].t) + " bis " + f(ws[ws.length - 1].t) + " gefunden. " + (tpls.length ? (tpls.length === 1 ? "1 markiertes Workout wird deine Vorlage." : tpls.length + " markierte Workouts werden deine Vorlagen.") : "Keins davon ist mit „habit:“ markiert, darum kommen nur die Workouts in den Verlauf" + (myOn() ? " und deine bisherigen Vorlagen bleiben." : ", Vorlagen entstehen keine."));
-  $("scHow").style.display = tpls.length ? "none" : "";
-  $("scLbl").style.display = tpls.length ? "" : "none";
+  const nw = ws.filter(w => { const h = scHave(w); return !h || h.quick; }).length;
+  $("scSum").textContent = ws.length + (ws.length === 1 ? " Workout" : " Workouts") + " vom " + f(ws[0].t) + " bis " + f(ws[ws.length - 1].t) + " gefunden, davon " + nw + " neu.";
   const L = $("scList"); L.textContent = "";
-  tpls.forEach((tp, i) => {
-    const b = mk("button", "gMenuRow gNc on"); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", "true");
-    b.appendChild(mk("span", "sw"));
-    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", tp.name));
-    tx.appendChild(mk("small", "", tp.ex.length + " Übungen · " + tp.n + "× gemacht · zuletzt " + f(tp.lastT) + " · " + tp.ex.map(pe => exName(pe.x)).slice(0, 4).join(", ") + (tp.ex.length > 4 ? " …" : "")));
-    b.appendChild(tx);
-    b.addEventListener("click", () => { SC.on[i] = !SC.on[i]; b.classList.toggle("on", SC.on[i]); b.setAttribute("aria-checked", SC.on[i] ? "true" : "false"); });
-    L.appendChild(b);
-  });
-  const Dm = $("scDemo"); Dm.textContent = "";
-  if (SC.demo) {
-    const b = mk("button", "gMenuRow gNc on"); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", "true");
-    b.appendChild(mk("span", "sw"));
-    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", "Mitgelieferten Verlauf entfernen")); tx.appendChild(mk("small", "", demo + " Workouts, die mit der App kamen und nicht von dir sind."));
-    b.appendChild(tx);
-    b.addEventListener("click", () => { SC.demo = !SC.demo; b.classList.toggle("on", SC.demo); b.setAttribute("aria-checked", SC.demo ? "true" : "false"); });
-    Dm.appendChild(b);
+  // exercises of the last 90 days without a known name: ask once whether they continue an exercise from the app's own log
+  const own = [...new Set(gymAll().filter(r => scCls(r.e.plan) === "g").flatMap(r => (r.e.ex || []).map(i => i.x)))].filter(x => EX[x] && x !== "cycling").sort((a, b) => exName(a).localeCompare(exName(b)));
+  const cnt = {}; ws.filter(w => w.t > ws[ws.length - 1].t - 90 * 864e5 && scCls(scPlan(w)) === "g").forEach(w => w.ex.forEach(e => { if (!exAuto(e.n)) cnt[e.n] = (cnt[e.n] || 0) + 1; }));
+  const ask = own.length ? Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]) : [];
+  if (ask.length) {
+    L.appendChild(mk("div", "muted scAsk", "Diese Übungen heißen in Strong anders als in deinem bisherigen Verlauf. Gehört eine zu einer alten Übung, wähle sie aus, dann läuft ihr Fortschritt weiter."));
+    const box = mk("div", "scMap"); L.appendChild(box);
+    ask.forEach(n => {
+      const r = mk("div", "set"), s = mk("select", "fIn"), l = mk("label", "", n); s.setAttribute("aria-label", n);
+      [["", "Eigene Übung"], ...own.map(x => [x, exName(x)])].forEach(([v, t]) => { const o = mk("option", "", t); o.value = v; s.appendChild(o); });
+      s.value = own.includes(exMap[n]) ? exMap[n] : "";
+      s.addEventListener("change", () => { SC.map[n] = s.value; });
+      r.appendChild(l); r.appendChild(s); box.appendChild(r);
+    });
   }
   $("scM").classList.add("on");
 }
 function scApply() {
   if (!SC) return;
-  const { ws, kinds } = SC, chosen = SC.tpls.filter((_, i) => SC.on[i]);
-  const plans = chosen.map((tp, i) => ({ id: "u" + (i + 1), name: tp.name, wd: tp.wd, ex: tp.ex }));
-  const pid = n => (plans.find(p => scKey(p.name) === scKey(n)) || { id: "X" }).id;
-  if (SC.demo) Object.keys(days).forEach(k => { const d = D(k); if (d.gym.some(e => String(e.id).startsWith("strong-"))) { days[k] = norm(Object.assign({}, d, { gym: d.gym.filter(e => !String(e.id).startsWith("strong-")) })); saveDay(k); } });
+  const { ws, kinds } = SC;
+  Object.assign(exMap, SC.map); Object.keys(exMap).forEach(n => { if (!exMap[n]) delete exMap[n]; }); lsSet("atem.exMap", exMap);
+  const k0 = Object.assign({}, MY && MY.k || {}); Object.entries(kinds).forEach(([x, v]) => { k0[x] = v; });
+  MY = { v: 1, t: Date.now(), plans: MY && MY.plans || [], k: k0 }; lsSet("atem.myPlan", MY);
   lsSet("atem.strongV", Math.max(2, lsGet("atem.strongV", 0)));   // the bundled history does not come back
-  let n = 0;
+  // n = the Strong name, kept on entries that go to a known exercise, so the choice can be changed with a later import
+  const exOf = e => { const x = exId(e.n), o = { x, nc: false, sets: e.sets.map(s => scSet(s, kindOf(x))) }; if (x !== "s:" + e.n) o.n = e.n; return o; };
+  // two Strong exercises that belong to the same one here become one item, so nothing is counted twice
+  const exAll = L => { const out = []; L.forEach(i => { const h = out.find(o => o.x === i.x); if (h) h.sets = h.sets.concat(i.sets); else out.push(i); }); return out; };
+  let n = 0, own = 0;
   ws.forEach(w => {
-    const k = dkey(new Date(w.t)), id = "sc-" + scHash(w.key);
-    const have = D(k).gym.find(e => e.id === id || (e.src === "strong" && Math.abs(e.t - w.t) < 120000));   // already there (also from an earlier import)
-    if (have) { const np = pid(w.raw); if (np !== "X" && (have.plan !== np || have.name !== w.name)) { have.plan = np; have.name = w.name; saveDay(k); } return; }
-    const entry = { id, t: w.t, end: w.t + w.dur * 1000, plan: pid(w.raw), name: w.name, src: "strong", ex: w.ex.map(e => ({ x: e.x, nc: false, sets: e.sets.map(s => scSet(s, kinds[e.x])) })) };
+    const k = dkey(new Date(w.t)), have = scHave(w), pid = scPlan(w);
+    if (have && have.src !== "strong") {
+      if (!have.quick) { own++; return; }   // logged in the app with its sets: that entry stays as it is
+      // nachgetragen without sets: now it gets them
+      delete have.quick; Object.assign(have, { t: w.t, end: w.t + w.dur * 1000, src: "strong", name: w.name, ex: exAll(w.ex.map(exOf)) }); saveDay(k); n++; return;
+    }
+    if (have) {   // imported before: only follow a changed exercise choice
+      let ch = false;
+      (have.ex || []).forEach(i => {
+        const nm = i.n || (String(i.x).startsWith("s:") ? i.x.slice(2) : null); if (!nm) return;
+        const x = exId(nm); if (x === i.x || have.ex.some(o => o !== i && o.x === x)) return;
+        if (have.xn && have.xn[i.x]) { have.xn[x] = have.xn[i.x]; delete have.xn[i.x]; }
+        i.x = x; if (x === "s:" + nm) delete i.n; else i.n = nm; ch = true;
+      });
+      if (ch) saveDay(k); return;
+    }
+    const entry = { id: "sc-" + scHash(w.key), t: w.t, end: w.t + w.dur * 1000, plan: pid, name: w.name, src: "strong", ex: exAll(w.ex.map(exOf)) };
     days[k] = mergeDay({ gym: [entry] }, days[k]); saveDay(k); n++;
   });
-  if (plans.length) {
-    const k = Object.assign({}, MY && MY.k || {});
-    Object.entries(kinds).forEach(([x, v]) => { k[x] = v; });
-    MY = { v: 1, t: Date.now(), plans, k };
-  } else if (MY) MY = Object.assign({}, MY, { k: Object.assign({}, MY.k, kinds) });
-  else MY = { v: 1, t: Date.now(), plans: [], k: kinds };
-  lsSet("atem.myPlan", MY);
-  if (GA && !PLAN(GA.plan)) { GA = null; gaSave(); grBuilt = null; }
   SC = null; $("scM").classList.remove("on");
   renderAll();
-  $("gMyNote").textContent = $("impNote").textContent = n + (n === 1 ? " Workout" : " Workouts") + " aus Strong übernommen" + (plans.length ? ", " + plans.length + (plans.length === 1 ? " Vorlage." : " Vorlagen.") : ".");
+  $("gMyNote").textContent = n + (n === 1 ? " Workout" : " Workouts") + " aus Strong übernommen." + (own ? " " + own + " hattest du schon in der App getrackt, " + (own === 1 ? "es bleibt" : "sie bleiben") + " unverändert." : "");
 }
-const SC_HOW = "So wird ein Workout zur Vorlage: Öffne es in Strong in der Historie, bearbeite es und setze „habit:“ vor den Namen, z. B. „habit: Gym A - Full Body“. Groß- und Kleinschreibung ist egal. Gibt es einen Namen mehrmals, zählt das letzte markierte Workout (Übungen, Reihenfolge, Sätze). Dann in Strong unter Einstellungen die Daten als CSV exportieren und die Datei hier auswählen.";
-function paintMyPlan() {
-  const own = myOn();
-  $("gPlanDt").textContent = own ? "Dein Plan aus Strong" : "";
-  $("gPlanDt").style.display = own ? "" : "none";
-  $("gMySub").textContent = own ? "seit " + new Date(MY.t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" }) : "";
-  $("gMyTxt").textContent = own
-    ? "Deine Vorlagen und dein Verlauf kommen aus deinem Strong-Export. Ein neuer Export ergänzt neue Workouts; enthält er markierte Workouts, werden die Vorlagen daraus neu gebaut."
-    : "Du nutzt Strong? Dann kannst du deine Workouts und deine Vorlagen hierher übernehmen.";
-  $("gMyHow").textContent = SC_HOW;
-  $("gMyDel").style.display = own ? "" : "none";
-}
-window.HT_strongPick = () => $("gMyFile").click();
 on("gMyImp", () => $("gMyFile").click());
 $("gMyFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   $("gMyNote").textContent = "";
   try { scOpen(await f.text()); }
-  catch (err) { $("gMyNote").textContent = $("impNote").textContent = err && err.message === "format" ? "Das sieht nicht nach einem Strong-Export aus. In Strong: Profil › Einstellungen › Daten exportieren." : "In der Datei wurden keine Workouts gefunden."; }
+  catch (err) { $("gMyNote").textContent = err && err.message === "format" ? "Das sieht nicht nach einem Strong-Export aus. In Strong: Profil › Einstellungen › Daten exportieren." : "In der Datei wurden keine Workouts gefunden."; }
 });
 on("scGo", scApply);
 on("scX", () => { SC = null; $("scM").classList.remove("on"); });
-on("gMyDel", () => gAsk("", "Eigenen Plan entfernen?", "Deine Vorlagen aus Strong verschwinden. Dein Verlauf bleibt erhalten.", [
-  { t: "Entfernen", cls: "red", fn: () => { MY = MY ? { v: 1, t: MY.t, plans: [], k: MY.k } : null; lsSet("atem.myPlan", MY); if (GA && !PLAN(GA.plan)) { GA = null; gaSave(); grBuilt = null; } renderAll(); } },
-  { t: "Abbrechen", cls: "dark" }]));
 
 /* ================= Fasten =================
    Finished fasts live in days[day of the end].fast = [{id, kind:"if"|"water", t:start, end, goal:h, w?:[{t,kg}]}],
@@ -5279,9 +5264,142 @@ on("fEdW", () => openFastEd("active"));
 on("fAddIF", () => openFastEd("new"));
 on("fAddW", () => openFastEd("new"));
 
+/* ================= Nahrungsergänzungsmittel (Ernährung) =================
+   atem.nems = [{ id, name, dose, rem:0|1, v:[{ from:"YYYY-MM-DD", days:[0..6, 0 = Mo], times:["08:00"] }], end?:"YYYY-MM-DD" }]
+   v = versions of the schedule, the last one with from <= day counts, so changes never rewrite past days; end = first day
+   it is no longer taken (removed from the plan). Ticks: days[k].nem = [{ id, n:nemId, tm:"08:00", t, name }]. */
+let nems = lsGet("atem.nems", []); if (!Array.isArray(nems)) nems = [];
+const nemSave = () => lsSet("atem.nems", nems);
+const nemActive = () => nems.filter(n => !n.end);
+const nemVer = (n, k) => n.end && k >= n.end ? null : n.v.filter(v => v.from <= k).pop() || null;
+const nemFirst = () => nems.reduce((a, n) => n.v[0] && (!a || n.v[0].from < a) ? n.v[0].from : a, "");
+/* rows of a day: planned ones plus ticks that are no longer in the plan */
+function nemRows(k) {
+  const wd = (kdate(k).getDay() + 6) % 7, L = D(k).nem, out = [];
+  nems.forEach(n => { const v = nemVer(n, k); if (v && v.days.includes(wd)) v.times.forEach(tm => out.push({ n: n.id, tm, name: n.name, dose: n.dose, rem: n.rem, log: L.find(x => x.n === n.id && x.tm === tm) })); });
+  L.forEach(x => { if (!out.some(r => r.log === x)) out.push({ n: x.n, tm: x.tm, name: x.name, dose: "", log: x }); });
+  return out.sort((a, b) => a.tm.localeCompare(b.tm));
+}
+const nemAt = (k, tm) => { const d = kdate(k), [h, m] = tm.split(":").map(Number); d.setHours(h, m, 0, 0); return d.getTime(); };
+function nemTick(k, rows, on) {
+  edit(k, d => rows.forEach(r => {
+    d.nem = d.nem.filter(x => !(x.n === r.n && x.tm === r.tm));
+    if (on) d.nem.push({ id: rid(), n: r.n, tm: r.tm, t: k === todayK() ? Date.now() : nemAt(k, r.tm), name: r.name });
+  }));
+}
+function nemStreak() {
+  const first = nemFirst(); let c = 0; if (!first) return 0;
+  for (let d = new Date(), i = 0; dkey(d) >= first; d = addDays(d, -1), i++) {
+    const R = nemRows(dkey(d)); if (!R.length) continue;   // a day without anything planned neither counts nor breaks
+    if (R.every(r => r.log)) c++; else if (i) break;       // today may still be open
+  }
+  return c;
+}
+function nemPct(days) {
+  let due = 0, done = 0; const now = Date.now();
+  for (let i = 0; i < days; i++) { const k = dkey(addDays(new Date(), -i)); nemRows(k).forEach(r => { if (r.log) { due++; done++; } else if (nemAt(k, r.tm) <= now) due++; }); }
+  return due ? Math.round(done / due * 100) + " %" : "–";
+}
+const nemDaysT = d => d.length === 7 ? "täglich" : d.join() === "0,1,2,3,4" ? "Mo–Fr" : d.join() === "5,6" ? "Sa, So" : d.map(i => WD[i]).join(", ");
+let nemK = null;   // shown day, null = today
+function renderNem() {
+  const tk = todayK(); if (nemK && nemK >= tk) nemK = null;
+  const k = nemK || tk, R = nemRows(k), B = $("nemToday"), done = R.filter(r => r.log).length;
+  $("nemDayL").textContent = dayLbl(k); $("nemNext").disabled = k === tk; $("nemPrev").disabled = !nemFirst() || k <= nemFirst();
+  $("nemSum").textContent = R.length ? done + " von " + R.length + " genommen" : nemActive().length ? "Für diesen Tag ist nichts geplant." : "Noch nichts im Plan. Füge unten dein erstes Nahrungsergänzungsmittel hinzu.";
+  B.textContent = "";
+  [...new Set(R.map(r => r.tm))].forEach(tm => {
+    const G = R.filter(r => r.tm === tm), open = G.filter(r => !r.log), h = mk("div", "nemT", null); h.appendChild(mk("span", "", tm + " Uhr"));
+    if (open.length > 1) { const a = mk("button", "", "Alle abhaken"); a.addEventListener("click", () => { haptic(); nemTick(k, open, true); }); h.appendChild(a); }
+    B.appendChild(h);
+    G.forEach(r => {
+      const b = mk("button", "hrow"), c = mk("span", "chk" + (r.log ? " on" : "")); c.innerHTML = CHECK; if (r.log) c.style.background = "var(--c-nem)";
+      b.setAttribute("role", "checkbox"); b.setAttribute("aria-checked", r.log ? "true" : "false");
+      b.appendChild(c); const nm = mk("span", "nm", r.name); if (r.dose) nm.appendChild(mk("small", "", r.dose)); b.appendChild(nm);
+      b.addEventListener("click", () => { haptic(); nemTick(k, [r], !r.log); });
+      B.appendChild(b);
+    });
+  });
+  $("nemStreak").textContent = "🔥 " + nemStreak(); $("nem7").textContent = nemPct(7); $("nem30").textContent = nemPct(30);
+  const A = nemActive(), P = $("nemList"); P.textContent = ""; $("nemN").textContent = A.length ? String(A.length) : "";
+  A.forEach(n => {
+    const v = n.v[n.v.length - 1], row = mk("div", "sess"), l = mk("div");
+    l.appendChild(mk("div", "t", n.name + (n.dose ? " · " + n.dose : "")));
+    l.appendChild(mk("div", "r", nemDaysT(v.days) + " · " + v.times.join(", ") + " Uhr" + (n.rem ? " · mit Erinnerung" : "")));
+    const e = mk("button", "edt", "Bearbeiten"); e.addEventListener("click", () => openNem(n)); const w = mk("div", "acts"); w.appendChild(e);
+    row.appendChild(l); row.appendChild(w); P.appendChild(row);
+  });
+  nemHint();
+}
+/* below today's list: how to get reminders while push is off */
+function nemHint() {
+  const B = $("nemPushHint"); B.textContent = "";
+  if (!nemActive().some(n => n.rem) || (PS.on && PS.n && pushOK() && Notification.permission === "granted")) return;
+  const d = mk("div", "nemHint", "Die Erinnerungen sind noch aus."), b = mk("button", "", "Erinnerungen einschalten"); b.addEventListener("click", openFSet); d.appendChild(b); B.appendChild(d);
+}
+/* line in the Heute list of the check-in (opens the tab; not a habit, so it does not count there) */
+function nemRow(L) {
+  if (!featOn("nem")) return; const R = nemRows(todayK()); if (!R.length) return;
+  const done = R.filter(r => r.log).length, all = done === R.length, b = mk("button", "hrow"), c = mk("span", "chk" + (all ? " on" : "")); c.innerHTML = CHECK; if (all) c.style.background = "var(--c-nem)";
+  b.appendChild(c); const nm = mk("span", "nm", "Nahrungsergänzungsmittel"), nx = R.find(r => !r.log); nm.appendChild(mk("small", "", done + " von " + R.length + " genommen" + (nx ? " · als Nächstes " + nx.name + ", " + nx.tm + " Uhr" : ""))); b.appendChild(nm);
+  b.addEventListener("click", () => { nemK = null; renderNem(); showTab("tab-nem"); }); L.appendChild(b);
+}
+on("nemPrev", () => { nemK = dkey(addDays(kdate(nemK || todayK()), -1)); renderNem(); });
+on("nemNext", () => { nemK = dkey(addDays(kdate(nemK || todayK()), 1)); renderNem(); });
+let nEd = null;   // open edit dialog { n|null, days, times, rem }
+function openNem(n) {
+  const v = n && n.v[n.v.length - 1];
+  nEd = { n, days: v ? v.days.slice() : [0, 1, 2, 3, 4, 5, 6], times: v ? v.times.slice() : ["08:00"], rem: n ? n.rem : 1 };
+  $("nemMT").textContent = n ? "Bearbeiten" : "Hinzufügen";
+  $("nemName").value = n ? n.name : ""; $("nemDose").value = n ? n.dose || "" : ""; $("nemErr").textContent = ""; $("nemDel").style.display = n ? "" : "none";
+  paintNemEd(); $("nemM").classList.add("on");
+}
+function paintNemEd() {
+  const B = $("nemDays"), T = $("nemTimes"); B.textContent = ""; T.textContent = "";
+  WD.forEach((w, i) => { const o = nEd.days.includes(i), b = mk("button", o ? "on" : "", w); b.setAttribute("aria-pressed", o); b.addEventListener("click", () => { nEd.days = o ? nEd.days.filter(x => x !== i) : nEd.days.concat(i).sort(); paintNemEd(); }); B.appendChild(b); });
+  nEd.times.forEach((t, i) => {
+    const r = mk("div", "nemTm"), x = mk("input", "fIn"); x.type = "time"; x.value = t; x.setAttribute("aria-label", "Uhrzeit " + (i + 1)); x.addEventListener("input", () => { nEd.times[i] = x.value; }); r.appendChild(x);
+    if (nEd.times.length > 1) { const d = mk("button", "", "×"); d.setAttribute("aria-label", "Uhrzeit entfernen"); d.addEventListener("click", () => { nEd.times.splice(i, 1); paintNemEd(); }); r.appendChild(d); }
+    T.appendChild(r);
+  });
+  $("nemTmAdd").style.display = nEd.times.length < 6 ? "" : "none";
+  $("nemRem").classList.toggle("on", !!nEd.rem); $("nemRem").setAttribute("aria-checked", nEd.rem ? "true" : "false");
+}
+const nemClose = () => { $("nemM").classList.remove("on"); nEd = null; };
+on("nemAdd", () => openNem(null));
+on("nemTmAdd", () => { nEd.times.push("20:00"); paintNemEd(); });
+on("nemRem", () => { nEd.rem = nEd.rem ? 0 : 1; paintNemEd(); });
+on("nemNo", nemClose);
+on("nemOk", () => {
+  const name = $("nemName").value.trim(), dose = $("nemDose").value.trim(), times = [...new Set(nEd.times.filter(t => /^\d\d:\d\d/.test(t)).map(t => t.slice(0, 5)))].sort(), err = t => { $("nemErr").textContent = t; };
+  if (!name) return err("Bitte einen Namen eingeben.");
+  if (!nEd.days.length) return err("Bitte mindestens einen Tag wählen.");
+  if (!times.length) return err("Bitte eine Uhrzeit wählen.");
+  const tk = todayK(), nv = { from: tk, days: nEd.days, times }; let n = nEd.n;
+  if (!n) { n = { id: rid(), v: [nv] }; nems.push(n); }
+  else {
+    const o = n.v[n.v.length - 1];
+    if (o.days.join() !== nv.days.join() || o.times.join() !== nv.times.join()) { if (o.from === tk) n.v.pop(); n.v.push(nv); }
+  }
+  n.name = name; n.dose = dose; n.rem = nEd.rem; nemSave(); nemClose(); renderAll();
+});
+on("nemDel", () => {
+  const n = nEd.n;
+  gAsk("", "Aus dem Plan entfernen?", n.name + " steht ab heute nicht mehr in deinem Plan. Was du schon abgehakt hast, bleibt gespeichert.", [
+    { t: "Entfernen", cls: "red", fn: () => { n.end = todayK(); if (!Object.keys(days).some(k => D(k).nem.some(x => x.n === n.id))) nems = nems.filter(x => x !== n); nemSave(); nemClose(); renderAll(); } },
+    { t: "Abbrechen", cls: "dark" }]);
+});
+/* reminders for the next 14 days, one per time of day with something open; they are renewed whenever the app is open */
+function nemJobs(now, J) {
+  for (let i = 0, c = 0; i < 14 && c < 60; i++) {
+    const k = dkey(addDays(new Date(), i)), R = nemRows(k).filter(r => r.rem && !r.log);
+    [...new Set(R.map(r => r.tm))].forEach(tm => { const at = nemAt(k, tm); if (at > now && c < 60) { c++; J.push({ id: "ne", at, title: R.filter(r => r.tm === tm).map(r => r.name).join(", "), body: "" }); } });
+  }
+}
+
 /* ---- Erinnerungen (Web Push über den eigenen Cloudflare Worker, siehe push/) ---- */
 const PUSH_URL = "https://atem-push.davidjhildebrandt.workers.dev";
-let PS = Object.assign({ on: 0, f: 1, e: 1 }, lsGet("atem.push", {})), pushMsg = "", pushT = 0;
+let PS = Object.assign({ on: 0, f: 1, e: 1, n: 1 }, lsGet("atem.push", {})), pushMsg = "", pushT = 0;
 const psSave = () => lsSet("atem.push", PS);
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 async function pushSub(create) {
@@ -5296,7 +5414,8 @@ async function pushSub(create) {
 }
 function pushJobs() {
   const now = Date.now(), J = [];
-  if (!featOn("fasten")) return J;
+  if (featOn("nem") && PS.n) nemJobs(now, J);
+  if (!featOn("fasten")) return J.sort((a, b) => a.at - b.at);
   if (FA) {
     const goalAt = FA.start + FA.goal * HR;
     if (PS.f && goalAt - HR > now) J.push(FA.kind === "water"
@@ -5309,7 +5428,7 @@ function pushJobs() {
       if (close - HR > now) J.push({ id: "ee", at: close - HR, title: "Essfenster schließt in 1 Stunde", body: "Um " + clk(close) + " Uhr endet dein Essfenster (" + FGOALS.find(x => x[0] === fGoal)[1] + "). Nach der letzten Mahlzeit „Fasten starten“ tippen." });
     }
   }
-  return J;
+  return J.sort((a, b) => a.at - b.at);
 }
 async function syncPush(force) {
   if (!PUSH_URL || !PS.on || !pushOK() || Notification.permission !== "granted") return;
@@ -5323,7 +5442,7 @@ async function syncPush(force) {
 }
 const syncPushSoon = () => { clearTimeout(pushT); pushT = setTimeout(syncPush, 400); };
 function paintPush() {
-  const B = $("fPush"); B.textContent = "";
+  const B = $("fPush"); B.textContent = ""; nemHint();
   const note = t => B.appendChild(mk("div", "muted", t));
   if (!PUSH_URL) return note("Der Push-Server wird gerade eingerichtet. Danach kannst du die Erinnerungen hier einschalten.");
   if (!pushOK()) return note("Öffne die Habit-App vom Home-Bildschirm aus, dann lassen sich Erinnerungen einschalten (ab iOS 16.4).");
@@ -5340,8 +5459,9 @@ function paintPush() {
     paintPush();
   });
   if (on0) {
-    row("1 h vor Ende des Fastens", PS.f, () => { PS.f = PS.f ? 0 : 1; psSave(); paintPush(); syncPush(true); });
-    row("1 h vor Ende des Essfensters", PS.e, () => { PS.e = PS.e ? 0 : 1; psSave(); paintPush(); syncPush(true); });
+    if (featOn("nem")) row("Nahrungsergänzungsmittel", PS.n, () => { PS.n = PS.n ? 0 : 1; psSave(); paintPush(); renderNem(); syncPush(true); });
+    if (featOn("fasten")) row("1 h vor Ende des Fastens", PS.f, () => { PS.f = PS.f ? 0 : 1; psSave(); paintPush(); syncPush(true); });
+    if (featOn("fasten")) row("1 h vor Ende des Essfensters", PS.e, () => { PS.e = PS.e ? 0 : 1; psSave(); paintPush(); syncPush(true); });
     const nx = pushJobs()[0];
     note(nx ? "Nächste Erinnerung: " + dtLbl(nx.at) + " Uhr, „" + nx.title + "“." : "Gerade ist keine Erinnerung geplant.");
     const t = mk("button", "ghost full", "Test-Mitteilung senden"); t.style.marginTop = "10px";
@@ -5357,10 +5477,17 @@ function paintPush() {
 setInterval(() => { if (curTab === "tab-fast" && document.visibilityState === "visible") paintFastTop(); }, 1000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && curTab === "tab-fast") renderFast(); });
 
+// tapped a reminder while the app was open: go to the tab it belongs to, unless something is running
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
+  const t = e.data && e.data.go; if (!["tab-nem", "tab-fast"].includes(t) || !tabOn(t) || st.phase !== "idle" || GA || (window.HT_timerRunning && window.HT_timerRunning())) return;
+  nemK = null; renderNem(); showTab(t);
+});
+
 /* ================= start ================= */
 paintSettings(); paintCold(); paintCiView(); paintSub(); paintFeatures();
 renderAll();
 if (location.hash === "#timer" && tabOn("timer")) showTab("timer");
+else if (location.hash === "#nem" && tabOn("tab-nem")) showTab("tab-nem");
 else if (location.hash === "#fasten" && tabOn("tab-fast")) showTab("tab-fast");
 else if (D(todayK()).checkin) showTab(lsGet("atem.lastTab", "tab-checkin"));
 else showTab("tab-checkin");
