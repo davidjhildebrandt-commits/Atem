@@ -77,15 +77,14 @@
   .bars{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-items:end;height:66px}
   .bars button{border-radius:7px;background:var(--fill);position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font-size:12px;color:#bbb;font-weight:600;min-height:24px}
   .bars button:nth-child(1){height:37%}.bars button:nth-child(2){height:44%}.bars button:nth-child(3){height:51%}.bars button:nth-child(4){height:58%}.bars button:nth-child(5){height:65%}.bars button:nth-child(6){height:72%}.bars button:nth-child(7){height:79%}.bars button:nth-child(8){height:86%}.bars button:nth-child(9){height:93%}.bars button:nth-child(10){height:100%}
-  .bars button.fill{background:linear-gradient(180deg,#f6a54a,#e0662a);color:#3b1606}
+  .bars button.fill{background:var(--up);color:#3b1606}
   .q .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:5px}
   .pbtn{display:block;width:100%;padding:14px;border-radius:14px;background:var(--bar);color:#fff;font-weight:600;font-size:16px;min-height:50px}
   .pbtn.org{background:linear-gradient(140deg,#f08a24,#e2551d);color:#1b0a02}
   .ciView .vr{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px}
   .ciView .vr span:first-child{flex:1}
-  .ciView .mini{display:flex;gap:2px;align-items:end;height:18px}
-  .ciView .mini i{width:4px;border-radius:2px;background:var(--fill)}
-  .ciView .mini i.f{background:var(--org)}
+  .ciView .mini{width:92px;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+  .ciView .mini i{display:block;height:100%;border-radius:3px;background:var(--up)}
   .slpQ .slpHd{display:grid;grid-template-columns:1fr 1fr;text-align:center;background:var(--well);border-radius:14px;padding:10px 6px;margin-bottom:6px}
   .slpCol small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
   .slpCol b{display:block;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--txt);line-height:1.2}
@@ -223,10 +222,10 @@
   .fTl .d.today{color:var(--org);font-weight:600}
   .fTl .fBar{position:relative;height:14px;border-radius:7px;background:var(--well);overflow:hidden}
   .fTl .fBar i{position:absolute;top:0;bottom:0}
-  .fTl .fBar i.f{background:#5b9a9c88}
-  .fTl .fBar i.e{background:var(--org);border-radius:4px}
+  .fTl .fBar i.f{background:#7fa9b83d;border-radius:7px}
+  .fTl .fBar i.e{background:var(--up);border-radius:7px}
   .fTl .fBar i.n{background:#fff;width:2px;margin-left:-1px;opacity:.7}
-  .fTl .fBar i.z{background:#a3e1ff;width:3px;margin-left:-1.5px;border-radius:2px}
+  .fTl .fBar i.z{background:#a898ec;width:3px;margin-left:-1.5px;border-radius:2px}
   .ciAuto{font-size:12px;color:var(--mute);margin-top:6px}
   .fTl .v{font-size:12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   .fTl .ax{display:grid;grid-template-columns:52px 1fr 50px;gap:8px;font-size:10px;color:var(--mute);margin-top:4px}
@@ -355,20 +354,6 @@
   .cons .pc{text-align:right;color:#ddd}
   .cons .pc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
   .scoreIn{font-weight:600;color:var(--org);margin-left:6px}
-  .mxWrap{overflow-x:auto;margin:0 -4px}
-  .mx{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed}
-  .mx th.ch{height:84px;vertical-align:bottom;padding:0 0 2px;font-weight:500;font-size:10.5px;color:#bbb}
-  .mx th.ch span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block}
-  .mx tr th:first-child{width:38%}
-  .mx th.rh{text-align:left;font-weight:400;font-size:12px;color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
-  .mx th.rh i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;vertical-align:1px}
-  .mx td{padding:0}
-  .mx .mc{width:100%;height:28px;border-radius:6px;font-size:12px;font-weight:700;color:#1a1a1a;font-variant-numeric:tabular-nums}
-  .mx .mc{background:var(--mc)}
-  .mx .mc.soft{background:color-mix(in srgb,var(--mc) 26%,var(--card2));color:#ddd;font-weight:500}
-  .mx .mc.na{background:#2f2f2f;color:#666;font-weight:400}
-  .mx .mc.sel{outline:2px solid #fff;outline-offset:1px}
-  .mx tr.sep td{font-size:10.5px;color:var(--mute);padding:8px 0 2px}
   .cbSeg small{opacity:.65;font-size:11px;white-space:nowrap}
   .qkT{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
   .qkT th,.qkT td{padding:6px 3px;text-align:center;border-bottom:1px solid #ffffff10;font-variant-numeric:tabular-nums}
@@ -388,9 +373,6 @@
   .ailH .edt{font-size:13px;color:#ccc;padding:8px 0 8px 10px;min-height:40px;flex:none}
   .ailC svg{width:100%;display:block;margin:4px 0}.ailC .ax{font-size:9px;fill:#8a8a8a}.ailC .gl{stroke:#ffffff12;stroke-width:1}
   .ailN{font-size:13.5px}.ailT{font-size:12.5px;color:#ccc;line-height:1.45;margin-top:5px}
-  .mxScale{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mute);margin:18px 0 0}
-  .mxScale i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgb(91,155,213),rgb(141,133,125))}
-  .mxScale i.p{background:linear-gradient(90deg,rgb(141,133,125),rgb(232,165,107))}
   .mxDet{font-size:12.5px;color:#ccc;line-height:1.45;margin-top:16px;padding-top:12px;border-top:1px solid #ffffff10}
   .eff{border-top:1px solid #ffffff10;padding:9px 0}
   .eff:first-child{border-top:0}
@@ -632,9 +614,6 @@
 .tfQ{margin:10px 0 0}.tfQ .ql{font-size:14px;margin-bottom:6px}
 .tfSumH{font-size:13px;font-weight:600;color:var(--mute);margin-top:12px;text-align:left}
 #gSumF{text-align:left}
-.tfMx tr th:first-child{width:40%}
-.tfMx th.tfH{font-weight:500;font-size:11px;color:#bbb;padding-bottom:2px}
-.tfMx td.tfN{text-align:center;font-size:12px;color:#ddd;font-variant-numeric:tabular-nums}
 .gNoteAdd{margin:6px 4px 0;font-size:13px;font-weight:600;color:var(--org);padding:4px 0}
 .gNoteBox{padding:0 4px 6px}
 .gSesN h3{margin:0 0 2px;font-size:16px;font-weight:500}
@@ -866,21 +845,25 @@ body{-webkit-font-smoothing:antialiased}
 .box{border-radius:26px;box-shadow:inset 0 0 0 1px #ffffff12,0 24px 60px #000a}
 .box h3{font-weight:650;letter-spacing:-.012em}
 .box p{color:#c9c2bb}
+.lgd{gap:6px 18px;font-size:13px;color:var(--mute);margin-bottom:10px}
+.lgd i{width:14px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.lgd b{color:var(--txt);font-weight:600;font-size:15px;margin-left:7px;font-variant-numeric:tabular-nums}
 /* charts (USER 30.12.2026, design C "Weich"): soft areas, muted colours, orange = better, blue = worse */
 .chk svg{stroke:#17120d}
 .poGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
-.poT{display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:0;border-radius:18px;overflow:hidden;background:#ffffff08;box-shadow:inset 0 0 0 1px #ffffff0d;min-height:124px}
+.poT{display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:0;border-radius:18px;overflow:hidden;background:#ffffff08;box-shadow:inset 0 0 0 1px #ffffff0d;min-height:112px}
 .poT.big{grid-column:1/-1}
-.poT .hd{display:block;width:100%;padding:12px 12px 0}
-.poT .nm{display:block;font-size:14px;font-weight:550;line-height:1.25}
+.poT .hd{display:block;width:100%;padding:14px 14px 0}
+.poT .nm{display:block;font-size:13.5px;font-weight:450;color:#c9c2bb;line-height:1.25}
 .poT .nm small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:1px}
 .poT .vl{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 4px;margin-top:4px}
 .poT .vl b{font-size:18px;font-weight:650;letter-spacing:-.025em;white-space:nowrap}
-.poT.big .vl b{font-size:32px}
-.poT .vl span{font-size:13px;font-weight:550;color:#d8d2ca;white-space:nowrap}
+.poT .vl span{font-size:19px;font-weight:600;letter-spacing:-.02em;color:var(--txt);white-space:nowrap}
+.poT .vl b+span{font-size:13px;font-weight:500;letter-spacing:0;color:#c9c2bb}
+#atChart svg,#kChart svg{height:auto;overflow:visible}
 .poT .vl span.na{font-size:12px;font-weight:400;color:var(--mute)}
 .poT svg{display:block;width:100%;height:52px;margin-top:6px}
-.poT.big svg{height:92px}
+.poT.big svg{height:64px}
 .gStH{font-size:13px;text-transform:none;letter-spacing:0;margin:18px 0 0}
 .gSpark{height:auto;overflow:visible}
 .gSpark text{font-size:10px;fill:var(--mute)}
@@ -1001,7 +984,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     <div class="card">
       <h3><span>Retention</span><small>letzte 30 Tage</small></h3>
       <div class="muted info" style="margin-bottom:8px">Retention ist die Zeit, die du nach dem Ausatmen die Luft anhältst. Pro Tag die längste Haltezeit (Maximum) und der Durchschnitt aller Runden.</div>
-      <div class="lgd"><span><i style="background:var(--s-max)"></i>Maximum</span><span><i style="background:var(--s-avg)"></i>Durchschnitt</span></div>
+      <div class="lgd" id="atLgd"></div>
       <div class="bchart" id="atChart"></div>
     </div>
     <div class="card fold" data-fold="atlist">
@@ -1034,7 +1017,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <div class="card">
       <h3><span>Dauer</span><small>letzte 30 Tage</small></h3>
-      <div class="lgd"><span><i style="background:var(--s-ice)"></i>Eisbad</span><span><i style="background:var(--s-shower)"></i>Kalte Dusche</span></div>
+      <div class="lgd" id="kLgd"></div>
       <div class="bchart" id="kChart"></div>
     </div>
     <div class="card fold" data-fold="klist">
@@ -1080,7 +1063,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     <div style="height:14px"></div>
     <div class="card hist emomOnly">
       <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:6px">Pro Übung die Wiederholungen aller Runden einer EMOM-Einheit über die letzten 60 Tage. Die gestrichelte Linie zeigt den Trend, die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Nachgetragene Einheiten ohne Wdh. zählen nicht mit. Tippen zeigt die Historie.</div>
+      <div class="muted info" style="margin-bottom:6px">Pro Übung die Wiederholungen aller Runden einer EMOM-Einheit über die letzten 60 Tage. Orange = stärker, Blau = schwächer. Die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Nachgetragene Einheiten ohne Wdh. zählen nicht mit. Tippen zeigt die Historie.</div>
       <div class="muted" id="ovEmomSub"></div>
       <div id="ovEmom"></div>
     </div>
@@ -1123,7 +1106,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         </div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Übung der beste Satz jedes Workouts über die letzten 60 Tage, nach Datum aufgetragen. Mit Gewicht zählt das geschätzte One-Rep-Max (1RM = Gewicht × (1 + Wdh. ÷ 30)), also was du einmal schaffen würdest. So lassen sich 8 × 80 kg und 5 × 85 kg vergleichen. Ohne Gewicht zählen die meisten Wdh., bei Halteübungen die längste Zeit. Bei Klimmzügen und Dips zählt dein Körpergewicht plus Zusatzgewicht, mit Unterstützung (Assisted) dein Körpergewicht minus Unterstützung. Bei sehr vielen Wdh. ist die Schätzung ungenauer. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Gezeigt werden die Übungen aus der letzten Version der Workouts, die du ausgewählt hast, also vom letzten Mal, als du sie gemacht hast. Ihr Verlauf enthält auch Sätze derselben Übung aus anderen Workouts. Tippen zeigt die Historie.</div>
+          <div class="muted info" style="margin-bottom:6px">Pro Übung der beste Satz jedes Workouts über die letzten 60 Tage, nach Datum aufgetragen. Mit Gewicht zählt das geschätzte One-Rep-Max (1RM = Gewicht × (1 + Wdh. ÷ 30)), also was du einmal schaffen würdest. So lassen sich 8 × 80 kg und 5 × 85 kg vergleichen. Ohne Gewicht zählen die meisten Wdh., bei Halteübungen die längste Zeit. Bei Klimmzügen und Dips zählt dein Körpergewicht plus Zusatzgewicht, mit Unterstützung (Assisted) dein Körpergewicht minus Unterstützung. Bei sehr vielen Wdh. ist die Schätzung ungenauer. Alle Kacheln haben denselben Maßstab: Eine steilere Linie heißt wirklich mehr Veränderung. Orange = stärker, Blau = schwächer. Gewicht und Gerät siehst du, wenn du auf eine Kachel tippst. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Gezeigt werden die Übungen aus der letzten Version der Workouts, die du ausgewählt hast, also vom letzten Mal, als du sie gemacht hast. Ihr Verlauf enthält auch Sätze derselben Übung aus anderen Workouts. Tippen zeigt die Historie.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
           <div class="muted" id="bwHint" style="margin-top:8px"></div>
@@ -1145,7 +1128,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         <div class="muted" id="gStrWk" style="text-align:center;margin:-4px 0 14px"></div>
         <div class="card" id="ovSehC">
           <h3><span>Progressive Overload Sehnen</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Sehnen-Übung der Verlauf über die letzten 60 Tage: bei Halteübungen die längste Zeit in einem Satz, sonst die meisten Wdh. in einem Satz. Die gestrichelte Linie zeigt den Trend, die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Ältere ER-Hold-Sätze aus den Gym-Workouts zählen mit. Tippen zeigt die Historie.</div>
+          <div class="muted info" style="margin-bottom:6px">Pro Sehnen-Übung der Verlauf über die letzten 60 Tage: bei Halteübungen die längste Zeit in einem Satz, sonst die meisten Wdh. in einem Satz. Orange = stärker, Blau = schwächer. Die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Ältere ER-Hold-Sätze aus den Gym-Workouts zählen mit. Tippen zeigt die Historie.</div>
           <div class="muted" id="ovSehSub"></div>
           <div id="ovSeh"></div>
         </div>
@@ -1169,7 +1152,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         <div class="muted" id="z2Wk" style="text-align:center;margin:-4px 0 14px"></div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Strecke pro Einheit und Ø Tempo (km/h) über die letzten 60 Tage. Die gestrichelte Linie zeigt den Trend, die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Einheiten, die als nicht vergleichbar markiert sind, zählen nicht mit.</div>
+          <div class="muted info" style="margin-bottom:6px">Strecke pro Einheit und Ø Tempo (km/h) über die letzten 60 Tage. Orange = stärker, Blau = schwächer. Die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Einheiten, die als nicht vergleichbar markiert sind, zählen nicht mit.</div>
           <div class="muted" id="ovZ2Sub"></div>
           <div id="ovZ2"></div>
         </div>
@@ -1262,7 +1245,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         <h3><span>Essfenster</span><small id="fTlSub">letzte 14 Tage</small></h3>
         <div class="muted info" style="margin-bottom:10px">Jede Zeile ist ein Tag von 0 bis 24 Uhr. Gezeigt werden die letzten 14 Tage, aber nur bis zum Tag deines ersten getrackten Fastens. Orange: Essfenster (erste bis letzte Mahlzeit). Türkis: Fasten. Hellblauer Strich: Einschlafen laut Check-in, so siehst du den Abstand zur letzten Mahlzeit. Weniger als 3 Stunden zählt im Profil als „Spät gegessen“. Rechts die Länge des Essfensters.</div>
         <div class="fTl" id="fTl"></div>
-        <div class="lgd" id="fTlLgd" style="margin-top:10px"><span><i style="background:var(--org)"></i>Essfenster</span><span><i style="background:#5b9a9c88"></i>Fasten</span><span><i style="background:#a3e1ff;width:3px"></i>Eingeschlafen</span></div>
+        <div class="lgd" id="fTlLgd" style="margin-top:10px"><span><i style="background:var(--up)"></i>Essfenster</span><span><i style="background:#7fa9b866"></i>Fasten</span><span><i style="background:#a898ec;width:3px"></i>Eingeschlafen</span></div>
       </div>
       <div class="card fold" data-fold="flistif">
         <h3 class="fh"><span>Letzte Fastenzeiten</span></h3>
@@ -2889,7 +2872,7 @@ function renderCheckin() {
     const box = $("ciValues"); box.textContent = "";
     if (hasSlp(c)) {
       const ss = sleepScore(tk), r = mk("div", "vr"), lb = mk("span", "", "Schlafrhythmus"), ib = mk("button", "ib sm", "i"); ib.setAttribute("aria-label", "Erklärung Schlafrhythmus"); lb.appendChild(ib); r.appendChild(lb);
-      const m = mk("span", "mini"); for (let v = 1; v <= 10; v++) { const i = mk("i", v <= Math.round(ss.score) ? "f" : ""); i.style.height = (6 + v * 1.2) + "px"; m.appendChild(i); }
+      const m = mk("span", "mini"); { const i = mk("i"); i.style.width = ss.score * 10 + "%"; m.appendChild(i); }
       r.appendChild(m); const b = mk("b", "", n1(ss.score) + "/10"); b.style.minWidth = "40px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
       box.appendChild(r);
       box.appendChild(mk("div", "vrSub", hm(c.bed) + "–" + hm(c.up) + " · " + durTxt(slpDur(c))));
@@ -2898,7 +2881,7 @@ function renderCheckin() {
     }
     QS.concat(LOAD).filter(q => c[q.k]).forEach(q => {
       const r = mk("div", "vr"); r.appendChild(mk("span", "", q.short));
-      const m = mk("span", "mini"); for (let v = 1; v <= 10; v++) { const i = mk("i", v <= c[q.k] ? "f" : ""); i.style.height = (6 + v * 1.2) + "px"; m.appendChild(i); }
+      const m = mk("span", "mini"); { const i = mk("i"); i.style.width = c[q.k] * 10 + "%"; m.appendChild(i); }
       r.appendChild(m); const b = mk("b", "", c[q.k] + "/10"); b.style.minWidth = "40px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
       box.appendChild(r);
     });
@@ -2986,8 +2969,8 @@ function renderAil() {
     const e = mk("button", "edt", "Bearbeiten"); e.addEventListener("click", () => openAil(a)); hd.appendChild(e); w.appendChild(hd);
     const ks = last30(), pts = ks.map((k, i) => [i, symAt(a.id, k)]).filter(p => p[1]);
     if (pts.length) {
-      const X = i => (4 + i / 29 * 292).toFixed(1), Y = v => (6 + (10 - v) / 9 * 40).toFixed(1), lp = pts[pts.length - 1];
-      const box = mk("div", "ailC"); box.innerHTML = '<svg viewBox="0 0 330 52" role="img" aria-label="Verlauf der letzten 30 Tage"><line class="gl" x1="4" x2="296" y1="6" y2="6"/><line class="gl" x1="4" x2="296" y1="46" y2="46"/><text class="ax" x="328" y="9" text-anchor="end">10</text><text class="ax" x="328" y="49" text-anchor="end">1</text><path d="' + pts.map((p, i) => (i ? "L" : "M") + X(p[0]) + " " + Y(p[1])).join("") + '" fill="none" stroke="var(--org)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + X(lp[0]) + '" cy="' + Y(lp[1]) + '" r="3.5" fill="var(--org)"/></svg>';
+      const X = i => (4 + i / 29 * 292).toFixed(1), Y = v => (6 + (10 - v) / 9 * 40).toFixed(1), lp = pts[pts.length - 1], gid = "gr" + (++gradN), md = monoPath(pts.map(p => [+X(p[0]), +Y(p[1])]));
+      const box = mk("div", "ailC"); box.innerHTML = '<svg viewBox="0 0 330 52" role="img" aria-label="Verlauf der letzten 30 Tage"><line class="gl" x1="4" x2="296" y1="6" y2="6"/><line class="gl" x1="4" x2="296" y1="46" y2="46"/><text class="ax" x="328" y="9" text-anchor="end">10</text><text class="ax" x="328" y="49" text-anchor="end">1</text>' + fadeDef(gid, "var(--c-infra)", .28) + (pts.length > 1 ? '<path d="' + md + 'L' + X(lp[0]) + ' 46L' + X(pts[0][0]) + ' 46Z" fill="url(#' + gid + ')"/>' : "") + '<path d="' + md + '" fill="none" stroke="var(--c-infra)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + X(lp[0]) + '" cy="' + Y(lp[1]) + '" r="3.5" fill="var(--c-infra)"/></svg>';
       w.appendChild(box);
       const before = symPrev(a.id, dkey(addDays(kdate(ks[lp[0]]), -7))), df = before == null ? null : lp[1] - before;
       w.appendChild(mk("div", "ailN", "Zuletzt " + lp[1] + " von 10" + (df == null ? "" : df < 0 ? ", " + -df + (df === -1 ? " Punkt" : " Punkte") + " besser als eine Woche davor" : df > 0 ? ", " + df + (df === 1 ? " Punkt" : " Punkte") + " schlimmer als eine Woche davor" : ", unverändert zur Woche davor")));
@@ -3222,7 +3205,7 @@ function renderAtem() {
     if (diff) tr.classList.add(diff > 0 ? "up" : "down");
   } else if (yd) tr.textContent = "gestern Ø " + fmtMS(Math.round(yd.avg));
   const keys = last30();
-  barChart($("atChart"), { keys, mode: "overlay", yFmt: v => fmtMS(v), series: [
+  softChart($("atChart"), { keys, kind: "line", legend: $("atLgd"), label: "Retention der letzten 30 Tage", yFmt: v => fmtMS(v), series: [
     { name: "Maximum", color: "var(--s-max)", val: k => { const x = holdStats(k); return x ? x.max : 0; } },
     { name: "Durchschnitt", color: "var(--s-avg)", val: k => { const x = holdStats(k); return x ? Math.round(x.avg) : 0; } } ] });
   const L = $("atList"); L.textContent = "";
@@ -3240,23 +3223,6 @@ function renderAtem() {
 /* ================= charts ================= */
 const CW = 320, CR = 4; let CL = 30;
 function niceMax(v) { if (v <= 0) return 1; const steps = [5, 10, 15, 30, 60, 90, 120, 180, 240, 300, 600, 900, 1200, 1800, 3600]; for (const s of steps) if (s * 2 >= v) return s * 2; return Math.ceil(v / 600) * 600; }
-function xAxis(keys, T, ph, Hh, slot) {
-  let s = ""; keys.forEach((k, i) => { const d = kdate(k); if (i === keys.length - 1 || (i % 7 === 2 && i < keys.length - 3)) s += '<text class="ax" x="' + (CL + slot * (i + .5)).toFixed(1) + '" y="' + (Hh - 4) + '" text-anchor="middle">' + d.getDate() + "." + (d.getMonth() + 1) + '.</text>'; });
-  return s;
-}
-function chartHover(svg, keys, Hh, tipFn) {
-  const cl = CL;
-  const xh = svg.querySelector(".xh"), n = keys.length, pw = CW - cl - CR, slot = pw / n;
-  const hover = ev => {
-    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * CW;
-    const i = Math.max(0, Math.min(n - 1, Math.floor((px - cl) / slot)));
-    const cx = cl + slot * (i + .5);
-    xh.setAttribute("x", (cl + slot * i).toFixed(1)); xh.setAttribute("width", slot.toFixed(1)); xh.style.display = "";
-    showTipAt(r.left + cx / CW * r.width, r.top + 20, kdate(keys[i]).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" }) + "<br>" + tipFn(keys[i]));
-  };
-  svg.addEventListener("pointermove", hover); svg.addEventListener("pointerdown", hover);
-  svg.addEventListener("pointerleave", () => { xh.style.display = "none"; hideTip(); });
-}
 /* smooth line through points [x, y] without overshoot (monotone cubic): the curve never leaves the range of its neighbours */
 function monoPath(P) {
   const n = P.length, f = v => (+v).toFixed(1); if (!n) return "";
@@ -3272,44 +3238,46 @@ function monoPath(P) {
 let gradN = 0;
 const fadeDef = (id, c, a) => '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + c + ';stop-opacity:' + a + '"/><stop offset="1" style="stop-color:' + c + ';stop-opacity:.02"/></linearGradient></defs>';
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const topRound = (x, y, w, h, r) => { r = Math.min(r, w / 2, h); return "M" + x + " " + (y + h) + "V" + (y + r) + "Q" + x + " " + y + " " + (x + r) + " " + y + "H" + (x + w - r) + "Q" + (x + w) + " " + y + " " + (x + w) + " " + (y + r) + "V" + (y + h) + "Z"; };
-function barChart(box, o) {
-  CL = o.cl || 30;
-  const Hh = 130, T = 8, B = 18, ph = Hh - T - B, keys = o.keys, n = keys.length, pw = CW - CL - CR, slot = pw / n;
-  const vals = keys.map(k => o.series.map(s => s.val(k) || 0));
-  const top = Math.max(0, ...vals.map(v => o.mode === "stack" ? v.reduce((a, b) => a + b, 0) : Math.max(...v)));
-  const ymax = o.yMax || niceMax(top), Y = v => T + ph - v / ymax * ph;
-  let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" role="img" aria-label="' + esc(o.label || "Balkendiagramm") + '">';
-  const ticks = o.ticks || [0, ymax / 2, ymax];
-  // empty chart: no scale (it would read 0:00 / 0:01), one line of text like the other charts
-  if (!top) s += '<line class="gl" x1="' + CL + '" x2="' + (CW - CR) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/><text class="ax" x="' + (CL + pw / 2) + '" y="' + (T + ph / 2) + '" text-anchor="middle" style="font-size:11px">Noch keine Einträge in diesem Zeitraum</text>';
-  else ticks.forEach(v => { s += '<line class="gl" x1="' + CL + '" x2="' + (CW - CR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (CL - 4) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + o.yFmt(v) + '</text>'; });
-  s += '<rect class="xh" y="' + T + '" height="' + ph + '" fill="#ffffff10" style="display:none"/>';
-  const bw = Math.max(2, slot - 2);
-  vals.forEach((v, i) => {
-    const x0 = CL + slot * i + 1;
-    if (o.mode === "stack") {
-      let acc = 0;
-      v.forEach((val, j) => {
-        if (!val) return;
-        const y1 = Y(acc + val), y0 = Y(acc), h = Math.max(1, y0 - y1 - (acc ? 1.5 : 0));
-        const isTop = v.slice(j + 1).every(z => !z);
-        s += isTop ? '<path d="' + topRound(x0, y1, bw, h, 2) + '" fill="' + o.series[j].color + '"/>' : '<rect x="' + x0 + '" y="' + y1 + '" width="' + bw + '" height="' + h + '" fill="' + o.series[j].color + '"/>';
-        acc += val;
-      });
-    } else {
-      v.forEach((val, j) => {
-        if (!val) return;
-        const w = j === 0 ? bw : Math.max(1.5, bw * 0.5), x = j === 0 ? x0 : x0 + (bw - w) / 2;
-        const y = Y(val), h = Math.max(1, Y(0) - y);
-        s += '<path d="' + topRound(+x.toFixed(2), +y.toFixed(2), +w.toFixed(2), +h.toFixed(2), 2) + '" fill="' + o.series[j].color + '"' + (j === 0 ? ' opacity=".55"' : ' stroke="#1d1b1a" stroke-width="1"') + '/>';
-      });
-    }
+/* Wim Hof charts, last 30 days. o.series: [{ name, color, val(key) }], o.kind:
+   "line" = soft areas (Retention: one value per day, days without a session in between are bridged up to 3 days),
+   "pill" = one rounded column per day, series stacked (Kälte) */
+function softChart(box, o) {
+  CL = 4; const PR = 30;
+  const Hh = 150, T = 10, B = 20, ph = Hh - T - B, keys = o.keys, n = keys.length, pw = CW - CL - PR, slot = pw / n, X = i => CL + slot * (i + .5);
+  const vals = keys.map(k => o.series.map(q => q.val(k) || 0)), pill = o.kind === "pill";
+  const top = Math.max(0, ...vals.map(v => pill ? v.reduce((a, b) => a + b, 0) : Math.max(...v))), ymax = niceMax(top), Y = v => T + ph - v / ymax * ph;
+  // legend with the average of the days that have an entry
+  const LG = o.legend; LG.textContent = "";
+  o.series.forEach((q, j) => { const vs = vals.map(v => v[j]).filter(Boolean), sp = mk("span"), i = mk("i"); i.style.background = q.color; sp.appendChild(i); sp.appendChild(document.createTextNode(q.name)); if (vs.length) sp.appendChild(mk("b", "", "Ø " + o.yFmt(Math.round(vs.reduce((a, b) => a + b, 0) / vs.length)))); LG.appendChild(sp); });
+  let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" role="img" aria-label="' + esc(o.label) + '">', defs = "";
+  if (!top) s += '<line class="gl" x1="' + CL + '" x2="' + (CW - PR) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/><text class="ax" x="' + (CL + pw / 2) + '" y="' + (T + ph / 2) + '" text-anchor="middle" style="font-size:11px">Noch keine Einträge in diesem Zeitraum</text>';
+  else [0, ymax / 2, ymax].forEach(v => { s += '<line class="gl" x1="' + CL + '" x2="' + (CW - PR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + CW + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + o.yFmt(v) + '</text>'; });
+  s += '<rect class="xh" y="' + T + '" height="' + ph + '" rx="4" fill="#ffffff10" style="display:none"/>';
+  if (pill) {
+    const bw = slot * .62;
+    const ids = o.series.map(() => "gr" + (++gradN));
+    o.series.forEach((q, j) => { defs += '<linearGradient id="' + ids[j] + '" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="' + T + '" y2="' + (T + ph) + '"><stop offset="0" style="stop-color:' + q.color + '"/><stop offset="1" style="stop-color:' + q.color + ';stop-opacity:.55"/></linearGradient>'; });
+    vals.forEach((v, i) => { let acc = 0; v.forEach((val, j) => { if (!val) return; const y1 = Y(acc + val), h = Math.max(bw, Y(acc) - y1 - (acc ? 1.5 : 0)); s += '<rect x="' + (X(i) - bw / 2).toFixed(2) + '" y="' + (acc ? y1 : Y(0) - h).toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + h.toFixed(2) + '" rx="' + (bw / 2).toFixed(2) + '" fill="url(#' + ids[j] + ')"/>'; acc += val; }); });
+  } else o.series.forEach((q, j) => {
+    const segs = []; let last = -9; vals.forEach((v, i) => { if (!v[j]) return; if (i - last > 4) segs.push([]); segs[segs.length - 1].push([X(i), Y(v[j])]); last = i; });
+    const id = "gr" + (++gradN); defs += fadeDef(id, q.color, .26).replace(/<\/?defs>/g, "");
+    segs.forEach(S => {
+      const a = S[0], z = S[S.length - 1];
+      if (S.length > 1) { const d = monoPath(S); s += '<path d="' + d + 'L' + z[0].toFixed(1) + ' ' + Y(0) + 'L' + a[0].toFixed(1) + ' ' + Y(0) + 'Z" fill="url(#' + id + ')"/><path d="' + d + '" fill="none" stroke="' + q.color + '" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>'; }
+      if (S.length === 1 || S === segs[segs.length - 1]) s += '<circle cx="' + z[0].toFixed(1) + '" cy="' + z[1].toFixed(1) + '" r="3.5" fill="' + q.color + '" stroke="#1d1b1a" stroke-width="1.5"/>';
+    });
   });
-  s += '<line x1="' + CL + '" x2="' + (CW - CR) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#ffffff30"/>';
-  s += xAxis(keys, T, ph, Hh, slot) + '</svg>';
-  box.innerHTML = s;
-  chartHover(box.querySelector("svg"), keys, Hh, k => o.series.map((se, j) => esc(se.name) + ": <b>" + (o.tipFmt || o.yFmt)(vals[keys.indexOf(k)][j]) + "</b>").join("<br>"));
+  keys.forEach((k, i) => { const d = kdate(k); if (i === n - 1 || (i % 7 === 1 && i < n - 4)) s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (Hh - 4) + '" text-anchor="middle">' + d.getDate() + "." + (d.getMonth() + 1) + '.</text>'; });
+  box.innerHTML = s + "<defs>" + defs + "</defs></svg>";
+  const svg = box.querySelector("svg"), xh = svg.querySelector(".xh");
+  const hover = ev => {
+    const q = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor(((ev.clientX - q.left) / q.width * CW - CL) / slot))), v = vals[i];
+    xh.setAttribute("x", (CL + slot * i).toFixed(1)); xh.setAttribute("width", slot.toFixed(1)); xh.style.display = "";
+    const L = o.series.map((z, j) => v[j] ? esc(z.name) + ": <b>" + o.yFmt(v[j]) + "</b>" : "").filter(Boolean);
+    showTipAt(q.left + X(i) / CW * q.width, q.top + 20, kdate(keys[i]).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" }) + "<br>" + (L.join("<br>") || "kein Eintrag"));
+  };
+  svg.addEventListener("pointermove", hover); svg.addEventListener("pointerdown", hover);
+  svg.addEventListener("pointerleave", () => { xh.style.display = "none"; hideTip(); });
 }
 on("atManual", () => openEdit(todayK(), "sessions", null));
 
@@ -3379,7 +3347,7 @@ function renderKalt() {
   $("kWeek").textContent = fmtMS(wk);
   $("kToday").textContent = fmtMS(D(todayK()).cold.reduce((a, x) => a + (x.sec || 0), 0));
   $("cdType").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === cType));
-  barChart($("kChart"), { keys: last30(), mode: "stack", yFmt: v => fmtMS(v), series: [
+  softChart($("kChart"), { keys: last30(), kind: "pill", legend: $("kLgd"), label: "Kälte der letzten 30 Tage", yFmt: v => fmtMS(v), series: [
     { name: "Eisbad", color: "var(--s-ice)", val: k => coldSec(k, "Eisbad") },
     { name: "Kalte Dusche", color: "var(--s-shower)", val: k => coldSec(k, "Dusche") } ] });
   const L = $("kList"); L.textContent = "";
@@ -3518,11 +3486,6 @@ function consCal(C, g, keys, tk) {
 const MX_MIN = 5;
 const MX_HEAD = { sleep: "Schlafqualität", slp: "Schlafrhythmus", wake: "Aufstehen", energy: "Energie", mood: "Stimmung", calm: "Entspannung", focus: "Fokus" };
 let mxSel = null, mxCol = lsGet("atem.mxCol", "energy");
-/* −5 … +5 → blue … neutral … orange (Trainingsfaktoren) */
-function mxColor(v) {
-  const a = [91, 155, 213], m = [141, 133, 125], b = [232, 165, 107], t = Math.min(1, Math.abs(v) / 5), e = v < 0 ? a : b;
-  return "rgb(" + m.map((x, i) => Math.round(x + (e[i] - x) * t)).join(",") + ")";
-}
 /* every calendar day from the first record to today: a day without its own record can still carry a "gestern" answer
    (it sits in the next day's check-in), so iterating only over days[] would miss those */
 function mxDays() {
@@ -5195,28 +5158,22 @@ function renderTF() {
     }
     return o;
   };
-  const tb = mk("table", "mx tfMx"), hr = mk("tr");
-  hr.appendChild(mk("th")); ["Wirkung", "Ø mit", "Ø ohne"].forEach(t => hr.appendChild(mk("th", "tfH", t))); tb.appendChild(hr);
   let grey = 0;
-  rows.forEach(f => {
-    const x = cell(f), tr = mk("tr"); tr.appendChild(mk("th", "rh", f.short));
-    const td = mk("td"), b = mk("button", "mc" + (x.v == null ? " na" : ""));
-    if (x.v == null) { b.textContent = "·"; grey++; } else { b.textContent = x.v > 0 ? "+" + x.v : x.v < 0 ? "−" + -x.v : "0"; b.style.background = mxColor(x.v); }
-    if (tfSel === f.k) b.classList.add("sel");
-    b.setAttribute("aria-label", f.short + ": " + (x.v == null ? "zu wenig Daten" : x.v));
+  rows.map(f => ({ f, x: cell(f) })).sort((a, b) => a.x.v == null ? (b.x.v == null ? 0 : 1) : b.x.v == null ? -1 : b.x.v - a.x.v).forEach(({ f, x }) => {
+    const na = x.v == null, b = mk("button", "mxR" + (na ? " na" : "") + (tfSel === f.k ? " sel" : "")), bar = mk("span", "b"); if (na) grey++;
+    b.appendChild(mk("span", "n", f.short)); b.appendChild(bar); b.appendChild(mk("span", "v", na ? "–" : x.v > 0 ? "+" + x.v : x.v < 0 ? "−" + -x.v : "0"));
+    if (x.v) { const i = mk("i"); i.style.width = Math.abs(x.v) * 10 + "%"; i.style[x.v > 0 ? "left" : "right"] = "50%"; i.style.background = x.v > 0 ? "var(--up)" : "var(--down)"; bar.appendChild(i); }
+    b.setAttribute("aria-label", f.short + ": " + (na ? "zu wenig Daten" : x.v));
     b.addEventListener("click", () => { tfSel = tfSel === f.k ? null : f.k; renderTF(); });
-    td.appendChild(b); tr.appendChild(td);
-    [x.a, x.b].forEach(v => tr.appendChild(mk("td", "tfN", v == null ? "–" : pcT(v))));
-    tb.appendChild(tr);
+    B.appendChild(b);
   });
-  const wrap = mk("div", "mxWrap"); wrap.appendChild(tb); B.appendChild(wrap);
-  const sc = mk("div", "mxScale"); sc.innerHTML = '<span>−5 bremst</span><i></i><span>0</span><i class="p"></i><span>+5 stärkt</span>'; B.appendChild(sc);
+  const sc = mk("div", "mxAx"); sc.innerHTML = "<span><i style='font-style:normal'>bremst</i><i style='font-style:normal'>stärkt</i></span>"; B.appendChild(sc);
   const det = mk("div", "mxDet"), f = tfSel && rows.find(z => z.k === tfSel);
   if (f) {
     const x = cell(f);
     det.innerHTML = "<b>" + esc(f.short) + "</b>: " + x.yes.length + " Workouts mit, " + x.no.length + " ohne." + (x.a != null ? " Volumen zur letzten Einheit im Schnitt " + pcT(x.a) + " mit" : "") + (x.b != null ? (x.a != null ? ", " : " Im Schnitt ") + pcT(x.b) + " ohne" : "") + "." + (x.v == null ? " Für eine Bewertung braucht es mindestens " + MX_MIN + " Workouts mit und " + MX_MIN + " ohne." : " Bewertung " + (x.v > 0 ? "+" : x.v < 0 ? "−" : "") + Math.abs(x.v) + ".");
-  } else { tfSel = null; det.innerHTML = '<span class="muted">' + pts.length + (pts.length === 1 ? " Workout" : " Workouts") + " mit Vergleich. Tippe auf ein Feld für die Zahlen dahinter." + (grey ? " Graue Felder: noch zu wenig Daten." : "") + "</span>"; }
-  B.appendChild(det);
+  } else { tfSel = null; det.innerHTML = '<span class="muted">' + pts.length + (pts.length === 1 ? " Workout" : " Workouts") + " mit Vergleich. Tippe auf eine Zeile für die Zahlen dahinter." + (grey ? " Graue Zeilen: noch zu wenig Daten." : "") + "</span>"; }
+  const sr = tfSel && B.querySelector(".mxR.sel"); if (sr) sr.after(det); else B.appendChild(det);
 }
 let tfSel = null;
 function paintTFSet() {
@@ -5262,10 +5219,12 @@ function poRows(B, groups, sum) {
 function poRow(B, name, pts, fmtV, click) {
   const cut = Date.now() - 60 * 864e5, m = /^(.*\S)\s*\(([^()]+)\)$/.exec(name);
   const T = mk("button", "poT"), hd = mk("span", "hd"), nm = mk("span", "nm", m ? m[1] : name), vl = mk("span", "vl");
-  if (m) nm.appendChild(mk("small", "", m[2]));
+  T.dataset.n = m ? m[1] : name; if (m) T.dataset.eq = m[2];
   hd.appendChild(nm); hd.appendChild(vl); T.appendChild(hd);
   const win = pts.filter(p => p.t >= cut), before = pts.find(p => p.t < cut), base = before || win[win.length - 1];
-  if (win.length) vl.appendChild(mk("b", "", fmtV(pts[0].v)));
+  // USER 30.12.2026: less on the tiles. Name, change and line only; value and equipment are in the history (tap). Without a history (Zone 2) the value stays.
+  if (win.length && !click) vl.appendChild(mk("b", "", fmtV(pts[0].v)));
+  T.setAttribute("aria-label", name + (pts.length ? ", zuletzt " + fmtV(pts[0].v) : ""));
   if (!pts.length) vl.appendChild(mk("span", "na", "keine Daten"));
   else if (!win.length) vl.appendChild(mk("span", "na", "kein Workout"));
   else if (base === pts[0] || !base.v) vl.appendChild(mk("span", "na", "1 Workout"));
@@ -5282,6 +5241,8 @@ function poRow(B, name, pts, fmtV, click) {
 }
 function poDraw(B) {
   const TS = [...B.querySelectorAll(".poT")], all = TS.filter(t => t._po).flatMap(t => t._po.ser.map(q => q.p));
+  // equipment only where two exercises of the card share a name
+  TS.forEach(t => { if (t.dataset.eq && TS.some(o => o !== t && o.dataset.n === t.dataset.n && o.dataset.eq !== t.dataset.eq)) t.querySelector(".nm").appendChild(mk("small", "", t.dataset.eq)); });
   // odd number of tiles: the first one gets the full width, so no hole is left
   B.querySelectorAll(".poGrid").forEach(G => { if (G.children.length % 2) G.firstElementChild.classList.add("big"); });
   if (!all.length) return;
@@ -5289,7 +5250,7 @@ function poDraw(B) {
   const lo = Math.max(-50, Math.min(-10, ...all)), hi = Math.min(60, Math.max(15, ...all));
   TS.forEach(t => {
     if (!t._po) return;
-    const big = t.classList.contains("big"), W = big ? 320 : 156, H = big ? 92 : 52, c = t._po.down ? "var(--down)" : "var(--up)", id = "gr" + (++gradN);
+    const big = t.classList.contains("big"), W = big ? 320 : 156, H = big ? 64 : 52, c = t._po.down ? "var(--down)" : "var(--up)", id = "gr" + (++gradN);
     const P = t._po.ser.map(q => [q.x * (W - 10), H - 8 - (Math.max(lo, Math.min(hi, q.p)) - lo) / (hi - lo) * (H - 14)]), d = monoPath(P), z = P[P.length - 1];
     t.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + fadeDef(id, c, .3) + '<path d="' + d + 'L' + z[0].toFixed(1) + ' ' + H + 'L' + P[0][0].toFixed(1) + ' ' + H + 'Z" fill="url(#' + id + ')"/><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M' + z[0].toFixed(1) + ' ' + z[1].toFixed(1) + 'h.01" stroke="' + c + '" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>');
   });
