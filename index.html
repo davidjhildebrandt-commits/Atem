@@ -936,8 +936,13 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .card{padding:16px}
 .stats{gap:8px}
 .card h3{line-height:1.25}
+/* columns that grow with the text size */
+.fTl .r,.fTl .ax{grid-template-columns:calc(var(--t12)*5.4) 1fr calc(var(--t12)*3.7)}
+.fGoal,#fWGoal{grid-template-columns:repeat(auto-fit,minmax(calc(var(--t15)*2.9),1fr))!important}
+.stat span,.stat .sub2{display:block;line-height:1.3}
+.gTitle h1{font-weight:700;letter-spacing:-.02em}
 /* touch areas */
-.seg button,.nav button,.sess .del,.sess .edt,.dsec .add,.dsec .it .del,.dsec .it .edt,.fine2 button,.ailH .edt,.ailCh button,.nemDays button,
+.seg button,.nav button:not(.ib),.sess .del,.sess .edt,.dsec .add,.dsec .it .del,.dsec .it .edt,.fine2 button,.ailH .edt,.ailCh button,.nemDays button,
 .gLi,.gNoteAdd,.gNc,.edAdd,.gTplHint button,.gDlBar button,.nemHint button,.fTop .lnk,.gRow .pv,.gRow input,.gRow .fx,.mmss input,.emSt .rds input,
 .abRow button,#abBar #abNow,#abBar #abX,.gDxH .gExN,.mxR,.mxR.na,.cal button,#timer .row{min-height:44px}
 .nav button:not(.ib),.gStp button,.nemTm button,.edRow .x,.slpStep button,#timer .ic{width:44px;height:44px}
@@ -980,7 +985,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 /* motion: opening and closing match, everything stays under .35 s and never blocks a tap */
 .modal,#timer .sheet{opacity:0;pointer-events:none}
 .modal.on,#timer .sheet.on{opacity:1;pointer-events:auto}
-.box:focus,.sh:focus{outline:none}
+.box:focus,#timer .sh:focus{outline:none}
 .modal,#timer .sheet{transition:opacity .18s ease-out,display .18s allow-discrete}
 @starting-style{.modal.on,#timer .sheet.on{opacity:0}}
 .fadeIn{animation-duration:.25s}
@@ -1895,6 +1900,11 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 <script>
 (() => {
 /* ================= helpers ================= */
+/* The lists format hundreds of dates. toLocaleDateString builds a new formatter on every call (slow), so keep one per set of options. */
+["toLocaleDateString", "toLocaleTimeString"].forEach(fn => {
+  const own = Date.prototype[fn], F = {};
+  Date.prototype[fn] = function (l, o) { if (!l || !o || isNaN(this)) return own.call(this, l, o); const k = l + JSON.stringify(o); return (F[k] || (F[k] = new Intl.DateTimeFormat(l, o))).format(this); };
+});
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
 const fmt = s => pad(Math.floor(s / 60)) + ":" + pad(Math.floor(s % 60));
@@ -2321,6 +2331,7 @@ const unit = (h, n) => h.freq === "day" ? (n === 1 ? "Tag" : "Tage") : (n === 1 
 
 /* ================= tabs ================= */
 let curTab = "tab-checkin";
+const stale = new Set();   // screens whose data changed while they were hidden, see renderAll()
 let gSub = lsGet("atem.gymSub", "gym");
 // old sub tab "timer" (Intervall) → the timer mode it was on; the timer script reads emom.mode, so keep both in step
 if (gSub === "timer") { const m = lsGet("emom.mode", "hiit"); gSub = m === "emom" ? "emom" : "hiit"; lsSet("atem.gymSub", gSub); }
@@ -2380,7 +2391,7 @@ function paintCiView() {
   $("weekCard").style.display = ciView === "week" ? "" : "none";
   $("ciView").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === ciView));
 }
-on("ciView", e => { const b = e.target.closest("button"); if (!b) return; ciView = b.dataset.v; lsSet("atem.ciView", ciView); paintCiView(); });
+on("ciView", e => { const b = e.target.closest("button"); if (!b) return; ciView = b.dataset.v; lsSet("atem.ciView", ciView); paintCiView(); if (ciView === "week") renderWeek(); });
 function showTab(id) {
   if (!tabOn(id)) id = "tab-checkin";
   if (id === "tab-gym" && !GA && !gymSideOn()) id = "timer";
@@ -2391,6 +2402,7 @@ function showTab(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
   document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", (ng ? b.dataset.nav === ng.id : b.dataset.tab === id) || (id === "timer" && b.dataset.tab === "tab-gym") || (id === "settings" && b.dataset.tab === "tab-stats")));
   $("tabbar").classList.remove("hide");
+  if (stale.has(id)) renderView(id);
   const s = $(id); if (s) s.scrollTop = 0;
   hideTip();
 }
@@ -4079,7 +4091,7 @@ function renderCombo() {
   y += 4;
   keys.forEach((k, i) => {
     const d = kdate(k);
-    if (n === 7) s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (y + 8) + '" text-anchor="middle">' + d.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "") + " " + d.getDate() + '.</text>';
+    if (n === 7) s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (y + 8) + '" text-anchor="middle">' + d.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "") + " " + d.getDate() + '</text>';
     else if (i === n - 1 || (i % 7 === 1 && i < n - 4)) s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (y + 8) + '" text-anchor="middle">' + d.getDate() + "." + (d.getMonth() + 1) + '.</text>';
   });
   const HH = y + 13;
@@ -4144,8 +4156,21 @@ document.querySelectorAll(".info").forEach(inf => {
   });
   if (head.classList.contains("nav")) head.prepend(b); else if (head.tagName === "SMALL") head.after(b); else head.appendChild(b);
 });
+/* Only the visible screen is drawn after a change; every other one is marked and drawn when it is opened (showTab).
+   Drawing all screens on every tap was what made the app slow. What shows outside its own tab is kept up to date here. */
+const VIEW = {
+  "tab-checkin": () => { renderCheckin(); renderQuick(); if (ciView === "week") renderWeek(); },
+  "tab-atem": () => renderAtem(), "tab-kalt": () => renderKalt(), "timer": () => { paintSub(); renderIntervall(); },
+  "tab-gym": () => renderGym(), "tab-nem": () => renderNem(), "tab-fast": () => renderFast(),
+  "tab-stats": () => { renderOverview(); renderPer(); renderAil(); renderImmune(); },
+};
+function renderView(id) { stale.delete(id); if (VIEW[id]) VIEW[id](); }
 function renderAll() {
-  renderCheckin(); renderQuick(); renderAtem(); renderKalt(); renderIntervall(); renderGym(); renderNem(); renderFast(); renderOverview(); renderPer(); renderAil(); renderImmune(); renderWeek();
+  Object.keys(VIEW).forEach(id => stale.add(id));
+  renderView(curTab);
+  $("ciBadge").style.display = D(todayK()).checkin ? "none" : ""; $("gBadge").style.display = GA ? "" : "none"; $("fBadge").style.display = FA ? "" : "none";
+  if ($("gDetM").classList.contains("on")) paintGymDet();
+  syncPushSoon();
   if (dayK && $("dayM").classList.contains("on")) renderDay();
 }
 
