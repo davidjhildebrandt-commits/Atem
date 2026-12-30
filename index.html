@@ -256,16 +256,19 @@
   .fRules p{margin:0 0 10px;font-size:14px;line-height:1.5;color:#d6d6d6}
 
   /* ---------- Modal / Sheets ---------- */
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
+  /* padding keeps every pop-up clear of the iPhone status bar and home indicator; .box can never be taller than what is left */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 16px);z-index:50}
   .modal.on{display:flex}
-  .box{background:var(--pop);border-radius:20px;padding:22px 20px 18px;width:100%;max-width:360px;text-align:center;max-height:90vh;overflow:auto}
+  .box{background:var(--pop);border-radius:20px;padding:22px 20px 18px;width:100%;max-width:360px;text-align:center;max-height:100%;overflow:auto;overscroll-behavior:contain}
   .box h3{margin:0 0 6px;font-weight:500;font-size:20px}
   .box p{margin:0 0 16px;color:#cfcfcf;font-size:14px;line-height:1.45}
   .box{position:relative}
   .box .pbtn{margin:14px 0 10px}
   .box.hasX>h3{padding:0 36px}
-  .mX{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:#ffffff14;color:#cfcfcf;font-size:20px;line-height:1;display:grid;place-items:center;z-index:2}
-  .mX:active{background:#ffffff26}
+  /* sticky (top counts from inside the box padding of 22px, so the X sits 12px from the edge): the X stays in reach while a long pop-up is scrolled; the negative margins keep it out of the layout */
+  .mX{position:sticky;top:-10px;margin:-10px -8px -22px auto;padding:0;width:32px;height:32px;border-radius:50%;background:#3a3735;color:#cfcfcf;font-size:20px;line-height:1;display:grid;place-items:center;z-index:2}
+  .mX:active{background:#4a4643}
+  .mX::after{content:"";position:absolute;inset:-6px}
   .sbtn{display:block;width:100%;padding:12px;border-radius:12px;border:1.5px solid #888;color:#fff;font-weight:500;min-height:48px}
   .sumList{margin:4px 0 18px;text-align:left}
   .sumRow{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--fill);font-size:15px}
@@ -487,7 +490,7 @@
 #timer .dw{color:var(--g)}#timer .dr{color:var(--r)}#timer .dy{color:var(--y)}
 #timer .sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:30}
 #timer .sheet.on{display:flex}
-#timer .sh{background:#262626;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:86vh;overflow:auto}
+#timer .sh{background:#262626;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:min(86vh,calc(100% - env(safe-area-inset-top) - 16px));overflow:auto}
 #timer .sh h3{margin:0 0 14px;font-size:20px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
 #timer .sh h3 button{width:44px;height:44px;font-size:26px;color:var(--mute)}
 #timer .step{display:flex;align-items:center;justify-content:center;gap:10px}
