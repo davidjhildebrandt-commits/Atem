@@ -2771,6 +2771,7 @@ function paintCiSet() {
   sec("Eigene Fragen");
   CU.marks.forEach(c => G.appendChild(cuRow(c.name, c.type === "yn" ? "Ja oder Nein" : "1 bis 10, 10 = " + (c.neg ? "schlecht" : "gut"), null, () => openCu("mark", c))));
   const ab = mk("button", "ghost full", "+ Eigene Frage"); ab.style.marginTop = "10px"; ab.addEventListener("click", () => openCu("mark")); G.appendChild(ab);
+  sec("Erinnerung"); G.id = "qcSet"; paintQc();
 }
 on("ciSetBtn", () => { paintCiSet(); $("ciSetM").classList.add("on"); });
 on("ciSetOk", () => $("ciSetM").classList.remove("on"));
@@ -5729,7 +5730,7 @@ function nemJobs(now, J) {
 
 /* ---- Erinnerungen (Web Push über den eigenen Cloudflare Worker, siehe push/) ---- */
 const PUSH_URL = "https://atem-push.davidjhildebrandt.workers.dev";
-let PS = Object.assign({ on: 0, f: 1, e: 1, n: 1 }, lsGet("atem.push", {})), pushMsg = "", pushT = 0;
+let PS = Object.assign({ on: 0, f: 1, e: 1, n: 1, q: 0, qt: "16:00" }, lsGet("atem.push", {})), pushMsg = "", pushT = 0;
 const psSave = () => lsSet("atem.push", PS);
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 async function pushSub(create) {
@@ -5745,6 +5746,8 @@ async function pushSub(create) {
 function pushJobs() {
   const now = Date.now(), J = [];
   if (featOn("nem") && PS.n) nemJobs(now, J);
+  // Kurz-Check-in: once a day at PS.qt for the next 7 days; not on a day that already has one
+  if (PS.q) for (let i = 0; i < 7; i++) { const k = dkey(addDays(new Date(), i)), at = nemAt(k, PS.qt); if (at > now && !D(k).quick.length) J.push({ id: "qc", at, title: "Kurz-Check-in", body: "" }); }
   if (!featOn("fasten")) return J.sort((a, b) => a.at - b.at);
   if (FA) {
     const goalAt = FA.start + FA.goal * HR;
@@ -5770,6 +5773,30 @@ async function syncPush(force) {
     if (r.ok) lsSet("atem.pushSig", sig);
   } catch (e) {}
 }
+/* reminder for the Kurz-Check-in (Check-in gear), off by default. If reminders were off altogether, only this kind (and
+   supplements with their own switch) starts; the fasting ones stay off until the user turns them on */
+const qcOn = () => !!PS.q && !!PS.on && pushOK() && Notification.permission === "granted";
+let qcMsg = "";
+function paintQc() {
+  const B = $("qcSet"); if (!B) return; B.textContent = ""; const o = qcOn();
+  const b = mk("button", "featRow" + (o ? " on" : "")), tx = mk("span", "tx"); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", o ? "true" : "false");
+  tx.appendChild(mk("b", "", "An den Kurz-Check-in erinnern")); tx.appendChild(mk("small", "", o ? "Täglich um " + PS.qt + " Uhr. Nicht an Tagen, an denen du schon einen gemacht hast" : "Eine Mitteilung am Tag, die Uhrzeit wählst du")); b.appendChild(tx); b.appendChild(mk("span", "sw"));
+  b.addEventListener("click", async () => {
+    qcMsg = "";
+    if (o) { PS.q = 0; psSave(); paintQc(); syncPush(true); return; }
+    if (!pushOK()) { qcMsg = "Öffne die App vom Home-Bildschirm aus, dann lassen sich Erinnerungen einschalten (ab iOS 16.4)."; paintQc(); return; }
+    qcMsg = "Wird eingeschaltet …"; paintQc();
+    try {
+      if (await Notification.requestPermission() !== "granted") qcMsg = "Mitteilungen sind nicht erlaubt. Du kannst sie in den iPhone-Einstellungen unter Mitteilungen für diese App erlauben.";
+      else { await pushSub(true); if (!PS.on) { PS.f = 0; PS.e = 0; } PS.on = 1; PS.q = 1; psSave(); qcMsg = ""; await syncPush(true); }
+    } catch (e) { qcMsg = "Das hat nicht geklappt: " + (e && e.message || e); }
+    paintQc(); paintPush();
+  });
+  B.appendChild(b);
+  if (o) { const w = mk("div", "set"); w.appendChild(mk("label", "", "Uhrzeit")); const i = mk("input", "fIn"); i.type = "time"; i.value = PS.qt; i.setAttribute("aria-label", "Uhrzeit der Erinnerung");
+    i.addEventListener("change", () => { if (/^\d\d:\d\d/.test(i.value)) { PS.qt = i.value.slice(0, 5); psSave(); paintQc(); syncPush(true); } }); w.appendChild(i); B.appendChild(w); }
+  if (qcMsg) B.appendChild(mk("div", "muted", qcMsg));
+}
 const syncPushSoon = () => { clearTimeout(pushT); pushT = setTimeout(syncPush, 400); };
 function paintPush() {
   const B = $("fPush"); B.textContent = ""; nemHint();
@@ -5792,6 +5819,7 @@ function paintPush() {
     if (featOn("nem")) row("Nahrungsergänzungsmittel", PS.n, () => { PS.n = PS.n ? 0 : 1; psSave(); paintPush(); renderNem(); syncPush(true); });
     if (featOn("fasten")) row("1 h vor Ende des Fastens", PS.f, () => { PS.f = PS.f ? 0 : 1; psSave(); paintPush(); syncPush(true); });
     if (featOn("fasten")) row("1 h vor Ende des Essfensters", PS.e, () => { PS.e = PS.e ? 0 : 1; psSave(); paintPush(); syncPush(true); });
+    if (PS.q) row("Kurz-Check-in um " + PS.qt + " Uhr", true, () => { PS.q = 0; psSave(); paintPush(); syncPush(true); });
     const nx = pushJobs()[0];
     note(nx ? "Nächste Erinnerung: " + dtLbl(nx.at) + " Uhr, „" + nx.title + "“." : "Gerade ist keine Erinnerung geplant.");
     const t = mk("button", "ghost full", "Test-Mitteilung senden"); t.style.marginTop = "10px";
@@ -5809,14 +5837,16 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 // tapped a reminder while the app was open: go to the tab it belongs to, unless something is running
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
-  const t = e.data && e.data.go; if (!["tab-nem", "tab-fast"].includes(t) || !tabOn(t) || st.phase !== "idle" || GA || (window.HT_timerRunning && window.HT_timerRunning())) return;
+  const t = e.data && e.data.go; if (!["tab-nem", "tab-fast", "tab-checkin"].includes(t) || !tabOn(t) || st.phase !== "idle" || GA || (window.HT_timerRunning && window.HT_timerRunning())) return;
   nemK = null; renderNem(); showTab(t);
+  if (t === "tab-checkin" && !document.querySelector(".modal.on")) openQuick();
 });
 
 /* ================= start ================= */
 paintSettings(); paintCold(); paintCiView(); paintSub(); paintFeatures();
 renderAll();
 if (location.hash === "#timer" && tabOn("timer")) showTab("timer");
+else if (location.hash === "#kurz") { showTab("tab-checkin"); openQuick(); }
 else if (location.hash === "#nem" && tabOn("tab-nem")) showTab("tab-nem");
 else if (location.hash === "#fasten" && tabOn("tab-fast")) showTab("tab-fast");
 else if (D(todayK()).checkin) showTab(lsGet("atem.lastTab", "tab-checkin"));
