@@ -370,6 +370,16 @@
   .qkT th,.qkT td{padding:6px 3px;text-align:center;border-bottom:1px solid #ffffff10;font-variant-numeric:tabular-nums}
   .qkT th{color:var(--mute);font-weight:500;font-size:12px}.qkT th:first-child{text-align:left}.qkT tr:not(:first-child) th{color:var(--txt)}
   .qkT th small{display:block;font-weight:400;font-size:10.5px;color:var(--mute)}
+  .hrow .nm small.trt{color:#ffb98a}
+  .cuCols{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+  .cuCols button{aspect-ratio:1;border-radius:50%}.cuCols button.on{outline:2.5px solid #fff;outline-offset:2px}
+  .cuHint{margin-top:8px}
+  .ailCh{gap:6px}.ailCh button{min-height:36px;padding:4px 10px;font-size:13px;border-radius:9px}
+  .ail{border-top:1px solid #ffffff10;padding:10px 0}.ail:first-child{border-top:0;padding-top:0}
+  .ailH{display:flex;justify-content:space-between;align-items:center;gap:10px}.ailH b{display:block;font-size:15px;font-weight:500}.ailH small{color:var(--mute);font-size:12px}
+  .ailH .edt{font-size:13px;color:#ccc;padding:8px 0 8px 10px;min-height:40px;flex:none}
+  .ailC svg{width:100%;display:block;margin:4px 0}.ailC .ax{font-size:9px;fill:#8a8a8a}.ailC .gl{stroke:#ffffff12;stroke-width:1}
+  .ailN{font-size:13.5px}.ailT{font-size:12.5px;color:#ccc;line-height:1.45;margin-top:5px}
   .mxScale{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mute);margin:18px 0 0}
   .mxScale i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgb(229,83,75),rgb(230,200,74))}
   .mxScale i.p{background:linear-gradient(90deg,rgb(230,200,74),rgb(79,201,138))}
@@ -1179,8 +1189,10 @@
       <div id="ovEffect"></div>
     </div>
     <div class="card">
-      <h3><span>Immunsystem</span><small>aus dem Check-in</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Zählt die Tage, an denen du im Check-in „Bist du gerade krank?“ mit Ja beantwortet hast. Krankheitstage mit höchstens einem Tag Lücke werden zu einer Episode zusammengefasst, deine Notiz steht als Titel darüber.</div>
+      <h3><span>Gesundheit</span><small>aus dem Check-in</small></h3>
+      <div class="muted info" style="margin-bottom:8px">Lege eine Beschwerde an, zum Beispiel einen Hautausschlag. Solange sie aktuell ist, fragt der Check-in nach ihrem Zustand: 1 = kaum, 10 = sehr schlimm. Markierst du Habits als Behandlung, vergleicht die App, wie sich die Beschwerde in den 3 Tagen nach dem Habit verändert und wie ohne. Das ist ein Hinweis und ersetzt keinen Arzt.<br><br>Krank zählt die Tage, an denen du im Check-in „Bist du gerade krank?“ mit Ja beantwortet hast. Krankheitstage mit höchstens einem Tag Lücke werden zu einer Episode zusammengefasst, deine Notiz steht als Titel darüber.</div>
+      <div id="ailList"></div>
+      <button class="ghost full" id="ailAdd" style="margin:10px 0 14px">+ Beschwerde</button>
       <div class="stats" style="margin-bottom:8px"><div class="stat" style="background:#333"><b id="imm30">0</b><span>Krank, letzte 30 Tage</span></div><div class="stat" style="background:#333"><b id="imm365">0</b><span>Krank, letzte 12 Monate</span></div><div class="stat" style="background:#333"><b id="immSince">–</b><span>Tage seit zuletzt krank</span></div></div>
       <div id="immList"></div>
     </div>
@@ -1197,8 +1209,11 @@
     <h1 class="pgT">Einstellungen</h1>
     <div class="card">
       <h3><span>Funktionen</span><small id="featSum"></small></h3>
-      <div class="muted info" style="margin-bottom:8px">Wähle aus, was du täglich nutzt. Ausgeblendetes verschwindet aus der Leiste unten, der Heute-Liste und dem Profil. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da.</div>
+      <div class="muted info" style="margin-bottom:8px">Wähle aus, was du täglich nutzt. Ausgeblendetes verschwindet aus der Leiste unten, der Heute-Liste und dem Profil. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da. Gibt es schon Einträge, kannst du ein Habit auch archivieren: Dann zeigt das Profil seinen Verlauf weiter.</div>
       <div id="featList"></div>
+      <div class="goalSec">Eigene Habits</div>
+      <div id="cuHabits"></div>
+      <button class="ghost full" id="cuAddH" style="margin-top:8px">+ Eigenes Habit</button>
     </div>
     <div class="card" id="goalCard">
       <h3><span>Ziele</span></h3>
@@ -1382,6 +1397,28 @@
     <div class="fErr" id="qkErr"></div>
     <button class="pbtn org" id="qkSave">Speichern</button>
     <button class="sbtn" id="qkCancel">Abbrechen</button>
+  </div>
+</div>
+
+<div class="modal" id="custM">
+  <div class="box">
+    <h3 id="cuT"></h3>
+    <div class="set" id="cuBody"></div>
+    <div class="fErr" id="cuErr"></div>
+    <button class="pbtn org" id="cuOk">Speichern</button>
+    <button class="sbtn" id="cuNo">Abbrechen</button>
+    <button class="gAskBtn redt" id="cuDel">Löschen</button>
+  </div>
+</div>
+
+<div class="modal" id="ailM">
+  <div class="box">
+    <h3 id="ailT"></h3>
+    <div class="set" id="ailBody"></div>
+    <div class="fErr" id="ailErr"></div>
+    <button class="pbtn org" id="ailOk">Speichern</button>
+    <button class="sbtn" id="ailNo">Abbrechen</button>
+    <button class="gAskBtn redt" id="ailDel">Löschen</button>
   </div>
 </div>
 
@@ -1880,6 +1917,14 @@ const HABITS = [
      the cycling of older gym workouts (exercise id "cycling", was the end of Gym A/B until planV 3) counts too. */
   { id: "z2", name: "Zone 2", freq: "week", color: "var(--c-z2)", tab: "tab-gym", has: d => d.z2.length > 0 || d.gym.some(e => (e.ex || []).some(i => i.x === "cycling" && i.sets.length)) },
 ];
+/* Own habits and check-in questions (USER, package 10). atem.custom = {habits:[{id,name,sub,color}], marks:[{k,name,q,type:"rate"|"yn",neg}]}.
+   Own habits are ordinary checklist habits (days[k].small) plus a FEATURES entry, own questions are ordinary QS / YN entries about
+   the day before, so Heute, week, Ziele, Konsistenz, chart, matrix and backup work without special cases.
+   Archive: switching a habit or question off asks whether Profil should go on showing its history; atem.keep {"f.<feature>"|"q.<question>": 1}. */
+const CU = Object.assign({ habits: [], marks: [] }, lsGet("atem.custom", {}) || {});
+const keep = lsGet("atem.keep", {}) || {}, setKeep = (id, v) => { if (v) keep[id] = 1; else delete keep[id]; lsSet("atem.keep", keep); };
+const CU_COLS = ["#eb6263", "#e2914a", "#d8b83f", "#7fb85a", "#2fb394", "#3a9fd6", "#7d86f0", "#c86bd6"];
+CU.habits.forEach(c => HABITS.push({ id: c.id, name: c.name, goal: c.sub || "", freq: "day", color: c.color, small: true, cust: true, has: d => d.small.some(x => x.h === c.id) }));
 const ivModeOf = x => x.mode === "emom" || x.mode === "hiit" ? x.mode : x.kind === "emom" || x.kind === "hiit" ? x.kind : /emom|calisthenics/i.test(x.name || "") ? "emom" : "hiit";
 const TRH = ["emom", "hiit", "z2"];   // habits that live in Training (not in the Check-in tab, own rows in Ziele / Konsistenz)
 const H = id => HABITS.find(h => h.id === id);
@@ -1919,6 +1964,8 @@ const FEATURES = [
   { id: "lesen", name: "Lesen", sub: "Habit in der Heute-Liste, 10 Seiten am Tag", color: "var(--c-read)", habits: ["lesen"] },
   { id: "journal", name: "Journaling", sub: "Habit in der Heute-Liste", color: "var(--c-journal)", habits: ["journal"] },
 ];
+const cuFeat = c => ({ id: "c." + c.id, name: c.name, sub: "Eigenes Habit" + (c.sub ? ", " + c.sub : ""), color: c.color, habits: [c.id], cust: true });
+CU.habits.forEach(c => FEATURES.push(cuFeat(c)));
 let featOff = lsGet("atem.features", {}) || {};
 // Dec 2026: the old switch "Intervall" (training.timer) became two switches, EMOM (Kraft) and HIIT (Cardio)
 if (featOff["training.timer"] === false) { featOff["training.emom"] = false; featOff["training.hiit"] = false; }
@@ -1944,6 +1991,10 @@ const ivOn = () => subOn("emom") || subOn("hiit");
 const gymSideOn = () => subOn("gym") || subOn("stretch") || subOn("z2");
 const habitOn = h => { if (TRH.includes(h.id)) return subOn(h.id); const f = FEATURES.find(f => f.habits.includes(h.id)); return !f || featOn(f.id); };
 const AH = () => HABITS.filter(habitOn);   // active habits, in the user's order
+/* habits Profil shows: the active ones and the archived ones (arch) */
+const featOfHabit = h => FEATURES.find(f => f.habits.includes(h.id));
+const isArch = h => { const f = featOfHabit(h); return !!f && !featOn(f.id) && !!keep["f." + f.id]; };
+const PH = () => HABITS.filter(h => habitOn(h) || isArch(h));
 const CIH = () => AH().filter(h => !TRH.includes(h.id));   // habits in the Check-in tab (Heute + Woche); HIIT & EMOM and Zone 2 live only in Training
 const tabOn = id => {
   if (id === "timer") return ivOn();
@@ -2057,12 +2108,83 @@ function paintFeatures() {
     L.appendChild(r);
   };
   row("Check-in", "Immer an, das Profil baut darauf auf", "var(--c-checkin)", true, true, null);
-  FEATURES.forEach(f => row(f.name, f.sub, f.color, featOn(f.id), false, () => flip(f.id)));
+  FEATURES.forEach(f => row(f.name, f.sub + (!featOn(f.id) && keep["f." + f.id] ? " · archiviert, im Profil sichtbar" : ""), f.color, featOn(f.id), false, () => {
+    const id = "f." + f.id;
+    if (!featOn(f.id)) { setKeep(id, 0); return flip(f.id); }
+    const has = f.habits.length && Object.keys(days).some(k => f.habits.some(h => H(h).has(D(k))));
+    if (!has) return flip(f.id);
+    askArch(f.name, v => { setKeep(id, v); flip(f.id); });
+  }));
+  paintCuHabits();
   const tot = FEATURES.length, n = FEATURES.filter(f => featOn(f.id)).length;
   $("featSum").textContent = n === tot ? "alle aktiv" : n + " von " + tot + " aktiv";
   paintTSubs();
   paintGoals();
 }
+function askArch(name, fn) {
+  gAsk("", "„" + name + "“ abschalten?", "Alle Einträge bleiben gespeichert. Soll das Profil den bisherigen Verlauf weiter zeigen?", [
+    { t: "Archivieren, Verlauf weiter zeigen", cls: "green", fn: () => fn(1) }, { t: "Überall ausblenden", cls: "dark", fn: () => fn(0) }, { t: "Abbrechen", cls: "dark" }]);
+}
+/* list + form for own habits (Einstellungen) and own questions (Check-in gear) */
+const cuSave = () => lsSet("atem.custom", CU);
+const cuRow = (name, sub, color, click) => {
+  const r = mk("button", "featRow"); if (color) { const d = mk("span", "dot"); d.style.background = color; r.appendChild(d); }
+  const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); if (sub) tx.appendChild(mk("small", "", sub)); r.appendChild(tx); r.appendChild(mk("span", "muted", "Bearbeiten")); r.addEventListener("click", click); return r;
+};
+function paintCuHabits() { const L = $("cuHabits"); L.textContent = ""; CU.habits.forEach(c => L.appendChild(cuRow(c.name, c.sub, c.color, () => openCu("habit", c)))); }
+let cu = null;   // {kind:"habit"|"mark", c: existing entry or null, v: values}
+function openCu(kind, c) {
+  cu = { kind, c: c || null, v: Object.assign(kind === "habit" ? { name: "", sub: "", color: CU_COLS[(CU.habits.length + 2) % CU_COLS.length] } : { name: "", q: "", type: "rate", neg: 0 }, c || {}) };
+  $("cuT").textContent = (kind === "habit" ? "Eigenes Habit" : "Eigene Frage") + (c ? " bearbeiten" : ""); $("cuDel").style.display = c ? "" : "none"; $("cuErr").textContent = "";
+  paintCu(); $("custM").classList.add("on");
+}
+const fieldIn = (lbl, val, ph, max, on) => { const w = mk("div"); w.appendChild(mk("label", "", lbl)); const i = mk("input", "fIn"); i.value = val || ""; i.placeholder = ph; i.maxLength = max; i.style.userSelect = i.style.webkitUserSelect = "text"; i.addEventListener("input", () => on(i.value)); w.appendChild(i); return w; };
+const fieldSeg = (lbl, opts, cur, on) => { const w = mk("div"); w.appendChild(mk("label", "", lbl)); const g = mk("div", "seg"); opts.forEach(([v, t]) => { const b = mk("button", v === cur ? "on" : "", t); b.addEventListener("click", () => on(v)); g.appendChild(b); }); w.appendChild(g); return w; };
+function paintCu() {
+  const B = $("cuBody"), v = cu.v; B.textContent = "";
+  B.appendChild(fieldIn("Name", v.name, cu.kind === "habit" ? "z. B. Spazieren" : v.type === "yn" ? "z. B. Mittagsschlaf" : "z. B. Kopfschmerzen", 24, x => v.name = x));
+  if (cu.kind === "habit") {
+    B.appendChild(fieldIn("Zusatz (optional)", v.sub, "z. B. 20 Minuten", 30, x => v.sub = x));
+    const w = mk("div"); w.appendChild(mk("label", "", "Farbe")); const g = mk("div", "cuCols");
+    CU_COLS.forEach((c, i) => { const b = mk("button", c === v.color ? "on" : ""); b.style.background = c; b.setAttribute("aria-label", "Farbe " + (i + 1)); b.addEventListener("click", () => { v.color = c; paintCu(); }); g.appendChild(b); });
+    w.appendChild(g); B.appendChild(w);
+  } else {
+    if (!cu.c) B.appendChild(fieldSeg("Antwort", [["rate", "1 bis 10"], ["yn", "Ja oder Nein"]], v.type, x => { v.type = x; paintCu(); }));
+    if (v.type === "rate") B.appendChild(fieldSeg("Bedeutung", [[0, "10 = gut"], [1, "10 = schlecht"]], v.neg ? 1 : 0, x => { v.neg = x; paintCu(); }));
+    B.appendChild(fieldIn("Frage im Check-in (optional)", v.q, v.type === "yn" ? "z. B. Hast du gestern Mittagsschlaf gemacht?" : "z. B. Wie stark waren gestern die Kopfschmerzen?", 90, x => v.q = x));
+    B.appendChild(mk("div", "muted cuHint", "Die Antwort zählt für den Tag vor dem Check-in, frag also nach gestern."));
+  }
+}
+on("cuOk", () => {
+  const v = cu.v, name = v.name.trim(), ren = (o, n) => Object.assign(o, n);
+  if (!name) { $("cuErr").textContent = "Bitte gib einen Namen ein."; return; }
+  const all = cu.kind === "habit" ? HABITS.filter(h => !cu.c || h.id !== cu.c.id) : [...QS, ...YN].filter(q => !cu.c || q.k !== cu.c.k);
+  if (all.some(x => (x.short || x.name).toLowerCase() === name.toLowerCase())) { $("cuErr").textContent = "Diesen Namen gibt es schon."; return; }
+  if (cu.kind === "habit") {
+    const n = { id: cu.c ? cu.c.id : "cu" + rid(), name, sub: (v.sub || "").trim(), color: v.color };
+    if (cu.c) { ren(cu.c, n); ren(H(n.id), { name, goal: n.sub, color: n.color }); ren(FEATURES.find(f => f.id === "c." + n.id), cuFeat(n)); }
+    else { CU.habits.push(n); const h = { id: n.id, name, goal: n.sub, freq: "day", f0: "day", color: n.color, small: true, cust: true, has: d => d.small.some(x => x.h === n.id) }; HABITS.push(h); FEATURES.push(cuFeat(n)); }
+  } else {
+    const n = { k: cu.c ? cu.c.k : "m" + rid(), name, q: (v.q || "").trim(), type: v.type, neg: v.type === "rate" && v.neg ? 1 : 0 };
+    if (cu.c) { ren(cu.c, n); ren((n.type === "yn" ? YN : QS).find(q => q.k === n.k), cuMark(n)); } else { CU.marks.push(n); (n.type === "yn" ? YN : QS).push(cuMark(n)); if (n.type === "yn") ciDraft[n.k] = 0; }
+  }
+  cuSave(); cuDone();
+});
+const cuDone = () => { $("custM").classList.remove("on"); cu = null; applyGoals(); paintFeatures(); if ($("ciSetM").classList.contains("on")) paintCiSet(); renderAll(); };
+on("cuNo", () => { $("custM").classList.remove("on"); cu = null; });
+on("cuDel", () => {
+  const c = cu.c, hab = cu.kind === "habit";
+  gAsk("", "„" + c.name + "“ löschen?", "Alle Einträge dazu werden endgültig gelöscht. Wenn du den Verlauf behalten willst, schalte es stattdessen aus und wähle „Archivieren“.", [
+    { t: "Endgültig löschen", cls: "red", fn: () => {
+      const out = (a, f) => { const i = a.findIndex(f); if (i >= 0) a.splice(i, 1); };
+      Object.values(days).forEach(d => { if (hab) d.small = d.small.filter(x => x.h !== c.id); else { if (d.checkin) delete d.checkin[c.k]; d.quick.forEach(x => delete x[c.k]); d.quick = d.quick.filter(x => QS.some(q => x[q.k])); } });
+      Object.keys(days).forEach(k => { if (isEmpty(days[k])) delete days[k]; }); lsSet("atem.days", days);
+      if (hab) { out(CU.habits, x => x.id === c.id); out(HABITS, x => x.id === c.id); out(FEATURES, f => f.id === "c." + c.id); delete goals[c.id]; lsSet("atem.goals", goals); delete featOff["c." + c.id]; lsSet("atem.features", featOff); setKeep("f.c." + c.id, 0); AIL.forEach(a => a.treat = (a.treat || []).filter(x => x !== c.id)); ailSave(); }
+      else { out(CU.marks, x => x.k === c.k); out(QS, q => q.k === c.k); out(YN, q => q.k === c.k); delete ciQs[c.k]; lsSet("atem.ciQs", ciQs); setKeep("q." + c.k, 0); }
+      cuSave(); cuDone();
+    } }, { t: "Abbrechen", cls: "dark" }]);
+});
+on("cuAddH", () => openCu("habit"));
 function paintGoals() {
   const L = $("goalList"); if (!L) return; L.textContent = "";
   const row = (id, name, color) => {
@@ -2122,7 +2244,7 @@ on("fSetOk", () => $("fSetM").classList.remove("on"));
    Pop-ups that ask a real question (end exercise? log this training?) keep only their own buttons. */
 const MX = { setM: "setOk", ciSetM: "ciSetOk", gSetM: "gSetOk", fSetM: "fSetOk", abM: "abOk", sumM: "sumOk", coldM: "cCancel", editM: "edCancel",
   amM: "amNo", dayM: "dayOk", gMenuM: "gMenuOk", gRestM: "grRestOk", gDetM: "gDetOk", gExM: "gExOk", gSumM: "gSumOk",
-  quickM: "qkCancel", gAddM: "gAddNo", nemM: "nemNo", fEdM: "fEdNo", scM: "scX" };
+  quickM: "qkCancel", custM: "cuNo", ailM: "ailNo", gAddM: "gAddNo", nemM: "nemNo", fEdM: "fEdNo", scM: "scX" };
 Object.entries(MX).forEach(([m, btn]) => {
   const box = $(m) && $(m).querySelector(".box"); if (!box || !$(btn)) return;
   const x = mk("button", "mX", "×"); x.setAttribute("aria-label", "Schließen");
@@ -2158,8 +2280,11 @@ const YN = [
   { k: "smoke", q: "Hast du gestern geraucht?", short: "Geraucht" },
   { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft" },
 ];
+const cuMark = c => c.type === "yn" ? { k: c.k, q: c.q || "Gestern: " + c.name + "?", short: c.name, yest: true, cust: true }
+  : { k: c.k, q: c.q || "Wie war gestern: " + c.name + "?", lo: "gar nicht", hi: "sehr", short: c.name, yest: true, neg: !!c.neg, cust: true };
+CU.marks.forEach(c => (c.type === "yn" ? YN : QS).push(cuMark(c)));
 /* does the answer describe the day before the check-in? */
-const isYest = q => /gestern/i.test(q.q || "");
+const isYest = q => "yest" in q ? q.yest : /gestern/i.test(q.q || "");
 const quickMean = (k, m) => { const v = D(k).quick.map(x => Number(x[m])).filter(n => n >= 1 && n <= 10); return v.length ? { v: v.reduce((a, b) => a + b, 0) / v.length, n: v.length } : null; };
 /* which questions the check-in asks (Check-in gear). atem.ciQs = {key: true|false}; missing = default (off: true → default off).
    All questions can be switched off; Profil legend and matrix show only questions that are on (answers stay stored). "sick" is the Krank question. */
@@ -2317,7 +2442,7 @@ function sleepDial(dr, onChange) {
   return w;
 }
 function toggleSmall(k, id) { edit(k, d => { if (d.small.some(x => x.h === id)) d.small = d.small.filter(x => x.h !== id); else d.small.push({ id: rid(), h: id, t: Date.now() }); }); }
-const ciComplete = () => QSon().every(q => ciDraft[q.k]) && YNon().every(y => ciDraft[y.k] === 0 || ciDraft[y.k] === 1) && (!loadOn() || ciDraft.work !== 1 || LOAD.every(q => ciDraft[q.k]));
+const ciComplete = () => symQs(ciKey).every(q => ciDraft[q.k]) && QSon().every(q => ciDraft[q.k]) && YNon().every(y => ciDraft[y.k] === 0 || ciDraft[y.k] === 1) && (!loadOn() || ciDraft.work !== 1 || LOAD.every(q => ciDraft[q.k]));
 let ciDraft = ciBlank(), ciEditing = false, ciKey = todayK();
 function buildCiForm() {
   const f = $("ciForm"); f.textContent = "";
@@ -2362,6 +2487,7 @@ function buildCiForm() {
     f.appendChild(w);
     if (y.k === "work" && ciDraft.work === 1 && loadOn()) LOAD.forEach(rateQ);
   });
+  symQs(ciKey).forEach(q => { if (!ciDraft[q.k]) ciDraft[q.k] = symPrev(q.id, ciKey) || undefined; rateQ(q); });
   if (qOn("sick")) {
     const w = mk("div", "q"), l = mk("div", "ql"); l.appendChild(mk("span", "", "Bist du gerade krank?")); w.appendChild(l);
     const seg = mk("div", "seg yn");
@@ -2384,6 +2510,7 @@ function openCheckin(k) {
   const c = D(ciKey).checkin;
   ciDraft = ciBlank(ciKey);
   if (c) { QS.concat(LOAD).forEach(q => { if (c[q.k]) ciDraft[q.k] = c[q.k]; }); YN.forEach(y => ciDraft[y.k] = c[y.k] === 1 ? 1 : 0); if ((c.late === 0 || c.late === 1) && !c.lateA) ciDraft.lateSet = 1; ciDraft.sick = c.sick === 1 ? 1 : 0; ciDraft.sickNote = c.sickNote || ""; if (hasSlp(c)) { ciDraft.bed = c.bed; ciDraft.up = c.up; } }
+  symQs(ciKey).forEach(q => { const v = symAt(q.id, ciKey); if (v) ciDraft[q.k] = v; });
   ciEditing = true; renderCheckin(); showTab("tab-checkin");
 }
 on("ciSave", () => {
@@ -2394,6 +2521,7 @@ on("ciSave", () => {
   QSon().forEach(q => c[q.k] = ciDraft[q.k]); YNon().forEach(y => c[y.k] = ciDraft[y.k]);
   if (loadOn()) LOAD.forEach(q => { if (ciDraft.work === 1) c[q.k] = ciDraft[q.k]; else delete c[q.k]; });
   if (qOn("late")) { if (!ciDraft.lateSet && mealGap(k, SLP_ON() ? ciDraft : c)) c.lateA = 1; else delete c.lateA; }
+  const sq = symQs(k); if (sq.length) { c.sym = Object.assign({}, c.sym); sq.forEach(q => c.sym[q.id] = ciDraft[q.k]); }
   if (qOn("sick")) { c.sick = ciDraft.sick; c.sickNote = c.sick === 1 ? String(ciDraft.sickNote || "").trim().slice(0, 120) : ""; }
   if (SLP_ON()) { c.bed = ciDraft.bed; c.up = ciDraft.up; }
   edit(k, d => { d.checkin = c; });
@@ -2407,9 +2535,13 @@ function paintCiSet() {
     const fixed = CI_FIXED.includes(k), o = qOn(k);
     const r = mk("button", "featRow" + (o ? " on" : "") + (fixed ? " fixed" : ""));
     r.setAttribute("role", "switch"); r.setAttribute("aria-checked", o ? "true" : "false");
-    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); if (sub) tx.appendChild(mk("small", "", sub)); r.appendChild(tx); r.appendChild(mk("span", "sw"));
+    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); if (sub) tx.appendChild(mk("small", "", sub + (!o && keep["q." + k] ? " · archiviert, im Profil sichtbar" : ""))); r.appendChild(tx); r.appendChild(mk("span", "sw"));
     if (fixed) r.disabled = true;
-    else r.addEventListener("click", () => { ciQs[k] = !qOn(k); lsSet("atem.ciQs", ciQs); paintCiSet(); if (ciEditing || !D(todayK()).checkin) buildCiForm(); renderAll(); });
+    else r.addEventListener("click", () => {
+      const set = v => { setKeep("q." + k, v); ciQs[k] = !qOn(k); lsSet("atem.ciQs", ciQs); paintCiSet(); if (ciEditing || !D(todayK()).checkin) buildCiForm(); renderAll(); };
+      const q = [...QS, ...YN].find(x => x.k === k), has = q && Object.values(days).some(d => d.checkin && (QS.includes(q) ? d.checkin[k] : d.checkin[k] === 1));
+      if (o && has) askArch(q.short, set); else set(0);
+    });
     G.appendChild(r);
   };
   let G = null;
@@ -2423,7 +2555,10 @@ function paintCiSet() {
     row(y.k, y.q, "Im Profil: " + y.short + (y.k === "late" ? ". Mit Fasten und Schlafzeit beantwortet die App das selbst" : ""));
     if (y.k === "work" && qOn("work")) row("workL", "Belastung bei der Arbeit", "Körperlich und psychisch, je 1 bis 10. Nur an Arbeitstagen gefragt");
   });
-  row("sick", "Bist du gerade krank?", "Im Profil: Krank und Karte Immunsystem");
+  row("sick", "Bist du gerade krank?", "Im Profil: Krank und Karte Gesundheit");
+  sec("Eigene Fragen");
+  CU.marks.forEach(c => G.appendChild(cuRow(c.name, c.type === "yn" ? "Ja oder Nein" : "1 bis 10, 10 = " + (c.neg ? "schlecht" : "gut"), null, () => openCu("mark", c))));
+  const ab = mk("button", "ghost full", "+ Eigene Frage"); ab.style.marginTop = "10px"; ab.addEventListener("click", () => openCu("mark")); G.appendChild(ab);
 }
 on("ciSetBtn", () => { paintCiSet(); $("ciSetM").classList.add("on"); });
 on("ciSetOk", () => $("ciSetM").classList.remove("on"));
@@ -2461,6 +2596,7 @@ function renderCheckin() {
     });
     const yn = mk("div", "vr"); yn.appendChild(mk("span", "", YN.filter(y => qOn(y.k) || c[y.k] === 1).map(y => y.short + ": " + (c[y.k] === 1 ? "Ja" : c[y.k] === 0 ? "Nein" : "–")).join(" · ")));
     yn.firstChild.style.color = "var(--mute)"; box.appendChild(yn);
+    if (symTxt(c).length) { const sy = mk("div", "vr"); sy.appendChild(mk("span", "", "Beschwerden: " + symTxt(c).join(" · "))); box.appendChild(sy); }
     if (c.sick === 1) { const sk = mk("div", "vr"); sk.appendChild(mk("span", "", "🤒 Krank" + (c.sickNote ? ": " + c.sickNote : ""))); box.appendChild(sk); }
   }
   $("ciBadge").style.display = c ? "none" : "";
@@ -2476,6 +2612,7 @@ function renderCheckin() {
     row.appendChild(ck);
     const nm = mk("span", "nm", hb.name); const wTx = wDone ? "diese Woche erledigt (" + wc + "/" + hb.n + ")" : wc + " von " + hb.n + " diese Woche";
     nm.appendChild(mk("small", "", (hb.goal ? hb.goal + " · " : "") + (hb.small ? (done ? (wk ? wTx + " · heute erledigt" : "erledigt · tippen zum Rückgängigmachen") : (wk ? wTx : "täglich") + " · tippen zum Abhaken") : !wk ? "täglich" : wTx)));
+    if (treats(hb.id).length) nm.appendChild(mk("small", "trt", "Behandlung: " + treats(hb.id).map(a => a.name).join(", ")));
     row.appendChild(nm);
     const s = streakOf(hb), st = mk("span", "st"); st.appendChild(mk("b", "", "🔥 " + s)); st.appendChild(document.createTextNode(unit(hb, s)));
     row.appendChild(st);
@@ -2484,6 +2621,75 @@ function renderCheckin() {
   });
   nemRow(L);
   $("todayCount").textContent = n + " von " + ah.length + " erledigt";
+}
+
+/* ================= Beschwerden (USER, package 8) =================
+   atem.ailments [{id, name, start, end|null (day keys), treat:[habit ids]}]. While one is active the check-in asks for its state,
+   1–10 with 10 = schlimm (USER 13.12.2026), stored in checkin.sym {id: n} and prefilled with the last value.
+   Matrix column = change over the 3 mornings after a day (Ø of day +1..+3 minus day), sign flipped, so green still means "hilft". */
+let AIL = lsGet("atem.ailments", []) || [];
+const ailSave = () => lsSet("atem.ailments", AIL);
+const ailOn = (a, k) => a.start <= k && (!a.end || k <= a.end);
+const symAt = (id, k) => { const c = D(k).checkin, v = c && c.sym ? Number(c.sym[id]) : 0; return v >= 1 && v <= 10 ? v : null; };
+const symQs = k => AIL.filter(a => ailOn(a, k)).map(a => ({ k: "sym:" + a.id, id: a.id, q: "Wie schlimm ist „" + a.name + "“ gerade?", lo: "kaum", hi: "sehr schlimm", short: a.name, yest: false }));
+const symPrev = (id, k) => { for (let i = 0; i <= 30; i++) { const v = symAt(id, dkey(addDays(kdate(k), -i))); if (v) return v; } return null; };
+const symTxt = c => AIL.filter(a => c.sym && c.sym[a.id]).map(a => a.name + " " + c.sym[a.id]);
+const treats = hid => AIL.filter(a => ailOn(a, todayK()) && (a.treat || []).includes(hid));
+let am = null;
+function openAil(a) {
+  am = { a: a || null, v: Object.assign({ name: "", start: todayK(), end: null, treat: [] }, a || {}, { treat: ((a && a.treat) || []).slice() }) };
+  $("ailT").textContent = a ? "Beschwerde bearbeiten" : "Neue Beschwerde"; $("ailDel").style.display = a ? "" : "none"; $("ailErr").textContent = ""; paintAil(); $("ailM").classList.add("on");
+}
+function paintAil() {
+  const B = $("ailBody"), v = am.v; B.textContent = "";
+  B.appendChild(fieldIn("Name", v.name, "z. B. Hautausschlag", 24, x => v.name = x));
+  const dt = (lbl, key) => { const w = mk("div"); w.appendChild(mk("label", "", lbl)); const i = mk("input", "fIn"); i.type = "date"; i.max = todayK(); i.value = v[key] || ""; i.addEventListener("input", () => v[key] = i.value || null); w.appendChild(i); return w; };
+  B.appendChild(dt("Beginn", "start"));
+  B.appendChild(fieldSeg("Status", [[0, "Aktuell"], [1, "Vorbei"]], v.end ? 1 : 0, x => { v.end = x ? v.end || todayK() : null; paintAil(); }));
+  if (v.end) B.appendChild(dt("Ende", "end"));
+  const w = mk("div"); w.appendChild(mk("label", "", "Was davon ist deine Behandlung? (optional)")); const g = mk("div", "cbChips ailCh");
+  AH().filter(h => h.id !== "checkin").forEach(h => { const o = v.treat.includes(h.id), b = mk("button", o ? "" : "off"), i = mk("i", "dot"); i.style.background = h.color; b.appendChild(i); b.appendChild(document.createTextNode(h.name)); b.setAttribute("aria-pressed", o); b.addEventListener("click", () => { v.treat = o ? v.treat.filter(x => x !== h.id) : v.treat.concat(h.id); paintAil(); }); g.appendChild(b); });
+  w.appendChild(g); B.appendChild(w);
+}
+on("ailOk", () => {
+  const v = am.v, name = v.name.trim();
+  if (!name) { $("ailErr").textContent = "Bitte gib einen Namen ein."; return; }
+  if (!v.start || v.start > todayK() || (v.end && (v.end < v.start || v.end > todayK()))) { $("ailErr").textContent = "Bitte prüfe Beginn und Ende."; return; }
+  const n = { id: am.a ? am.a.id : rid(), name, start: v.start, end: v.end || null, treat: v.treat };
+  if (am.a) Object.assign(am.a, n); else AIL.push(n);
+  ailSave(); $("ailM").classList.remove("on"); am = null; renderAll();
+});
+on("ailNo", () => { $("ailM").classList.remove("on"); am = null; });
+on("ailDel", () => { const a = am.a; gAsk("", "„" + a.name + "“ löschen?", "Der ganze Verlauf dazu wird endgültig gelöscht. Ist die Beschwerde nur vorbei, wähle stattdessen „Vorbei“.", [
+  { t: "Endgültig löschen", cls: "red", fn: () => { Object.values(days).forEach(d => { if (d.checkin && d.checkin.sym) delete d.checkin.sym[a.id]; }); lsSet("atem.days", days); AIL = AIL.filter(x => x !== a); ailSave(); $("ailM").classList.remove("on"); am = null; renderAll(); } }, { t: "Abbrechen", cls: "dark" }]); });
+on("ailAdd", () => openAil());
+function renderAil() {
+  const B = $("ailList"), tk = todayK(); B.textContent = "";
+  const f = k => kdate(k).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: kdate(k).getFullYear() !== new Date().getFullYear() ? "numeric" : undefined });
+  const act = AIL.filter(a => !a.end), old = AIL.filter(a => a.end).sort((a, b) => a.end < b.end ? 1 : -1);
+  if (!AIL.length) B.appendChild(mk("div", "muted", "Du verfolgst gerade keine Beschwerde. Lege eine an, dann fragt der Check-in jeden Morgen nach dem Zustand."));
+  const all = act.length ? mxDays() : [];
+  act.forEach(a => {
+    const w = mk("div", "ail"), hd = mk("div", "ailH"), l = mk("div"); l.appendChild(mk("b", "", a.name));
+    l.appendChild(mk("small", "", "seit " + f(a.start) + ", Tag " + (Math.round((kdate(tk) - kdate(a.start)) / 864e5) + 1))); hd.appendChild(l);
+    const e = mk("button", "edt", "Bearbeiten"); e.addEventListener("click", () => openAil(a)); hd.appendChild(e); w.appendChild(hd);
+    const ks = last30(), pts = ks.map((k, i) => [i, symAt(a.id, k)]).filter(p => p[1]);
+    if (pts.length) {
+      const X = i => (4 + i / 29 * 292).toFixed(1), Y = v => (6 + (10 - v) / 9 * 40).toFixed(1), lp = pts[pts.length - 1];
+      const box = mk("div", "ailC"); box.innerHTML = '<svg viewBox="0 0 330 52" role="img" aria-label="Verlauf der letzten 30 Tage"><line class="gl" x1="4" x2="296" y1="6" y2="6"/><line class="gl" x1="4" x2="296" y1="46" y2="46"/><text class="ax" x="328" y="9" text-anchor="end">10</text><text class="ax" x="328" y="49" text-anchor="end">1</text><path d="' + pts.map((p, i) => (i ? "L" : "M") + X(p[0]) + " " + Y(p[1])).join("") + '" fill="none" stroke="var(--org)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + X(lp[0]) + '" cy="' + Y(lp[1]) + '" r="3.5" fill="var(--org)"/></svg>';
+      w.appendChild(box);
+      const before = symPrev(a.id, dkey(addDays(kdate(ks[lp[0]]), -7))), df = before == null ? null : lp[1] - before;
+      w.appendChild(mk("div", "ailN", "Zuletzt " + lp[1] + " von 10" + (df == null ? "" : df < 0 ? ", " + -df + (df === -1 ? " Punkt" : " Punkte") + " besser als eine Woche davor" : df > 0 ? ", " + df + (df === 1 ? " Punkt" : " Punkte") + " schlimmer als eine Woche davor" : ", unverändert zur Woche davor")));
+    } else w.appendChild(mk("div", "muted", "Noch kein Wert. Der Check-in fragt danach."));
+    (a.treat || []).forEach(id => {
+      const r = H(id); if (!r) return;
+      const x = mxCell({ val: k => k < a.start ? null : doneOn(r, k) ? 1 : 0 }, { k: "sym:" + a.id, sym: a.id, neg: true }, all, 0), sg = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + n1(Math.abs(v));
+      w.appendChild(mk("div", "ailT", r.name + ": " + (x.v == null ? "noch zu wenig Tage für einen Vergleich (" + x.yes.length + " mit, " + x.no.length + " ohne, je " + MX_MIN + " nötig)"
+        : "in den 3 Tagen danach " + sg(x.a) + " Punkte, ohne " + sg(x.b) + ". " + (x.sure ? (x.v > 0 ? "Scheint zu helfen." : "Ohne lief es bisher besser.") : "Noch vorläufig."))));
+    });
+    B.appendChild(w);
+  });
+  old.forEach(a => { const row = mk("div", "sess"), l = mk("div"); l.appendChild(mk("div", "t", a.name)); l.appendChild(mk("div", "r", f(a.start) + " – " + f(a.end) + " · vorbei")); row.appendChild(l); const x = mk("div", "acts"), e = mk("button", "edt", "Bearbeiten"); e.addEventListener("click", () => openAil(a)); x.appendChild(e); row.appendChild(x); B.appendChild(row); });
 }
 
 /* ================= Kurz-Check-in (USER, package 5) =================
@@ -2976,9 +3182,10 @@ function mxDays() {
    speaks for another cause (good days make the habit easier, weekend, …). */
 const MX_SURE = 10;
 let mxLag = lsGet("atem.mxLag", 0) ? 1 : 0;
-const mxY = (col, k, lag) => { const j = dkey(addDays(kdate(k), lag)); return cbVal(col, col.shift ? j : dkey(addDays(kdate(j), 1))); };
+const mxY = (col, k, lag) => {
+  if (col.sym) { const j = addDays(kdate(k), lag), a = symAt(col.sym, dkey(j)), f = [1, 2, 3].map(i => symAt(col.sym, dkey(addDays(j, i)))).filter(v => v != null); return a == null || f.length < 2 ? null : f.reduce((x, y) => x + y, 0) / f.length - a; } const j = dkey(addDays(kdate(k), lag)); return cbVal(col, col.shift ? j : dkey(addDays(kdate(j), 1))); };
 function mxCell(row, col, all, lag) {
-  lag = lag == null ? mxLag : lag; all = all || mxDays();
+  lag = lag == null ? (col.sym ? 0 : mxLag) : lag; all = all || mxDays();
   const i0 = all.findIndex(k => row.val(k) === 1); if (i0 < 0) return { yes: [], no: [] };
   const yes = [], no = [], seq = [];
   all.slice(i0).forEach(k => { const x = row.val(k), y = x == null ? null : mxY(col, k, lag); seq.push(y == null ? null : [x ? 1 : 0, y]); if (y != null) (x ? yes : no).push(y); });
@@ -2987,7 +3194,7 @@ function mxCell(row, col, all, lag) {
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length, va = (a, m) => a.reduce((s, v) => s + (v - m) * (v - m), 0) / Math.max(1, a.length - 1);
   r.a = mean(yes); r.b = mean(no);
   const sd = Math.max(.5, Math.sqrt(((yes.length - 1) * va(yes, r.a) + (no.length - 1) * va(no, r.b)) / Math.max(1, yes.length + no.length - 2)));
-  r.v = Math.max(-5, Math.min(5, Math.round((r.a - r.b) / sd * 5)));
+  r.v = Math.max(-5, Math.min(5, Math.round((r.a - r.b) / sd * 5))) * (col.neg ? -1 : 1);
   let c0 = 0, c1 = 0, n1p = 0, n0 = 0; const e = seq.map(q => q ? q[1] - (q[0] ? r.a : r.b) : null);
   e.forEach((x, i) => { if (x == null) return; c0 += x * x; n0++; if (i && e[i - 1] != null) { c1 += x * e[i - 1]; n1p++; } });
   const rho = c0 && n1p ? Math.max(0, Math.min(.8, (c1 / n1p) / (c0 / n0))) : 0, eff = (1 - rho) / (1 + rho);
@@ -2998,9 +3205,10 @@ function mxCell(row, col, all, lag) {
 }
 function renderMatrix() {
   const E = $("ovEffect"); if (!E) return; E.textContent = "";
-  const cols = cbMarkers().filter(m => m.kind === "line" && !m.load);
+  const cols = cbMarkers().filter(m => m.kind === "line" && !m.load && !(m.sym && m.arch));
   const all = mxDays();
-  const rows = cbRows().map(r => ({ id: r.id, name: r.short || r.name, color: r.color, val: k => r.has(k) ? 1 : 0 }));
+  const lastOn = r => r.last || (r.last = all.filter(r.has).pop() || "");   // an archived habit counts only until its last day
+  const rows = cbRows().map(r => ({ id: r.id, name: r.short || r.name, color: r.color, val: k => r.has(k) ? 1 : r.arch && k > lastOn(r) ? null : 0 }));
   // Ja/Nein answers of the check-in (Alkohol, Kiffen, Rauchen, Koffein, Bildschirm, …): always listed while the question is on,
   // grey until there is enough data
   cbMarkers().filter(m => m.kind === "dot" && m.k !== "sick").forEach(m => rows.push({ id: "q:" + m.k, name: CB_CHIP[m.k] || m.name, color: m.color, yn: true, val: k => cbVal(m, k) }));
@@ -3035,11 +3243,11 @@ function renderMatrix() {
   if (mxSel) {
     const [rid2, ck] = mxSel.split("|"), r = live.find(x => x.id === rid2), c = cols.find(x => x.k === ck);
     if (r && c) {
-      const x = mxCell(r, c), cn = MX_HEAD[c.k] || c.name, when = mxLag ? (c.shift ? "am Tag danach" : "eine Nacht später") : c.shift ? "am selben Tag" : "in der Nacht bzw. am Morgen danach";
-      const sg2 = v => (v > 0 ? "+" : v < 0 ? "−" : "") + n1(Math.abs(v)), pre = x.v == null ? null : mxCell(r, c, all, -1);
+      const x = mxCell(r, c), cn = MX_HEAD[c.k] || c.name, when = c.sym ? "Veränderung in den 3 Tagen danach, weniger ist besser" : (c.neg ? "weniger ist besser, " : "") + (mxLag ? (c.shift ? "am Tag danach" : "eine Nacht später") : c.shift ? "am selben Tag" : "in der Nacht bzw. am Morgen danach");
+      const sg2 = v => (v > 0 ? "+" : v < 0 ? "−" : "") + n1(Math.abs(v)), pre = x.v == null ? null : mxCell(r, c, all, c.sym ? -3 : -1);
       det.innerHTML = "<b>" + esc(r.name) + " → " + esc(cn) + "</b> (" + when + "): " + (x.v == null
         ? x.yes.length + " Tage mit, " + x.no.length + " ohne. Für eine Bewertung braucht es mindestens " + MX_MIN + " Tage mit und " + MX_MIN + " ohne."
-        : "Ø <b>" + n1(x.a) + "</b> an " + x.yes.length + " Tagen mit, " + n1(x.b) + " an " + x.no.length + " Tagen ohne. Bewertung " + (x.v > 0 ? "+" : x.v < 0 ? "−" : "") + Math.abs(x.v) + ".<br>" + (x.sure
+        : "Ø <b>" + (c.sym ? sg2(x.a) : n1(x.a)) + "</b> an " + x.yes.length + " Tagen mit, " + (c.sym ? sg2(x.b) : n1(x.b)) + " an " + x.no.length + " Tagen ohne. Bewertung " + (x.v > 0 ? "+" : x.v < 0 ? "−" : "") + Math.abs(x.v) + ".<br>" + (x.sure
           ? "Der Unterschied ist deutlich: wahrscheinlich zwischen " + sg2(x.lo) + " und " + sg2(x.hi) + " Punkten."
           : "Noch vorläufig: Der Unterschied kann auch Zufall sein (möglich sind " + sg2(x.lo) + " bis " + sg2(x.hi) + " Punkte).")
         + (pre && pre.v != null && x.v && Math.sign(pre.v) === Math.sign(x.v) && Math.abs(pre.v) >= Math.max(1, Math.abs(x.v) * .6)
@@ -3223,7 +3431,7 @@ function renderDay() {
   const k = dayK, d = D(k), past = kdate(k) <= new Date();
   $("dayTitle").textContent = kdate(k).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
   const B = $("dayBody"); B.textContent = "";
-  AH().forEach(h => {
+  PH().filter(h => habitOn(h) || h.has(d)).forEach(h => {
     const sec = mk("div", "dsec"), hd = mk("div", "dh"), l = mk("span", "l");
     const dot = mk("span", "dot"); dot.style.background = h.color; l.appendChild(dot); l.appendChild(mk("span", "", h.name));
     hd.appendChild(l);
@@ -3247,7 +3455,7 @@ function renderDay() {
     const item = (txt, del, onEdit) => { const it = mk("div", "it"); it.appendChild(mk("span", "", txt)); if (onEdit) { const e = mk("button", "edt", "Bearbeiten"); e.addEventListener("click", onEdit); it.appendChild(e); } const b = mk("button", "del", "Löschen"); b.addEventListener("click", del); it.appendChild(b); sec.appendChild(it); };
     if (h.id === "checkin" && d.checkin) {
       const c = d.checkin;
-      item((hasSlp(c) ? "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " · Rhythmus " + n1(sleepScore(k).score) + " · " : "") + QS.concat(LOAD).filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }), () => { $("dayM").classList.remove("on"); openCheckin(k); });
+      item((hasSlp(c) ? "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " · Rhythmus " + n1(sleepScore(k).score) + " · " : "") + QS.concat(LOAD).filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + symTxt(c).map(t => " · " + t).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }), () => { $("dayM").classList.remove("on"); openCheckin(k); });
     }
     if (h.id === "checkin") d.quick.forEach(x => item("Kurz-Check-in " + hhmm(x.t) + ": " + quickTxt(x), () => removeEntry(k, "quick", x.id), () => openQuick(k, x)));
     if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + " Runden · bestes Halten " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
@@ -3277,19 +3485,22 @@ if (CB.off && "out" in CB.off) { CB.off.noout = CB.off.out; delete CB.off.out; l
 if (!CB.v2) { CB.v2 = 1; CB.off = Object.assign({ workB: 1, workM: 1 }, CB.off); }   // new lines start hidden, the chart stays readable
 const cbSave = () => lsSet("atem.cb", CB);
 const CB_COL = { work: "#8fa3b8", workB: "#c98d5a", workM: "#b56fc0", sleep: "#5b8def", wake: "#e6c84a", energy: "var(--s-energy)", mood: "var(--s-mood)", alc: "#d0577e", weed: "#7cc35a", smoke: "#b8a48a", caf: "#a1785c", late: "#7e8cc8", screen: "#4fb3c9", noout: "#c58af9", calm: "#4fc3a1", focus: "#e57373", sick: "#e9e4da" };
+const CB_SYM = ["#ff9aa8", "#ffd28a", "#9fd8c0", "#c3b0ff"];
 const CB_FB = ["#4fc3a1", "#e57373", "#90a4ae", "#c58af9", "#ffb74d"];
 function cbMarkers() {
-  const rate = QS.map((q, i) => ({ k: q.k, name: q.short, kind: "line", shift: isYest(q), color: CB_COL[q.k] || CB_FB[i % CB_FB.length] }));
+  const rate = QS.map((q, i) => ({ k: q.k, name: q.short, kind: "line", shift: isYest(q), color: CB_COL[q.k] || CB_FB[i % CB_FB.length], neg: q.neg, arch: !qOn(q.k) }));
   // Schlafrhythmus score (0–100) drawn on the 1–10 scale; shown when the sleep question is on or there are sleep entries
   if (SLP_ON() || Object.keys(days).some(k => hasSlp(D(k).checkin))) rate.splice(QS[0].k === "sleep" ? 1 : 0, 0, { k: "slp", name: "Schlafrhythmus", kind: "line", shift: false, color: "#a3e1ff", sc: true });
   const yn = YN.concat([{ k: "sick", q: "Bist du krank?", short: "Krank" }]).map((q, i) => ({ k: q.k, name: q.short, kind: "dot", shift: isYest(q), color: CB_COL[q.k] || CB_FB[(i + 2) % CB_FB.length] }));
   // USER (2026-12-08): only questions that are switched on in the check-in (old answers stay stored, they just aren't shown);
   // Schlafrhythmus follows the sleep-window question. Feeds the legend of Habits und Befinden and the matrix "Was dir gut tut".
-  const act = m => typeof qOn !== "function" || qOn(m.sc ? "bedT" : m.k);
+  // … or archived: switched off with "Verlauf weiter zeigen" (keep)
+  const act = m => qOn(m.sc ? "bedT" : m.k) || (!m.sc && !!keep["q." + m.k]);
   const load = loadOn() ? LOAD.map(q => ({ k: q.k, name: q.short, kind: "line", shift: true, load: true, color: CB_COL[q.k] })) : [];
-  return rate.filter(act).concat(load, yn.filter(act));
+  const sym = AIL.map((a, i) => ({ k: "sym:" + a.id, sym: a.id, name: a.name, kind: "line", shift: false, neg: true, arch: !!a.end, color: CB_SYM[i % CB_SYM.length] }));
+  return rate.filter(act).concat(load, sym, yn.filter(act));
 }
-const cbVal = (m, k) => { if (m.sc) { const r = sleepScore(k); return r ? r.score : null; } if (m.k === "late") return lateVal(m.shift ? dkey(addDays(kdate(k), 1)) : k); const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin || {}, v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); if (n >= 1 && n <= 10) return n;
+const cbVal = (m, k) => { if (m.sym) return symAt(m.sym, k); if (m.sc) { const r = sleepScore(k); return r ? r.score : null; } if (m.k === "late") return lateVal(m.shift ? dkey(addDays(kdate(k), 1)) : k); const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin || {}, v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); if (n >= 1 && n <= 10) return n;
   // no answer in the next check-in: the mean of that day's Kurz-Check-ins stands in
   const qm = m.shift && !m.load ? quickMean(k, m.k) : null; return qm ? qm.v : null; };
 /* rows under the chart: habits in the user's order, then Training (Gym + HIIT + EMOM in one row; in the week view
@@ -3304,8 +3515,8 @@ function trParts(k) {
 }
 function cbRows() {
   // Check-in and Mobility are left out: they don't act on the Befinden markers (the check-in is how they are measured)
-  const hRow = h => ({ id: h.id, name: h.name, short: h.short || h.name, color: h.color, has: k => doneOn(h, k), wk: h.freq === "week" ? k => weekDone(h, monday(kdate(k))) : null });
-  const rows = AH().filter(h => !TRH.includes(h.id) && h.id !== "checkin").map(hRow);
+  const hRow = h => ({ id: h.id, name: h.name, short: h.short || h.name, color: h.color, has: k => doneOn(h, k), arch: isArch(h), wk: h.freq === "week" ? k => weekDone(h, monday(kdate(k))) : null });
+  const rows = PH().filter(h => !TRH.includes(h.id) && h.id !== "checkin").map(hRow);
   // Training = Gym, EMOM and HIIT in one row; Zone 2 has its own row (USER, 13.12.2026)
   if (subOn("gym") || ivOn()) rows.push({ id: "training", name: "Training", short: "Training", sub: "Gym, EMOM, HIIT", color: "var(--c-gymc)", has: k => trParts(k).length > 0, lbl: k => trParts(k).join("+") });
   if (subOn("z2")) rows.push(hRow(H("z2")));
@@ -3322,7 +3533,7 @@ function renderCombo() {
   const n = CB.r === 30 ? 30 : 7, t = new Date(), keys = []; for (let i = n - 1; i >= 0; i--) keys.push(dkey(addDays(t, -i)));
   $("cbRange").textContent = "letzte " + n + " Tage";
   $("cbSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", Number(b.dataset.r) === n));
-  const MS = cbMarkers(), lines = MS.filter(m => m.kind === "line" && !CB.off[m.k]), dots = MS.filter(m => m.kind === "dot" && !CB.off[m.k]);
+  const MS = cbMarkers().filter(m => !m.arch || keys.some(k => cbVal(m, k) != null)), lines = MS.filter(m => m.kind === "line" && !CB.off[m.k]), dots = MS.filter(m => m.kind === "dot" && !CB.off[m.k]);
   // chip legend
   const C = $("cbChips"); C.textContent = "";
   // one button to switch every marker and every Ja/Nein row off at once (or all back on)
@@ -3335,7 +3546,7 @@ function renderCombo() {
     b.addEventListener("click", () => { if (CB.off[m.k]) delete CB.off[m.k]; else CB.off[m.k] = 1; cbSave(); renderCombo(); });
     C.appendChild(b);
   });
-  const HS = cbRows(); if (CB.f && !HS.some(h => h.id === CB.f)) CB.f = null;
+  const HS = cbRows().filter(h => !h.arch || keys.some(h.has)); if (CB.f && !HS.some(h => h.id === CB.f)) CB.f = null;
   const RF = CB.f ? HS.find(h => h.id === CB.f) : null;
   const W = CW, L = 4, R = 28, pw = W - L - R, slot = pw / n, X = i => L + slot * (i + .5);
   const LT = 8, LH = lines.length ? 112 : 0, Y = v => LT + LH - (v - 1) / 9 * LH;
@@ -3454,7 +3665,7 @@ document.querySelectorAll(".info").forEach(inf => {
   if (head.classList.contains("nav")) head.prepend(b); else if (head.tagName === "SMALL") head.after(b); else head.appendChild(b);
 });
 function renderAll() {
-  renderCheckin(); renderQuick(); renderAtem(); renderKalt(); renderIntervall(); renderGym(); renderNem(); renderFast(); renderOverview(); renderImmune(); renderWeek();
+  renderCheckin(); renderQuick(); renderAtem(); renderKalt(); renderIntervall(); renderGym(); renderNem(); renderFast(); renderOverview(); renderAil(); renderImmune(); renderWeek();
   if (dayK && $("dayM").classList.contains("on")) renderDay();
 }
 
