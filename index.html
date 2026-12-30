@@ -16,9 +16,10 @@
   :root{
     --bg:#121110; --bar:#0f4145; --card:#1d1b1a; --card2:#2b2826; --well:#121110; --pop:#232120; --fill:#34302d; --sel:#3d3835; --txt:#f6f2ec; --mute:#a19a93;
     --org:#f08a24; --org2:#e2551d; --cream:#fff3dc; --teal:#5b9a9c;
-    --c-checkin:#25a46c; --c-atem:#d9731a; --c-kalt:#3a9fd6; --c-hiit:#e2557a; --c-emom:#9a7ee6; --c-infra:#eb6263; --c-journal:#00a888; --c-read:#d28e05; --c-gymc:#c86bd6; --c-stretch:#7fb85a; --c-z2:#6d7cf0; --c-nem:#3fb3a6;
+    --c-checkin:#7cc29a; --c-atem:#e8a56b; --c-kalt:#6fb0e0; --c-hiit:#e58aa4; --c-emom:#a898ec; --c-infra:#e2807a; --c-journal:#62c2a8; --c-read:#dcc26a; --c-gymc:#cf97de; --c-stretch:#a6c878; --c-z2:#8b9cf0; --c-nem:#66bcc4; --c-fast:#c9ab8e;
+    --up:#e8a56b; --down:#5b9bd5;
     --tabh:52px; --tabpad:max(env(safe-area-inset-bottom) - 12px, 6px);
-    --s-max:#9a7ee6; --s-avg:#d9731a; --s-ice:#2f7fd0; --s-shower:#22a6a0; --s-energy:#d9731a; --s-mood:#9a7ee6;
+    --s-max:#a898ec; --s-avg:#e8a56b; --s-ice:#6fa8e4; --s-shower:#66c0b4; --s-energy:#e8a56b; --s-mood:#a898ec;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Rounded',system-ui,sans-serif;overscroll-behavior:none}
@@ -388,8 +389,8 @@
   .ailC svg{width:100%;display:block;margin:4px 0}.ailC .ax{font-size:9px;fill:#8a8a8a}.ailC .gl{stroke:#ffffff12;stroke-width:1}
   .ailN{font-size:13.5px}.ailT{font-size:12.5px;color:#ccc;line-height:1.45;margin-top:5px}
   .mxScale{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mute);margin:18px 0 0}
-  .mxScale i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgb(229,83,75),rgb(230,200,74))}
-  .mxScale i.p{background:linear-gradient(90deg,rgb(230,200,74),rgb(79,201,138))}
+  .mxScale i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgb(91,155,213),rgb(141,133,125))}
+  .mxScale i.p{background:linear-gradient(90deg,rgb(141,133,125),rgb(232,165,107))}
   .mxDet{font-size:12.5px;color:#ccc;line-height:1.45;margin-top:16px;padding-top:12px;border-top:1px solid #ffffff10}
   .eff{border-top:1px solid #ffffff10;padding:9px 0}
   .eff:first-child{border-top:0}
@@ -866,6 +867,53 @@ body{-webkit-font-smoothing:antialiased}
 .box{border-radius:26px;box-shadow:inset 0 0 0 1px #ffffff12,0 24px 60px #000a}
 .box h3{font-weight:650;letter-spacing:-.012em}
 .box p{color:#c9c2bb}
+/* charts (USER 30.12.2026, design C "Weich"): soft areas, muted colours, orange = better, blue = worse */
+.chk svg{stroke:#17120d}
+.poGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.poT{display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:0;border-radius:18px;overflow:hidden;background:#ffffff08;box-shadow:inset 0 0 0 1px #ffffff0d;min-height:124px}
+.poT.big{grid-column:1/-1}
+.poT .hd{display:block;width:100%;padding:12px 12px 0}
+.poT .nm{display:block;font-size:14px;font-weight:550;line-height:1.25}
+.poT .nm small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:1px}
+.poT .vl{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 4px;margin-top:4px}
+.poT .vl b{font-size:18px;font-weight:650;letter-spacing:-.025em;white-space:nowrap}
+.poT.big .vl b{font-size:32px}
+.poT .vl span{font-size:13px;font-weight:550;color:#d8d2ca;white-space:nowrap}
+.poT .vl span.na{font-size:12px;font-weight:400;color:var(--mute)}
+.poT svg{display:block;width:100%;height:52px;margin-top:6px}
+.poT.big svg{height:92px}
+.gStH{font-size:13px;text-transform:none;letter-spacing:0;margin:18px 0 0}
+.gSpark{height:auto;overflow:visible}
+.gSpark text{font-size:10px;fill:var(--mute)}
+.cbChips{gap:5px;margin-bottom:10px}
+.cbChips button{font-size:11px;padding:2px 9px;min-height:26px;border:0;border-radius:13px;background:#ffffff0f}
+.cbChips button b{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.cbChips button.all{border:0;color:var(--txt);background:var(--sel)}
+.cbChips button.off{border:0;color:#8f8881;background:#ffffff06}.cbChips button.off i{opacity:.45}
+.cbBox .ax,.cbBox .cnt{fill:#8f8881}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:4px 0 0}
+.cal span{font-size:12px;color:#8f8881;text-align:center}
+.cal button{height:34px;padding:0;border-radius:10px;font-size:12px;font-variant-numeric:tabular-nums}
+.cal button.td{box-shadow:0 0 0 1.5px var(--card),0 0 0 3px var(--txt)}
+.calL{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin:10px 0 14px;font-size:12px;color:var(--mute)}
+.calL i{width:16px;height:8px;border-radius:3px}.calL i:first-of-type{margin-left:4px}.calL i:last-of-type{margin-right:4px}
+.cons .trk{height:6px;border-radius:3px}.cons .trk i{border-radius:3px}
+.mxCols{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 10px;padding:2px 16px;scrollbar-width:none}
+.mxCols::-webkit-scrollbar{display:none}
+.mxCols button{flex:none;font-size:13px;padding:0 13px;min-height:34px;border-radius:17px;background:#ffffff0a;color:var(--mute)}
+.mxCols button.on{background:var(--sel);color:var(--txt);font-weight:600}
+.mxR{display:grid;grid-template-columns:minmax(0,1fr) 40% 26px;gap:8px;align-items:center;width:100%;min-height:38px;text-align:left;padding:0 6px;margin:0 -6px;width:calc(100% + 12px);border-radius:10px;font-size:14px}
+.mxR .n{line-height:1.2;overflow-wrap:anywhere}
+.mxR.na,.mxR.na .b{min-height:32px}
+.mxR+.mxDet{margin:4px 0 10px;padding:0 0 4px;border:0}
+.mxR .b{position:relative;height:100%;min-height:38px;background:linear-gradient(#ffffff24,#ffffff24) center/1px 100% no-repeat}
+.mxR .b i{position:absolute;top:50%;height:8px;margin-top:-4px;border-radius:4px}
+.mxR .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.mxR.soft .b i{opacity:.42}.mxR.soft .v{font-weight:400;color:#c9c2bb}
+.mxR.na{color:#8f8881}.mxR.na .v{font-weight:400}
+.mxR.sel{background:#ffffff12}
+.mxAx{display:grid;grid-template-columns:minmax(0,1fr) 40% 26px;gap:8px;font-size:12px;color:var(--mute)}
+.mxAx span{display:flex;justify-content:space-between;grid-column:2}
 button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){
   .modal.on .box{animation:popIn .2s ease-out}
@@ -1085,7 +1133,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         </div>
         <div class="card">
           <h3><span>Trainingsfaktoren</span><small>alle Workouts</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Was macht dein Training stärker? Jedes Workout wird mit dem letzten Workout desselben Plans verglichen: pro Übung das Volumen (Gewicht × Wdh., bei Körpergewicht die Wdh., bei Halteübungen die Sekunden), gemittelt über alle Übungen, die in beiden vorkommen. Zone 2, Mobility, Deload, nachgetragene Workouts und „Nicht vergleichbar“ zählen nicht. Wirkung vergleicht Workouts mit und ohne den Faktor: grün bis +5 = mit dem Faktor deutlich mehr Volumen, rot bis −5 = deutlich weniger (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Workout mit dem Faktor, mindestens 5 mit und 5 ohne. Nüchtern kommt aus dem Fasten (beim Start lief ein Fasten), Mobility vorher aus einer Mobility-Einheit in den 2 Stunden davor; deine Antwort im Workout zählt immer. Atem und Kälte vorher: am selben Tag vor dem Workout. Alkohol am Vortag kommt aus dem Check-in. Welche Faktoren gefragt werden, stellst du im Zahnrad ein. Ein Zusammenhang, kein Beweis.</div>
+          <div class="muted info" style="margin-bottom:6px">Was macht dein Training stärker? Jedes Workout wird mit dem letzten Workout desselben Plans verglichen: pro Übung das Volumen (Gewicht × Wdh., bei Körpergewicht die Wdh., bei Halteübungen die Sekunden), gemittelt über alle Übungen, die in beiden vorkommen. Zone 2, Mobility, Deload, nachgetragene Workouts und „Nicht vergleichbar“ zählen nicht. Wirkung vergleicht Workouts mit und ohne den Faktor: Orange bis +5 = mit dem Faktor deutlich mehr Volumen, Blau bis −5 = deutlich weniger (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Workout mit dem Faktor, mindestens 5 mit und 5 ohne. Nüchtern kommt aus dem Fasten (beim Start lief ein Fasten), Mobility vorher aus einer Mobility-Einheit in den 2 Stunden davor; deine Antwort im Workout zählt immer. Atem und Kälte vorher: am selben Tag vor dem Workout. Alkohol am Vortag kommt aus dem Check-in. Welche Faktoren gefragt werden, stellst du im Zahnrad ein. Ein Zusammenhang, kein Beweis.</div>
           <div id="ovTF"></div>
         </div>
         <div class="card fold" data-fold="gymhist">
@@ -1274,7 +1322,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <div class="card" id="cbCard">
       <h3><span>Habits und Befinden</span><small id="cbRange">letzte 7 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Alles auf einer Zeitachse. Tippe auf einen Tag für Details. Tippe auf einen Check-in-Wert, um ihn ein- oder auszublenden. Tippe auf ein Habit, um seine Tage im Befinden hervorzuheben. Antworten zu „gestern“ stehen beim Tag, den sie beschreiben. Spät gegessen (weniger als 3 Stunden zwischen letzter Mahlzeit und Einschlafen) berechnet die App aus Fasten und Schlafzeit, wenn du zum Einschlafen schon gefastet hast; sonst zählt deine Antwort im Check-in. Schlafqualität ist deine eigene Bewertung im Check-in. Schlafrhythmus berechnet die App aus deiner Schlafzeit (1 bis 10): Dauer (40 %, voll bei 7 bis 9 Stunden), Einschlafen vor Mitternacht (20 %, ab 2 Uhr 0) und Regelmäßigkeit gegenüber den 7 Nächten davor (40 %, ab 90 Minuten Abweichung 0). Training fasst Gym, HIIT und EMOM zusammen; in der Woche steht im Feld, was du gemacht hast (A, B, HIIT, EMOM).</div>
+      <div class="muted info" style="margin-bottom:8px">Alles auf einer Zeitachse. Im Monat zeigen die Linien den Durchschnitt über 7 Tage, die helle Fläche die übliche Schwankung. Die Zahl neben einem Wert ist sein Durchschnitt im Zeitraum. Tippe auf einen Tag für die genauen Werte. Tippe auf einen Check-in-Wert, um ihn ein- oder auszublenden. Tippe auf ein Habit, um seine Tage im Befinden hervorzuheben. Antworten zu „gestern“ stehen beim Tag, den sie beschreiben. Spät gegessen (weniger als 3 Stunden zwischen letzter Mahlzeit und Einschlafen) berechnet die App aus Fasten und Schlafzeit, wenn du zum Einschlafen schon gefastet hast; sonst zählt deine Antwort im Check-in. Schlafqualität ist deine eigene Bewertung im Check-in. Schlafrhythmus berechnet die App aus deiner Schlafzeit (1 bis 10): Dauer (40 %, voll bei 7 bis 9 Stunden), Einschlafen vor Mitternacht (20 %, ab 2 Uhr 0) und Regelmäßigkeit gegenüber den 7 Nächten davor (40 %, ab 90 Minuten Abweichung 0). Training fasst Gym, HIIT und EMOM zusammen; in der Woche steht im Feld, was du gemacht hast (A, B, HIIT, EMOM).</div>
       <div class="seg cbSeg" id="cbSeg"><button data-r="7">Woche</button><button data-r="30">Monat</button></div>
       <div class="cbChips" id="cbChips"></div>
       <div class="cbBox" id="cbBox"></div>
@@ -1282,14 +1330,14 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele in den letzten 30 Tagen erreicht hast. Tägliche Habits: Tage mit Eintrag (heute zählt erst, wenn erledigt). Habits mit Wochenziel: Tage mit Eintrag gegen Ziel × 30/7; mehr als das Ziel ist möglich, der Balken endet bei 100 %. Intervallfasten zählt Tage, an denen ein Fasten sein Stundenziel erreicht hat. Wasserfasten zählt Fastentage der letzten 12 Monate gegen dein Jahresziel. NEM zählen jede geplante Einnahme. Die Zahl oben ist der Durchschnitt aller Balken, die Zahl im Reiter der seiner Gruppe. Die Ziele stellst du in den Einstellungen ein.</div>
+      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele in den letzten 30 Tagen erreicht hast. Im Kalender gilt: je heller ein Tag, desto mehr hast du an ihm geschafft. Tippe auf einen Tag für Details. Darunter steht jedes Habit gegen sein Ziel. Tägliche Habits: Tage mit Eintrag (heute zählt erst, wenn erledigt). Habits mit Wochenziel: Tage mit Eintrag gegen Ziel × 30/7; mehr als das Ziel ist möglich, der Balken endet bei 100 %. Intervallfasten zählt Tage, an denen ein Fasten sein Stundenziel erreicht hat. Wasserfasten zählt Fastentage der letzten 12 Monate gegen dein Jahresziel. NEM zählen jede geplante Einnahme. Die Zahl oben ist der Durchschnitt aller Balken, die Zahl im Reiter der seiner Gruppe. Die Ziele stellst du in den Einstellungen ein.</div>
       <div class="seg cbSeg" id="ovSeg"></div>
       <div id="ovCons"></div>
     </div>
     <div class="card" id="perCard" style="display:none"></div>
     <div class="card" id="mxCard">
       <h3><span>Was dir gut tut</span><small>alle Daten</small></h3>
-      <div class="muted info" style="margin-bottom:6px">Wie hängen deine Habits mit deinem Befinden zusammen? Jedes Feld vergleicht die Bewertung an Tagen mit und ohne das Habit (Energie, Stimmung: derselbe Tag; Schlaf und Aufstehen: die Nacht und der Morgen danach). Grün bis +5 = an Tagen mit dem Habit deutlich besser, gelb 0 = kein Unterschied, rot bis −5 = deutlich schlechter. Gemessen am Unterschied im Verhältnis zur üblichen Schwankung (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Tag, an dem du das Habit gemacht hast. Spät gegessen kommt, wo möglich, aus Fasten und Schlafzeit (letzte Mahlzeit weniger als 3 Stunden vor dem Einschlafen). „Folgetag“ vergleicht mit dem Befinden einen Tag später.<br><br>Wie sicher ist das? Kräftige Felder: mindestens 10 Tage mit und 10 ohne, und der Unterschied ist größer, als Zufall ihn meist erzeugt. Dabei ist eingerechnet, dass sich aufeinanderfolgende Tage ähneln. Blasse Felder sind vorläufig. Bei so vielen Feldern ist trotzdem ab und zu eins nur durch Zufall kräftig.<br><br>Ein Zusammenhang ist kein Beweis für eine Wirkung. Vielleicht machst du ein Habit eher an guten Tagen. Tippe auf ein Feld: Die App prüft dann auch, ob der Unterschied schon am Tag davor da war. Wirklich zeigen kann es nur ein Test: das Habit einige Wochen lang per Los an manchen Tagen machen und an anderen nicht.</div>
+      <div class="muted info" style="margin-bottom:6px">Wie hängen deine Habits mit deinem Befinden zusammen? Wähle oben eine Bewertung. Jede Zeile vergleicht sie an Tagen mit und ohne das Habit (Energie, Stimmung: derselbe Tag; Schlaf und Aufstehen: die Nacht und der Morgen danach). Orange bis +5 = an Tagen mit dem Habit deutlich besser, 0 = kein Unterschied, Blau bis −5 = deutlich schlechter. Gemessen am Unterschied im Verhältnis zur üblichen Schwankung (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Tag, an dem du das Habit gemacht hast. Spät gegessen kommt, wo möglich, aus Fasten und Schlafzeit (letzte Mahlzeit weniger als 3 Stunden vor dem Einschlafen). „Folgetag“ vergleicht mit dem Befinden einen Tag später.<br><br>Wie sicher ist das? Kräftige Balken: mindestens 10 Tage mit und 10 ohne, und der Unterschied ist größer, als Zufall ihn meist erzeugt. Dabei ist eingerechnet, dass sich aufeinanderfolgende Tage ähneln. Blasse Balken sind vorläufig. Bei so vielen Vergleichen ist trotzdem ab und zu einer nur durch Zufall kräftig.<br><br>Ein Zusammenhang ist kein Beweis für eine Wirkung. Vielleicht machst du ein Habit eher an guten Tagen. Tippe auf eine Zeile: Die App prüft dann auch, ob der Unterschied schon am Tag davor da war. Wirklich zeigen kann es nur ein Test: das Habit einige Wochen lang per Los an manchen Tagen machen und an anderen nicht.</div>
       <div id="ovEffect"></div>
     </div>
     <div class="card">
@@ -2367,7 +2415,7 @@ function goalIds() {
   if (featOn("fasten")) o.push("if", "water"); return o;
 }
 const goalName = id => id === "gym" ? "Gym" : id === "stretch" ? "Mobility" : id === "if" ? "Intervallfasten" : id === "water" ? "Wasserfasten" : (H(id) || { name: "Gelöschtes Habit" }).name;
-const goalCol = id => id === "gym" ? "var(--c-gymc)" : id === "stretch" ? "var(--c-stretch)" : id === "if" ? "var(--org)" : id === "water" ? "#b6d3ea" : (H(id) || { color: "#777" }).color;
+const goalCol = id => id === "gym" ? "var(--c-gymc)" : id === "stretch" ? "var(--c-stretch)" : id === "if" ? "var(--c-fast)" : id === "water" ? "#b6d3ea" : (H(id) || { color: "#777" }).color;
 /* how often goal id was met on day k (gym counts sessions, everything else 0 or 1) */
 function goalHit(id, k, FL) {
   if (id === "gym") return D(k).gym.filter(e => !notGym(e.plan)).length;
@@ -2471,7 +2519,7 @@ function paintGoals() {
   if (subOn("hiit")) row("hiit", "HIIT", H("hiit").color);
   if (subOn("z2")) row("z2", "Zone 2", H("z2").color);
   if (featOn("fasten")) {
-    L.appendChild(mk("div", "goalSec", "Fasten")); row("if", "Intervallfasten", "var(--org)");
+    L.appendChild(mk("div", "goalSec", "Fasten")); row("if", "Intervallfasten", "var(--c-fast)");
     // the interval is the same setting as the Ziel card in the Fasten tab (atem.fastGoal): a day counts once a fast reaches it
     L.lastChild.querySelector("small").textContent += " · " + FGOALS.find(x => x[0] === fGoal)[1];
     const iv = mk("div", "fGoal goalIv"); L.appendChild(iv);
@@ -3213,6 +3261,20 @@ function chartHover(svg, keys, Hh, tipFn) {
   svg.addEventListener("pointermove", hover); svg.addEventListener("pointerdown", hover);
   svg.addEventListener("pointerleave", () => { xh.style.display = "none"; hideTip(); });
 }
+/* smooth line through points [x, y] without overshoot (monotone cubic): the curve never leaves the range of its neighbours */
+function monoPath(P) {
+  const n = P.length, f = v => (+v).toFixed(1); if (!n) return "";
+  if (n < 3) return "M" + P.map(p => f(p[0]) + " " + f(p[1])).join("L");
+  const d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((P[i + 1][1] - P[i][1]) / ((P[i + 1][0] - P[i][0]) || 1));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+  let s = "M" + f(P[0][0]) + " " + f(P[0][1]);
+  for (let i = 0; i < n - 1; i++) { const h = (P[i + 1][0] - P[i][0]) / 3; s += "C" + [P[i][0] + h, P[i][1] + m[i] * h, P[i + 1][0] - h, P[i + 1][1] - m[i + 1] * h, P[i + 1][0], P[i + 1][1]].map(f).join(" "); }
+  return s;
+}
+let gradN = 0;
+const fadeDef = (id, c, a) => '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + c + ';stop-opacity:' + a + '"/><stop offset="1" style="stop-color:' + c + ';stop-opacity:.02"/></linearGradient></defs>';
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const topRound = (x, y, w, h, r) => { r = Math.min(r, w / 2, h); return "M" + x + " " + (y + h) + "V" + (y + r) + "Q" + x + " " + y + " " + (x + r) + " " + y + "H" + (x + w - r) + "Q" + (x + w) + " " + y + " " + (x + w) + " " + (y + r) + "V" + (y + h) + "Z"; };
 function barChart(box, o) {
@@ -3361,9 +3423,10 @@ let consTab = lsGet("atem.consTab", "habits");
 function renderOverview() {
   const tk = todayK(), now = new Date(), keys = last30();
   // consistency
-  const G = [["habits", "Habits"], ["training", "Training"], ["food", "Ernährung"]].map(([id, name]) => ({ id, name, rows: [], pcs: [] }));
+  const G = [["habits", "Habits"], ["training", "Training"], ["food", "Ernährung"]].map(([id, name]) => ({ id, name, rows: [], pcs: [], has: [] }));
   let grp = G[0]; const pcs = [];
   const hRow = h => {
+    grp.has.push([h.name, k => doneOn(h, k)]);
     let done = 0, tot = 0, lbl;
     if (h.freq === "day") {
       keys.forEach(k => { const d = doneOn(h, k); if (k !== tk || d) { tot++; if (d) done++; } });
@@ -3390,9 +3453,11 @@ function renderOverview() {
   };
   // Gym and Mobility with their goals: sessions in the last 30 days against goal × 30/7; the count may pass the goal, the bar stops at 100 %
   const sesRow = (name, color, n, per) => { const exp = Math.max(1, Math.round(per * 30 / 7)); consRow(name, color, Math.min(100, Math.round(n / exp * 100)), n + "/" + exp); };
+  if (subOn("gym")) grp.has.push(["Gym", k => D(k).gym.some(e => !notGym(e.plan))]);
   if (subOn("gym")) sesRow("Gym", "var(--c-gymc)", keys.reduce((a, k) => a + D(k).gym.filter(e => !notGym(e.plan)).length, 0), goalN("gym"));
   if (subOn("emom")) hRow(H("emom"));
   if (subOn("stretch")) {
+    grp.has.push(["Mobility", k => D(k).gym.some(e => e.plan === "S")]);
     const per = goalN("stretch"), nS = keys.filter(k => D(k).gym.some(e => e.plan === "S")).length;
     if (per === 7) { let done = 0, tot = 0; keys.forEach(k => { const d = D(k).gym.some(e => e.plan === "S"); if (k !== tk || d) { tot++; if (d) done++; } }); consRow("Mobility", "var(--c-stretch)", tot ? Math.round(done / tot * 100) : 0, done + "/" + keys.length); }
     else sesRow("Mobility", "var(--c-stretch)", nS, per);
@@ -3404,26 +3469,47 @@ function renderOverview() {
   if (featOn("fasten")) {
     const FL = fastsAll(true), WA = FL.filter(f => f.kind === "water");
     if (FL.some(f => f.kind === "if")) {
+      grp.has.push(["Intervallfasten", k => fastOK(k, FL)]);
       const per = goalN("if");
-      if (per === 7) { let done = 0, tot = 0; keys.forEach(k => { const d = fastOK(k, FL); if (k !== tk || d) { tot++; if (d) done++; } }); consRow("Intervallfasten", "var(--org)", tot ? Math.round(done / tot * 100) : 0, done + "/" + keys.length); }
-      else sesRow("Intervallfasten", "var(--org)", keys.filter(k => fastOK(k, FL)).length, per);
+      if (per === 7) { let done = 0, tot = 0; keys.forEach(k => { const d = fastOK(k, FL); if (k !== tk || d) { tot++; if (d) done++; } }); consRow("Intervallfasten", "var(--c-fast)", tot ? Math.round(done / tot * 100) : 0, done + "/" + keys.length); }
+      else sesRow("Intervallfasten", "var(--c-fast)", keys.filter(k => fastOK(k, FL)).length, per);
     }
     if (WA.length) { const n = waterYearN(WA), g = goalN("water"); consRow("Wasserfasten", "#b6d3ea", Math.min(100, Math.round(n / g * 100)), n + "/" + g); }
   }
   if (featOn("nem")) {
     let due = 0, done = 0; const now2 = Date.now(); keys.forEach(k => nemRows(k).forEach(x => { if (x.log) { due++; done++; } else if (nemAt(k, x.tm) <= now2) due++; }));
+    if (due) grp.has.push(["NEM", k => { const R = nemRows(k); return R.length > 0 && R.every(x => x.log); }]);
     if (due) consRow("NEM", "var(--c-nem)", Math.round(done / due * 100), done + "/" + due);
   }
   // one tab per group (only groups with rows); atem.consTab remembers the choice
   const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length), GS = G.filter(g => g.rows.length), cg = GS.find(g => g.id === consTab) || GS[0];
   const S = $("ovSeg"); S.textContent = ""; S.style.display = GS.length > 1 ? "" : "none";
   GS.forEach(g => { const b = mk("button", g === cg ? "on" : "", g.name + " "); b.appendChild(mk("small", "", avg(g.pcs) + " %")); b.addEventListener("click", () => { consTab = g.id; lsSet("atem.consTab", consTab); renderOverview(); }); S.appendChild(b); });
-  const C = $("ovCons"); C.textContent = ""; if (cg) cg.rows.forEach(r => C.appendChild(r));
+  const C = $("ovCons"); C.textContent = ""; if (cg && cg.has.length) consCal(C, cg, keys, tk); if (cg) cg.rows.forEach(r => C.appendChild(r));
   const score = pcs.length ? Math.round(pcs.reduce((a, b) => a + b, 0) / pcs.length) : 0;
   $("ovScore").textContent = score + " %";
   // habits per day (stacked) + energy/mood
   renderCombo();
   renderMatrix();
+}
+
+/* calendar of the last 30 days: the more of the group was done on a day, the brighter. Training: one kind of training a day = medium, two = full */
+const CAL_C = ["#2a2725", "#4d3a29", "#7d5630", "#b88446", "#e8a56b"];
+function consCal(C, g, keys, tk) {
+  const G = mk("div", "cal"), max = g.id === "training" ? Math.min(2, g.has.length) : g.has.length;
+  ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].forEach(d => G.appendChild(mk("span", "", d)));
+  for (let i = (kdate(keys[0]).getDay() + 6) % 7; i > 0; i--) G.appendChild(mk("span"));
+  keys.forEach(k => {
+    const on = g.has.filter(h => h[1](k)).map(h => h[0]), v = Math.min(1, on.length / max), l = on.length ? Math.max(1, Math.round(v * 4)) : 0;
+    const b = mk("button", k === tk ? "td" : "", String(kdate(k).getDate())); b.style.background = CAL_C[l]; b.style.color = l > 2 ? "#1d0d02" : "#f6f2ec";
+    const day = kdate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+    b.setAttribute("aria-label", day + ": " + (on.join(", ") || "nichts"));
+    b.addEventListener("click", () => { const q = b.getBoundingClientRect(); showTipAt(q.left + q.width / 2, q.top - 6, esc(day) + "<br>" + (on.length ? "✓ " + esc(on.join(", ")) : "nichts erledigt")); });
+    b.addEventListener("blur", hideTip);
+    G.appendChild(b);
+  });
+  C.appendChild(G);
+  const L = mk("div", "calL"); L.innerHTML = "nichts" + CAL_C.map(c => '<i style="background:' + c + '"></i>').join("") + (g.id === "training" ? "viel" : "alles"); C.appendChild(L);
 }
 
 /* ================= Profil: Was dir gut tut (matrix) =================
@@ -3435,9 +3521,10 @@ function renderOverview() {
    SD at least 0.5), × 5, rounded, clamped to −5 … +5 → d 1 = +5, d 0.2 ≈ +1. Fewer than MX_MIN days with or without → grey. */
 const MX_MIN = 5;
 const MX_HEAD = { sleep: "Schlafqualität", slp: "Schlafrhythmus", wake: "Aufstehen", energy: "Energie", mood: "Stimmung", calm: "Entspannung", focus: "Fokus" };
-let mxSel = null;
+let mxSel = null, mxCol = lsGet("atem.mxCol", "energy");
+/* −5 … +5 → blue … neutral … orange (Trainingsfaktoren) */
 function mxColor(v) {
-  const a = [229, 83, 75], m = [230, 200, 74], b = [79, 201, 138], t = Math.min(1, Math.abs(v) / 5), e = v < 0 ? a : b;
+  const a = [91, 155, 213], m = [141, 133, 125], b = [232, 165, 107], t = Math.min(1, Math.abs(v) / 5), e = v < 0 ? a : b;
   return "rgb(" + m.map((x, i) => Math.round(x + (e[i] - x) * t)).join(",") + ")";
 }
 /* every calendar day from the first record to today: a day without its own record can still carry a "gestern" answer
@@ -3492,26 +3579,21 @@ function renderMatrix() {
   const sg = mk("div", "seg cbSeg");
   [["Derselbe Tag", 0], ["Folgetag", 1]].forEach(([t, v]) => { const b = mk("button", mxLag === v ? "on" : "", t); b.setAttribute("aria-pressed", mxLag === v); b.addEventListener("click", () => { mxLag = v; lsSet("atem.mxLag", v); renderMatrix(); }); sg.appendChild(b); });
   E.appendChild(sg);
-  const tb = mk("table", "mx"), hr = mk("tr");
-  hr.appendChild(mk("th"));
-  cols.forEach(c => { const th = mk("th", "ch"); th.appendChild(mk("span", "", MX_HEAD[c.k] || c.name)); hr.appendChild(th); });
-  tb.appendChild(hr);
-  let grey = 0, ynHead = false;
-  live.forEach(r => {
-    if (r.yn && !ynHead) { ynHead = true; const t = mk("tr", "sep"), td = mk("td", "", "Aus dem Check-in"); td.colSpan = cols.length + 1; t.appendChild(td); tb.appendChild(t); }
-    const tr = mk("tr"), th = mk("th", "rh", r.name); tr.appendChild(th);
-    cols.forEach(c => {
-      const x = mxCell(r, c, all), td = mk("td"), b = mk("button", "mc" + (x.v == null ? " na" : x.sure ? "" : " soft"));
-      if (x.v == null) { b.textContent = "·"; grey++; } else { b.textContent = x.v > 0 ? "+" + x.v : x.v < 0 ? "−" + -x.v : "0"; b.style.setProperty("--mc", mxColor(x.v)); }
-      const id = r.id + "|" + c.k; if (mxSel === id) b.classList.add("sel");
-      b.setAttribute("aria-label", r.name + " und " + (MX_HEAD[c.k] || c.name) + ": " + (x.v == null ? "zu wenig Daten" : x.v + (x.sure ? ", deutlich" : ", vorläufig")));
-      b.addEventListener("click", () => { mxSel = mxSel === id ? null : id; renderMatrix(); });
-      td.appendChild(b); tr.appendChild(td);
-    });
-    tb.appendChild(tr);
+  // one rating at a time (atem.mxCol), habits ranked from "tut gut" to "schadet"; too little data goes last
+  const col = cols.find(c => c.k === mxCol) || cols.find(c => c.k === "energy") || cols[0], cb = mk("div", "mxCols");
+  cols.forEach(c => { const b = mk("button", c === col ? "on" : "", MX_HEAD[c.k] || c.name); b.setAttribute("aria-pressed", c === col); b.addEventListener("click", () => { mxCol = c.k; mxSel = null; lsSet("atem.mxCol", mxCol); renderMatrix(); }); cb.appendChild(b); });
+  E.appendChild(cb);
+  { const o = cb.querySelector(".on"); cb.scrollLeft = Math.max(0, o.offsetLeft - cb.offsetLeft - (cb.clientWidth - o.offsetWidth) / 2); }
+  let grey = 0; const cn0 = MX_HEAD[col.k] || col.name;
+  live.map(r => ({ r, x: mxCell(r, col, all) })).sort((a, b) => a.x.v == null ? (b.x.v == null ? 0 : 1) : b.x.v == null ? -1 : b.x.v - a.x.v).forEach(({ r, x }) => {
+    const na = x.v == null, id = r.id + "|" + col.k, b = mk("button", "mxR" + (na ? " na" : x.sure ? "" : " soft") + (mxSel === id ? " sel" : "")), bar = mk("span", "b"); if (na) grey++;
+    b.appendChild(mk("span", "n", r.name)); b.appendChild(bar); b.appendChild(mk("span", "v", na ? "–" : x.v > 0 ? "+" + x.v : x.v < 0 ? "−" + -x.v : "0"));
+    if (x.v) { const i = mk("i"); i.style.width = Math.abs(x.v) * 10 + "%"; i.style[x.v > 0 ? "left" : "right"] = "50%"; i.style.background = x.v > 0 ? "var(--up)" : "var(--down)"; bar.appendChild(i); }
+    b.setAttribute("aria-label", r.name + " und " + cn0 + ": " + (na ? "zu wenig Daten" : x.v + (x.sure ? ", deutlich" : ", vorläufig")));
+    b.addEventListener("click", () => { mxSel = mxSel === id ? null : id; renderMatrix(); });
+    E.appendChild(b);
   });
-  const wrap = mk("div", "mxWrap"); wrap.appendChild(tb); E.appendChild(wrap);
-  const sc = mk("div", "mxScale"); sc.innerHTML = '<span>−5 schadet</span><i></i><span>0</span><i class="p"></i><span>+5 tut gut</span>'; E.appendChild(sc);
+  const sc = mk("div", "mxAx"); sc.innerHTML = "<span><i style='font-style:normal'>schadet</i><i style='font-style:normal'>tut gut</i></span>"; E.appendChild(sc);
   const det = mk("div", "mxDet");
   if (mxSel) {
     const [rid2, ck] = mxSel.split("|"), r = live.find(x => x.id === rid2), c = cols.find(x => x.k === ck);
@@ -3527,8 +3609,8 @@ function renderMatrix() {
           ? "<br>Achtung: Schon am Tag vor dem Habit war der Unterschied ähnlich (" + sg2(pre.a - pre.b) + "). Das spricht eher für eine andere Ursache." : ""));
     } else mxSel = null;
   }
-  if (!mxSel) det.innerHTML = '<span class="muted">Tippe auf ein Feld für die Zahlen dahinter.' + (grey ? " Graue Felder: noch zu wenig Daten (mindestens " + MX_MIN + " Tage mit und " + MX_MIN + " ohne)." : "") + " Blasse Felder: vorläufig, kann noch Zufall sein.</span>";
-  E.appendChild(det);
+  if (!mxSel) det.innerHTML = '<span class="muted">Tippe auf eine Zeile für die Zahlen dahinter.' + (grey ? " Graue Zeilen: noch zu wenig Daten (mindestens " + MX_MIN + " Tage mit und " + MX_MIN + " ohne)." : "") + " Blasse Balken: vorläufig, kann noch Zufall sein.</span>";
+  const sr = mxSel && E.querySelector(".mxR.sel"); if (sr) sr.after(det); else E.appendChild(det);
 }
 
 /* ================= Intervall: log ================= */
@@ -3757,13 +3839,13 @@ let CB = Object.assign({ r: 7, off: { sleep: 1, wake: 1, calm: 1, focus: 1 }, f:
 if (CB.off && "out" in CB.off) { CB.off.noout = CB.off.out; delete CB.off.out; lsSet("atem.cb", CB); }   // key renamed out → noout
 if (!CB.v2) { CB.v2 = 1; CB.off = Object.assign({ workB: 1, workM: 1 }, CB.off); }   // new lines start hidden, the chart stays readable
 const cbSave = () => lsSet("atem.cb", CB);
-const CB_COL = { work: "#8fa3b8", workB: "#c98d5a", workM: "#b56fc0", sleep: "#5b8def", wake: "#e6c84a", energy: "var(--s-energy)", mood: "var(--s-mood)", alc: "#d0577e", weed: "#7cc35a", smoke: "#b8a48a", caf: "#a1785c", late: "#7e8cc8", screen: "#4fb3c9", noout: "#c58af9", calm: "#4fc3a1", focus: "#e57373", sick: "#e9e4da" };
+const CB_COL = { work: "#9fb0c4", workB: "#c98d6a", workM: "#dd8fbd", sleep: "#6fa0ea", wake: "#dcc66e", energy: "var(--s-energy)", mood: "var(--s-mood)", alc: "#de7f9b", weed: "#94c77c", smoke: "#c2b095", caf: "#b48d72", late: "#949fd8", screen: "#6cbfd2", noout: "#c79cec", calm: "#6cc7ab", focus: "#e58a84", sick: "#e9e4da" };
 const CB_SYM = ["#ff9aa8", "#ffd28a", "#9fd8c0", "#c3b0ff"];
 const CB_FB = ["#4fc3a1", "#e57373", "#90a4ae", "#c58af9", "#ffb74d"];
 function cbMarkers() {
   const rate = QS.map((q, i) => ({ k: q.k, name: q.short, kind: "line", shift: isYest(q), color: CB_COL[q.k] || CB_FB[i % CB_FB.length], neg: q.neg, arch: !qOn(q.k) }));
   // Schlafrhythmus score (0–100) drawn on the 1–10 scale; shown when the sleep question is on or there are sleep entries
-  if (SLP_ON() || Object.keys(days).some(k => hasSlp(D(k).checkin))) rate.splice(QS[0].k === "sleep" ? 1 : 0, 0, { k: "slp", name: "Schlafrhythmus", kind: "line", shift: false, color: "#a3e1ff", sc: true });
+  if (SLP_ON() || Object.keys(days).some(k => hasSlp(D(k).checkin))) rate.splice(QS[0].k === "sleep" ? 1 : 0, 0, { k: "slp", name: "Schlafrhythmus", kind: "line", shift: false, color: "#8fdbe0", sc: true });
   const yn = YN.concat([{ k: "sick", q: "Bist du krank?", short: "Krank" }]).map((q, i) => ({ k: q.k, name: q.short, kind: "dot", shift: isYest(q), color: CB_COL[q.k] || CB_FB[(i + 2) % CB_FB.length] }));
   // USER (2026-12-08): only questions that are switched on in the check-in (old answers stay stored, they just aren't shown);
   // Schlafrhythmus follows the sleep-window question. Feeds the legend of Habits und Befinden and the matrix "Was dir gut tut".
@@ -3797,7 +3879,7 @@ function cbRows() {
     // Intervall- and Wasserfasten in one row like Training; the week view names which one (IF / Wasser). A day counts when the fast reached its goal.
     const L = fastsAll(true), IF = L.filter(f => f.kind === "if"), WA = L.filter(f => f.kind === "water");
     const fp = k => [IF.length && fastOK(k, IF) ? "IF" : "", WA.length && fastOK(k, WA) ? "Wasser" : ""].filter(Boolean);
-    if (IF.length || WA.length) rows.push({ id: "fast", name: "Fasten", short: "Fasten", sub: "Intervallfasten, Wasserfasten", color: "var(--org)", has: k => fp(k).length > 0, lbl: k => fp(k).join("+") });
+    if (IF.length || WA.length) rows.push({ id: "fast", name: "Fasten", short: "Fasten", sub: "Intervallfasten, Wasserfasten", color: "var(--c-fast)", has: k => fp(k).length > 0, lbl: k => fp(k).join("+") });
   }
   // Nahrungsergänzungsmittel: the chart shows the days on which everything planned was taken, the matrix gets one row per supplement
   if (featOn("nem") && nems.length) {
@@ -3820,28 +3902,41 @@ function renderCombo() {
   C.appendChild(ab);
   MS.forEach(m => {
     const b = mk("button", CB.off[m.k] ? "off" : ""), i = mk("i", m.kind === "dot" ? "dot" : ""); i.style.background = m.color;
-    b.appendChild(i); b.appendChild(document.createTextNode(CB_CHIP[m.k] || m.name)); b.setAttribute("aria-pressed", CB.off[m.k] ? "false" : "true");
+    b.appendChild(i); b.appendChild(document.createTextNode(CB_CHIP[m.k] || m.name));
+    if (m.kind === "line" && !CB.off[m.k]) { const vs = keys.map(k => cbVal(m, k)).filter(v => v != null); if (vs.length) { b.appendChild(mk("b", "", n1(vs.reduce((a, z) => a + z, 0) / vs.length))); b.title = "Durchschnitt im Zeitraum"; } } b.setAttribute("aria-pressed", CB.off[m.k] ? "false" : "true");
     b.addEventListener("click", () => { if (CB.off[m.k]) delete CB.off[m.k]; else CB.off[m.k] = 1; cbSave(); renderCombo(); });
     C.appendChild(b);
   });
   const HS = cbRows().filter(h => !h.noCb).filter(h => !h.arch || keys.some(h.has)); if (CB.f && !HS.some(h => h.id === CB.f)) CB.f = null;
   const RF = CB.f ? HS.find(h => h.id === CB.f) : null;
-  const W = CW, L = 4, R = 28, pw = W - L - R, slot = pw / n, X = i => L + slot * (i + .5);
+  const W = CW, L = 4, R = 34, pw = W - L - R, slot = pw / n, X = i => L + slot * (i + .5);
   const LT = 8, LH = lines.length ? 112 : 0, Y = v => LT + LH - (v - 1) / 9 * LH;
   let y = LT + LH + (lines.length ? 14 : 0);
   let s = '<svg viewBox="0 0 ' + W + ' HH" role="img" aria-label="Habits und Befinden, letzte ' + n + ' Tage">';
   const bg = [];
   if (lines.length) {
     for (let v = 1; v <= 10; v += 3) s += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (W - 1) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + v + '</text>';
-    if (RF) { const h = RF; keys.forEach((k, i) => { if (h.has(k)) bg.push('<rect x="' + (L + slot * i + .5).toFixed(1) + '" y="' + LT + '" width="' + (slot - 1).toFixed(1) + '" height="' + LH + '" rx="2" fill="' + h.color + '" opacity=".2"/>'); }); }
+    if (RF) { const h = RF; keys.forEach((k, i) => { if (h.has(k)) bg.push('<rect x="' + (L + slot * i + .5).toFixed(1) + '" y="' + LT + '" width="' + (slot - 1).toFixed(1) + '" height="' + LH + '" rx="2" fill="' + h.color + '" opacity=".12"/>'); }); }
     s += bg.join("");
-    const r = n === 7 ? 3.6 : 2.6;
+    // Woche: the ratings themselves. Monat: mean of the 7 days around each day, with a soft band (± usual spread) while at most 3 lines are on.
+    // A gap of more than 2 days without an answer interrupts the line.
+    const lo = v => Math.max(1, Math.min(10, v)); let band = "", ln = "";
     lines.forEach(m => {
-      let p = "", pen = false; const vs = keys.map(k => cbVal(m, k));
-      vs.forEach((v, i) => { if (v == null) { pen = false; return; } p += (pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); pen = true; });
-      if (p) s += '<path d="' + p + '" fill="none" stroke="' + m.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-      vs.forEach((v, i) => { if (v != null) s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + r + '" fill="' + m.color + '" stroke="#1d1b1a" stroke-width="1.5"/>'; });
+      const vs = keys.map(k => cbVal(m, k)), segs = []; let last = -9;
+      vs.forEach((v, i) => {
+        if (v == null) return;
+        let c = v, sd = 0;
+        if (n === 30) { const w = vs.slice(Math.max(0, i - 3), i + 4).filter(z => z != null); c = w.reduce((a, b) => a + b, 0) / w.length; sd = Math.sqrt(w.reduce((a, b) => a + (b - c) * (b - c), 0) / w.length); }
+        if (i - last > (n === 30 ? 3 : 1)) segs.push([]);
+        segs[segs.length - 1].push({ x: X(i), c, sd }); last = i;
+      });
+      segs.forEach(S => {
+        if (n === 30 && lines.length <= 3 && S.length > 2) band += '<path d="' + monoPath(S.map(p => [p.x, Y(lo(p.c + p.sd))])) + "L" + monoPath(S.slice().reverse().map(p => [p.x, Y(lo(p.c - p.sd))])).slice(1) + 'Z" fill="' + m.color + '" opacity=".13"/>';
+        if (S.length > 1) ln += '<path d="' + monoPath(S.map(p => [p.x, Y(p.c)])) + '" fill="none" stroke="' + m.color + '" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>';
+        if (n === 7 || S.length === 1) S.forEach(p => { ln += '<circle cx="' + p.x.toFixed(1) + '" cy="' + Y(p.c).toFixed(1) + '" r="3" fill="' + m.color + '" stroke="#1d1b1a" stroke-width="1.5"/>'; });
+      });
     });
+    s += band + ln;
     if (!keys.some(k => lines.some(m => cbVal(m, k) != null))) s += '<text class="ax" x="' + (L + pw / 2) + '" y="' + (LT + LH / 2) + '" text-anchor="middle" style="font-size:11px">Noch keine Check-ins in diesem Zeitraum</text>';
   }
   // yes/no rows: caption above, dots on the days with "Ja"
@@ -3852,7 +3947,7 @@ function renderCombo() {
     y += 13;
     keys.forEach((k, i) => {
       const v = vs[i];
-      if (v === 1) s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + (y + 5) + '" r="' + Math.min(5, slot / 2 - 1).toFixed(1) + '" fill="' + m.color + '"/>';
+      if (v === 1) s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + (y + 5) + '" r="' + Math.min(4, slot / 2 - 1).toFixed(1) + '" fill="' + m.color + '"/>';
       else s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + (y + 5) + '" r="1.4" fill="' + (v === 0 ? "#555" : "#3a3a3a") + '"/>';
     });
     y += 14;
@@ -3861,16 +3956,17 @@ function renderCombo() {
   // habit strips
   const rows = [];
   HS.forEach(h => {
-    const foc = CB.f === h.id, dim = CB.f && !foc, cnt = keys.filter(k => h.has(k)).length, lb = h.lbl && n === 7, rh = lb ? 14 : 11;
+    const foc = CB.f === h.id, dim = CB.f && !foc, cnt = keys.filter(k => h.has(k)).length, lb = h.lbl && n === 7, rh = lb ? 14 : 9;
     let g = '<g class="hrow" data-h="' + h.id + '"' + (dim ? ' opacity=".4"' : '') + '><rect x="0" y="' + y + '" width="' + W + '" height="13" fill="transparent"/>';
-    g += '<text class="cap" x="' + L + '" y="' + (y + 9.5) + '"' + (foc ? ' style="fill:#fff;font-weight:600"' : '') + '>' + esc(h.name) + (h.sub && !foc ? '<tspan fill="#777"> · ' + esc(h.sub) + '</tspan>' : "") + (foc ? " · hervorgehoben" : "") + '</text><text class="cnt" x="' + W + '" y="' + (y + 13 + rh / 2 + 3.5) + '" text-anchor="end">' + cnt + "/" + n + '</text></g>';
+    g += '<text class="cap" x="' + L + '" y="' + (y + 9.5) + '"' + (foc ? ' style="fill:#fff;font-weight:600"' : '') + '>' + esc(h.name) + (h.sub && !foc ? '<tspan fill="#8f8881"> · ' + esc(h.sub) + '</tspan>' : "") + (foc ? " · hervorgehoben" : "") + '</text><text class="cnt" x="' + W + '" y="' + (y + 13 + rh / 2 + 3.5) + '" text-anchor="end">' + cnt + "/" + n + '</text></g>';
     y += 13;
-    keys.forEach((k, i) => {
-      const done = h.has(k), wk = !done && h.wk && h.wk(k);
-      g += '<rect x="' + (L + slot * i + .6).toFixed(2) + '" y="' + y + '" width="' + (slot - 1.2).toFixed(2) + '" height="' + rh + '" rx="2" fill="' + (done ? h.color : wk ? "#3e3e3e" : "#333") + '"' + (dim ? ' opacity=".4"' : '') + '/>';
-      if (lb && done) { const t = h.lbl(k), tw = t.length * 5.2, fit = slot - 5; g += '<text class="cl" x="' + X(i).toFixed(1) + '" y="' + (y + 10.2) + '" text-anchor="middle"' + (tw > fit ? ' textLength="' + fit.toFixed(1) + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(t) + '</text>'; }
-    });
-    rows.push(g); y += rh + 5;
+    // one soft capsule per run of days; days of a week whose goal is reached are a shade lighter
+    const on = keys.map(k => h.has(k)), run = (a, fill) => { for (let i = 0; i < n; i++) if (a[i]) { let j = i; while (j < n && a[j]) j++; g += '<rect x="' + (L + slot * i + .6).toFixed(2) + '" y="' + y + '" width="' + (slot * (j - i) - 1.2).toFixed(2) + '" height="' + rh + '" rx="' + Math.min(rh / 2, slot / 2 - .6).toFixed(2) + '" fill="' + fill + '"' + (dim ? ' opacity=".4"' : '') + '/>'; i = j; } };
+    g += '<rect x="' + L + '" y="' + y + '" width="' + pw + '" height="' + rh + '" rx="' + rh / 2 + '" fill="#ffffff0d"/>';
+    if (h.wk) run(keys.map((k, i) => !on[i] && h.wk(k)), "#ffffff14");
+    run(on, h.color);
+    if (lb) keys.forEach((k, i) => { if (!on[i]) return; const t = h.lbl(k), tw = t.length * 5.2, fit = slot - 5; g += '<text class="cl" x="' + X(i).toFixed(1) + '" y="' + (y + 10.2) + '" text-anchor="middle"' + (tw > fit ? ' textLength="' + fit.toFixed(1) + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(t) + '</text>'; });
+    rows.push(g); y += rh + 6;
   });
   s += rows.join("");
   // x axis
@@ -4923,12 +5019,13 @@ function openExHist(x) {
       const best = comp.map(topOf).reduce((b, s) => !b || e1(s) > e1(b) ? s : b, null);
       if (best) B.appendChild(mk("div", "gBest", "Bester Satz (vergleichbar): " + setT(x, best.o || best) + (bk < 0 && (best.o || best).w ? " Unterstützung" : "") + (best.w && best.r ? " · ≈ " + kgT(Math.round(e1(best) * 2) / 2) + " kg 1RM" + (best.o ? " mit Körpergewicht" : "") : "")));
       if (bk && !BW.length) B.appendChild(mk("div", "muted", "Trag bei Progressive Overload dein Körpergewicht ein, dann rechnet die App es hier mit ein."));
-      const pts = comp.slice(0, 12).reverse().map(S => e1(topOf(S)));
+      const pts = rows.filter(q => !q.it.nc).map(q => ({ t: q.e.t, S: poSets(x, poLoad(x, q.it.sets, q.e.t), wt) })).filter(q => q.S.length).slice(0, 12).reverse().map(q => ({ t: q.t, v: e1(topOf(q.S)) }));
       if (pts.length > 1) {
-        const mx = Math.max(...pts), mn = Math.min(...pts), W = 300, Hh = 60, sp = mx - mn || 1;
-        const xy = pts.map((v, i) => [i / (pts.length - 1) * W, Hh - 6 - (v - mn) / sp * (Hh - 12)]);
+        const vs = pts.map(q => q.v), mx = Math.max(...vs), mn = Math.min(...vs), pad = Math.max((mx - mn) * .15, mx * .04), a = mn - pad, z = mx + pad, W = 320, Hh = 120, t0 = pts[0].t, ts = pts[pts.length - 1].t - t0 || 1;
+        const yy = v => 6 + (z - v) / (z - a) * (Hh - 26), xy = pts.map(q => [6 + (q.t - t0) / ts * (W - 48), yy(q.v)]), d = monoPath(xy), e = xy[xy.length - 1], id = "gr" + (++gradN), dt = t => new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "short" }), num = v => kgT(Math.round(v * 2) / 2);
         const box = mk("div");
-        box.innerHTML = '<svg viewBox="-4 0 308 60" class="gSpark" aria-label="Verlauf bester Satz"><polyline points="' + xy.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") + '" fill="none" stroke="var(--c-gym)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' + xy.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="var(--c-gym)"/>').join("") + "</svg>";
+        box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" class="gSpark" role="img" aria-label="Verlauf bester Satz">' + fadeDef(id, "var(--up)", .3) + (mx > mn ? [mx, mn] : [mx]).map(v => '<line x1="0" x2="' + (W - 36) + '" y1="' + yy(v).toFixed(1) + '" y2="' + yy(v).toFixed(1) + '" stroke="#ffffff14"/><text x="' + W + '" y="' + (yy(v) + 3.5).toFixed(1) + '" text-anchor="end">' + num(v) + '</text>').join("")
+          + '<path d="' + d + 'L' + e[0].toFixed(1) + ' ' + (Hh - 18) + 'L6 ' + (Hh - 18) + 'Z" fill="url(#' + id + ')"/><path d="' + d + '" fill="none" stroke="var(--up)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '" r="4" fill="var(--up)"/><text x="0" y="' + (Hh - 4) + '">' + dt(t0) + '</text><text x="' + (W - 36) + '" y="' + (Hh - 4) + '" text-anchor="end">' + dt(t0 + ts) + '</text></svg>';
         B.appendChild(box);
         B.appendChild(mk("div", "muted", "Bester Satz je Workout" + (wt ? " (geschätztes 1RM)" : "") + ", nur vergleichbare Einträge."));
       }
@@ -5231,7 +5328,7 @@ function renderEmomStats() {
   const any = xs.length && poRows(B, [[null, xs]], true);
   $("ovEmomSub").textContent = any ? "" : "Sobald du EMOM-Wiederholungen speicherst, siehst du hier deinen Fortschritt.";
 }
-/* groups: [[title|null, [exercise ids]]] → one sparkline row per exercise; returns whether any row has data.
+/* groups: [[title|null, [exercise ids]]] → one tile per exercise; returns whether any row has data.
    Value = best set of a workout (poBest); sum: all rounds together (EMOM, where holding the reps over the rounds is the point) */
 function poRows(B, groups, sum) {
   let any = false;
@@ -5247,45 +5344,45 @@ function poRows(B, groups, sum) {
       if (poRow(B, exName(x), pts, v => wt ? "≈ " + kgT(Math.round(v * 2) / 2) + " kg" : !sum && kindOf(x) === "w" ? Math.round(v) + " Wdh." : volT(x, v), () => openExHist(x))) any = true;
     });
   });
+  poDraw(B);
   return any;
 }
-/* one sparkline row: pts newest first { t, v }; returns true when there is data */
+/* one tile: pts newest first { t, v }; returns true when there is data. The chart is drawn by poDraw once all tiles of the card
+   are known, because they share one time axis (60 days) and one percent scale: a steeper line really means more change. */
 function poRow(B, name, pts, fmtV, click) {
-  let any = false;
-  const DAYS = 60, now = Date.now(), cut = now - DAYS * 864e5;
-  {
-    {
-      const row = mk("button", "gSt"); row.appendChild(mk("span", "nm", name));
-      const sp = mk("span", "sp"), val = mk("span", "v");
-      if (pts.length) {
-        any = true;
-        const win = pts.filter(p => p.t >= cut), before = pts.find(p => p.t < cut), base = before || win[win.length - 1];
-        // points on a time axis over the 60 days; the last value before the window starts the line at the left edge
-        const raw = (before ? [{ t: cut, v: before.v }] : []).concat(win.slice().reverse().map(p => ({ t: p.t, v: p.v })));
-        const t0 = raw.length ? raw[0].t : cut, t1 = raw.length ? raw[raw.length - 1].t : now, ts = t1 - t0 || 1;
-        const ser = raw.map(p => ({ x: (p.t - t0) / ts, v: p.v }));
-        if (ser.length > 1) {
-          const vs = ser.map(p => p.v), mx = Math.max(...vs), mn = Math.min(...vs), r = mx - mn || 1;
-          const X = p => (p * 100).toFixed(1), Y = v => (22 - (v - mn) / r * 20).toFixed(1);
-          // least-squares trend line
-          const n = ser.length, sx = ser.reduce((a, p) => a + p.x, 0), sy = ser.reduce((a, p) => a + p.v, 0);
-          const sxx = ser.reduce((a, p) => a + p.x * p.x, 0), sxy = ser.reduce((a, p) => a + p.x * p.v, 0), d = n * sxx - sx * sx;
-          const k = d ? (n * sxy - sx * sy) / d : 0, c = (sy - k * sx) / n, x0 = ser[0].x, x1 = ser[n - 1].x;
-          const trend = x1 > x0 ? '<line x1="' + X(x0) + '" y1="' + Y(c + k * x0) + '" x2="' + X(x1) + '" y2="' + Y(c + k * x1) + '" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>' : "";
-          sp.innerHTML = '<svg viewBox="0 0 100 24" preserveAspectRatio="none">' + trend + '<polyline points="' + ser.map(p => X(p.x) + "," + Y(p.v)).join(" ") + '" fill="none" stroke="var(--org)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' + '</svg>';
-        }
-        if (!win.length) val.appendChild(mk("small", "na", "kein Workout"));
-        else if (base && base !== pts[0] && base.v) { const pc = Math.round((pts[0].v / base.v - 1) * 100); val.appendChild(mk("b", pc > 0 ? "up" : pc < 0 ? "down" : "", (pc > 0 ? "+" : pc < 0 ? "−" : "±") + Math.abs(pc) + " %")); }
-        else val.appendChild(mk("small", "na", "1 Workout"));
-        if (win.length) val.appendChild(mk("small", "", fmtV(pts[0].v)));
-        row.title = "Zuletzt " + fmtV(pts[0].v);
-      } else val.appendChild(mk("small", "na", "keine Daten"));
-      row.appendChild(sp); row.appendChild(val);
-      if (click) row.addEventListener("click", click);
-      B.appendChild(row);
-    }
+  const cut = Date.now() - 60 * 864e5, m = /^(.*\S)\s*\(([^()]+)\)$/.exec(name);
+  const T = mk("button", "poT"), hd = mk("span", "hd"), nm = mk("span", "nm", m ? m[1] : name), vl = mk("span", "vl");
+  if (m) nm.appendChild(mk("small", "", m[2]));
+  hd.appendChild(nm); hd.appendChild(vl); T.appendChild(hd);
+  const win = pts.filter(p => p.t >= cut), before = pts.find(p => p.t < cut), base = before || win[win.length - 1];
+  if (win.length) vl.appendChild(mk("b", "", fmtV(pts[0].v)));
+  if (!pts.length) vl.appendChild(mk("span", "na", "keine Daten"));
+  else if (!win.length) vl.appendChild(mk("span", "na", "kein Workout"));
+  else if (base === pts[0] || !base.v) vl.appendChild(mk("span", "na", "1 Workout"));
+  else {
+    const pc = Math.round((pts[0].v / base.v - 1) * 100);
+    vl.appendChild(mk("span", "", (pc > 0 ? "+" : pc < 0 ? "−" : "±") + Math.abs(pc) + " %"));
+    // the last value before the window starts the line at the left edge
+    T._po = { down: pc < 0, ser: (before ? [{ t: cut, v: before.v }] : []).concat(win.slice().reverse()).map(p => ({ x: Math.max(0, (p.t - cut) / (60 * 864e5)), p: (p.v / base.v - 1) * 100 })) };
   }
-  return any;
+  if (click) T.addEventListener("click", click); else T.style.cursor = "default";
+  let G = B.lastElementChild; if (!G || !G.classList.contains("poGrid")) { G = mk("div", "poGrid"); B.appendChild(G); }
+  G.appendChild(T);
+  return pts.length > 0;
+}
+function poDraw(B) {
+  const TS = [...B.querySelectorAll(".poT")], all = TS.filter(t => t._po).flatMap(t => t._po.ser.map(q => q.p));
+  // odd number of tiles: the first one gets the full width, so no hole is left
+  B.querySelectorAll(".poGrid").forEach(G => { if (G.children.length % 2) G.firstElementChild.classList.add("big"); });
+  if (!all.length) return;
+  // at least −10 … +15 %, at most −50 … +60 % (one outlier must not flatten everything else)
+  const lo = Math.max(-50, Math.min(-10, ...all)), hi = Math.min(60, Math.max(15, ...all));
+  TS.forEach(t => {
+    if (!t._po) return;
+    const big = t.classList.contains("big"), W = big ? 320 : 156, H = big ? 92 : 52, c = t._po.down ? "var(--down)" : "var(--up)", id = "gr" + (++gradN);
+    const P = t._po.ser.map(q => [q.x * (W - 10), H - 8 - (Math.max(lo, Math.min(hi, q.p)) - lo) / (hi - lo) * (H - 14)]), d = monoPath(P), z = P[P.length - 1];
+    t.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + fadeDef(id, c, .3) + '<path d="' + d + 'L' + z[0].toFixed(1) + ' ' + H + 'L' + P[0][0].toFixed(1) + ' ' + H + 'Z" fill="url(#' + id + ')"/><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M' + z[0].toFixed(1) + ' ' + z[1].toFixed(1) + 'h.01" stroke="' + c + '" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>');
+  });
 }
 
 /* ---------- Zone 2 (Training → Cardio) ----------
@@ -5309,6 +5406,7 @@ function renderZ2() {
   const B = $("ovZ2"); B.textContent = "";
   const ok = all.filter(r => !r.nc), km = ok.filter(r => r.km > 0).map(r => ({ t: r.t, v: r.km })), sp = ok.filter(r => r.km > 0 && r.sec > 0).map(r => ({ t: r.t, v: r.km / r.sec * 3600 }));
   const a = poRow(B, "Strecke", km, v => kgT(Math.round(v * 10) / 10) + " km"), b = poRow(B, "Ø Tempo", sp, v => kgT(Math.round(v * 10) / 10) + " km/h");
+  poDraw(B);
   $("ovZ2Sub").textContent = a || b ? "" : "Sobald du Einheiten einträgst, siehst du hier deinen Fortschritt.";
   const L = $("z2List"); L.textContent = "";
   if (!all.length) L.appendChild(mk("div", "muted", "Noch keine Einheit eingetragen."));
