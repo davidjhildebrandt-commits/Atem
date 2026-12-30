@@ -553,7 +553,6 @@
 .subSeg,.subSeg2{margin-bottom:14px;background:var(--card)}
 .subSeg button{min-height:40px}
 .navSeg{margin-bottom:14px;background:var(--card)}
-#tab-nem .navSeg button,#tab-fast .navSeg button{flex:1 1 auto;padding:10px 12px}
 .audN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nemBar{height:5px;border-radius:3px;background:var(--fill);overflow:hidden;margin:8px 0 6px}
 .nemBar i{display:block;height:100%;border-radius:3px;background:var(--c-nem);transition:width .25s}
@@ -587,6 +586,7 @@
 .z2In{display:flex;gap:10px}
 .z2In>div{flex:1}
 .gTplC .gList{margin-bottom:12px}
+.scH{font-weight:600;text-align:left;margin:10px 0 4px}.scPick{text-align:left;margin-bottom:12px}.scPick .hrow{min-height:52px}
 .scAsk{text-align:left;font-size:13px;line-height:1.45;margin-bottom:8px}.scMap{max-height:40vh;overflow:auto;text-align:left;margin-bottom:10px}.scMap .set{margin:0 0 10px}
 .gLi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 0;border-top:1px solid #ffffff10;font-size:14px}
 .gLi:first-child{border-top:0}
@@ -1067,14 +1067,15 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
           <div class="muted info" style="margin-bottom:8px">Dein Gym-Training planst und trackst du in Strong. In Strong: Profil › Einstellungen › Daten exportieren, die CSV-Datei sichern und hier auswählen. Nimm ruhig jedes Mal den ganzen Export, vorhandene Workouts werden nicht doppelt eingetragen. Die Datei wird nur auf diesem Gerät gelesen.</div>
           <div class="muted" id="gWk" style="margin-bottom:10px"></div>
           <button class="pbtn org" id="gMyImp" style="margin-top:0">Strong-Export (CSV) auswählen</button>
-          <input type="file" id="gMyFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" style="display:none">
+          <input type="file" id="gMyFile" style="display:none">
           <div class="muted" id="gMyNote" style="margin-top:8px"></div>
         </div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Übung der beste Satz jedes Workouts über die letzten 60 Tage, nach Datum aufgetragen. Mit Gewicht zählt das geschätzte One-Rep-Max (1RM = Gewicht × (1 + Wdh. ÷ 30)), also was du einmal schaffen würdest. So lassen sich 8 × 80 kg und 5 × 85 kg vergleichen. Ohne Gewicht zählen die meisten Wdh., bei Halteübungen die längste Zeit. Bei sehr vielen Wdh. ist die Schätzung ungenauer. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
+          <div class="muted info" style="margin-bottom:6px">Pro Übung der beste Satz jedes Workouts über die letzten 60 Tage, nach Datum aufgetragen. Mit Gewicht zählt das geschätzte One-Rep-Max (1RM = Gewicht × (1 + Wdh. ÷ 30)), also was du einmal schaffen würdest. So lassen sich 8 × 80 kg und 5 × 85 kg vergleichen. Ohne Gewicht zählen die meisten Wdh., bei Halteübungen die längste Zeit. Bei sehr vielen Wdh. ist die Schätzung ungenauer. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Gezeigt werden die Übungen der Workouts, die du ausgewählt hast. Ihr Verlauf enthält auch Sätze derselben Übung aus anderen Workouts. Tippen zeigt die Historie.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
+          <button class="ghost full" id="poPick" style="margin-top:10px">Workouts auswählen</button>
         </div>
         <div class="card">
           <h3><span>Trainingsfaktoren</span><small>alle Workouts</small></h3>
@@ -1169,9 +1170,9 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <div class="card fold" data-fold="nemplan">
       <h3 class="fh"><span>Mein Plan</span><small id="nemN"></small></h3>
-      <div class="muted info" style="margin-bottom:8px">Lege fest, was du wann nimmst: an bestimmten Wochentagen, alle paar Tage oder nur bei Bedarf. Nimmst du etwas außer der Reihe, hak es oben unter „Heute nicht dran“ ab. Bei „alle x Tage“ zählt der Abstand dann ab diesem Tag. Antippen öffnet ein Mittel zum Bearbeiten. Änderungen gelten ab heute, vergangene Tage behalten ihren alten Plan. Vergessen abzuhaken? Geh oben mit den Pfeilen zum Tag zurück.</div>
+      <div class="muted info" style="margin-bottom:8px">NEM = Nahrungsergänzungsmittel. Lege fest, was du wann nimmst: an bestimmten Wochentagen, alle paar Tage oder nur bei Bedarf. Nimmst du etwas außer der Reihe, hak es oben unter „Heute nicht dran“ ab. Bei „alle x Tage“ zählt der Abstand dann ab diesem Tag. Antippen öffnet ein Mittel zum Bearbeiten. Änderungen gelten ab heute, vergangene Tage behalten ihren alten Plan. Vergessen abzuhaken? Geh oben mit den Pfeilen zum Tag zurück.</div>
       <div id="nemList"></div>
-      <button class="ghost full" id="nemAdd" style="margin-top:10px">+ Nahrungsergänzungsmittel hinzufügen</button>
+      <button class="ghost full" id="nemAdd" style="margin-top:10px">+ NEM hinzufügen</button>
       <button class="ghost full" id="nemImp" style="margin-top:8px">Plan aus Datei laden</button>
       <input type="file" id="nemFile" accept=".json,application/json" style="display:none">
       <div class="muted" id="nemImpN" style="margin-top:8px"></div>
@@ -1275,7 +1276,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele in den letzten 30 Tagen erreicht hast. Tägliche Habits: Tage mit Eintrag (heute zählt erst, wenn erledigt). Habits mit Wochenziel: Tage mit Eintrag gegen Ziel × 30/7; mehr als das Ziel ist möglich, der Balken endet bei 100 %. Intervallfasten zählt Tage, an denen ein Fasten sein Stundenziel erreicht hat. Wasserfasten zählt Fastentage der letzten 12 Monate gegen dein Jahresziel. Nahrungsergänzungsmittel zählen jede geplante Einnahme. Die Zahl oben ist der Durchschnitt aller Balken, die Zahl im Reiter der seiner Gruppe. Die Ziele stellst du in den Einstellungen ein.</div>
+      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele in den letzten 30 Tagen erreicht hast. Tägliche Habits: Tage mit Eintrag (heute zählt erst, wenn erledigt). Habits mit Wochenziel: Tage mit Eintrag gegen Ziel × 30/7; mehr als das Ziel ist möglich, der Balken endet bei 100 %. Intervallfasten zählt Tage, an denen ein Fasten sein Stundenziel erreicht hat. Wasserfasten zählt Fastentage der letzten 12 Monate gegen dein Jahresziel. NEM zählen jede geplante Einnahme. Die Zahl oben ist der Durchschnitt aller Balken, die Zahl im Reiter der seiner Gruppe. Die Ziele stellst du in den Einstellungen ein.</div>
       <div class="seg cbSeg" id="ovSeg"></div>
       <div id="ovCons"></div>
     </div>
@@ -1326,7 +1327,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
       <div class="muted" style="margin-top:8px">Deine Daten liegen nur auf diesem Gerät. Sichere ab und zu ein Backup.</div>
       <div class="muted" id="impNote" style="margin-top:6px;min-height:1em"></div>
       <div id="abBox" style="margin-top:8px;border-top:1px solid #ffffff10;padding-top:6px">
-        <button class="featRow" id="abOn" role="switch"><span class="tx"><b>Tägliches Backup</b><small id="abSub"></small></span><span class="sw"></span></button>
+        <button class="featRow" id="abOn" role="switch"><span class="tx"><b>Automatisches Backup</b><small id="abSub"></small></span><span class="sw"></span></button>
         <button class="sbtn" id="abDirBtn" style="display:none">Ordner wählen</button>
         <div class="muted" id="abInfo" style="margin-top:8px"></div>
         <button class="sbtn" id="abListBtn" style="margin-top:10px">Sicherungen auf diesem Gerät</button>
@@ -1393,7 +1394,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     <button class="pbtn" id="abOk">Schließen</button>
   </div>
 </div>
-<div id="abBar" role="status"><span>Heutiges Backup noch nicht gesichert</span><button id="abNow">Jetzt sichern</button><button id="abX" aria-label="Später">✕</button></div>
+<div id="abBar" role="status"><span>Wöchentliches Backup</span><button id="abNow">Jetzt sichern</button><button id="abX" aria-label="Später">✕</button></div>
 
 <div class="modal" id="sumM">
   <div class="box">
@@ -1485,7 +1486,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     <h3>Ernährung</h3>
     <div class="setH">Erinnerungen aufs iPhone</div>
     <div class="setGrp">
-    <div class="muted" style="margin-bottom:10px">Mitteilungen zu den Uhrzeiten deiner Nahrungsergänzungsmittel, 1 Stunde bevor dein Fastenziel erreicht ist und 1 Stunde bevor dein Essfenster laut Ziel schließt. An deinen eigenen kleinen Push-Server gehen nur die Zeiten, keine Namen. Sie kommen auch bei geschlossener App. Funktioniert nur in der App vom Home-Bildschirm.</div>
+    <div class="muted" style="margin-bottom:10px">Mitteilungen zu den Uhrzeiten deiner NEM, 1 Stunde bevor dein Fastenziel erreicht ist und 1 Stunde bevor dein Essfenster laut Ziel schließt. An deinen eigenen kleinen Push-Server gehen nur die Zeiten, keine Namen. Sie kommen auch bei geschlossener App. Funktioniert nur in der App vom Home-Bildschirm.</div>
     <div id="fPush"></div>
     </div>
     <button class="pbtn" id="fSetOk">Fertig</button>
@@ -1698,7 +1699,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 
 <div class="modal" id="scM">
   <div class="box gBox">
-    <h3>Aus Strong übernehmen</h3>
+    <h3 id="scT">Aus Strong übernehmen</h3>
     <p id="scSum"></p>
     <div id="scList"></div>
     <button class="pbtn org" id="scGo">Übernehmen</button>
@@ -1921,7 +1922,7 @@ $("impFile").addEventListener("change", async e => {
    2) Where the browser has showDirectoryPicker (Chrome/Edge on desktop and Android) the user picks a folder once;
       the handle sits in IndexedDB (store kv, key dir) and the file habits-backup-YYYY-MM-DD.json is written there
       on the first open of the day without asking, as long as the browser still grants access.
-   3) Safari/iOS has no folder access and no background run: once a day a bar offers "Jetzt sichern", which opens
+   3) Safari/iOS has no folder access and no background run: once a week a bar offers "Jetzt sichern", which opens
       the share sheet ("In Dateien sichern" -> folder of choice; iOS remembers the last one).
    Settings in atem.autoBak {on, last (day saved to folder/share), ask (day the bar was dismissed), snap (day of last copy)}. */
 const AB = Object.assign({ on: true, last: "", ask: "", snap: "" }, lsGet("atem.autoBak", {}));
@@ -1957,7 +1958,8 @@ async function abWriteDir(h) {
 }
 function abDone() { AB.last = todayK(); abSave(); abBar(); abUI(); }
 function abBar() {
-  const k = todayK(), show = AB.on && AB.last !== k && AB.ask !== k;
+  // USER 2026-12-30: ask once a week, also after the bar was closed
+  const wk = d => !d || new Date(todayK() + "T12:00") - new Date(d + "T12:00") > 6.5 * 864e5, show = AB.on && wk(AB.last) && wk(AB.ask);
   $("abBar").classList.toggle("on", show);
 }
 async function abDaily() {
@@ -1996,7 +1998,7 @@ function abUI() {
   $("abDirBtn").textContent = abDir ? "Ordner: " + abDir.name + " (ändern)" : "Ordner wählen";
   $("abInfo").textContent = !AB.on ? "" : canDir
     ? (abDir ? "Beim ersten Öffnen am Tag legt die App die Backup-Datei selbst in diesem Ordner ab. Fragt der Browser wieder nach Zugriff, erscheint unten „Jetzt sichern“." : "Wähle einmal einen Ordner. Danach legt die App beim ersten Öffnen am Tag selbst eine Backup-Datei dort ab.")
-    : "Auf dem iPhone darf eine Web-App nicht selbst in einen Ordner schreiben und läuft nicht im Hintergrund. Darum erinnert dich die App einmal am Tag: tippe „Jetzt sichern“, dann „In Dateien sichern“ und wähle deinen Ordner (z. B. iCloud Drive › Habits). iOS merkt sich den zuletzt gewählten Ordner. Zusätzlich legt die App jeden Tag selbst eine Kopie in ihrem eigenen Speicher ab.";
+    : "Auf dem iPhone darf eine Web-App nicht selbst in einen Ordner schreiben und läuft nicht im Hintergrund. Darum erinnert dich die App einmal pro Woche: tippe „Jetzt sichern“, dann „In Dateien sichern“ und wähle deinen Ordner (z. B. iCloud Drive › Habits). iOS merkt sich den zuletzt gewählten Ordner. Zusätzlich legt die App jeden Tag selbst eine Kopie in ihrem eigenen Speicher ab.";
 }
 async function abList() {
   const L = $("abList"); L.textContent = "";
@@ -2095,7 +2097,7 @@ const goalShort = n => n === 7 ? "täglich" : n + "× pro Woche";
 const FEATURES = [
   { id: "atem", name: "Atem", sub: "Reiter Wim Hof", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
   { id: "kalt", name: "Kälte", sub: "Reiter Wim Hof", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
-  { id: "nem", name: "Nahrungsergänzungsmittel", sub: "Reiter Ernährung", color: "var(--c-nem)", tab: "tab-nem", habits: [] },
+  { id: "nem", name: "NEM", sub: "Reiter Ernährung", color: "var(--c-nem)", tab: "tab-nem", habits: [] },
   { id: "fasten", name: "Fasten", sub: "Reiter Ernährung", color: "var(--org)", tab: "tab-fast", habits: [] },
   { id: "training", name: "Training", sub: "Reiter Training. Kraft, Mobility und Cardio wählst du dort über das Zahnrad", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
   { id: "infrarot", name: "Infrarot", sub: "Habit in der Heute-Liste", color: "var(--c-infra)", habits: ["infrarot"] },
@@ -2176,7 +2178,7 @@ if (isIv(gSub)) lsSet("emom.mode", gSub);
    switched on, title and tab bar show its name and the segment disappears. */
 const NAVG = [
   { id: "wim", name: "Wim Hof", tabs: [["tab-atem", "Atem"], ["tab-kalt", "Kälte"]] },
-  { id: "food", name: "Ernährung", tabs: [["tab-nem", "Nahrungsergänzungsmittel"], ["tab-fast", "Fasten"]] },
+  { id: "food", name: "Ernährung", tabs: [["tab-nem", "NEM"], ["tab-fast", "Fasten"]] },
 ];
 let navLast = lsGet("atem.navSub", {}) || {};
 const navOf = id => NAVG.find(g => g.tabs.some(t => t[0] === id));
@@ -3384,7 +3386,7 @@ function renderOverview() {
   }
   if (featOn("nem")) {
     let due = 0, done = 0; const now2 = Date.now(); keys.forEach(k => nemRows(k).forEach(x => { if (x.log) { due++; done++; } else if (nemAt(k, x.tm) <= now2) due++; }));
-    if (due) consRow("Nahrungs\u00adergänzungsmittel", "var(--c-nem)", Math.round(done / due * 100), done + "/" + due);
+    if (due) consRow("NEM", "var(--c-nem)", Math.round(done / due * 100), done + "/" + due);
   }
   // one tab per group (only groups with rows); atem.consTab remembers the choice
   const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length), GS = G.filter(g => g.rows.length), cg = GS.find(g => g.id === consTab) || GS[0];
@@ -3773,7 +3775,7 @@ function cbRows() {
   }
   // Nahrungsergänzungsmittel: the chart shows the days on which everything planned was taken, the matrix gets one row per supplement
   if (featOn("nem") && nems.length) {
-    rows.push({ id: "nem", name: "Nahrungsergänzungsmittel", sub: "alles genommen", noMx: true, color: "var(--c-nem)", has: k => { const R = nemRows(k); return R.length > 0 && R.every(x => x.log); } });
+    rows.push({ id: "nem", name: "NEM", sub: "alles genommen", noMx: true, color: "var(--c-nem)", has: k => { const R = nemRows(k); return R.length > 0 && R.every(x => x.log); } });
     nems.forEach(n => rows.push({ id: "nem:" + n.id, name: n.name, noCb: true, arch: !!n.end, color: "var(--c-nem)", has: k => D(k).nem.some(x => x.n === n.id) }));
   }
   return rows;
@@ -4885,11 +4887,13 @@ function renderGymStats() {
   const B = $("ovGym"); B.textContent = "";
   // every exercise of the last 60 days, under the workout it was last done in (cycling counts for Zone 2)
   const cut = Date.now() - 60 * 864e5, gs = new Map(), seen = new Set(), all = gymAll().filter(r => !notGym(r.e.plan));
-  all.filter(r => r.e.t >= cut).forEach(({ e }) => (e.ex || []).forEach(it => {
+  $("poPick").style.display = all.length ? "" : "none";
+  const rec = all.filter(r => r.e.t >= cut);
+  rec.filter(r => poShown(r.e)).forEach(({ e }) => (e.ex || []).forEach(it => {
     if (it.x === "cycling" || !it.sets.length || seen.has(it.x)) return;
     seen.add(it.x); const n = planName(e.plan, e); if (!gs.has(n)) gs.set(n, []); gs.get(n).push(it.x);
   }));
-  $("ovGymSub").textContent = poRows(B, [...gs]) ? "" : all.length ? "Kein Workout in den letzten 60 Tagen. Importiere deinen aktuellen Strong-Export." : "Sobald du deinen Strong-Export importierst, siehst du hier deinen Fortschritt.";
+  $("ovGymSub").textContent = poRows(B, [...gs]) ? "" : rec.length && !rec.some(r => poShown(r.e)) ? "Von den ausgewählten Workouts gibt es in den letzten 60 Tagen keins." : all.length ? "Kein Workout in den letzten 60 Tagen. Importiere deinen aktuellen Strong-Export." : "Sobald du deinen Strong-Export importierst, siehst du hier deinen Fortschritt.";
   renderTF();
 }
 
@@ -4977,7 +4981,7 @@ function tfForm(box, k, id) {
     w.appendChild(seg);
     const a = f.auto ? f.auto(r) : null;
     if (a != null) {
-      const hn = mk("div", "ciAuto", f.k === "fast" ? tfFastHint(e) : f.k === "natron" ? "Aus deinen Nahrungsergänzungsmitteln: in den 3 Stunden vorher genommen." : "Aus deinen Einheiten: Mobility in den 2 Stunden vorher.");
+      const hn = mk("div", "ciAuto", f.k === "fast" ? tfFastHint(e) : f.k === "natron" ? "Aus deinen NEM: in den 3 Stunden vorher genommen." : "Aus deinen Einheiten: Mobility in den 2 Stunden vorher.");
       if (tapped && e.f[f.k] !== a) hn.textContent += " Deine Antwort zählt.";
       w.appendChild(hn);
     }
@@ -5174,7 +5178,7 @@ window.HT_importStrong = j => { const n = importStrong(j); renderAll(); return n
    the progress goes on in one line: same name automatically, others by the choice in the import dialog (atem.exMap
    {Strong name: exercise id}). Everything else gets the id "s:<Strong name>", its kind sits in atem.myPlan.k. */
 function csvRows(txt) {
-  txt = txt.replace(/^﻿/, "");
+  txt = txt.replace(/^\ufeff/, "").replace(/^\s*sep=.\r?\n/i, "");
   const first = txt.split(/\r?\n/, 1)[0], sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : first.includes("\t") && !first.includes(",") ? "\t" : ",";
   const rows = []; let row = [], f = "", q = false;
   for (let i = 0; i < txt.length; i++) {
@@ -5192,18 +5196,49 @@ function scNum(v) { const s = String(v == null ? "" : v).trim(); if (!s) return 
 function scDur(v) {
   const s = String(v == null ? "" : v).trim(); if (!s) return 0;
   if (/^\d+(\.\d+)?$/.test(s)) return Math.round(+s);
-  const h = s.match(/(\d+)\s*h/), m = s.match(/(\d+)\s*m(?!s)/), x = s.match(/(\d+)\s*s/);
+  const c = s.match(/^(\d+):(\d\d):(\d\d)$/); if (c) return +c[1] * 3600 + +c[2] * 60 + +c[3];
+  const h = s.match(/(\d+)\s*(?:h|std)/i), m = s.match(/(\d+)\s*m(?!s)/i), x = s.match(/(\d+)\s*s(?!td)/i);
   return (h ? +h[1] * 3600 : 0) + (m ? +m[1] * 60 : 0) + (x ? +x[1] : 0);
 }
 function scHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+/* file → text; Strong writes UTF-8, but a file saved again by Excel or Numbers may be UTF-16 or Windows-1252 */
+async function scText(f) {
+  const b = new Uint8Array(await f.arrayBuffer()), dec = (e, o) => new TextDecoder(e, o).decode(b);
+  if (b[0] === 0xff && b[1] === 0xfe) return dec("utf-16le"); if (b[0] === 0xfe && b[1] === 0xff) return dec("utf-16be");
+  try { return dec("utf-8", { fatal: true }); } catch (e) { return dec("windows-1252"); }
+}
+/* "2026-12-30 10:05:00" as Strong writes it, plus "30.12.2026 10:05" and "12/30/2026 10:05 AM" from spreadsheets; NaN if none */
+function scDate(v) {
+  const s = String(v || "").trim(), T = "(?:[T ,]+(\\d{1,2}):(\\d\\d)(?::(\\d\\d))?\\s*([ap]m)?)?";
+  let m = s.match(new RegExp("^(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})" + T, "i")), y, mo, d;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else {
+    m = s.match(new RegExp("^(\\d{1,2})([./-])(\\d{1,2})[./-](\\d{4})" + T, "i")); if (!m) return new Date(s).getTime();
+    y = +m[4]; d = +m[1]; mo = +m[3]; if (m[2] === "/" && (mo > 12 || /[ap]m/i.test(s))) { d = +m[3]; mo = +m[1]; } m.splice(2, 1);
+  }
+  let h = +(m[4] || 0); if (/pm/i.test(m[7] || "") && h < 12) h += 12; if (/am/i.test(m[7] || "") && h === 12) h = 0;
+  return mo < 1 || mo > 12 || d < 1 || d > 31 ? NaN : new Date(y, mo - 1, d, h, +(m[5] || 0), +(m[6] || 0)).getTime();
+}
+/* Strong translates the header into the phone's language. German is known by name, every other language by position:
+   the column with the dates tells which of Strong's two layouts it is */
+const SC_POS = [["date", "name", "dur", "ex", "ord", "w", "r", "dist", "sec"], ["no", "date", "name", "dur", "ex", "ord", "w", "r", "rpe", "dist", "sec"]];
+function scCols(rows) {
+  const H = rows[0].map(h => h.trim().toLowerCase());
+  const col = (...names) => { for (const n of names) { const i = H.findIndex(h => h === n || h.startsWith(n + " (")); if (i >= 0) return i; } return -1; };
+  const C = { date: col("date", "datum"), name: col("workout name", "workout-name", "name des workouts", "trainingsname"), ex: col("exercise name", "name der übung", "übungsname"), ord: col("set order", "reihenfolge festlegen", "satzreihenfolge", "reihenfolge"),
+    w: col("weight", "gewicht"), r: col("reps", "wiederh.", "wiederholungen", "wdh."), dist: col("distance", "entfernung", "distanz", "strecke"), sec: col("seconds", "sekunden"), dur: col("duration", "dauer"),
+    wu: col("weight unit", "gewichtseinheit"), du: col("distance unit", "entfernungseinheit", "distanzeinheit"), no: col("workout #", "workout-nr.", "workout nr.") };
+  if (C.date < 0 || C.ex < 0 || C.r < 0) {
+    const S = rows.slice(1, 20), P = SC_POS.find(P => { const d = P.indexOf("date"), o = P.indexOf("ord"); return S.every(r => r.length > P.indexOf("sec") - 1 && isFinite(scDate(r[d])) && /\d{4}/.test(r[d])) && S.some(r => /^\s*\d+\s*$/.test(r[o])); });
+    if (!P) { const e = new Error("format"); e.cols = rows[0].join(", ").slice(0, 160); throw e; }
+    P.forEach((n, i) => { C[n] = i; }); C.wu = C.du = -1;
+  }
+  return Object.assign(C, { H });
+}
 /* CSV text -> workouts [{key, t, dur, name, ex:[{x, sets:[{w,r,km,sec}], rest:[sec]}]}], oldest first */
 function parseStrong(txt) {
   const rows = csvRows(txt); if (rows.length < 2) throw new Error("leer");
-  const H = rows[0].map(h => h.trim().toLowerCase());
-  const col = (...names) => { for (const n of names) { const i = H.findIndex(h => h === n || h.startsWith(n + " (")); if (i >= 0) return i; } return -1; };
-  const cDate = col("date", "datum"), cName = col("workout name"), cEx = col("exercise name"), cOrd = col("set order"), cW = col("weight"), cR = col("reps"),
-        cD = col("distance"), cS = col("seconds"), cDur = col("duration"), cWU = col("weight unit"), cDU = col("distance unit"), cNo = col("workout #");
-  if (cDate < 0 || cEx < 0 || cR < 0) throw new Error("format");
+  const { H, date: cDate, name: cName, ex: cEx, ord: cOrd, w: cW, r: cR, dist: cD, sec: cS, dur: cDur, wu: cWU, du: cDU, no: cNo } = scCols(rows);
   const hw = cW >= 0 ? H[cW] : "", hd = cD >= 0 ? H[cD] : "";
   const wF = u => /lb/.test(u) ? 0.45359237 : 1;
   const dF = u => /mile|mi\b/.test(u) ? 1.609344 : /km/.test(u) ? 1 : /\bm\b|meter/.test(u) ? 0.001 : /ft|feet/.test(u) ? 0.0003048 : 1;
@@ -5211,12 +5246,12 @@ function parseStrong(txt) {
   rows.slice(1).forEach(r => {
     const g = i => i >= 0 ? String(r[i] == null ? "" : r[i]).trim() : "";
     const date = g(cDate), exn = g(cEx); if (!date || !exn) return;
-    const t = new Date(date.replace(" ", "T")).getTime(); if (!isFinite(t)) return;
+    const t = scDate(date); if (!isFinite(t)) return;
     const name = g(cName) || "Workout", key = (cNo >= 0 && g(cNo) ? g(cNo) + "|" : "") + date + "|" + name;
     let w = map.get(key); if (!w) { w = { key, t, dur: scDur(g(cDur)), raw: name, mark: SC_MARK.test(name), name: scClean(name) || "Workout", ex: [] }; map.set(key, w); }
     let e = w.ex.find(z => z.n === exn); if (!e) { e = { n: exn, x: "s:" + exn, sets: [], rest: [] }; w.ex.push(e); }
     const ord = g(cOrd).toLowerCase(), sec = scNum(g(cS));
-    if (ord.startsWith("rest")) { if (sec > 0) e.rest.push(sec); return; }
+    if (ord && !/^(\d+|[a-z])$/.test(ord)) { if (sec > 0) e.rest.push(sec); return; }   // "Rest Timer", "Ruhezeit", notes …
     if (ord === "w") return;   // warm-up sets are not logged in this app
     const wu = cWU >= 0 ? g(cWU).toLowerCase() : hw, du = cDU >= 0 ? g(cDU).toLowerCase() : hd;
     const kg = Math.round(scNum(g(cW)) * wF(wu) * 4) / 4, reps = Math.round(scNum(g(cR))), km = Math.round(scNum(g(cD)) * dF(du) * 1000) / 1000;
@@ -5257,19 +5292,48 @@ function scHave(w) {
   return L.find(e => e.id === id || (e.src === "strong" && Math.abs(e.t - w.t) < 120000))
     || L.find(e => e.src !== "strong" && scCls(e.plan) === c && w.t < (e.end || e.t) + 6e5 && w.t + w.dur * 1000 > e.t - 6e5);
 }
+/* USER 2026-12-30: which workouts (by name) are tracked, atem.poSel {name key: 1|0}. Progressive Overload lists only the exercises of
+   these; the history of an exercise still takes in its sets from every other workout. No choice yet or a new name = shown. */
+let poSel = lsGet("atem.poSel", {}) || {};
+const poKey = e => scKey(planName(e.plan, e)), poShown = e => poSel[poKey(e)] !== 0;
+/* names to choose from: of the file and of the app's own log of the last 60 days */
+function scNames(ws) {
+  const N = new Map(), add = (k, name, t, c) => { const o = N.get(k) || { k, name, n: 0, t: 0 }; o.n += c; if (t > o.t) { o.t = t; o.name = name; } N.set(k, o); };
+  ws.filter(w => scCls(scPlan(w)) === "g").forEach(w => add(scKey(w.name), w.name, w.t, 1));
+  const inF = new Set(N.keys()), cut = Date.now() - 60 * 864e5;
+  gymAll().filter(r => !notGym(r.e.plan) && (!ws.length || r.e.t >= cut)).forEach(({ e }) => { const k = poKey(e); if (!inF.has(k)) add(k, planName(e.plan, e), e.t, 1); });
+  const L = [...N.values()].sort((a, b) => b.t - a.t), last = L.length ? L[0].t : 0, first = !Object.keys(poSel).length;
+  // first time: what was done in the last 60 days before the newest workout; later the saved choice
+  return L.map(o => Object.assign(o, { on: o.k in poSel ? poSel[o.k] === 1 : !first || o.t > last - 60 * 864e5 }));
+}
+function scSelUI(L) {
+  if (!SC.sel.length) return;
+  L.appendChild(mk("div", "scH", "Welche Workouts möchtest du verfolgen?"));
+  L.appendChild(mk("div", "muted scAsk", "Progressive Overload zeigt nur die Übungen dieser Workouts. Machst du eine davon auch in einem anderen Workout, zählt das mit."));
+  const box = mk("div", "scPick"); L.appendChild(box);
+  SC.sel.forEach(o => {
+    const b = mk("button", "hrow"), c = mk("span", "chk"), nm = mk("span", "nm", o.name); c.innerHTML = CHECK;
+    nm.appendChild(mk("small", "", o.n + "× · zuletzt " + new Date(o.t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" })));
+    const paint = () => { c.classList.toggle("on", o.on); c.style.background = o.on ? "var(--org)" : ""; b.setAttribute("aria-checked", o.on ? "true" : "false"); };
+    b.setAttribute("role", "checkbox"); b.appendChild(c); b.appendChild(nm); b.addEventListener("click", () => { o.on = !o.on; paint(); }); paint(); box.appendChild(b);
+  });
+}
+const scSelSave = () => { SC.sel.forEach(o => { poSel[o.k] = o.on ? 1 : 0; }); lsSet("atem.poSel", poSel); };
+on("poPick", () => { SC = { pick: 1, sel: scNames([]) }; $("scT").textContent = "Workouts auswählen"; $("scSum").textContent = ""; $("scGo").textContent = "Speichern"; $("scList").textContent = ""; scSelUI($("scList")); $("scM").classList.add("on"); });
 let SC = null;   // pending import shown in the dialog
 function scOpen(txt) {
-  const ws = parseStrong(txt); SC = { ws, kinds: scKinds(ws), map: {} };
+  const ws = parseStrong(txt); SC = { ws, kinds: scKinds(ws), map: {}, sel: scNames(ws) };
+  $("scT").textContent = "Aus Strong übernehmen"; $("scGo").textContent = "Übernehmen";
   const f = d => new Date(d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" });
   const nw = ws.filter(w => { const h = scHave(w); return !h || h.quick; }).length;
   $("scSum").textContent = ws.length + (ws.length === 1 ? " Workout" : " Workouts") + " vom " + f(ws[0].t) + " bis " + f(ws[ws.length - 1].t) + " gefunden, davon " + nw + " neu.";
-  const L = $("scList"); L.textContent = "";
+  const L = $("scList"); L.textContent = ""; scSelUI(L);
   // exercises of the last 90 days without a known name: ask once whether they continue an exercise from the app's own log
   const own = [...new Set(gymAll().filter(r => scCls(r.e.plan) === "g").flatMap(r => (r.e.ex || []).map(i => i.x)))].filter(x => EX[x] && x !== "cycling").sort((a, b) => exName(a).localeCompare(exName(b)));
   const cnt = {}; ws.filter(w => w.t > ws[ws.length - 1].t - 90 * 864e5 && scCls(scPlan(w)) === "g").forEach(w => w.ex.forEach(e => { if (!exAuto(e.n)) cnt[e.n] = (cnt[e.n] || 0) + 1; }));
   const ask = own.length ? Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]) : [];
   if (ask.length) {
-    L.appendChild(mk("div", "muted scAsk", "Diese Übungen heißen in Strong anders als in deinem bisherigen Verlauf. Gehört eine zu einer alten Übung, wähle sie aus, dann läuft ihr Fortschritt weiter."));
+    L.appendChild(mk("div", "scH", "Übungen zuordnen")); L.appendChild(mk("div", "muted scAsk", "Diese Übungen heißen in Strong anders als in deinem bisherigen Verlauf. Gehört eine zu einer alten Übung, wähle sie aus, dann läuft ihr Fortschritt weiter."));
     const box = mk("div", "scMap"); L.appendChild(box);
     ask.forEach(n => {
       const r = mk("div", "set"), s = mk("select", "fIn"), l = mk("label", "", n); s.setAttribute("aria-label", n);
@@ -5283,6 +5347,7 @@ function scOpen(txt) {
 }
 function scApply() {
   if (!SC) return;
+  scSelSave(); if (SC.pick) { SC = null; $("scM").classList.remove("on"); renderAll(); return; }
   const { ws, kinds } = SC;
   Object.assign(exMap, SC.map); Object.keys(exMap).forEach(n => { if (!exMap[n]) delete exMap[n]; }); lsSet("atem.exMap", exMap);
   const k0 = Object.assign({}, MY && MY.k || {}); Object.entries(kinds).forEach(([x, v]) => { k0[x] = v; });
@@ -5321,8 +5386,9 @@ on("gMyImp", () => $("gMyFile").click());
 $("gMyFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   $("gMyNote").textContent = "";
-  try { scOpen(await f.text()); }
-  catch (err) { $("gMyNote").textContent = err && err.message === "format" ? "Das sieht nicht nach einem Strong-Export aus. In Strong: Profil › Einstellungen › Daten exportieren." : "In der Datei wurden keine Workouts gefunden."; }
+  let txt; try { txt = await scText(f); } catch (err) { $("gMyNote").textContent = "Die Datei ließ sich nicht öffnen. Liegt sie in iCloud, lade sie in der Dateien-App erst herunter."; return; }
+  try { scOpen(txt); }
+  catch (err) { $("gMyNote").textContent = err.message === "format" ? "Das sieht nicht nach einem Strong-Export aus. In Strong: Profil › Einstellungen › Daten exportieren." + (err.cols ? " Gefundene Spalten: " + err.cols : "") : err.message === "leer" ? "In der Datei wurden keine Workouts gefunden." : "Die Datei konnte nicht gelesen werden (" + err.message + ")."; }
 });
 on("scGo", scApply);
 on("scX", () => { SC = null; $("scM").classList.remove("on"); });
@@ -5701,7 +5767,7 @@ function renderNem() {
   const tk = todayK(); if (nemK && nemK >= tk) nemK = null;
   const k = nemK || tk, R = nemRows(k), B = $("nemToday"), done = R.filter(r => r.log).length;
   $("nemDayL").textContent = dayLbl(k); $("nemNext").disabled = k === tk; $("nemPrev").disabled = !nemFirst() || k <= nemFirst();
-  $("nemSum").textContent = R.length ? done + " von " + R.length + " genommen" : nemActive().length ? "Für diesen Tag ist nichts geplant." : "Noch nichts im Plan. Füge unten dein erstes Nahrungsergänzungsmittel hinzu.";
+  $("nemSum").textContent = R.length ? done + " von " + R.length + " genommen" : nemActive().length ? "Für diesen Tag ist nichts geplant." : "Noch nichts im Plan. Füge unten dein erstes NEM hinzu.";
   $("nemBar").style.display = R.length ? "" : "none"; $("nemBar").firstElementChild.style.width = (R.length ? done / R.length * 100 : 0) + "%";
   B.textContent = "";
   const row = (r, sub) => {
@@ -5749,7 +5815,7 @@ function nemHint() {
 function nemRow(L) {
   if (!featOn("nem")) return; const R = nemRows(todayK()); if (!R.length) return;
   const done = R.filter(r => r.log).length, all = done === R.length, b = mk("button", "hrow"), tl = b.appendChild(hTile("nem", "var(--c-nem)")), c = mk("span", "chk" + (all ? " on" : "")); c.innerHTML = CHECK; if (all) c.style.background = "var(--c-nem)";
-  b.appendChild(c); const nm = mk("span", "nm", "Nahrungsergänzungsmittel"), nx = R.find(r => !r.log); nm.appendChild(mk("small", "", done + " von " + R.length + " genommen" + (nx ? " · als Nächstes " + nx.name + ", " + nx.tm + " Uhr" : ""))); b.appendChild(nm);
+  b.appendChild(c); const nm = mk("span", "nm", "NEM"), nx = R.find(r => !r.log); nm.appendChild(mk("small", "", done + " von " + R.length + " genommen" + (nx ? " · als Nächstes " + nx.name + ", " + nx.tm + " Uhr" : ""))); b.appendChild(nm);
   b.addEventListener("click", () => { nemK = null; renderNem(); showTab("tab-nem"); }); L.appendChild(b);
 }
 on("nemPrev", () => { nemK = dkey(addDays(kdate(nemK || todayK()), -1)); renderNem(); });
@@ -5802,7 +5868,7 @@ $("nemFile").addEventListener("change", async e => {
       if (!cut(x.name) || (!v.opt && (!times.length || (!v.every && !v.days.length)))) throw 0;
       return { id: rid(), name: cut(x.name), dose: cut(x.dose), rem: x.rem ? 1 : 0, v: [v] };
     });
-  } catch (x) { note("Das ist keine Plan-Datei für Nahrungsergänzungsmittel."); return; }
+  } catch (x) { note("Das ist keine Plan-Datei für NEM."); return; }
   const add = L.filter(n => !nemActive().some(o => nm(o.name) === nm(n.name))), sk = L.length - add.length, skT = sk ? sk + " davon " + (sk === 1 ? "steht" : "stehen") + " schon in deinem Plan und " + (sk === 1 ? "bleibt" : "bleiben") + ", wie " + (sk === 1 ? "es ist." : "sie sind.") : "";
   if (!add.length) { note("Alles aus der Datei steht schon in deinem Plan."); return; }
   gAsk("", "Plan übernehmen?", add.map(n => n.name + " (" + nemVerT(n.v[0]) + ")").join(", ") + "." + (skT ? " " + skT : ""), [
@@ -5929,7 +5995,7 @@ function paintPush() {
     paintPush();
   });
   if (on0) {
-    if (featOn("nem")) row("Nahrungsergänzungsmittel", PS.n, () => { PS.n = PS.n ? 0 : 1; psSave(); paintPush(); renderNem(); syncPush(true); });
+    if (featOn("nem")) row("NEM", PS.n, () => { PS.n = PS.n ? 0 : 1; psSave(); paintPush(); renderNem(); syncPush(true); });
     if (featOn("fasten")) row("1 h vor Ende des Fastens", PS.f, () => { PS.f = PS.f ? 0 : 1; psSave(); paintPush(); syncPush(true); });
     if (featOn("fasten")) row("1 h vor Ende des Essfensters", PS.e, () => { PS.e = PS.e ? 0 : 1; psSave(); paintPush(); syncPush(true); });
     if (PS.q) row("Kurz-Check-in um " + PS.qt + " Uhr", true, () => { PS.q = 0; psSave(); paintPush(); syncPush(true); });

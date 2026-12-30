@@ -11,7 +11,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
 const TEXT = {
   fi: ["Noch 1 Stunde fasten", "Dein Fastenziel ist in einer Stunde erreicht."],
   fw: ["Noch 1 Stunde bis zum Ziel", "Dein Wasserfasten erreicht in einer Stunde das Ziel."],
-  ne: ["Nahrungsergänzungsmittel", "Zeit für deine Nahrungsergänzungsmittel. In der App abhaken."],
+  ne: ["NEM", "Zeit für deine NEM. In der App abhaken."],
   qc: ["Kurz-Check-in", "Wie geht es dir gerade? Tippe für einen Kurz-Check-in."],
   ee: ["Essfenster schließt in 1 Stunde", "Nach der letzten Mahlzeit „Fasten starten“ tippen."],
 };
