@@ -800,6 +800,7 @@ body{-webkit-font-smoothing:antialiased}
 .seg.line{gap:2px;padding:4px;border-radius:17px;overflow-x:auto;scrollbar-width:none}
 .seg.line::-webkit-scrollbar{display:none}
 .seg.line button{flex:1 0 auto;min-height:44px;padding:0 8px;border-radius:13px;font-size:var(--t14);white-space:nowrap}
+.seg.line{--t14:clamp(12px,.824rem,15px);--t13:clamp(12px,.765rem,14px)}
 .seg.line .ln{display:flex;align-items:center;flex:3 0 auto;background:var(--sel);border-radius:13px;padding-right:3px}
 .seg.line .ln>button.on{background:none;box-shadow:none}
 .seg.line .lk{display:flex;flex:2 0 auto;background:var(--well);border-radius:10px;padding:0 2px}
@@ -941,6 +942,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .fGoal,#fWGoal{grid-template-columns:repeat(auto-fit,minmax(calc(var(--t15)*2.9),1fr))!important}
 .stat span,.stat .sub2{display:block;line-height:1.3}
 .gTitle h1{font-weight:700;letter-spacing:-.02em}
+.fGoal button{padding:0}
 /* touch areas */
 .seg button,.nav button:not(.ib),.sess .del,.sess .edt,.dsec .add,.dsec .it .del,.dsec .it .edt,.fine2 button,.ailH .edt,.ailCh button,.nemDays button,
 .gLi,.gNoteAdd,.gNc,.edAdd,.gTplHint button,.gDlBar button,.nemHint button,.fTop .lnk,.gRow .pv,.gRow input,.gRow .fx,.mmss input,.emSt .rds input,
@@ -1035,12 +1037,12 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <div id="ciDoneCard" class="card ciView" style="display:none">
       <h3><span>Check-in erledigt</span><button class="ghost" id="ciEdit" style="padding:6px 12px">Bearbeiten</button></h3>
-      <div class="muted info" style="margin-bottom:8px">Frühere Check-ins bearbeitest du in der Wochenansicht: unten auf „Woche“ tippen, dann in der Zeile Check-in auf den Tag.</div>
+      <div class="muted info" style="margin-bottom:8px">Frühere Check-ins: auf „Woche“ tippen, Tag wählen, dann „Einträge ansehen und bearbeiten“.</div>
       <div id="ciValues"></div>
     </div>
     <div class="card fold" data-fold="quick" id="qkCard">
       <h3 class="fh"><span>Kurz-Check-in</span><small id="qkSub"></small></h3>
-      <div class="muted info" style="margin-bottom:8px">Halte jederzeit fest, wie es dir gerade geht, auch mehrmals am Tag. Im Profil zählt für den Tag deine Bewertung im Check-in am nächsten Morgen. Fehlt sie, zählt der Durchschnitt der Kurz-Check-ins.</div>
+      <div class="muted info" style="margin-bottom:8px">So geht es dir gerade, auch mehrmals am Tag. Fehlt am nächsten Morgen der Check-in, zählt im Profil der Durchschnitt.</div>
       <div id="qkList"></div>
       <button class="ghost full keep" id="qkAdd" style="margin-top:10px">+ Kurz-Check-in</button>
     </div>
@@ -1058,7 +1060,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
           <button id="wkNext" aria-label="7 Tage vor"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
-      <div class="muted info" style="margin-bottom:8px">Der Ring zeigt, wie viele Habits du an dem Tag geschafft hast. Tippe auf einen Tag und darunter auf ein Feld, um das Habit an- oder abzuwählen. Über den Knopf unten siehst du alle Einträge des Tages und kannst den Check-in bearbeiten oder nachtragen. Ein roter Punkt heißt krank.</div>
+      <div class="muted info" style="margin-bottom:8px">Der Ring zeigt, wie viel du geschafft hast. Tag wählen, dann Felder an- oder abwählen. Roter Punkt = krank.</div>
       <div id="wkGrid"></div>
       <button class="ghost full" id="wkDay" style="margin-top:12px">Einträge ansehen und bearbeiten</button>
     </div>
@@ -1090,7 +1092,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <div class="card">
       <h3><span>Retention</span><small id="atN">letzte 30 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Retention ist die Zeit, die du nach dem Ausatmen die Luft anhältst. Pro Tag die längste Haltezeit (Maximum) und der Durchschnitt aller Runden, für die letzten 30 Tage. Eine leere graue Spur heißt: an dem Tag nicht gemacht. Tippe auf einen Tag für die Zeiten.</div>
+      <div class="muted info" style="margin-bottom:8px">Retention = Luft anhalten nach dem Ausatmen. Leere Spur = an dem Tag nicht gemacht. Tippe auf einen Tag für die Zeiten.</div>
       <div class="lgd" id="atLgd"></div>
       <div class="bchart" id="atChart"></div>
     </div>
@@ -1157,8 +1159,8 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
       <button class="row k" data-edit="rounds"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span class="l">Runden</span><span class="v" id="t-v-rounds"></span></button>
       <div class="exs"><h2>Übungen (werden angesagt) · ⇄ = Seitenwechsel zur Hälfte</h2><div id="t-exlist"></div><button class="exAdd" id="t-exAdd">+ Übung hinzufügen</button></div>
       <div class="emomOnly gDlBar" id="amDue" style="display:none;margin:0 0 12px"></div>
-      <div class="hiitOnly emHint" style="margin:0 4px 12px">Vorher 5 min einlaufen mit Armkreisen, dann 2 × 20 Pogo Hops (kurzer Bodenkontakt) und 3 × 5 Broad Jumps voll erholt (Weite merken). Steigerung: erst eine 4. Runde, dann 45 s hart / 45 s Pause. Alle 2–3 Wochen stattdessen Bergsprints (6–8 × 10–15 s, 2 min Gehpause).</div>
-      <div class="emomOnly emHint" style="margin:0 4px 12px">Wdh. so wählen, dass du nach 30–40 s fertig bist. Steigerung: erst 1 Wdh. mehr pro Station, dann eine sechste Runde.</div>
+      <div class="hiitOnly emHint" style="margin:0 4px 12px">Vorher: 5 min einlaufen, 2 × 20 Pogo Hops, 3 × 5 Broad Jumps. Steigern: 4. Runde, dann 45 s / 45 s. Alle 2–3 Wochen stattdessen Bergsprints (6–8 × 10–15 s, 2 min Gehpause).</div>
+      <div class="emomOnly emHint" style="margin:0 4px 12px">Pro Station 30–40 s Arbeit. Steigern: 1 Wdh. mehr, dann eine 6. Runde.</div>
       <div class="tog"><button id="t-tVoice" aria-pressed="true">Sprache</button><button id="t-tBeep" aria-pressed="true">Töne</button><button id="t-tPrep" aria-pressed="true">10 s Vorlauf</button></div>
       <p class="tnote">Bildschirm bleibt während des Trainings an. Stummschalter am iPhone aus, damit du die Töne hörst.</p>
     </div>
@@ -1170,13 +1172,13 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     <div style="height:14px"></div>
     <div class="card hist emomOnly">
       <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:6px">Pro Übung die Wiederholungen aller Runden einer EMOM-Einheit über die letzten 60 Tage. Orange = stärker, Blau = schwächer. Die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Nachgetragene Einheiten ohne Wdh. zählen nicht mit. Tippen zeigt die Historie.</div>
+      <div class="muted info" style="margin-bottom:6px">Alle Wdh. pro Einheit, verglichen mit dem Stand vor 60 Tagen. Orange = stärker, Blau = schwächer. Antippen zeigt den Verlauf.</div>
       <div class="muted" id="ovEmomSub"></div>
       <div id="ovEmom"></div>
     </div>
     <div class="card hist emomOnly fold" data-fold="amrap">
       <h3 class="fh"><span>AMRAP-Test</span><small id="amSub"></small></h3>
-      <div class="muted info" style="margin-bottom:8px;line-height:1.45">Alle 4 Wochen statt einer EMOM-Einheit: pro Station 1 Minute so viele saubere Wdh. wie möglich (Side Plank: so lange wie möglich halten), dazwischen 2 min Pause. Danach die EMOM-Wdh. auf etwa die Hälfte des Ergebnisses setzen.</div>
+      <div class="muted info" style="margin-bottom:8px;line-height:1.45">Alle 4 Wochen statt EMOM: pro Station 1 min so viele saubere Wdh. wie möglich, dazwischen 2 min Pause. Danach EMOM mit etwa der Hälfte.</div>
       <div id="amList"></div>
       <button class="ghost full keep" id="amAdd" style="margin-top:10px">+ Test-Ergebnis eintragen</button>
     </div>
@@ -1205,7 +1207,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
       <div id="gSubGym">
         <div class="card">
           <h3><span>Strong-Import</span><small id="scLast"></small></h3>
-          <div class="muted info" style="margin-bottom:8px">Dein Gym-Training planst und trackst du in Strong. In Strong: Profil › Einstellungen › Daten exportieren, die CSV-Datei sichern und hier auswählen. Nimm ruhig jedes Mal den ganzen Export, vorhandene Workouts werden nicht doppelt eingetragen. Die Datei wird nur auf diesem Gerät gelesen.</div>
+          <div class="muted info" style="margin-bottom:8px">In Strong: Profil › Einstellungen › Daten exportieren. Die CSV-Datei hier auswählen. Nichts wird doppelt eingetragen, die Datei bleibt auf dem Gerät.</div>
           <div class="muted" id="gWk" style="margin-bottom:10px"></div>
           <button class="pbtn org" id="gMyImp" style="margin-top:0">Strong-Export (CSV) auswählen</button>
           <input type="file" id="gMyFile" style="display:none">
@@ -1213,7 +1215,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         </div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Übung der beste Satz jedes Workouts über die letzten 60 Tage, nach Datum aufgetragen. Mit Gewicht zählt das geschätzte One-Rep-Max (1RM = Gewicht × (1 + Wdh. ÷ 30)), also was du einmal schaffen würdest. So lassen sich 8 × 80 kg und 5 × 85 kg vergleichen. Ohne Gewicht zählen die meisten Wdh., bei Halteübungen die längste Zeit. Bei Klimmzügen und Dips zählt dein Körpergewicht plus Zusatzgewicht, mit Unterstützung (Assisted) dein Körpergewicht minus Unterstützung. Bei sehr vielen Wdh. ist die Schätzung ungenauer. Alle Kacheln haben denselben Maßstab: Eine steilere Linie heißt wirklich mehr Veränderung. Orange = stärker, Blau = schwächer. Gewicht und Gerät siehst du, wenn du auf eine Kachel tippst. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Gezeigt werden die Übungen aus der letzten Version der Workouts, die du ausgewählt hast, also vom letzten Mal, als du sie gemacht hast. Ihr Verlauf enthält auch Sätze derselben Übung aus anderen Workouts. Tippen zeigt die Historie.</div>
+          <div class="muted info" style="margin-bottom:6px">Dein bester Satz pro Workout, verglichen mit dem Stand vor 60 Tagen. Mit Gewicht zählt das geschätzte One-Rep-Max, sonst Wdh. oder Zeit. Orange = stärker, Blau = schwächer. Antippen zeigt Gewichte und Verlauf.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
           <div class="muted" id="bwHint" style="margin-top:8px"></div>
@@ -1222,7 +1224,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         </div>
         <div class="card">
           <h3><span>Trainingsfaktoren</span><small>alle Workouts</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Was macht dein Training stärker? Jedes Workout wird mit dem letzten Workout desselben Plans verglichen: pro Übung das Volumen (Gewicht × Wdh., bei Körpergewicht die Wdh., bei Halteübungen die Sekunden), gemittelt über alle Übungen, die in beiden vorkommen. Zone 2, Mobility, Deload, nachgetragene Workouts und „Nicht vergleichbar“ zählen nicht. Wirkung vergleicht Workouts mit und ohne den Faktor: Orange bis +5 = mit dem Faktor deutlich mehr Volumen, Blau bis −5 = deutlich weniger (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Workout mit dem Faktor, mindestens 5 mit und 5 ohne. Nüchtern kommt aus dem Fasten (beim Start lief ein Fasten), Mobility vorher aus einer Mobility-Einheit in den 2 Stunden davor; deine Antwort im Workout zählt immer. Atem und Kälte vorher: am selben Tag vor dem Workout. Alkohol am Vortag kommt aus dem Check-in. Welche Faktoren gefragt werden, stellst du im Zahnrad ein. Ein Zusammenhang, kein Beweis.</div>
+          <div class="muted info" style="margin-bottom:6px">Trainierst du mit einem Faktor stärker als ohne? Orange = mehr Volumen, Blau = weniger. Nötig sind je 5 Workouts mit und ohne. Das ist ein Zusammenhang, kein Beweis.</div>
           <div id="ovTF"></div>
         </div>
         <div class="card fold" data-fold="gymhist">
@@ -1235,7 +1237,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         <div class="muted" id="gStrWk" style="text-align:center;margin:-4px 0 14px"></div>
         <div class="card" id="ovSehC">
           <h3><span>Progressive Overload Sehnen</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Sehnen-Übung der Verlauf über die letzten 60 Tage: bei Halteübungen die längste Zeit in einem Satz, sonst die meisten Wdh. in einem Satz. Orange = stärker, Blau = schwächer. Die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Ältere ER-Hold-Sätze aus den Gym-Workouts zählen mit. Tippen zeigt die Historie.</div>
+          <div class="muted info" style="margin-bottom:6px">Dein bester Satz pro Übung, verglichen mit dem Stand vor 60 Tagen. Orange = stärker, Blau = schwächer. Antippen zeigt den Verlauf.</div>
           <div class="muted" id="ovSehSub"></div>
           <div id="ovSeh"></div>
         </div>
@@ -1248,7 +1250,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
       <div id="gSubZ2" style="display:none">
         <div class="card">
           <h3><span>Zone 2</span><small id="z2Last"></small></h3>
-          <div class="muted info" style="margin-bottom:8px">Ruhiges Ausdauertraining, z. B. auf dem Rad. Trag nach der Einheit Dauer und Strecke ein. Zone-2-Einheiten aus deinen früheren Gym-Workouts zählen mit.</div>
+          <div class="muted info" style="margin-bottom:8px">Ruhiges Ausdauertraining, z. B. auf dem Rad. Trag danach Dauer und Strecke ein.</div>
           <div class="set z2In" style="margin-bottom:0">
             <div><label for="z2Min">Dauer in Minuten</label><input type="text" inputmode="numeric" class="fIn" id="z2Min" autocomplete="off"></div>
             <div><label for="z2Km">Strecke in km</label><input type="text" inputmode="decimal" class="fIn" id="z2Km" autocomplete="off"></div>
@@ -1259,7 +1261,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         <div class="muted" id="z2Wk" style="text-align:center;margin:-4px 0 14px"></div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Strecke pro Einheit und Ø Tempo (km/h) über die letzten 60 Tage. Orange = stärker, Blau = schwächer. Die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Einheiten, die als nicht vergleichbar markiert sind, zählen nicht mit.</div>
+          <div class="muted info" style="margin-bottom:6px">Strecke und Ø Tempo, verglichen mit dem Stand vor 60 Tagen. Orange = stärker, Blau = schwächer.</div>
           <div class="muted" id="ovZ2Sub"></div>
           <div id="ovZ2"></div>
         </div>
@@ -1313,7 +1315,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <div class="card fold" data-fold="nemplan">
       <h3 class="fh"><span>Mein Plan</span><small id="nemN"></small></h3>
-      <div class="muted info" style="margin-bottom:8px">NEM = Nahrungsergänzungsmittel. Lege fest, was du wann nimmst: an bestimmten Wochentagen, alle paar Tage oder nur bei Bedarf. Nimmst du etwas außer der Reihe, hak es oben unter „Heute nicht dran“ ab. Bei „alle x Tage“ zählt der Abstand dann ab diesem Tag. Antippen öffnet ein Mittel zum Bearbeiten. Änderungen gelten ab heute, vergangene Tage behalten ihren alten Plan. Vergessen abzuhaken? Geh oben mit den Pfeilen zum Tag zurück.</div>
+      <div class="muted info" style="margin-bottom:8px">Antippen zum Bearbeiten, Änderungen gelten ab heute. Außer der Reihe genommen? Oben unter „Heute nicht dran“ abhaken. Vergessen? Oben mit dem Pfeil einen Tag zurück.</div>
       <div id="nemList"></div>
       <button class="ghost full" id="nemAdd" style="margin-top:10px">+ NEM hinzufügen</button>
       <button class="ghost full" id="nemImp" style="margin-top:8px">Plan aus Datei laden</button>
@@ -1344,12 +1346,12 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
       </div>
       <div class="card">
         <h3><span>Ziel</span><small id="fGoalSub"></small></h3>
-        <div class="muted info" style="margin-bottom:10px">Stunden Fasten : Stunden Essfenster. Ein Tag zählt für die Serie, wenn an diesem Tag ein Fasten mit mindestens dem Ziel endet, das beim Start galt (Wasserfasten zählt immer). „Fasten starten“ tippst du nach der letzten Mahlzeit, „Fasten beenden“ bei der ersten. Daraus ergibt sich dein Essfenster. Wie viele Fastentage pro Woche du anpeilst, stellst du im Profil unter Einstellungen → Ziele ein. Bei weniger als täglich zählt die Serie Wochen, in denen du das erreicht hast.</div>
+        <div class="muted info" style="margin-bottom:10px">Fasten : Essen in Stunden. Starte nach der letzten Mahlzeit, beende bei der ersten. Wie oft pro Woche, stellst du im Profil unter Ziele ein.</div>
         <div class="fGoal" id="fGoal"></div>
       </div>
       <div class="card">
         <h3><span>Essfenster</span><small id="fTlSub">letzte 14 Tage</small></h3>
-        <div class="muted info" style="margin-bottom:10px">Jede Zeile ist ein Tag von 0 bis 24 Uhr. Gezeigt werden die letzten 14 Tage, aber nur bis zum Tag deines ersten getrackten Fastens. Orange: Essfenster (erste bis letzte Mahlzeit). Türkis: Fasten. Hellblauer Strich: Einschlafen laut Check-in, so siehst du den Abstand zur letzten Mahlzeit. Weniger als 3 Stunden zählt im Profil als „Spät gegessen“. Rechts die Länge des Essfensters.</div>
+        <div class="muted info" style="margin-bottom:10px">Ein Tag pro Zeile, 0 bis 24 Uhr. Orange = Essfenster, Türkis = Fasten, Strich = eingeschlafen. Unter 3 Stunden Abstand zählt als „Spät gegessen“.</div>
         <div class="fTl" id="fTl"></div>
         <div class="lgd" id="fTlLgd" style="margin-top:10px"><span><i style="background:var(--up)"></i>Essfenster</span><span><i style="background:#7fa9b866"></i>Fasten</span><span><i style="background:#a898ec;width:3px"></i>Eingeschlafen</span></div>
       </div>
@@ -1376,7 +1378,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
       </div>
       <div class="card">
         <h3><span>Phasen</span><small>Richtwerte</small></h3>
-        <div class="muted info" style="margin-bottom:8px">Grobe Orientierung, gezählt ab der letzten Mahlzeit. Wann welche Umstellung passiert, hängt stark von Ernährung, Bewegung und Stoffwechsel ab, und die Forschung zu einzelnen Zeitpunkten (z. B. Autophagie beim Menschen) ist noch dünn.</div>
+        <div class="muted info" style="margin-bottom:8px">Grobe Richtwerte ab der letzten Mahlzeit. Sie schwanken stark von Mensch zu Mensch und sind teils wenig erforscht.</div>
         <div id="fPh"></div>
       </div>
       <div class="card fold" data-fold="flistw">
@@ -1410,7 +1412,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <div class="card" id="cbCard">
       <h3><span>Habits und Befinden</span><small id="cbRange">letzte 7 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Alles auf einer Zeitachse. Im Monat zeigen die Linien den Durchschnitt über 7 Tage, die helle Fläche die übliche Schwankung. Die Zahl neben einem Wert ist sein Durchschnitt im Zeitraum. Tippe auf einen Tag für die genauen Werte. Tippe auf einen Check-in-Wert, um ihn ein- oder auszublenden. Tippe auf ein Habit, um seine Tage im Befinden hervorzuheben. Antworten zu „gestern“ stehen beim Tag, den sie beschreiben. Spät gegessen (weniger als 3 Stunden zwischen letzter Mahlzeit und Einschlafen) berechnet die App aus Fasten und Schlafzeit, wenn du zum Einschlafen schon gefastet hast; sonst zählt deine Antwort im Check-in. Schlafqualität ist deine eigene Bewertung im Check-in. Schlafrhythmus berechnet die App aus deiner Schlafzeit (1 bis 10): Dauer (40 %, voll bei 7 bis 9 Stunden), Einschlafen vor Mitternacht (20 %, ab 2 Uhr 0) und Regelmäßigkeit gegenüber den 7 Nächten davor (40 %, ab 90 Minuten Abweichung 0). Training fasst Gym, HIIT und EMOM zusammen; in der Woche steht im Feld, was du gemacht hast (A, B, HIIT, EMOM).</div>
+      <div class="muted info" style="margin-bottom:8px">Tippe auf einen Tag für die Werte, auf einen Namen oben zum Ein- und Ausblenden, auf ein Habit zum Hervorheben. Der Monat zeigt den Durchschnitt über 7 Tage.<br><br>Schlafqualität bewertest du selbst. Schlafrhythmus berechnet die App aus Dauer, Uhrzeit und Regelmäßigkeit.</div>
       <div class="seg cbSeg" id="cbSeg"><button data-r="7">Woche</button><button data-r="30">Monat</button></div>
       <div class="cbChips" id="cbChips"></div>
       <div class="cbBox" id="cbBox"></div>
@@ -1418,19 +1420,19 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele in den letzten 30 Tagen erreicht hast. Im Kalender gilt: je heller ein Tag, desto mehr hast du an ihm geschafft. Tippe auf einen Tag für Details. Darunter steht jedes Habit gegen sein Ziel. Tägliche Habits: Tage mit Eintrag (heute zählt erst, wenn erledigt). Habits mit Wochenziel: Tage mit Eintrag gegen Ziel × 30/7; mehr als das Ziel ist möglich, der Balken endet bei 100 %. Intervallfasten zählt Tage, an denen ein Fasten sein Stundenziel erreicht hat. Wasserfasten zählt Fastentage der letzten 12 Monate gegen dein Jahresziel. NEM zählen jede geplante Einnahme. Die Zahl oben ist der Durchschnitt aller Balken, die Zahl im Reiter der seiner Gruppe. Die Ziele stellst du in den Einstellungen ein.</div>
+      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele in 30 Tagen erreicht hast. Je heller ein Tag, desto mehr geschafft. Tippe auf einen Tag für Details. Wasserfasten zählt über 12 Monate.</div>
       <div class="seg cbSeg" id="ovSeg"></div>
       <div id="ovCons"></div>
     </div>
     <div class="card" id="perCard" style="display:none"></div>
     <div class="card" id="mxCard">
       <h3><span>Was dir gut tut</span><small>alle Daten</small></h3>
-      <div class="muted info" style="margin-bottom:6px">Wie hängen deine Habits mit deinem Befinden zusammen? Wähle oben eine Bewertung. Jede Zeile vergleicht sie an Tagen mit und ohne das Habit (Energie, Stimmung: derselbe Tag; Schlaf und Aufstehen: die Nacht und der Morgen danach). Orange bis +5 = an Tagen mit dem Habit deutlich besser, 0 = kein Unterschied, Blau bis −5 = deutlich schlechter. Gemessen am Unterschied im Verhältnis zur üblichen Schwankung (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Tag, an dem du das Habit gemacht hast. Spät gegessen kommt, wo möglich, aus Fasten und Schlafzeit (letzte Mahlzeit weniger als 3 Stunden vor dem Einschlafen). „Folgetag“ vergleicht mit dem Befinden einen Tag später.<br><br>Wie sicher ist das? Kräftige Balken: mindestens 10 Tage mit und 10 ohne, und der Unterschied ist größer, als Zufall ihn meist erzeugt. Dabei ist eingerechnet, dass sich aufeinanderfolgende Tage ähneln. Blasse Balken sind vorläufig. Bei so vielen Vergleichen ist trotzdem ab und zu einer nur durch Zufall kräftig.<br><br>Ein Zusammenhang ist kein Beweis für eine Wirkung. Vielleicht machst du ein Habit eher an guten Tagen. Tippe auf eine Zeile: Die App prüft dann auch, ob der Unterschied schon am Tag davor da war. Wirklich zeigen kann es nur ein Test: das Habit einige Wochen lang per Los an manchen Tagen machen und an anderen nicht.</div>
+      <div class="muted info" style="margin-bottom:6px">Vergleicht dein Befinden an Tagen mit und ohne ein Habit. Orange = besser, Blau = schlechter, blass = noch unsicher. „Folgetag“ schaut einen Tag später.<br><br>Das ist ein Zusammenhang, kein Beweis: Vielleicht machst du ein Habit eher an guten Tagen.</div>
       <div id="ovEffect"></div>
     </div>
     <div class="card">
       <h3><span>Gesundheit</span><small>aus dem Check-in</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Lege eine Beschwerde an, zum Beispiel einen Hautausschlag. Solange sie aktuell ist, fragt der Check-in nach ihrem Zustand: 1 = kaum, 10 = sehr schlimm. Markierst du Habits als Behandlung, vergleicht die App, wie sich die Beschwerde in den 3 Tagen nach dem Habit verändert und wie ohne. Das ist ein Hinweis und ersetzt keinen Arzt.<br><br>Krank zählt die Tage, an denen du im Check-in „Bist du gerade krank?“ mit Ja beantwortet hast. Krankheitstage mit höchstens einem Tag Lücke werden zu einer Episode zusammengefasst, deine Notiz steht als Titel darüber.</div>
+      <div class="muted info" style="margin-bottom:8px">Der Check-in fragt nach jeder aktuellen Beschwerde (1 = kaum, 10 = sehr schlimm). Markierst du Habits als Behandlung, siehst du, ob es danach besser wird. Das ersetzt keinen Arzt.</div>
       <div id="ailList"></div>
       <button class="ghost full" id="ailAdd" style="margin:10px 0 14px">+ Beschwerde</button>
       <div class="stats" style="margin-bottom:8px"><div class="stat" style="background:var(--card2)"><b id="imm30">0</b><span>Krank, letzte 30 Tage</span></div><div class="stat" style="background:var(--card2)"><b id="imm365">0</b><span>Krank, letzte 12 Monate</span></div><div class="stat" style="background:var(--card2)"><b id="immSince">–</b><span>Tage seit zuletzt krank</span></div></div>
@@ -1449,7 +1451,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     <h1 class="pgT">Einstellungen</h1>
     <div class="card">
       <h3><span>Funktionen</span><small id="featSum"></small></h3>
-      <div class="muted info" style="margin-bottom:8px">Wähle aus, was du täglich nutzt. Ausgeblendetes verschwindet aus der Leiste unten, der Heute-Liste und dem Profil. Deine Einträge bleiben gespeichert und sind beim Einblenden wieder da. Gibt es schon Einträge, kannst du ein Habit auch archivieren: Dann zeigt das Profil seinen Verlauf weiter.</div>
+      <div class="muted info" style="margin-bottom:8px">Ausgeschaltetes verschwindet aus der App, deine Einträge bleiben gespeichert. Beim Archivieren bleibt der Verlauf im Profil sichtbar.</div>
       <div id="featList"></div>
       <div class="goalSec">Eigene Habits</div>
       <div id="cuHabits"></div>
@@ -1457,7 +1459,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <div class="card" id="goalCard">
       <h3><span>Ziele</span></h3>
-      <div class="muted info" style="margin-bottom:8px">Wie oft willst du was machen? 7× pro Woche heißt täglich. Die Ziele gelten für Heute-Liste, Serien, Wochenansicht und Konsistenz. Intervallfasten zählt Tage pro Woche, an denen ein Fasten das gewählte Intervall erreicht (Wasserfasten zählt mit). Das Intervall ist dasselbe wie unter Ernährung → Fasten → Ziel. Wasserfasten zählt Fastentage pro Jahr, gemessen an den letzten 12 Monaten.<br><br>Du kannst alle Ziele für einen Zeitraum festschreiben. Bis zum Ende lassen sie sich dann nicht ändern. Danach siehst du pro Ziel, wie gut du es erreicht hast, und einen Vorschlag: unter 70 % senken, ab 95 % einmal pro Woche mehr, sonst beibehalten.</div>
+      <div class="muted info" style="margin-bottom:8px">7× pro Woche heißt täglich. Wasserfasten zählt Tage pro Jahr.<br><br>Festgeschriebene Ziele kannst du bis zum Ende nicht ändern. Danach bekommst du eine Auswertung mit Vorschlägen.</div>
       <div id="perBox"></div>
       <div id="goalList"></div>
       <div id="perHist"></div>
@@ -1628,7 +1630,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     <h3>Ernährung</h3>
     <div class="setH">Erinnerungen aufs iPhone</div>
     <div class="setGrp">
-    <div class="muted" style="margin-bottom:10px">Mitteilungen zu den Uhrzeiten deiner NEM, 1 Stunde bevor dein Fastenziel erreicht ist und 1 Stunde bevor dein Essfenster laut Ziel schließt. An deinen eigenen kleinen Push-Server gehen nur die Zeiten, keine Namen. Sie kommen auch bei geschlossener App. Funktioniert nur in der App vom Home-Bildschirm.</div>
+    <div class="muted" style="margin-bottom:10px">Zu deinen NEM-Uhrzeiten und je 1 Stunde vor Ende von Fasten und Essfenster. Nur in der App vom Home-Bildschirm. An deinen Push-Server gehen nur Zeiten, keine Namen.</div>
     <div id="fPush"></div>
     </div>
     <button class="pbtn" id="fSetOk">Fertig</button>
@@ -1811,7 +1813,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 <div class="modal" id="gAddM">
   <div class="box">
     <h3 id="gAddT">Workout nachtragen</h3>
-    <p id="gAddP" style="margin-bottom:6px">Trägt ein komplettes Workout aus deinem Plan ein. Es zählt für Habit, Wochenübersicht und Konsistenz. Gewichte und Wiederholungen werden nicht erfasst, darum zählt es nicht für Progressive Overload.</p>
+    <p id="gAddP" style="margin-bottom:6px">Trägt ein ganzes Workout ohne Gewichte ein. Es zählt für die Konsistenz, nicht für Progressive Overload.</p>
     <div class="set" style="margin-bottom:10px">
       <div id="gAddPlW"><label>Workout</label><select class="fIn" id="gAddPl"></select></div>
       <label>Beginn</label><input type="datetime-local" class="fIn" id="gAddWhen">
@@ -2160,7 +2162,7 @@ function abUI() {
   $("abDirBtn").textContent = abDir ? "Ordner: " + abDir.name + " (ändern)" : "Ordner wählen";
   $("abInfo").textContent = !AB.on ? "" : canDir
     ? (abDir ? "Beim ersten Öffnen am Tag legt die App die Backup-Datei selbst in diesem Ordner ab. Fragt der Browser wieder nach Zugriff, erscheint unten „Jetzt sichern“." : "Wähle einmal einen Ordner. Danach legt die App beim ersten Öffnen am Tag selbst eine Backup-Datei dort ab.")
-    : "Auf dem iPhone darf eine Web-App nicht selbst in einen Ordner schreiben und läuft nicht im Hintergrund. Darum erinnert dich die App einmal pro Woche: tippe „Jetzt sichern“, dann „In Dateien sichern“ und wähle deinen Ordner (z. B. iCloud Drive › Habits). iOS merkt sich den zuletzt gewählten Ordner. Zusätzlich legt die App jeden Tag selbst eine Kopie in ihrem eigenen Speicher ab.";
+    : "Die App erinnert dich einmal pro Woche: „Jetzt sichern“, dann „In Dateien sichern“ und einen Ordner wählen. Zusätzlich legt sie jeden Tag selbst eine Kopie auf dem Gerät ab.";
 }
 async function abList() {
   const L = $("abList"); L.textContent = "";
@@ -3011,7 +3013,7 @@ function renderCheckin() {
       r.appendChild(m); const b = mk("b", "", n1(ss.score) + "/10"); b.style.minWidth = "40px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
       box.appendChild(r);
       box.appendChild(mk("div", "vrSub", hm(c.bed) + "–" + hm(c.up) + " · " + durTxt(slpDur(c))));
-      const ex = mk("div", "vrSub vrInfo", "Berechnet aus deiner Schlafzeit, 1 bis 10: Dauer (40\u00a0%, voll bei 7 bis 9 Stunden), Einschlafen vor Mitternacht (20\u00a0%, ab 2 Uhr 0) und Regelmäßigkeit gegenüber den 7 Nächten davor (40\u00a0%, ab 90 Minuten Abweichung 0). Schlafqualität ist dagegen deine eigene Bewertung."); ex.style.display = "none"; box.appendChild(ex);
+      const ex = mk("div", "vrSub vrInfo", "1 bis 10, berechnet aus Dauer (am besten 7 bis 9 Stunden), Einschlafen vor Mitternacht und Regelmäßigkeit."); ex.style.display = "none"; box.appendChild(ex);
       ib.addEventListener("click", e => { e.stopPropagation(); const o = ex.style.display === "none"; ex.style.display = o ? "" : "none"; ib.classList.toggle("on", o); });
     }
     QS.concat(LOAD).filter(q => c[q.k]).forEach(q => {
@@ -4825,7 +4827,7 @@ function openGymAdd(fix) {   // "S" Mobility, "I" HIIT / EMOM
   $("gAddPlW").style.display = opts.length > 1 ? "" : "none";
   $("gAddT").textContent = fix === "S" ? "Einheit nachtragen" : ivN + " nachtragen";
   $("gAddP").textContent = fix === "I" ? "Trägt eine komplette Einheit ein. Sie zählt für " + ivN + " und die Wochenübersicht. Wiederholungen werden nicht erfasst, darum zählt sie nicht für Progressive Overload."
-    : "Trägt eine komplette Einheit (Mobility-Routine oder Sehnen) ein. Die Mobility-Routine zählt für Mobility und die Konsistenz, Sehnen-Einheiten stehen in der Liste. Einzelne Sätze werden nicht erfasst, darum zählt sie nicht für Progressive Overload.";
+    : "Trägt eine ganze Einheit ohne einzelne Sätze ein. Sie zählt nicht für Progressive Overload, Sehnen-Einheiten auch nicht für das Mobility-Ziel.";
   const dur = fix === "S" ? 15 : 25, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
   $("gAddWhen").value = toLoc(t.getTime()); $("gAddWhen").max = toLoc(Date.now());
   $("gAddDur").value = String(dur); $("gAddErr").textContent = "";
