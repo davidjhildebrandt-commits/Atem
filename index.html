@@ -799,19 +799,19 @@ body{-webkit-font-smoothing:antialiased}
 .seg button.on{background:var(--sel);color:var(--txt);font-weight:600;box-shadow:0 1px 3px #0006}
 .navSeg,.subSeg,.viewSeg,.wrap>.seg{background:var(--card)}   /* .subSeg also sits deeper, in #gymHome */
 /* tabs with sub tabs (USER, 30.12.2026, draft "Eine Zeile"): the open tab unfolds in the same row and carries its sub tabs inside (lineSeg) */
-.seg.line{gap:2px;padding:4px;border-radius:17px;overflow-x:auto;scrollbar-width:none}
+.seg.line{--rim:4px;gap:2px;padding:var(--rim);border-radius:17px;overflow-x:auto;scrollbar-width:none}
 .seg.line::-webkit-scrollbar{display:none}
 .seg.line button{flex:1 0 auto;min-height:44px;padding:0 8px;border-radius:13px;font-size:var(--t14);white-space:nowrap}
 .seg.line{--t14:clamp(12px,.824rem,15px);--t13:clamp(12px,.765rem,14px)}
-.seg.line .ln{display:flex;align-items:center;flex:3 0 auto;background:var(--sel);border-radius:13px;padding-right:5px}
+.seg.line .ln{display:flex;align-items:center;flex:3 0 auto;background:var(--sel);border-radius:13px;padding-right:var(--rim)}
 .seg.line .ln>button.on{background:none;box-shadow:none}
-.seg.line .lk{display:flex;flex:2 0 auto;background:var(--well);border-radius:9px;padding:0 2px}   /* smaller than .ln on every side, so the open tab frames its sub tabs */
-.seg.line .lk button{position:relative;min-height:34px;padding:0 6px;font-size:var(--t13);color:#c9c1ba}
+.seg.line .lk{display:flex;flex:2 0 auto;background:var(--well);border-radius:10px;padding:0 2px}   /* same rim inside .ln as .ln has inside the row (--rim) */
+.seg.line .lk button{position:relative;min-height:calc(44px - 2*var(--rim));padding:0 6px;font-size:var(--t13);color:#c9c1ba}
 .seg.line .lk button.on{background:none;box-shadow:none;color:var(--org)}
-.seg.line .lk button::after{content:"";position:absolute;inset:-5px 0}
+.seg.line .lk button::after{content:"";position:absolute;inset:calc(-1*var(--rim)) 0}
 .seg.line .lk span{padding-bottom:3px;border-bottom:2px solid transparent}
 .seg.line .lk .on span{border-color:var(--org)}
-@media (max-width:389px){.seg.line{gap:0;padding:3px}.seg.line button{padding:0 6px;font-size:var(--t13)}.seg.line .lk button{padding:0 4px}}
+@media (max-width:389px){.seg.line{--rim:3px;gap:0}.seg.line button{padding:0 6px;font-size:var(--t13)}.seg.line .lk button{padding:0 4px}}
 @media (max-width:359px){.seg.line button{padding:0 4px;font-size:var(--t12)}.seg.line .lk{padding:0}.seg.line .lk button{padding:0 3px;font-size:var(--t11)}}
 .pbtn,.gAskBtn{border-radius:16px;font-weight:600}
 .pbtn.org,.gAskBtn.green,.fTop .go{background:#f5922f;color:#1d0d02}
