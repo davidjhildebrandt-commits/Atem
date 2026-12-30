@@ -360,9 +360,16 @@
   .mx th.rh i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;vertical-align:1px}
   .mx td{padding:0}
   .mx .mc{width:100%;height:28px;border-radius:6px;font-size:12px;font-weight:700;color:#1a1a1a;font-variant-numeric:tabular-nums}
+  .mx .mc{background:var(--mc)}
+  .mx .mc.soft{background:color-mix(in srgb,var(--mc) 26%,#2a2a2a);color:#ddd;font-weight:500}
   .mx .mc.na{background:#2f2f2f;color:#666;font-weight:400}
   .mx .mc.sel{outline:2px solid #fff;outline-offset:1px}
   .mx tr.sep td{font-size:10.5px;color:var(--mute);padding:8px 0 2px}
+  .cbSeg small{opacity:.65;font-size:11px;white-space:nowrap}
+  .qkT{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
+  .qkT th,.qkT td{padding:6px 3px;text-align:center;border-bottom:1px solid #ffffff10;font-variant-numeric:tabular-nums}
+  .qkT th{color:var(--mute);font-weight:500;font-size:12px}.qkT th:first-child{text-align:left}.qkT tr:not(:first-child) th{color:var(--txt)}
+  .qkT th small{display:block;font-weight:400;font-size:10.5px;color:var(--mute)}
   .mxScale{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mute);margin:18px 0 0}
   .mxScale i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgb(229,83,75),rgb(230,200,74))}
   .mxScale i.p{background:linear-gradient(90deg,rgb(230,200,74),rgb(79,201,138))}
@@ -779,6 +786,12 @@
       <div class="muted info" style="margin-bottom:8px">Frühere Check-ins bearbeitest du in der Wochenansicht: unten auf „Woche“ tippen, dann in der Zeile Check-in auf den Tag.</div>
       <div id="ciValues"></div>
     </div>
+    <div class="card fold" data-fold="quick" id="qkCard">
+      <h3 class="fh"><span>Kurz-Check-in</span><small id="qkSub"></small></h3>
+      <div class="muted info" style="margin-bottom:8px">Halte jederzeit fest, wie es dir gerade geht, auch mehrmals am Tag. Im Profil zählt für den Tag deine Bewertung im Check-in am nächsten Morgen. Fehlt sie, zählt der Durchschnitt der Kurz-Check-ins.</div>
+      <div id="qkList"></div>
+      <button class="ghost full keep" id="qkAdd" style="margin-top:10px">+ Kurz-Check-in</button>
+    </div>
     <div class="seg viewSeg" id="ciView"><button data-v="today">Heute</button><button data-v="week">Woche</button></div>
     <div class="card" id="todayCard">
       <h3><span>Heute</span><small id="todayCount"></small></h3>
@@ -1113,12 +1126,13 @@
     </div>
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele in den letzten 30 Tagen erreicht hast. Tägliche Habits: Tage mit Eintrag (heute zählt erst, wenn erledigt). Habits mit Wochenziel: Tage mit Eintrag gegen Ziel × 30/7; mehr als das Ziel ist möglich, der Balken endet bei 100 %. Intervallfasten zählt Tage, an denen ein Fasten sein Stundenziel erreicht hat. Wasserfasten zählt Fastentage der letzten 12 Monate gegen dein Jahresziel. Die Zahl oben ist der Durchschnitt aller Balken. Die Ziele stellst du in den Einstellungen ein.</div>
+      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele in den letzten 30 Tagen erreicht hast. Tägliche Habits: Tage mit Eintrag (heute zählt erst, wenn erledigt). Habits mit Wochenziel: Tage mit Eintrag gegen Ziel × 30/7; mehr als das Ziel ist möglich, der Balken endet bei 100 %. Intervallfasten zählt Tage, an denen ein Fasten sein Stundenziel erreicht hat. Wasserfasten zählt Fastentage der letzten 12 Monate gegen dein Jahresziel. Die Zahl oben ist der Durchschnitt aller Balken, die Zahl im Reiter der seiner Gruppe. Die Ziele stellst du in den Einstellungen ein.</div>
+      <div class="seg cbSeg" id="ovSeg"></div>
       <div id="ovCons"></div>
     </div>
     <div class="card" id="mxCard">
       <h3><span>Was dir gut tut</span><small>alle Daten</small></h3>
-      <div class="muted info" style="margin-bottom:6px">Wie hängen deine Habits mit deinem Befinden zusammen? Jedes Feld vergleicht die Bewertung an Tagen mit und ohne das Habit (Energie, Stimmung: derselbe Tag; Schlaf und Aufstehen: die Nacht und der Morgen danach). Grün bis +5 = an Tagen mit dem Habit deutlich besser, gelb 0 = kein Unterschied, rot bis −5 = deutlich schlechter. Gemessen am Unterschied im Verhältnis zur üblichen Schwankung (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Tag, an dem du das Habit gemacht hast. Spät gegessen kommt, wo möglich, aus Fasten und Schlafzeit (letzte Mahlzeit weniger als 3 Stunden vor dem Einschlafen). Ein Zusammenhang, kein Beweis.</div>
+      <div class="muted info" style="margin-bottom:6px">Wie hängen deine Habits mit deinem Befinden zusammen? Jedes Feld vergleicht die Bewertung an Tagen mit und ohne das Habit (Energie, Stimmung: derselbe Tag; Schlaf und Aufstehen: die Nacht und der Morgen danach). Grün bis +5 = an Tagen mit dem Habit deutlich besser, gelb 0 = kein Unterschied, rot bis −5 = deutlich schlechter. Gemessen am Unterschied im Verhältnis zur üblichen Schwankung (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Tag, an dem du das Habit gemacht hast. Spät gegessen kommt, wo möglich, aus Fasten und Schlafzeit (letzte Mahlzeit weniger als 3 Stunden vor dem Einschlafen). „Folgetag“ vergleicht mit dem Befinden einen Tag später.<br><br>Wie sicher ist das? Kräftige Felder: mindestens 10 Tage mit und 10 ohne, und der Unterschied ist größer, als Zufall ihn meist erzeugt. Dabei ist eingerechnet, dass sich aufeinanderfolgende Tage ähneln. Blasse Felder sind vorläufig. Bei so vielen Feldern ist trotzdem ab und zu eins nur durch Zufall kräftig.<br><br>Ein Zusammenhang ist kein Beweis für eine Wirkung. Vielleicht machst du ein Habit eher an guten Tagen. Tippe auf ein Feld: Die App prüft dann auch, ob der Unterschied schon am Tag davor da war. Wirklich zeigen kann es nur ein Test: das Habit einige Wochen lang per Los an manchen Tagen machen und an anderen nicht.</div>
       <div id="ovEffect"></div>
     </div>
     <div class="card">
@@ -1287,6 +1301,17 @@
     <div id="fPush"></div>
     </div>
     <button class="pbtn" id="fSetOk">Fertig</button>
+  </div>
+</div>
+
+<div class="modal" id="quickM">
+  <div class="box">
+    <h3>Kurz-Check-in</h3>
+    <p>Wie geht es dir gerade? Du kannst auch nur einen Wert eintragen.</p>
+    <div id="qkBody" style="text-align:left"></div>
+    <div class="fErr" id="qkErr"></div>
+    <button class="pbtn org" id="qkSave">Speichern</button>
+    <button class="sbtn" id="qkCancel">Abbrechen</button>
   </div>
 </div>
 
@@ -1522,14 +1547,14 @@ function hexPath(r, rad) {
 /* ================= data store =================
    days: { "YYYY-MM-DD": { sessions:[atem], cold:[...], train:[...], checkin:{...}|null } }
    (old versions stored only `sessions`; those days keep working) */
-const LISTS = ["sessions", "cold", "train", "small", "gym", "fast", "z2"];
+const LISTS = ["sessions", "cold", "train", "small", "gym", "fast", "z2", "quick"];
 function norm(v) {
   v = v || {};
   const cold = Array.isArray(v.cold) ? v.cold.slice() : [];
   // older versions of this app kept ice baths in `ice` ({id,t,sec,temp}); they become cold entries of type Eisbad
   if (Array.isArray(v.ice)) v.ice.forEach(x => { if (x && !cold.some(c => c.id === String(x.id))) cold.push({ id: String(x.id || rid()), t: Number(x.t) || 0, sec: Math.max(0, Number(x.sec) || 0), type: "Eisbad", temp: x.temp == null || isNaN(Number(x.temp)) ? null : Number(x.temp) }); });
   return { sessions: Array.isArray(v.sessions) ? v.sessions.slice() : [], cold,
-           train: Array.isArray(v.train) ? v.train.slice() : [], small: Array.isArray(v.small) ? v.small.slice() : [], gym: Array.isArray(v.gym) ? v.gym.slice() : [], fast: Array.isArray(v.fast) ? v.fast.slice() : [], z2: Array.isArray(v.z2) ? v.z2.slice() : [], checkin: ciScale(v.checkin) };
+           train: Array.isArray(v.train) ? v.train.slice() : [], small: Array.isArray(v.small) ? v.small.slice() : [], gym: Array.isArray(v.gym) ? v.gym.slice() : [], fast: Array.isArray(v.fast) ? v.fast.slice() : [], z2: Array.isArray(v.z2) ? v.z2.slice() : [], quick: Array.isArray(v.quick) ? v.quick.slice() : [], checkin: ciScale(v.checkin) };
 }
 // check-in ratings were 1–5 until Dec 2026, now 1–10 (scale marker s:10); old values are doubled once so charts stay comparable
 function ciScale(c) {
@@ -1542,7 +1567,7 @@ function ciScale(c) {
   ["sleep", "wake", "energy", "mood"].forEach(f => { const v = Number(o[f]); if (v >= 1 && v <= 5) o[f] = v * 2; });
   return o;
 }
-const isEmpty = d => !d || (!d.sessions.length && !d.cold.length && !d.train.length && !d.small.length && !d.gym.length && !d.fast.length && !d.z2.length && !d.checkin);
+const isEmpty = d => !d || (!d.sessions.length && !d.cold.length && !d.train.length && !d.small.length && !d.gym.length && !d.fast.length && !d.z2.length && !d.quick.length && !d.checkin);
 function mergeDay(a, b) {
   a = norm(a); b = norm(b); const out = norm(b);
   LISTS.forEach(L => { const ids = new Set(b[L].map(x => x.id)); a[L].forEach(x => { if (!ids.has(x.id)) out[L].push(x); }); });
@@ -2025,7 +2050,7 @@ on("fSetOk", () => $("fSetM").classList.remove("on"));
    Pop-ups that ask a real question (end exercise? log this training?) keep only their own buttons. */
 const MX = { setM: "setOk", ciSetM: "ciSetOk", gSetM: "gSetOk", fSetM: "fSetOk", abM: "abOk", sumM: "sumOk", coldM: "cCancel", editM: "edCancel",
   amM: "amNo", dayM: "dayOk", gMenuM: "gMenuOk", gRestM: "grRestOk", gDetM: "gDetOk", gExM: "gExOk", gSumM: "gSumOk",
-  gAddM: "gAddNo", fEdM: "fEdNo", scM: "scX" };
+  quickM: "qkCancel", gAddM: "gAddNo", fEdM: "fEdNo", scM: "scX" };
 Object.entries(MX).forEach(([m, btn]) => {
   const box = $(m) && $(m).querySelector(".box"); if (!box || !$(btn)) return;
   const x = mk("button", "mX", "×"); x.setAttribute("aria-label", "Schließen");
@@ -2044,7 +2069,15 @@ const QS = [
   { k: "calm", q: "Wie entspannt warst du gestern?", lo: "sehr gestresst", hi: "sehr entspannt", short: "Entspannung", off: true },
   { k: "focus", q: "Wie konzentriert warst du gestern?", lo: "gar nicht", hi: "sehr", short: "Fokus", off: true },
 ];
+/* Belastung (USER, package 2): asked only when "Hast du gestern gearbeitet?" is Ja, switch "workL" in the Check-in gear.
+   A factor, not a Befinden rating: lines in Habits und Befinden, but rows (from LOAD_HI on) in "Was dir gut tut". */
+const LOAD = [
+  { k: "workB", q: "Wie anstrengend war die Arbeit gestern körperlich?", lo: "gar nicht", hi: "sehr", short: "Belastung körperlich" },
+  { k: "workM", q: "Wie anstrengend war die Arbeit gestern psychisch?", lo: "gar nicht", hi: "sehr", short: "Belastung psychisch" },
+];
+const LOAD_HI = 7;
 const YN = [
+  { k: "work", q: "Hast du gestern gearbeitet?", short: "Arbeitstag" },
   { k: "screen", q: "Warst du gestern in der Stunde vor dem Schlafen am Bildschirm?", short: "Bildschirm spät" },
   { k: "late", q: "Hast du gestern in den 3 Stunden vor dem Schlafen gegessen?", short: "Spät gegessen" },
   { k: "noout", q: "Warst du gestern weniger als 30 Minuten draußen?", short: "Nicht draußen gewesen" },
@@ -2053,6 +2086,9 @@ const YN = [
   { k: "smoke", q: "Hast du gestern geraucht?", short: "Geraucht" },
   { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft" },
 ];
+/* does the answer describe the day before the check-in? */
+const isYest = q => /gestern/i.test(q.q || "");
+const quickMean = (k, m) => { const v = D(k).quick.map(x => Number(x[m])).filter(n => n >= 1 && n <= 10); return v.length ? { v: v.reduce((a, b) => a + b, 0) / v.length, n: v.length } : null; };
 /* which questions the check-in asks (Check-in gear). atem.ciQs = {key: true|false}; missing = default (off: true → default off).
    All questions can be switched off; Profil legend and matrix show only questions that are on (answers stay stored). "sick" is the Krank question. */
 const CI_FIXED = [];   // USER (2026-12-07): every question can be switched off, Energie and Stimmung too
@@ -2061,11 +2097,13 @@ if ("out" in ciQs) { if (!("noout" in ciQs)) ciQs.noout = ciQs.out; delete ciQs.
 const qOn = k => CI_FIXED.includes(k) || (k in ciQs ? !!ciQs[k] : !([...QS, ...YN].find(q => q.k === k) || {}).off);
 const QSon = () => QS.filter(q => qOn(q.k)), YNon = () => YN.filter(y => qOn(y.k));
 /* previous check-in before day k (up to 14 days back), for values that carry over */
+const loadOn = () => qOn("work") && qOn("workL");
 const prevCi = k => { for (let i = 1; i <= 14; i++) { const c = D(dkey(addDays(kdate(k), -i))).checkin; if (c) return c; } return null; };
 /* new draft: all Ja/Nein default Nein; krank takes the previous check-in's answer (no switching every day while ill);
    sleep window starts from the last one entered */
 const ciBlank = (k = todayK()) => {
   const d = { sick: 0 }; YN.forEach(y => d[y.k] = 0);
+  const w = D(dkey(addDays(kdate(k), -7))).checkin; if (w && w.work === 1) d.work = 1;   // same weekday last week as preselection
   const p = prevCi(k); if (p && p.sick === 1) { d.sick = 1; d.sickNote = p.sickNote || ""; }
   let ps = null; for (let i = 1; i <= 30 && !ps; i++) { const c = D(dkey(addDays(kdate(k), -i))).checkin; if (c && c.bed != null && c.up != null) ps = c; }
   d.bed = ps ? ps.bed : 23 * 60; d.up = ps ? ps.up : 7 * 60;
@@ -2207,13 +2245,13 @@ function sleepDial(dr, onChange) {
   return w;
 }
 function toggleSmall(k, id) { edit(k, d => { if (d.small.some(x => x.h === id)) d.small = d.small.filter(x => x.h !== id); else d.small.push({ id: rid(), h: id, t: Date.now() }); }); }
-const ciComplete = () => QSon().every(q => ciDraft[q.k]) && YNon().every(y => ciDraft[y.k] === 0 || ciDraft[y.k] === 1);
+const ciComplete = () => QSon().every(q => ciDraft[q.k]) && YNon().every(y => ciDraft[y.k] === 0 || ciDraft[y.k] === 1) && (!loadOn() || ciDraft.work !== 1 || LOAD.every(q => ciDraft[q.k]));
 let ciDraft = ciBlank(), ciEditing = false, ciKey = todayK();
 function buildCiForm() {
   const f = $("ciForm"); f.textContent = "";
   if (SLP_ON()) f.appendChild(sleepDial(ciDraft, () => lateHint && lateHint()));
   let lateHint = null;
-  QSon().forEach(q => {
+  const rateQ = q => {
     const w = mk("div", "q");
     const l = mk("div", "ql"); l.appendChild(mk("span", "", q.q)); const val = mk("b", "", ciDraft[q.k] || ""); l.appendChild(val); w.appendChild(l);
     const bars = mk("div", "bars");
@@ -2225,8 +2263,11 @@ function buildCiForm() {
     }
     w.appendChild(bars);
     const e = mk("div", "ends"); e.appendChild(mk("span", "", q.lo)); e.appendChild(mk("span", "", q.hi)); w.appendChild(e);
+    const qm = isYest(q) ? quickMean(dkey(addDays(kdate(ciKey), -1)), q.k) : null;
+    if (qm) w.appendChild(mk("div", "ciAuto", "Kurz-Check-ins an dem Tag: Ø " + n1(qm.v) + " (" + qm.n + "×)"));
     f.appendChild(w);
-  });
+  };
+  QSon().forEach(rateQ);
   YNon().forEach(y => {
     const w = mk("div", "q"), l = mk("div", "ql"); l.appendChild(mk("span", "", y.q)); w.appendChild(l);
     const seg = mk("div", "seg yn"), bs = [];
@@ -2247,6 +2288,7 @@ function buildCiForm() {
       lateHint(); w.appendChild(hn);
     }
     f.appendChild(w);
+    if (y.k === "work" && ciDraft.work === 1 && loadOn()) LOAD.forEach(rateQ);
   });
   if (qOn("sick")) {
     const w = mk("div", "q"), l = mk("div", "ql"); l.appendChild(mk("span", "", "Bist du gerade krank?")); w.appendChild(l);
@@ -2269,7 +2311,7 @@ function openCheckin(k) {
   ciKey = k || todayK();
   const c = D(ciKey).checkin;
   ciDraft = ciBlank(ciKey);
-  if (c) { QS.forEach(q => { if (c[q.k]) ciDraft[q.k] = c[q.k]; }); YN.forEach(y => ciDraft[y.k] = c[y.k] === 1 ? 1 : 0); if ((c.late === 0 || c.late === 1) && !c.lateA) ciDraft.lateSet = 1; ciDraft.sick = c.sick === 1 ? 1 : 0; ciDraft.sickNote = c.sickNote || ""; if (hasSlp(c)) { ciDraft.bed = c.bed; ciDraft.up = c.up; } }
+  if (c) { QS.concat(LOAD).forEach(q => { if (c[q.k]) ciDraft[q.k] = c[q.k]; }); YN.forEach(y => ciDraft[y.k] = c[y.k] === 1 ? 1 : 0); if ((c.late === 0 || c.late === 1) && !c.lateA) ciDraft.lateSet = 1; ciDraft.sick = c.sick === 1 ? 1 : 0; ciDraft.sickNote = c.sickNote || ""; if (hasSlp(c)) { ciDraft.bed = c.bed; ciDraft.up = c.up; } }
   ciEditing = true; renderCheckin(); showTab("tab-checkin");
 }
 on("ciSave", () => {
@@ -2278,6 +2320,7 @@ on("ciSave", () => {
   // only the questions that were asked are saved; answers to switched-off questions from an earlier check-in stay
   const c = Object.assign({}, D(k).checkin || {}, { t: Date.now(), s: 10 });
   QSon().forEach(q => c[q.k] = ciDraft[q.k]); YNon().forEach(y => c[y.k] = ciDraft[y.k]);
+  if (loadOn()) LOAD.forEach(q => { if (ciDraft.work === 1) c[q.k] = ciDraft[q.k]; else delete c[q.k]; });
   if (qOn("late")) { if (!ciDraft.lateSet && mealGap(k, SLP_ON() ? ciDraft : c)) c.lateA = 1; else delete c.lateA; }
   if (qOn("sick")) { c.sick = ciDraft.sick; c.sickNote = c.sick === 1 ? String(ciDraft.sickNote || "").trim().slice(0, 120) : ""; }
   if (SLP_ON()) { c.bed = ciDraft.bed; c.up = ciDraft.up; }
@@ -2304,7 +2347,10 @@ function paintCiSet() {
   sec("Bewertung 1 bis 10");
   QS.forEach(q => row(q.k, q.q, "Im Profil: " + q.short));
   sec("Ja oder Nein");
-  YN.forEach(y => row(y.k, y.q, "Im Profil: " + y.short + (y.k === "late" ? ". Mit Fasten und Schlafzeit beantwortet die App das selbst" : "")));
+  YN.forEach(y => {
+    row(y.k, y.q, "Im Profil: " + y.short + (y.k === "late" ? ". Mit Fasten und Schlafzeit beantwortet die App das selbst" : ""));
+    if (y.k === "work" && qOn("work")) row("workL", "Belastung bei der Arbeit", "Körperlich und psychisch, je 1 bis 10. Nur an Arbeitstagen gefragt");
+  });
   row("sick", "Bist du gerade krank?", "Im Profil: Krank und Karte Immunsystem");
 }
 on("ciSetBtn", () => { paintCiSet(); $("ciSetM").classList.add("on"); });
@@ -2335,7 +2381,7 @@ function renderCheckin() {
       const ex = mk("div", "vrSub vrInfo", "Berechnet aus deiner Schlafzeit, 1 bis 10: Dauer (40\u00a0%, voll bei 7 bis 9 Stunden), Einschlafen vor Mitternacht (20\u00a0%, ab 2 Uhr 0) und Regelmäßigkeit gegenüber den 7 Nächten davor (40\u00a0%, ab 90 Minuten Abweichung 0). Schlafqualität ist dagegen deine eigene Bewertung."); ex.style.display = "none"; box.appendChild(ex);
       ib.addEventListener("click", e => { e.stopPropagation(); const o = ex.style.display === "none"; ex.style.display = o ? "" : "none"; ib.classList.toggle("on", o); });
     }
-    QS.filter(q => c[q.k]).forEach(q => {
+    QS.concat(LOAD).filter(q => c[q.k]).forEach(q => {
       const r = mk("div", "vr"); r.appendChild(mk("span", "", q.short));
       const m = mk("span", "mini"); for (let v = 1; v <= 10; v++) { const i = mk("i", v <= c[q.k] ? "f" : ""); i.style.height = (6 + v * 1.2) + "px"; m.appendChild(i); }
       r.appendChild(m); const b = mk("b", "", c[q.k] + "/10"); b.style.minWidth = "40px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
@@ -2365,6 +2411,65 @@ function renderCheckin() {
     L.appendChild(row);
   });
   $("todayCount").textContent = n + " von " + ah.length + " erledigt";
+}
+
+/* ================= Kurz-Check-in (USER, package 5) =================
+   Any time, several times a day: only the day ratings (Energie, Stimmung, … = questions about "gestern"), as they are right now.
+   days[k].quick [{id, t, <marker>: 1–10}]. In Profil the next morning's check-in stays the value of the day; only when it is
+   missing, the mean of the Kurz-Check-ins stands in (cbVal). */
+const qkMarks = () => QSon().filter(isYest);
+let qk = null;   // {k, id, t, v:{}}
+function openQuick(k, x) { qk = { k: k || null, id: x ? x.id : null, t: x ? x.t : Date.now(), v: {} }; if (x) QS.forEach(q => { if (x[q.k]) qk.v[q.k] = x[q.k]; }); $("qkErr").textContent = ""; paintQuickM(); $("quickM").classList.add("on"); }
+function paintQuickM() {
+  const B = $("qkBody"); B.textContent = "";
+  const paintVal = () => { $("qkSave").disabled = !Object.keys(qk.v).length; };
+  qkMarks().forEach(q => {
+    const w = mk("div", "q"), l = mk("div", "ql"); l.appendChild(mk("span", "", q.short)); const val = mk("b", "", qk.v[q.k] || ""); l.appendChild(val); w.appendChild(l);
+    const bars = mk("div", "bars"), bs = [];
+    for (let v = 1; v <= 10; v++) {
+      const b = mk("button", qk.v[q.k] >= v ? "fill" : "", String(v)); b.setAttribute("aria-label", q.short + " " + v + " von 10");
+      b.addEventListener("click", () => { if (qk.v[q.k] === v) delete qk.v[q.k]; else qk.v[q.k] = v; val.textContent = qk.v[q.k] || ""; bs.forEach((e, i) => e.classList.toggle("fill", (qk.v[q.k] || 0) > i)); paintVal(); });
+      bars.appendChild(b); bs.push(b);
+    }
+    w.appendChild(bars); const e = mk("div", "ends"); e.appendChild(mk("span", "", q.lo)); e.appendChild(mk("span", "", q.hi)); w.appendChild(e); B.appendChild(w);
+  });
+  if (!qkMarks().length) B.appendChild(mk("div", "muted", "Alle Bewertungen zum Tag sind abgeschaltet. Du schaltest sie oben über das Zahnrad ein."));
+  const wf = mk("div", "set"); wf.appendChild(whenField(qk.t, t => { qk.t = t; })); B.appendChild(wf); paintVal();
+}
+on("qkSave", () => {
+  if (!qk || !Object.keys(qk.v).length) return;
+  if (!qk.t || qk.t > Date.now() + 6e4) { $("qkErr").textContent = "Bitte einen Zeitpunkt wählen, der nicht in der Zukunft liegt."; return; }
+  const k = dkey(new Date(qk.t)), old = qk.id && D(qk.k).quick.find(x => x.id === qk.id), e = Object.assign({}, old || {}, { id: qk.id || rid(), t: qk.t });
+  qkMarks().forEach(q => { if (qk.v[q.k]) e[q.k] = qk.v[q.k]; else delete e[q.k]; });
+  if (qk.id && qk.k !== k) removeEntry(qk.k, "quick", qk.id);
+  edit(k, d => { d.quick = d.quick.filter(x => x.id !== e.id).concat(e).sort((a, b) => a.t - b.t); });
+  $("quickM").classList.remove("on"); qk = null;
+});
+on("qkCancel", () => { $("quickM").classList.remove("on"); qk = null; });
+on("qkAdd", () => openQuick());
+const QK_PART = [["Morgens", "bis 11 Uhr", 0, 11], ["Mittags", "11 bis 15 Uhr", 11, 15], ["Nachmittags", "15 bis 18 Uhr", 15, 18], ["Abends", "ab 18 Uhr", 18, 24]];
+const quickTxt = x => QS.filter(q => x[q.k]).map(q => q.short + " " + x[q.k]).join(" · ");
+function renderQuick() {
+  const td = D(todayK()).quick.length; $("qkSub").textContent = td ? "heute " + td + "×" : "heute noch keiner";
+  const L = $("qkList"), all = entriesOf("quick", 1e9); L.textContent = "";
+  if (!all.length) { L.appendChild(mk("div", "muted", "Noch keine Kurz-Check-ins.")); return; }
+  const ms = QS.filter(q => qkMarks().includes(q) && all.some(({ x }) => x[q.k]));
+  if (all.length >= 3 && ms.length) {
+    const from = dkey(addDays(new Date(), -29)), l30 = all.filter(({ k }) => k >= from).map(({ x }) => x);
+    const tb = mk("table", "qkT"), hr = mk("tr"); hr.appendChild(mk("th", "", "Ø 30 Tage")); ms.forEach(q => hr.appendChild(mk("th", "", q.short))); tb.appendChild(hr);
+    QK_PART.forEach(([n, sub, a, b]) => {
+      const es = l30.filter(x => { const h = new Date(x.t).getHours(); return h >= a && h < b; }); if (!es.length) return;
+      const tr = mk("tr"), th = mk("th", "", n); th.appendChild(mk("small", "", sub)); tr.appendChild(th);
+      ms.forEach(q => { const v = es.map(x => x[q.k]).filter(Boolean); tr.appendChild(mk("td", "", v.length ? n1(v.reduce((s, z) => s + z, 0) / v.length) : "–")); });
+      tb.appendChild(tr);
+    });
+    if (tb.children.length > 1) L.appendChild(tb);
+  }
+  all.slice(0, 8).forEach(({ k, x }) => {
+    const row = mk("div", "sess"), left = mk("div"); left.appendChild(mk("div", "t", dayLbl(k) + ", " + hhmm(x.t))); left.appendChild(mk("div", "r", quickTxt(x))); row.appendChild(left);
+    const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(k, "quick", x.id));
+    row.appendChild(acts(() => openQuick(k, x), del)); L.appendChild(row);
+  });
 }
 
 /* ================= settings (Atem) ================= */
@@ -2702,10 +2807,12 @@ function renderImmune() {
     row.appendChild(left); L.appendChild(row);
   });
 }
+let consTab = lsGet("atem.consTab", "habits");
 function renderOverview() {
   const tk = todayK(), now = new Date(), keys = last30();
   // consistency
-  const C = $("ovCons"); C.textContent = ""; const pcs = [];
+  const G = [["habits", "Habits"], ["training", "Training"], ["food", "Ernährung"]].map(([id, name]) => ({ id, name, rows: [], pcs: [] }));
+  let grp = G[0]; const pcs = [];
   const hRow = h => {
     let done = 0, tot = 0, lbl;
     if (h.freq === "day") {
@@ -2716,19 +2823,20 @@ function renderOverview() {
       done = keys.filter(k => doneOn(h, k)).length; tot = Math.max(1, Math.round(h.n * 30 / 7));
       lbl = done + "/" + tot;
     }
-    const pc = tot ? Math.min(100, Math.round(done / tot * 100)) : 0; pcs.push(pc);
+    const pc = tot ? Math.min(100, Math.round(done / tot * 100)) : 0; pcs.push(pc); grp.pcs.push(pc);
     const r = mk("div", "cons"), nm = mk("span", "", h.name); r.appendChild(nm);
     const trk = mk("span", "trk"), bar = mk("i"); bar.style.width = pc + "%"; bar.style.background = h.color; trk.appendChild(bar); r.appendChild(trk);
     r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %";
-    C.appendChild(r);
+    grp.rows.push(r);
   };
   AH().filter(h => !TRH.includes(h.id)).forEach(hRow);
+  grp = G[1];
   // Training in the order of the tab: Gym, EMOM, Mobility, HIIT, Zone 2 (each only when switched on)
   const consRow = (name, color, pc, lbl) => {
-    pcs.push(pc);
+    pcs.push(pc); grp.pcs.push(pc);
     const r = mk("div", "cons"); r.appendChild(mk("span", "", name));
     const trk = mk("span", "trk"), bar = mk("i"); bar.style.width = pc + "%"; bar.style.background = color; trk.appendChild(bar); r.appendChild(trk);
-    r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %"; C.appendChild(r);
+    r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %"; grp.rows.push(r);
   };
   // Gym and Mobility with their goals: sessions in the last 30 days against goal × 30/7; the count may pass the goal, the bar stops at 100 %
   const sesRow = (name, color, n, per) => { const exp = Math.max(1, Math.round(per * 30 / 7)); consRow(name, color, Math.min(100, Math.round(n / exp * 100)), n + "/" + exp); };
@@ -2741,6 +2849,7 @@ function renderOverview() {
   }
   if (subOn("hiit")) hRow(H("hiit"));
   if (subOn("z2")) hRow(H("z2"));
+  grp = G[2];
   // Fasten with its goals (only once the kind was tracked): Intervallfasten days in 30 days like a habit, Wasserfasten days in the last 12 months against the yearly goal
   if (featOn("fasten")) {
     const FL = fastsAll(true), WA = FL.filter(f => f.kind === "water");
@@ -2751,6 +2860,11 @@ function renderOverview() {
     }
     if (WA.length) { const n = waterYearN(WA), g = goalN("water"); consRow("Wasserfasten", "#b6d3ea", Math.min(100, Math.round(n / g * 100)), n + "/" + g); }
   }
+  // one tab per group (only groups with rows); atem.consTab remembers the choice
+  const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length), GS = G.filter(g => g.rows.length), cg = GS.find(g => g.id === consTab) || GS[0];
+  const S = $("ovSeg"); S.textContent = ""; S.style.display = GS.length > 1 ? "" : "none";
+  GS.forEach(g => { const b = mk("button", g === cg ? "on" : "", g.name + " "); b.appendChild(mk("small", "", avg(g.pcs) + " %")); b.addEventListener("click", () => { consTab = g.id; lsSet("atem.consTab", consTab); renderOverview(); }); S.appendChild(b); });
+  const C = $("ovCons"); C.textContent = ""; if (cg) cg.rows.forEach(r => C.appendChild(r));
   const score = pcs.length ? Math.round(pcs.reduce((a, b) => a + b, 0) / pcs.length) : 0;
   $("ovScore").textContent = score + " %";
   // habits per day (stacked) + energy/mood
@@ -2779,43 +2893,62 @@ function mxDays() {
   for (let d = addDays(kdate(ks[0]), -1); dkey(d) <= tk; d = addDays(d, 1)) out.push(dkey(d));
   return out;
 }
-function mxCell(row, col, all) {
-  const next = k => dkey(addDays(kdate(k), 1));
-  all = all || mxDays();
+/* Lag (USER, package 6): atem.mxLag 0 = the same day (as described above), 1 = one day later ("Habit heute → Befinden morgen").
+   How sure is a cell? Days of one person are not independent (a good day follows a good day), so the 95 % range of the difference uses
+   an effective number of days n·(1−r)/(1+r), r = correlation of neighbouring days (serial t-tests for N-of-1 data, Tang & Landes 2020).
+   sure = at least MX_SURE days on both sides and 0 outside the 99 % range (stricter, because the table tests dozens of pairs); everything else is drawn pale as "vorläufig".
+   pre = the same comparison for the day BEFORE the habit: a habit cannot act backwards, so a similar difference there
+   speaks for another cause (good days make the habit easier, weekend, …). */
+const MX_SURE = 10;
+let mxLag = lsGet("atem.mxLag", 0) ? 1 : 0;
+const mxY = (col, k, lag) => { const j = dkey(addDays(kdate(k), lag)); return cbVal(col, col.shift ? j : dkey(addDays(kdate(j), 1))); };
+function mxCell(row, col, all, lag) {
+  lag = lag == null ? mxLag : lag; all = all || mxDays();
   const i0 = all.findIndex(k => row.val(k) === 1); if (i0 < 0) return { yes: [], no: [] };
-  const yes = [], no = [], ks = all.slice(i0);
-  ks.forEach(k => { const x = row.val(k); if (x == null) return; const y = cbVal(col, col.shift ? k : next(k)); if (y == null) return; (x ? yes : no).push(y); });
+  const yes = [], no = [], seq = [];
+  all.slice(i0).forEach(k => { const x = row.val(k), y = x == null ? null : mxY(col, k, lag); seq.push(y == null ? null : [x ? 1 : 0, y]); if (y != null) (x ? yes : no).push(y); });
   const r = { yes, no };
   if (yes.length < MX_MIN || no.length < MX_MIN) return r;
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length, va = (a, m) => a.reduce((s, v) => s + (v - m) * (v - m), 0) / Math.max(1, a.length - 1);
   r.a = mean(yes); r.b = mean(no);
   const sd = Math.max(.5, Math.sqrt(((yes.length - 1) * va(yes, r.a) + (no.length - 1) * va(no, r.b)) / Math.max(1, yes.length + no.length - 2)));
   r.v = Math.max(-5, Math.min(5, Math.round((r.a - r.b) / sd * 5)));
+  let c0 = 0, c1 = 0, n1p = 0, n0 = 0; const e = seq.map(q => q ? q[1] - (q[0] ? r.a : r.b) : null);
+  e.forEach((x, i) => { if (x == null) return; c0 += x * x; n0++; if (i && e[i - 1] != null) { c1 += x * e[i - 1]; n1p++; } });
+  const rho = c0 && n1p ? Math.max(0, Math.min(.8, (c1 / n1p) / (c0 / n0))) : 0, eff = (1 - rho) / (1 + rho);
+  const df = Math.max(3, (yes.length + no.length) * eff - 2), se = sd * Math.sqrt(1 / (yes.length * eff) + 1 / (no.length * eff)), hw = (1.96 + 2.4 / df) * se;
+  r.lo = r.a - r.b - hw; r.hi = r.a - r.b + hw;
+  r.sure = yes.length >= MX_SURE && no.length >= MX_SURE && Math.abs(r.a - r.b) > (2.58 + 4.9 / df) * se;
   return r;
 }
 function renderMatrix() {
   const E = $("ovEffect"); if (!E) return; E.textContent = "";
-  const cols = cbMarkers().filter(m => m.kind === "line");
+  const cols = cbMarkers().filter(m => m.kind === "line" && !m.load);
   const all = mxDays();
   const rows = cbRows().map(r => ({ id: r.id, name: r.short || r.name, color: r.color, val: k => r.has(k) ? 1 : 0 }));
   // Ja/Nein answers of the check-in (Alkohol, Kiffen, Rauchen, Koffein, Bildschirm, …): always listed while the question is on,
   // grey until there is enough data
   cbMarkers().filter(m => m.kind === "dot" && m.k !== "sick").forEach(m => rows.push({ id: "q:" + m.k, name: CB_CHIP[m.k] || m.name, color: m.color, yn: true, val: k => cbVal(m, k) }));
+  // high load at work against all other days (days off count as "ohne")
+  cbMarkers().filter(m => m.load).forEach(m => rows.push({ id: "q:" + m.k, name: m.name + " ab " + LOAD_HI, color: m.color, yn: true, val: k => { const c = D(dkey(addDays(kdate(k), 1))).checkin; if (!c) return null; if (c.work === 0) return 0; const v = cbVal(m, k); return v == null ? null : v >= LOAD_HI ? 1 : 0; } }));
   const live = rows.filter(r => r.yn || all.some(k => r.val(k) === 1));
   if (!live.length || !cols.length) { E.appendChild(mk("div", "muted", "Noch keine Daten. Sobald du Habits abhakst und Check-ins machst, erscheinen hier die Wechselwirkungen.")); return; }
+  const sg = mk("div", "seg cbSeg");
+  [["Derselbe Tag", 0], ["Folgetag", 1]].forEach(([t, v]) => { const b = mk("button", mxLag === v ? "on" : "", t); b.setAttribute("aria-pressed", mxLag === v); b.addEventListener("click", () => { mxLag = v; lsSet("atem.mxLag", v); renderMatrix(); }); sg.appendChild(b); });
+  E.appendChild(sg);
   const tb = mk("table", "mx"), hr = mk("tr");
   hr.appendChild(mk("th"));
   cols.forEach(c => { const th = mk("th", "ch"); th.appendChild(mk("span", "", MX_HEAD[c.k] || c.name)); hr.appendChild(th); });
   tb.appendChild(hr);
   let grey = 0, ynHead = false;
   live.forEach(r => {
-    if (r.yn && !ynHead) { ynHead = true; const t = mk("tr", "sep"), td = mk("td", "", "Aus dem Check-in (Bad Habits & Co., am Vortag)"); td.colSpan = cols.length + 1; t.appendChild(td); tb.appendChild(t); }
+    if (r.yn && !ynHead) { ynHead = true; const t = mk("tr", "sep"), td = mk("td", "", "Aus dem Check-in"); td.colSpan = cols.length + 1; t.appendChild(td); tb.appendChild(t); }
     const tr = mk("tr"), th = mk("th", "rh", r.name); tr.appendChild(th);
     cols.forEach(c => {
-      const x = mxCell(r, c, all), td = mk("td"), b = mk("button", "mc" + (x.v == null ? " na" : ""));
-      if (x.v == null) { b.textContent = "·"; grey++; } else { b.textContent = x.v > 0 ? "+" + x.v : x.v < 0 ? "−" + -x.v : "0"; b.style.background = mxColor(x.v); }
+      const x = mxCell(r, c, all), td = mk("td"), b = mk("button", "mc" + (x.v == null ? " na" : x.sure ? "" : " soft"));
+      if (x.v == null) { b.textContent = "·"; grey++; } else { b.textContent = x.v > 0 ? "+" + x.v : x.v < 0 ? "−" + -x.v : "0"; b.style.setProperty("--mc", mxColor(x.v)); }
       const id = r.id + "|" + c.k; if (mxSel === id) b.classList.add("sel");
-      b.setAttribute("aria-label", r.name + " und " + (MX_HEAD[c.k] || c.name) + ": " + (x.v == null ? "zu wenig Daten" : x.v));
+      b.setAttribute("aria-label", r.name + " und " + (MX_HEAD[c.k] || c.name) + ": " + (x.v == null ? "zu wenig Daten" : x.v + (x.sure ? ", deutlich" : ", vorläufig")));
       b.addEventListener("click", () => { mxSel = mxSel === id ? null : id; renderMatrix(); });
       td.appendChild(b); tr.appendChild(td);
     });
@@ -2827,13 +2960,18 @@ function renderMatrix() {
   if (mxSel) {
     const [rid2, ck] = mxSel.split("|"), r = live.find(x => x.id === rid2), c = cols.find(x => x.k === ck);
     if (r && c) {
-      const x = mxCell(r, c), cn = MX_HEAD[c.k] || c.name, when = c.shift ? "am selben Tag" : "in der Nacht bzw. am Morgen danach";
+      const x = mxCell(r, c), cn = MX_HEAD[c.k] || c.name, when = mxLag ? (c.shift ? "am Tag danach" : "eine Nacht später") : c.shift ? "am selben Tag" : "in der Nacht bzw. am Morgen danach";
+      const sg2 = v => (v > 0 ? "+" : v < 0 ? "−" : "") + n1(Math.abs(v)), pre = x.v == null ? null : mxCell(r, c, all, -1);
       det.innerHTML = "<b>" + esc(r.name) + " → " + esc(cn) + "</b> (" + when + "): " + (x.v == null
         ? x.yes.length + " Tage mit, " + x.no.length + " ohne. Für eine Bewertung braucht es mindestens " + MX_MIN + " Tage mit und " + MX_MIN + " ohne."
-        : "Ø <b>" + n1(x.a) + "</b> an " + x.yes.length + " Tagen mit, " + n1(x.b) + " an " + x.no.length + " Tagen ohne. Bewertung " + (x.v > 0 ? "+" : x.v < 0 ? "−" : "") + Math.abs(x.v) + ".");
+        : "Ø <b>" + n1(x.a) + "</b> an " + x.yes.length + " Tagen mit, " + n1(x.b) + " an " + x.no.length + " Tagen ohne. Bewertung " + (x.v > 0 ? "+" : x.v < 0 ? "−" : "") + Math.abs(x.v) + ".<br>" + (x.sure
+          ? "Der Unterschied ist deutlich: wahrscheinlich zwischen " + sg2(x.lo) + " und " + sg2(x.hi) + " Punkten."
+          : "Noch vorläufig: Der Unterschied kann auch Zufall sein (möglich sind " + sg2(x.lo) + " bis " + sg2(x.hi) + " Punkte).")
+        + (pre && pre.v != null && x.v && Math.sign(pre.v) === Math.sign(x.v) && Math.abs(pre.v) >= Math.max(1, Math.abs(x.v) * .6)
+          ? "<br>Achtung: Schon am Tag vor dem Habit war der Unterschied ähnlich (" + sg2(pre.a - pre.b) + "). Das spricht eher für eine andere Ursache." : ""));
     } else mxSel = null;
   }
-  if (!mxSel) det.innerHTML = '<span class="muted">Tippe auf ein Feld für die Zahlen dahinter.' + (grey ? " Graue Felder: noch zu wenig Daten (mindestens " + MX_MIN + " Tage mit und " + MX_MIN + " ohne)." : "") + "</span>";
+  if (!mxSel) det.innerHTML = '<span class="muted">Tippe auf ein Feld für die Zahlen dahinter.' + (grey ? " Graue Felder: noch zu wenig Daten (mindestens " + MX_MIN + " Tage mit und " + MX_MIN + " ohne)." : "") + " Blasse Felder: vorläufig, kann noch Zufall sein.</span>";
   E.appendChild(det);
 }
 
@@ -3034,8 +3172,9 @@ function renderDay() {
     const item = (txt, del, onEdit) => { const it = mk("div", "it"); it.appendChild(mk("span", "", txt)); if (onEdit) { const e = mk("button", "edt", "Bearbeiten"); e.addEventListener("click", onEdit); it.appendChild(e); } const b = mk("button", "del", "Löschen"); b.addEventListener("click", del); it.appendChild(b); sec.appendChild(it); };
     if (h.id === "checkin" && d.checkin) {
       const c = d.checkin;
-      item((hasSlp(c) ? "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " · Rhythmus " + n1(sleepScore(k).score) + " · " : "") + QS.filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }), () => { $("dayM").classList.remove("on"); openCheckin(k); });
+      item((hasSlp(c) ? "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " · Rhythmus " + n1(sleepScore(k).score) + " · " : "") + QS.concat(LOAD).filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }), () => { $("dayM").classList.remove("on"); openCheckin(k); });
     }
+    if (h.id === "checkin") d.quick.forEach(x => item("Kurz-Check-in " + hhmm(x.t) + ": " + quickTxt(x), () => removeEntry(k, "quick", x.id), () => openQuick(k, x)));
     if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + " Runden · bestes Halten " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
     if (h.id === "kalt") d.cold.forEach(s => item((s.type === "Dusche" ? "Kalte Dusche" : (s.type || "Kälte")) + (s.sec ? " · " + fmtMS(s.sec) + " min" : ""), () => removeEntry(k, "cold", s.id)));
     if (h.small) d.small.filter(s => s.h === h.id).forEach(s => item("erledigt", () => removeEntry(k, "small", s.id)));
@@ -3060,21 +3199,24 @@ document.addEventListener("scroll", hideTip, true);
    Answers about "gestern" are moved to the day they describe. */
 let CB = Object.assign({ r: 7, off: { sleep: 1, wake: 1, calm: 1, focus: 1 }, f: null }, lsGet("atem.cb", {}) || {});
 if (CB.off && "out" in CB.off) { CB.off.noout = CB.off.out; delete CB.off.out; lsSet("atem.cb", CB); }   // key renamed out → noout
+if (!CB.v2) { CB.v2 = 1; CB.off = Object.assign({ workB: 1, workM: 1 }, CB.off); }   // new lines start hidden, the chart stays readable
 const cbSave = () => lsSet("atem.cb", CB);
-const CB_COL = { sleep: "#5b8def", wake: "#e6c84a", energy: "var(--s-energy)", mood: "var(--s-mood)", alc: "#d0577e", weed: "#7cc35a", smoke: "#b8a48a", caf: "#a1785c", late: "#7e8cc8", screen: "#4fb3c9", noout: "#c58af9", calm: "#4fc3a1", focus: "#e57373", sick: "#e9e4da" };
+const CB_COL = { work: "#8fa3b8", workB: "#c98d5a", workM: "#b56fc0", sleep: "#5b8def", wake: "#e6c84a", energy: "var(--s-energy)", mood: "var(--s-mood)", alc: "#d0577e", weed: "#7cc35a", smoke: "#b8a48a", caf: "#a1785c", late: "#7e8cc8", screen: "#4fb3c9", noout: "#c58af9", calm: "#4fc3a1", focus: "#e57373", sick: "#e9e4da" };
 const CB_FB = ["#4fc3a1", "#e57373", "#90a4ae", "#c58af9", "#ffb74d"];
 function cbMarkers() {
-  const yest = q => /gestern/i.test(q.q || "");
-  const rate = QS.map((q, i) => ({ k: q.k, name: q.short, kind: "line", shift: yest(q), color: CB_COL[q.k] || CB_FB[i % CB_FB.length] }));
+  const rate = QS.map((q, i) => ({ k: q.k, name: q.short, kind: "line", shift: isYest(q), color: CB_COL[q.k] || CB_FB[i % CB_FB.length] }));
   // Schlafrhythmus score (0–100) drawn on the 1–10 scale; shown when the sleep question is on or there are sleep entries
   if (SLP_ON() || Object.keys(days).some(k => hasSlp(D(k).checkin))) rate.splice(QS[0].k === "sleep" ? 1 : 0, 0, { k: "slp", name: "Schlafrhythmus", kind: "line", shift: false, color: "#a3e1ff", sc: true });
-  const yn = YN.concat([{ k: "sick", q: "Bist du krank?", short: "Krank" }]).map((q, i) => ({ k: q.k, name: q.short, kind: "dot", shift: yest(q), color: CB_COL[q.k] || CB_FB[(i + 2) % CB_FB.length] }));
+  const yn = YN.concat([{ k: "sick", q: "Bist du krank?", short: "Krank" }]).map((q, i) => ({ k: q.k, name: q.short, kind: "dot", shift: isYest(q), color: CB_COL[q.k] || CB_FB[(i + 2) % CB_FB.length] }));
   // USER (2026-12-08): only questions that are switched on in the check-in (old answers stay stored, they just aren't shown);
   // Schlafrhythmus follows the sleep-window question. Feeds the legend of Habits und Befinden and the matrix "Was dir gut tut".
   const act = m => typeof qOn !== "function" || qOn(m.sc ? "bedT" : m.k);
-  return rate.concat(yn).filter(act);
+  const load = loadOn() ? LOAD.map(q => ({ k: q.k, name: q.short, kind: "line", shift: true, load: true, color: CB_COL[q.k] })) : [];
+  return rate.filter(act).concat(load, yn.filter(act));
 }
-const cbVal = (m, k) => { if (m.sc) { const r = sleepScore(k); return r ? r.score : null; } if (m.k === "late") return lateVal(m.shift ? dkey(addDays(kdate(k), 1)) : k); const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin; if (!c) return null; const v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); return n >= 1 && n <= 10 ? n : null; };
+const cbVal = (m, k) => { if (m.sc) { const r = sleepScore(k); return r ? r.score : null; } if (m.k === "late") return lateVal(m.shift ? dkey(addDays(kdate(k), 1)) : k); const c = D(m.shift ? dkey(addDays(kdate(k), 1)) : k).checkin || {}, v = c[m.k]; if (m.kind === "dot") return v === 1 ? 1 : v === 0 ? 0 : null; const n = Number(v); if (n >= 1 && n <= 10) return n;
+  // no answer in the next check-in: the mean of that day's Kurz-Check-ins stands in
+  const qm = m.shift && !m.load ? quickMean(k, m.k) : null; return qm ? qm.v : null; };
 /* rows under the chart: habits in the user's order, then Training (Gym + HIIT + EMOM in one row; in the week view
    each day shows what was trained, like the former week card), and fasting (Check-in and Mobility left out). Same rows feed the matrix "Was dir gut tut". */
 const CB_CHIP = {};   // chips use the same short names as everywhere else (YN.short)
@@ -3237,7 +3379,7 @@ document.querySelectorAll(".info").forEach(inf => {
   if (head.classList.contains("nav")) head.prepend(b); else if (head.tagName === "SMALL") head.after(b); else head.appendChild(b);
 });
 function renderAll() {
-  renderCheckin(); renderAtem(); renderKalt(); renderIntervall(); renderGym(); renderFast(); renderOverview(); renderImmune(); renderWeek();
+  renderCheckin(); renderQuick(); renderAtem(); renderKalt(); renderIntervall(); renderGym(); renderFast(); renderOverview(); renderImmune(); renderWeek();
   if (dayK && $("dayM").classList.contains("on")) renderDay();
 }
 
