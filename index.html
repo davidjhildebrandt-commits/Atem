@@ -136,19 +136,6 @@
   .nav{display:flex;gap:6px}
   .nav button{width:40px;height:40px;border-radius:10px;background:var(--card2);display:grid;place-items:center}
   .nav svg{width:16px;height:16px;stroke:var(--txt);fill:none;stroke-width:2;stroke-linecap:round}
-  .wk{display:grid;grid-template-columns:minmax(74px,1.3fr) repeat(7,1fr);gap:4px 3px;align-items:center}
-  .wk .hd{text-align:center;font-size:11px;color:var(--mute);line-height:1.25;padding:4px 0;border-radius:8px}
-  .wk .hd b{display:block;font-size:13px;color:#ddd;font-weight:500}
-  .wk .hd.today{background:#ffffff10}
-  .wk .hd.today b{color:var(--org)}
-  .wk .rl{font-size:12px;display:flex;align-items:center;gap:6px;line-height:1.15;min-width:0}
-  .wk .rl span{overflow:hidden;text-overflow:ellipsis}
-  .wk .rl small{display:block;color:var(--mute);font-size:10px}
-  .wk .cell{aspect-ratio:1;max-height:40px;width:100%;border-radius:9px;background:var(--fill);display:grid;place-items:center;position:relative}
-  .wk .cell.fut{background:#262626}
-  .wk .cell.wkdone{background:#383838}
-  .wk .cell svg{width:15px;height:15px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .wk .cell.tc{box-shadow:inset 0 0 0 1.5px #ffffff30}
   .wkSum{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--mute)}
 
   /* ---------- Streak cards ---------- */
@@ -287,7 +274,6 @@
 
   .q .txt{display:block;width:100%;margin-top:8px;height:46px;border-radius:12px;border:1px solid #ffffff1a;background:var(--well);color:var(--txt);padding:0 12px;font:16px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
   .q .txt:focus{outline:2px solid var(--org);border-color:transparent}
-  .wk .hd .sick{display:block;font-size:11px;line-height:1}
   .fold:not(.open) > :not(.fh):not(.keep){display:none}
   .fold:not(.open) .fh{margin-bottom:0}
   .fold .fh{cursor:pointer}
@@ -815,6 +801,25 @@ body{-webkit-font-smoothing:antialiased}
 .ib,.ib.sm,.nav .ib{width:26px;height:26px;border-radius:50%;font-size:13px;position:relative}
 .nav .ib{background:#ffffff12;align-self:center;margin-right:4px}
 .ib::after{content:"";position:absolute;inset:-9px}
+/* week view: one ring per day, the habits of the chosen day as tiles */
+.wkD{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:12px}
+.wkD button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 0 6px;border-radius:14px;color:var(--mute);font-size:12px;position:relative}
+.wkD button.on{background:#ffffff12;color:var(--txt);font-weight:600}
+.wkD svg{display:block;width:100%;max-width:40px;height:auto}
+.wkD circle{fill:none;stroke-width:4}
+.wkD .a{stroke:var(--up);stroke-linecap:round}
+.wkD text{fill:var(--txt);font-size:13px;font-weight:600;text-anchor:middle;font-variant-numeric:tabular-nums}
+.wkD .today text{fill:var(--org)}
+.wkD .sick{position:absolute;top:7px;right:5px;width:6px;height:6px;border-radius:50%;background:#ff7a8a}
+.wkT{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:18px 0 12px;font-size:15px;font-weight:600}
+.wkT span{font-size:13px;font-weight:400;color:var(--mute);white-space:nowrap}
+.wkH{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wkH button{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 9px 6px 11px;border-radius:14px;border:1px dashed #ffffff2e;color:var(--mute);font-size:14px;font-weight:500;text-align:left}
+.wkH button.on{border-color:transparent;background:color-mix(in srgb,var(--tc) 20%,var(--card));color:var(--txt)}
+.wkH svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wkH .on svg{stroke:var(--tc)}
+.wkH span{min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.wkH small{display:block;font-size:11px;font-weight:400;color:var(--mute)}
 .showinfo .ib,.ib.sm.on{background:var(--txt);color:var(--bg)}
 .info{line-height:1.5}
 /* habit rows */
@@ -832,8 +837,6 @@ body{-webkit-font-smoothing:antialiased}
 .dayBar i{display:block;height:100%;border-radius:3px;background:var(--org);transition:width .35s ease}
 .ynSum{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .ynC{font-size:13px;padding:4px 10px;border-radius:9px;background:var(--card2)}
-.wk .hd .sick{width:6px;height:6px;border-radius:50%;background:#ff7a8a;margin:3px auto 0}
-.wk .cell.fut{background:#ffffff08}
 /* hero cards */
 .startCard,.coldTop,.fTop,#timer .top{border-radius:26px;box-shadow:inset 0 0 0 1px #ffffff12}
 .startCard h2{font-size:20px;font-weight:650;letter-spacing:-.012em;line-height:1.2}
@@ -957,8 +960,9 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
           <button id="wkNext" aria-label="7 Tage vor"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
-      <div class="muted info" style="margin-bottom:8px">Tippe auf ein Feld, um das Habit an diesem Tag an- oder abzuwählen. Tippe oben auf das Datum, um alle Einträge dieses Tages zu sehen und den Check-in zu bearbeiten oder nachzutragen.</div>
-      <div class="wk" id="wkGrid"></div>
+      <div class="muted info" style="margin-bottom:8px">Der Ring zeigt, wie viele Habits du an dem Tag geschafft hast. Tippe auf einen Tag und darunter auf ein Feld, um das Habit an- oder abzuwählen. Über den Knopf unten siehst du alle Einträge des Tages und kannst den Check-in bearbeiten oder nachtragen. Ein roter Punkt heißt krank.</div>
+      <div id="wkGrid"></div>
+      <button class="ghost full" id="wkDay" style="margin-top:12px">Einträge ansehen und bearbeiten</button>
     </div>
     <div class="note" id="syncNote"></div>
   </div>
@@ -3729,36 +3733,39 @@ function toggleField(h, k) {
   }
   setNote(note);
 }
+let wkSel = null;   // chosen day; falls back to the newest day of the shown week
 function renderWeek() {
   // the last 7 days up to today (not the calendar week); arrows move by 7 days
-  const now = new Date(), m = addDays(now, wkOff * 7 - 6), end = addDays(m, 6), tk = todayK();
+  const now = new Date(), m = addDays(now, wkOff * 7 - 6), end = addDays(m, 6), tk = todayK(), hs = CIH();
   $("wkLabel").textContent = wkOff === 0 ? "Letzte 7 Tage" :
     m.toLocaleDateString("de-DE", { day: "numeric", month: "short" }) + " – " + end.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
   $("wkNext").disabled = wkOff >= 0;
-  const g = $("wkGrid"); g.textContent = "";
-  g.appendChild(mk("div"));
-  for (let i = 0; i < 7; i++) {
-    const d = addDays(m, i), hd = mk("button", "hd" + (dkey(d) === tk ? " today" : ""));
-    hd.appendChild(document.createTextNode(WD[(d.getDay() + 6) % 7])); hd.appendChild(mk("b", "", d.getDate()));
-    if ((D(dkey(d)).checkin || {}).sick === 1) { const sk = mk("span", "sick"); sk.title = "krank"; hd.appendChild(sk); }
-    hd.addEventListener("click", () => openDay(dkey(d)));
-    g.appendChild(hd);
-  }
-  CIH().forEach(h => {
-    const rl = mk("div", "rl"); const dot = mk("span", "dot"); dot.style.background = h.color; rl.appendChild(dot);
-    const t = mk("span", "", h.short || h.name); t.appendChild(mk("small", "", goalShort(h.n))); rl.appendChild(t);
-    g.appendChild(rl);
-    for (let i = 0; i < 7; i++) {
-      const d = addDays(m, i), k = dkey(d), done = doneOn(h, k), wdone = h.freq === "week" && weekDone(h, monday(d));
-      const c = mk("button", "cell" + (d > now ? " fut" : "") + (k === tk ? " tc" : "") + (!done && wdone ? " wkdone" : ""));
-      c.setAttribute("aria-label", h.name + " " + d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }));
-      c.setAttribute("aria-pressed", done ? "true" : "false");
-      if (done) { c.style.background = h.color; c.innerHTML = CHECK; }
-      c.addEventListener("click", () => { haptic(); toggleField(h, k); });   // full entries: tap the date (day sheet)
-      g.appendChild(c);
-    }
+  const ks = Array.from({ length: 7 }, (_, i) => dkey(addDays(m, i)));
+  if (!ks.includes(wkSel)) wkSel = ks[6];
+  const long = k => kdate(k).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  const g = $("wkGrid"), L = 2 * Math.PI * 16; g.textContent = "";
+  const row = mk("div", "wkD"); g.appendChild(row);
+  ks.forEach(k => {
+    const d = kdate(k), n = hs.filter(h => doneOn(h, k)).length, b = mk("button", (k === wkSel ? "on" : "") + (k === tk ? " today" : "")), sick = (D(k).checkin || {}).sick === 1;
+    b.setAttribute("aria-label", long(k) + ": " + n + " von " + hs.length + " erledigt" + (sick ? ", krank" : "")); b.setAttribute("aria-pressed", k === wkSel ? "true" : "false");
+    b.innerHTML = "<span>" + WD[(d.getDay() + 6) % 7] + '</span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" stroke="#ffffff17"/>' +
+      (n ? '<circle class="a" cx="20" cy="20" r="16" transform="rotate(-90 20 20)"' + (n < hs.length ? ' stroke-dasharray="' + (L * n / hs.length).toFixed(1) + " " + L.toFixed(1) + '"' : "") + "/>" : "") +
+      '<text x="20" y="24.5">' + d.getDate() + "</text></svg>" + (sick ? '<i class="sick"></i>' : "");
+    b.addEventListener("click", () => { wkSel = k; setNote(""); renderWeek(); });
+    row.appendChild(b);
+  });
+  const T = mk("div", "wkT", long(wkSel)); T.appendChild(mk("span", "", hs.filter(h => doneOn(h, wkSel)).length + " von " + hs.length)); g.appendChild(T);
+  const G = mk("div", "wkH"); g.appendChild(G);
+  hs.forEach(h => {
+    const k = wkSel, done = doneOn(h, k), b = mk("button", done ? "on" : ""); b.style.setProperty("--tc", h.color);
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (HICON[h.id] || HICON.own) + "</svg>";
+    const t = mk("span", "", h.short || h.name); if (h.freq === "week") t.appendChild(mk("small", "", wkCount(h, monday(kdate(k))) + "/" + h.n + " pro Woche")); b.appendChild(t);
+    b.setAttribute("aria-pressed", done ? "true" : "false"); b.setAttribute("aria-label", h.name + ", " + long(k));
+    b.addEventListener("click", () => { haptic(); toggleField(h, k); });
+    G.appendChild(b);
   });
 }
+on("wkDay", () => openDay(wkSel));
 on("wkPrev", () => { wkOff--; renderWeek(); });
 on("wkNext", () => { if (wkOff < 0) { wkOff++; renderWeek(); } });
 
