@@ -1072,9 +1072,11 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         </div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Übung der beste Satz jedes Workouts über die letzten 60 Tage, nach Datum aufgetragen. Mit Gewicht zählt das geschätzte One-Rep-Max (1RM = Gewicht × (1 + Wdh. ÷ 30)), also was du einmal schaffen würdest. So lassen sich 8 × 80 kg und 5 × 85 kg vergleichen. Ohne Gewicht zählen die meisten Wdh., bei Halteübungen die längste Zeit. Bei sehr vielen Wdh. ist die Schätzung ungenauer. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Gezeigt werden die Übungen der Workouts, die du ausgewählt hast. Ihr Verlauf enthält auch Sätze derselben Übung aus anderen Workouts. Tippen zeigt die Historie.</div>
+          <div class="muted info" style="margin-bottom:6px">Pro Übung der beste Satz jedes Workouts über die letzten 60 Tage, nach Datum aufgetragen. Mit Gewicht zählt das geschätzte One-Rep-Max (1RM = Gewicht × (1 + Wdh. ÷ 30)), also was du einmal schaffen würdest. So lassen sich 8 × 80 kg und 5 × 85 kg vergleichen. Ohne Gewicht zählen die meisten Wdh., bei Halteübungen die längste Zeit. Bei Klimmzügen und Dips zählt dein Körpergewicht plus Zusatzgewicht, mit Unterstützung (Assisted) dein Körpergewicht minus Unterstützung. Bei sehr vielen Wdh. ist die Schätzung ungenauer. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Gezeigt werden die Übungen der Workouts, die du ausgewählt hast. Ihr Verlauf enthält auch Sätze derselben Übung aus anderen Workouts. Tippen zeigt die Historie.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
+          <div class="muted" id="bwHint" style="margin-top:8px"></div>
+          <button class="ghost full" id="bwBtn" style="margin-top:10px"></button>
           <button class="ghost full" id="poPick" style="margin-top:10px">Workouts auswählen</button>
         </div>
         <div class="card">
@@ -1694,6 +1696,21 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <button class="pbtn org" id="fEdOk">Speichern</button>
     <button class="sbtn" id="fEdNo">Abbrechen</button>
+  </div>
+</div>
+
+<div class="modal" id="bwM">
+  <div class="box setBox">
+    <h3>Körpergewicht</h3>
+    <p>Jedes Workout rechnet mit dem Gewicht, das an dem Tag galt. Workouts vor dem ersten Eintrag nutzen den ersten.</p>
+    <div class="set" style="margin-bottom:10px">
+      <label for="bwKg">Gewicht in kg</label><input type="text" inputmode="decimal" class="fIn" id="bwKg" autocomplete="off">
+      <label for="bwD">Gilt ab</label><input type="date" class="fIn" id="bwD">
+      <div class="fErr" id="bwErr"></div>
+    </div>
+    <button class="pbtn org" id="bwOk">Speichern</button>
+    <button class="sbtn" id="bwNo">Schließen</button>
+    <div id="bwList" style="margin-top:14px;text-align:left"></div>
   </div>
 </div>
 
@@ -2483,7 +2500,7 @@ on("fSetOk", () => $("fSetM").classList.remove("on"));
    Pop-ups that ask a real question (end exercise? log this training?) keep only their own buttons. */
 const MX = { setM: "setOk", ciSetM: "ciSetOk", gSetM: "gSetOk", fSetM: "fSetOk", abM: "abOk", sumM: "sumOk", coldM: "cCancel", editM: "edCancel",
   amM: "amNo", dayM: "dayOk", gMenuM: "gMenuOk", gRestM: "grRestOk", gDetM: "gDetOk", gExM: "gExOk", gSumM: "gSumOk",
-  quickM: "qkCancel", custM: "cuNo", ailM: "ailNo", perM: "perNo", perResM: "perResOk", gAddM: "gAddNo", nemM: "nemNo", fEdM: "fEdNo", scM: "scX" };
+  quickM: "qkCancel", custM: "cuNo", ailM: "ailNo", perM: "perNo", perResM: "perResOk", gAddM: "gAddNo", nemM: "nemNo", fEdM: "fEdNo", scM: "scX", bwM: "bwNo" };
 Object.entries(MX).forEach(([m, btn]) => {
   const box = $(m) && $(m).querySelector(".box"); if (!box || !$(btn)) return;
   const x = mk("button", "mX", "×"); x.setAttribute("aria-label", "Schließen");
@@ -4344,6 +4361,22 @@ const volOf = (x, sets) => kindOf(x) === "cardio" ? sets.reduce((a, s) => a + (s
 /* sets that count as "best set": with weight only the weighted ones (kg and bare reps can't be compared), if the exercise ever had any */
 const poW = x => kindOf(x) === "w" && gymAll().some(({ e }) => (e.ex || []).some(it => it.x === x && !it.nc && it.sets.some(s => s.w)));
 const poSets = (x, sets, wt) => wt ? sets.filter(s => s.w) : sets;
+/* Body weight (USER 2026-12-30): atem.bw [{ d:"YYYY-MM-DD", kg }], a workout uses the last one up to its day, before the first one that.
+   Pull-ups, chin-ups, dips, muscle-ups lift body weight + the logged weight; "Assisted" lifts body weight − the logged help.
+   Machine, cable and band versions have their own scale and stay as they are. */
+let BW = lsGet("atem.bw", []); if (!Array.isArray(BW)) BW = [];
+const bwAt = t => { const k = dkey(new Date(t)); return ((BW.filter(b => b.d <= k).pop() || BW[0]) || {}).kg || 0; };
+function bwKind(x) {
+  const n = exName(x), k = kindOf(x); if (k !== "w" && k !== "reps") return 0;
+  if (/assist|unterst(ü|u)tz/i.test(n)) return -1;
+  return /\b(pull|chin|muscle)[\s-]?ups?\b|\bdips?\b|klimmz/i.test(n) && !/scap|hip|machine|maschine|cable|kabel|band|smith/i.test(n) ? 1 : 0;
+}
+/* sets with the weight really moved at time t (o = the set as logged); assisted without a body weight can't be judged → none */
+function poLoad(x, sets, t) {
+  const b = bwKind(x), kg = b ? bwAt(t) : 0; if (!b) return sets; if (!kg) return b < 0 ? [] : sets;
+  return sets.filter(s => s.r).map(s => ({ w: kg + b * (s.w || 0), r: s.r, o: s })).filter(s => s.w > 0);
+}
+const poWt = x => bwKind(x) && BW.length ? true : poW(x);
 /* USER 2026-12-30: progressive overload = best set of the workout: estimated 1RM (Epley), without weight the most reps, holds the longest time */
 const poBest = (x, sets, wt) => { const k = kindOf(x); return Math.max(0, ...poSets(x, sets, wt).map(s => wt || k === "cardio" ? e1(s) : k === "hold" ? s.sec || 0 : s.r || s.sec || 0)); };
 const topOf = sets => sets.reduce((b, s) => !b || e1(s) > e1(b) ? s : b, null);
@@ -4756,12 +4789,13 @@ function openExHist(x) {
   const B = $("gExB"); B.textContent = "";
   const rows = [];
   gymAll().forEach(({ k, e }) => (e.ex || []).forEach(it => { if (it.x === x && it.sets.length) rows.push({ k, e, it }); }));
-  const wt = poW(x), comp = rows.filter(r => !r.it.nc).map(r => poSets(x, r.it.sets, wt)).filter(S => S.length);
+  const wt = poWt(x), bk = bwKind(x), comp = rows.filter(r => !r.it.nc).map(r => poSets(x, poLoad(x, r.it.sets, r.e.t), wt)).filter(S => S.length);
   if (!rows.length) B.appendChild(mk("div", "muted", "Noch keine Sätze gespeichert."));
   else {
     if (kindOf(x) !== "time") {
       const best = comp.map(topOf).reduce((b, s) => !b || e1(s) > e1(b) ? s : b, null);
-      if (best) B.appendChild(mk("div", "gBest", "Bester Satz (vergleichbar): " + setT(x, best) + (best.w && best.r ? " · ≈ " + kgT(Math.round(e1(best) * 2) / 2) + " kg 1RM" : "")));
+      if (best) B.appendChild(mk("div", "gBest", "Bester Satz (vergleichbar): " + setT(x, best.o || best) + (bk < 0 && (best.o || best).w ? " Unterstützung" : "") + (best.w && best.r ? " · ≈ " + kgT(Math.round(e1(best) * 2) / 2) + " kg 1RM" + (best.o ? " mit Körpergewicht" : "") : "")));
+      if (bk && !BW.length) B.appendChild(mk("div", "muted", "Trag bei Progressive Overload dein Körpergewicht ein, dann rechnet die App es hier mit ein."));
       const pts = comp.slice(0, 12).reverse().map(S => e1(topOf(S)));
       if (pts.length > 1) {
         const mx = Math.max(...pts), mn = Math.min(...pts), W = 300, Hh = 60, sp = mx - mn || 1;
@@ -4894,8 +4928,28 @@ function renderGymStats() {
     seen.add(it.x); const n = planName(e.plan, e); if (!gs.has(n)) gs.set(n, []); gs.get(n).push(it.x);
   }));
   $("ovGymSub").textContent = poRows(B, [...gs]) ? "" : rec.length && !rec.some(r => poShown(r.e)) ? "Von den ausgewählten Workouts gibt es in den letzten 60 Tagen keins." : all.length ? "Kein Workout in den letzten 60 Tagen. Importiere deinen aktuellen Strong-Export." : "Sobald du deinen Strong-Export importierst, siehst du hier deinen Fortschritt.";
+  // body weight: only offered when a listed exercise needs it
+  const need = [...gs.values()].flat().some(bwKind), bb = $("bwBtn"), cur = BW[BW.length - 1];
+  bb.style.display = need || BW.length ? "" : "none"; bb.textContent = cur ? "Körpergewicht: " + kgT(cur.kg) + " kg" : "Körpergewicht eintragen";
+  $("bwHint").textContent = need && !cur ? "Für Klimmzüge und Dips braucht die App dein Körpergewicht. Ohne zählt nur das Zusatzgewicht, Übungen mit Unterstützung (Assisted) haben noch keinen Wert." : "";
   renderTF();
 }
+function bwPaint() {
+  const L = $("bwList"); L.textContent = "";
+  BW.slice().reverse().forEach(b => {
+    const row = mk("div", "sess"), del = mk("button", "del", "Löschen"); row.appendChild(mk("div", "t", kdate(b.d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" }) + " · " + kgT(b.kg) + " kg"));
+    del.addEventListener("click", () => { BW = BW.filter(x => x !== b); lsSet("atem.bw", BW); bwPaint(); renderAll(); }); row.appendChild(del); L.appendChild(row);
+  });
+}
+on("bwBtn", () => { const c = BW[BW.length - 1]; $("bwKg").value = c ? kgT(c.kg) : ""; $("bwD").value = $("bwD").max = todayK(); $("bwErr").textContent = ""; bwPaint(); $("bwM").classList.add("on"); });
+on("bwNo", () => $("bwM").classList.remove("on"));
+on("bwOk", () => {
+  const kg = gNum($("bwKg").value), d = $("bwD").value, err = t => { $("bwErr").textContent = t; };
+  if (!kg || kg < 25 || kg > 350) return err("Bitte ein Gewicht zwischen 25 und 350 kg eintragen.");
+  if (!/^\d{4}-\d\d-\d\d$/.test(d) || d > todayK()) return err("Bitte ein Datum bis heute wählen.");
+  BW = BW.filter(b => b.d !== d).concat({ d, kg: Math.round(kg * 10) / 10 }).sort((a, b) => a.d.localeCompare(b.d)); lsSet("atem.bw", BW);
+  $("bwM").classList.remove("on"); renderAll();
+});
 
 /* ================= Trainingsfaktoren + matrix (Gym sub tab, USER package 4) =================
    After every gym workout a few Ja/Nein questions (summary pop-up; editable later in the workout detail). Tapped answers
@@ -4960,7 +5014,7 @@ function tfDelta(r, all) {
   e.ex.forEach(it => {
     const kk = kindOf(it.x); if (it.nc || kk === "time" || kk === "cardio" || !it.sets.length) return;
     const p = prev.e.ex.find(q => q.x === it.x && !q.nc && q.sets.length); if (!p) return;
-    const a = volOf(it.x, it.sets), b = volOf(it.x, p.sets); if (a > 0 && b > 0) { s += Math.log(a / b); n++; }
+    const a = volOf(it.x, poLoad(it.x, it.sets, e.t)), b = volOf(it.x, poLoad(it.x, p.sets, prev.e.t)); if (a > 0 && b > 0) { s += Math.log(a / b); n++; }
   });
   return n >= 2 ? (Math.exp(s / n) - 1) * 100 : null;
 }
@@ -5057,9 +5111,9 @@ function poRows(B, groups, sum) {
   groups.forEach(([title, xs]) => {
     if (title) B.appendChild(mk("div", "gStH", title));
     xs.forEach(x => {
-      const pts = [], wt = !sum && poW(x);   // newest first: { t, v }
+      const pts = [], wt = !sum && poWt(x);   // newest first: { t, v }
       gymAll().forEach(({ e }) => {
-        if (e.dl) return; const S = (e.ex || []).filter(it => it.x === x && !it.nc).flatMap(it => it.sets), v = S.length ? (sum ? volOf(x, S) : poBest(x, S, wt)) : 0;
+        if (e.dl) return; const S = (e.ex || []).filter(it => it.x === x && !it.nc).flatMap(it => it.sets), v = S.length ? (sum ? volOf(x, S) : poBest(x, poLoad(x, S, e.t), wt)) : 0;
         if (v > 0) pts.push({ t: e.t, v });
       });
       if (poRow(B, exName(x), pts, v => wt ? "≈ " + kgT(Math.round(v * 2) / 2) + " kg" : !sum && kindOf(x) === "w" ? Math.round(v) + " Wdh." : volT(x, v), () => openExHist(x))) any = true;
