@@ -847,6 +847,7 @@ body{-webkit-font-smoothing:antialiased}
 .box p{color:#c9c2bb}
 .lgd{gap:6px 18px;font-size:13px;color:var(--mute);margin-bottom:10px}
 .lgd i{width:14px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.lgd i.dot{width:9px;height:9px;border-radius:50%;vertical-align:0}
 .lgd b{color:var(--txt);font-weight:600;font-size:15px;margin-left:7px;font-variant-numeric:tabular-nums}
 /* charts (USER 30.12.2026, design C "Weich"): soft areas, muted colours, orange = better, blue = worse */
 .chk svg{stroke:#17120d}
@@ -982,8 +983,8 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
       <div class="stat"><b id="atAvg">–</b><span>Ø Retention heute</span><small class="sub2" id="atTrend"></small></div>
     </div>
     <div class="card">
-      <h3><span>Retention</span><small>letzte 30 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Retention ist die Zeit, die du nach dem Ausatmen die Luft anhältst. Pro Tag die längste Haltezeit (Maximum) und der Durchschnitt aller Runden.</div>
+      <h3><span>Retention</span><small id="atN">letzte 30 Tage</small></h3>
+      <div class="muted info" style="margin-bottom:8px">Retention ist die Zeit, die du nach dem Ausatmen die Luft anhältst. Pro Tag die längste Haltezeit (Maximum) und der Durchschnitt aller Runden, für die letzten 30 Tage. Eine leere graue Spur heißt: an dem Tag nicht gemacht. Tippe auf einen Tag für die Zeiten.</div>
       <div class="lgd" id="atLgd"></div>
       <div class="bchart" id="atChart"></div>
     </div>
@@ -1016,7 +1017,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
       <div class="stat"><b id="kWeek">0:00</b><span>Minuten diese Woche</span></div>
     </div>
     <div class="card">
-      <h3><span>Dauer</span><small>letzte 30 Tage</small></h3>
+      <h3><span>Dauer</span><small id="kN">letzte 30 Tage</small></h3>
       <div class="lgd" id="kLgd"></div>
       <div class="bchart" id="kChart"></div>
     </div>
@@ -3205,7 +3206,7 @@ function renderAtem() {
     if (diff) tr.classList.add(diff > 0 ? "up" : "down");
   } else if (yd) tr.textContent = "gestern Ø " + fmtMS(Math.round(yd.avg));
   const keys = last30();
-  softChart($("atChart"), { keys, kind: "line", legend: $("atLgd"), label: "Retention der letzten 30 Tage", yFmt: v => fmtMS(v), series: [
+  trackChart($("atChart"), { keys, done: k => D(k).sessions.length > 0, count: $("atN"), legend: $("atLgd"), label: "Retention der letzten 30 Tage", yFmt: v => fmtMS(v), series: [
     { name: "Maximum", color: "var(--s-max)", val: k => { const x = holdStats(k); return x ? x.max : 0; } },
     { name: "Durchschnitt", color: "var(--s-avg)", val: k => { const x = holdStats(k); return x ? Math.round(x.avg) : 0; } } ] });
   const L = $("atList"); L.textContent = "";
@@ -3222,7 +3223,6 @@ function renderAtem() {
 
 /* ================= charts ================= */
 const CW = 320, CR = 4; let CL = 30;
-function niceMax(v) { if (v <= 0) return 1; const steps = [5, 10, 15, 30, 60, 90, 120, 180, 240, 300, 600, 900, 1200, 1800, 3600]; for (const s of steps) if (s * 2 >= v) return s * 2; return Math.ceil(v / 600) * 600; }
 /* smooth line through points [x, y] without overshoot (monotone cubic): the curve never leaves the range of its neighbours */
 function monoPath(P) {
   const n = P.length, f = v => (+v).toFixed(1); if (!n) return "";
@@ -3238,43 +3238,39 @@ function monoPath(P) {
 let gradN = 0;
 const fadeDef = (id, c, a) => '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + c + ';stop-opacity:' + a + '"/><stop offset="1" style="stop-color:' + c + ';stop-opacity:.02"/></linearGradient></defs>';
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-/* Wim Hof charts, last 30 days. o.series: [{ name, color, val(key) }], o.kind:
-   "line" = soft areas (Retention: one value per day, days without a session in between are bridged up to 3 days),
-   "pill" = one rounded column per day, series stacked (Kälte) */
-function softChart(box, o) {
-  CL = 4; const PR = 30;
-  const Hh = 150, T = 10, B = 20, ph = Hh - T - B, keys = o.keys, n = keys.length, pw = CW - CL - PR, slot = pw / n, X = i => CL + slot * (i + .5);
-  const vals = keys.map(k => o.series.map(q => q.val(k) || 0)), pill = o.kind === "pill";
-  const top = Math.max(0, ...vals.map(v => pill ? v.reduce((a, b) => a + b, 0) : Math.max(...v))), ymax = niceMax(top), Y = v => T + ph - v / ymax * ph;
-  // legend with the average of the days that have an entry
+/* Wim Hof charts, last 30 days (USER 30.12.2026, design "Spuren"): one bar per day on a grey track, never a continuous line;
+   a day off is an empty track. o.series: [{ name, color, val(key) }], o.stack: values on top of each other (Kälte), else the
+   second one in front of the first (Durchschnitt before Maximum). o.done(key): day has an entry; one without a time gets a short stub. */
+function trackChart(box, o) {
+  CL = 0; const PR = 30, Hh = 156, T = 2, B = 22, ph = Hh - T - B, keys = o.keys, n = keys.length, pw = CW - CL - PR, slot = pw / n, X = i => CL + slot * (i + .5), bw = slot * .74;
+  const vals = keys.map(k => o.series.map(q => q.val(k) || 0)), done = keys.map(o.done);
+  const top = Math.max(0, ...vals.map(v => o.stack ? v.reduce((a, b) => a + b, 0) : Math.max(...v))) * 1.06, Y = v => T + ph - v / (top || 1) * ph;
+  o.count.textContent = "an " + done.filter(Boolean).length + " von " + n + " Tagen";
+  // legend with the average of the days that have a time
   const LG = o.legend; LG.textContent = "";
-  o.series.forEach((q, j) => { const vs = vals.map(v => v[j]).filter(Boolean), sp = mk("span"), i = mk("i"); i.style.background = q.color; sp.appendChild(i); sp.appendChild(document.createTextNode(q.name)); if (vs.length) sp.appendChild(mk("b", "", "Ø " + o.yFmt(Math.round(vs.reduce((a, b) => a + b, 0) / vs.length)))); LG.appendChild(sp); });
-  let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" role="img" aria-label="' + esc(o.label) + '">', defs = "";
-  if (!top) s += '<line class="gl" x1="' + CL + '" x2="' + (CW - PR) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/><text class="ax" x="' + (CL + pw / 2) + '" y="' + (T + ph / 2) + '" text-anchor="middle" style="font-size:11px">Noch keine Einträge in diesem Zeitraum</text>';
-  else [0, ymax / 2, ymax].forEach(v => { s += '<line class="gl" x1="' + CL + '" x2="' + (CW - PR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + CW + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + o.yFmt(v) + '</text>'; });
-  s += '<rect class="xh" y="' + T + '" height="' + ph + '" rx="4" fill="#ffffff10" style="display:none"/>';
-  if (pill) {
-    const bw = slot * .62;
-    const ids = o.series.map(() => "gr" + (++gradN));
-    o.series.forEach((q, j) => { defs += '<linearGradient id="' + ids[j] + '" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="' + T + '" y2="' + (T + ph) + '"><stop offset="0" style="stop-color:' + q.color + '"/><stop offset="1" style="stop-color:' + q.color + ';stop-opacity:.55"/></linearGradient>'; });
-    vals.forEach((v, i) => { let acc = 0; v.forEach((val, j) => { if (!val) return; const y1 = Y(acc + val), h = Math.max(bw, Y(acc) - y1 - (acc ? 1.5 : 0)); s += '<rect x="' + (X(i) - bw / 2).toFixed(2) + '" y="' + (acc ? y1 : Y(0) - h).toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + h.toFixed(2) + '" rx="' + (bw / 2).toFixed(2) + '" fill="url(#' + ids[j] + ')"/>'; acc += val; }); });
-  } else o.series.forEach((q, j) => {
-    const segs = []; let last = -9; vals.forEach((v, i) => { if (!v[j]) return; if (i - last > 4) segs.push([]); segs[segs.length - 1].push([X(i), Y(v[j])]); last = i; });
-    const id = "gr" + (++gradN); defs += fadeDef(id, q.color, .26).replace(/<\/?defs>/g, "");
-    segs.forEach(S => {
-      const a = S[0], z = S[S.length - 1];
-      if (S.length > 1) { const d = monoPath(S); s += '<path d="' + d + 'L' + z[0].toFixed(1) + ' ' + Y(0) + 'L' + a[0].toFixed(1) + ' ' + Y(0) + 'Z" fill="url(#' + id + ')"/><path d="' + d + '" fill="none" stroke="' + q.color + '" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>'; }
-      if (S.length === 1 || S === segs[segs.length - 1]) s += '<circle cx="' + z[0].toFixed(1) + '" cy="' + z[1].toFixed(1) + '" r="3.5" fill="' + q.color + '" stroke="#1d1b1a" stroke-width="1.5"/>';
+  o.series.forEach((q, j) => { const vs = vals.map(v => v[j]).filter(Boolean), sp = mk("span"), i = mk("i", "dot"); i.style.background = q.color; sp.appendChild(i); sp.appendChild(document.createTextNode(q.name)); if (vs.length) sp.appendChild(mk("b", "", "Ø " + o.yFmt(Math.round(vs.reduce((a, b) => a + b, 0) / vs.length)))); LG.appendChild(sp); });
+  const bar = (i, y, h, fill, op) => '<rect x="' + (X(i) - bw / 2).toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + h.toFixed(2) + '" rx="' + (bw / 2).toFixed(2) + '" fill="' + fill + '"' + (op ? ' opacity="' + op + '"' : "") + '/>';
+  let s = '<svg viewBox="0 0 ' + CW + ' ' + Hh + '" role="img" aria-label="' + esc(o.label + ", " + o.count.textContent) + '">';
+  keys.forEach((k, i) => {
+    s += bar(i, T, ph, "#ffffff0e"); const v = vals[i]; let acc = 0;
+    if (done[i] && !v.some(Boolean)) s += bar(i, Y(0) - bw * 1.6, bw * 1.6, o.series[o.series.length - 1].color, ".5");
+    v.forEach((val, j) => {
+      if (!val) return;
+      if (o.stack) { const y = Y(acc + val), h = Math.max(bw, Y(acc) - y - (acc ? 1.5 : 0)); s += bar(i, acc ? y : Y(0) - h, h, o.series[j].color); acc += val; }
+      else { const h = Math.max(bw, Y(0) - Y(val)); s += bar(i, Y(0) - h, h, o.series[j].color, j ? "" : ".55"); }
     });
   });
-  keys.forEach((k, i) => { const d = kdate(k); if (i === n - 1 || (i % 7 === 1 && i < n - 4)) s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (Hh - 4) + '" text-anchor="middle">' + d.getDate() + "." + (d.getMonth() + 1) + '.</text>'; });
-  box.innerHTML = s + "<defs>" + defs + "</defs></svg>";
+  if (!top) s += '<text class="ax" x="' + (CL + pw / 2) + '" y="' + (T + ph / 2) + '" text-anchor="middle" style="font-size:11px;fill:#c9c2bb">Noch keine Zeiten in diesem Zeitraum</text>';
+  else { const st = [15, 30, 60, 120, 300, 600, 1200].find(x => top / x < 4) || 3600; for (let v = st; v <= top; v += st) s += '<text class="ax" x="' + CW + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end">' + o.yFmt(v) + '</text>'; }
+  s += '<rect class="xh" y="' + T + '" height="' + ph + '" rx="4" fill="#ffffff1c" style="display:none"/>';
+  keys.forEach((k, i) => { const d = kdate(k); if (i === n - 1 || (i % 7 === 1 && i < n - 4)) s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (Hh - 5) + '" text-anchor="middle">' + d.getDate() + "." + (d.getMonth() + 1) + '.</text>'; });
+  box.innerHTML = s + "</svg>";
   const svg = box.querySelector("svg"), xh = svg.querySelector(".xh");
   const hover = ev => {
     const q = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor(((ev.clientX - q.left) / q.width * CW - CL) / slot))), v = vals[i];
     xh.setAttribute("x", (CL + slot * i).toFixed(1)); xh.setAttribute("width", slot.toFixed(1)); xh.style.display = "";
     const L = o.series.map((z, j) => v[j] ? esc(z.name) + ": <b>" + o.yFmt(v[j]) + "</b>" : "").filter(Boolean);
-    showTipAt(q.left + X(i) / CW * q.width, q.top + 20, kdate(keys[i]).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" }) + "<br>" + (L.join("<br>") || "kein Eintrag"));
+    showTipAt(q.left + X(i) / CW * q.width, q.top + 20, kdate(keys[i]).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" }) + "<br>" + (L.join("<br>") || (done[i] ? "gemacht, ohne Zeit" : "nicht gemacht")));
   };
   svg.addEventListener("pointermove", hover); svg.addEventListener("pointerdown", hover);
   svg.addEventListener("pointerleave", () => { xh.style.display = "none"; hideTip(); });
@@ -3347,7 +3343,7 @@ function renderKalt() {
   $("kWeek").textContent = fmtMS(wk);
   $("kToday").textContent = fmtMS(D(todayK()).cold.reduce((a, x) => a + (x.sec || 0), 0));
   $("cdType").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === cType));
-  softChart($("kChart"), { keys: last30(), kind: "pill", legend: $("kLgd"), label: "Kälte der letzten 30 Tage", yFmt: v => fmtMS(v), series: [
+  trackChart($("kChart"), { keys: last30(), stack: true, done: k => D(k).cold.length > 0, count: $("kN"), legend: $("kLgd"), label: "Kälte der letzten 30 Tage", yFmt: v => fmtMS(v), series: [
     { name: "Eisbad", color: "var(--s-ice)", val: k => coldSec(k, "Eisbad") },
     { name: "Kalte Dusche", color: "var(--s-shower)", val: k => coldSec(k, "Dusche") } ] });
   const L = $("kList"); L.textContent = "";
