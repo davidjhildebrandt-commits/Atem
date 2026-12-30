@@ -555,8 +555,25 @@
 .navSeg{margin-bottom:14px;background:var(--card)}
 #tab-nem .navSeg button,#tab-fast .navSeg button{flex:1 1 auto;padding:10px 12px}
 .audN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nemT{display:flex;align-items:center;justify-content:space-between;min-height:36px;margin-top:8px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
-.nemT button{color:var(--org);font-size:13px;font-weight:600;padding:8px 0 8px 12px;min-height:36px}
+.nemBar{height:5px;border-radius:3px;background:var(--fill);overflow:hidden;margin:8px 0 6px}
+.nemBar i{display:block;height:100%;border-radius:3px;background:var(--c-nem);transition:width .25s}
+.nemG{display:flex;gap:10px;border-top:1px solid #ffffff10;padding:4px 0}
+.nemG:first-child{border-top:0}
+.nemL{width:48px;flex:none;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.nemL span{display:flex;align-items:center;height:44px}
+.nemL button{padding:0;color:var(--org);font-size:13px;font-weight:600;height:44px;width:100%;text-align:left}
+.nemW{flex:1;min-width:0}
+#nemToday .hrow{min-height:44px;padding:5px 0;border-top:0}
+#nemToday .hrow .chk{width:26px;height:26px}
+#nemToday .hrow.done .nm{color:var(--mute)}
+.nemS{font-size:13px;color:var(--mute);white-space:nowrap}
+.nemMore{padding:0;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border-top:1px solid #ffffff10;font-size:14px;color:var(--mute);text-align:left}
+.nemMore small{font-size:13px}.nemMore .chev{margin-left:auto;transition:transform .2s;display:grid;place-items:center;width:26px}.nemMore.on .chev{transform:rotate(180deg)}
+.nemMore svg{width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nemP{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 0;border-top:1px solid #ffffff10;text-align:left;font-size:15px}
+.nemP:first-child{border-top:0}
+.nemP .w{text-align:right;flex:none;font-size:14px}
+.nemP .r{font-size:13px;color:var(--mute);margin-top:2px}
 .nemDays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .nemDays button{height:42px;border-radius:10px;background:var(--well);color:#aaa;font-size:14px}
 .nemDays button.on{background:var(--bar);color:#fff}
@@ -1141,6 +1158,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         </div>
       </div>
       <div class="muted" id="nemSum"></div>
+      <div class="nemBar" id="nemBar" aria-hidden="true"><i></i></div>
       <div id="nemToday"></div>
       <div id="nemPushHint"></div>
     </div>
@@ -1149,9 +1167,9 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
       <div class="stat"><b id="nem7">–</b><span>Genommen</span><small class="sub2">letzte 7 Tage</small></div>
       <div class="stat"><b id="nem30">–</b><span>Genommen</span><small class="sub2">letzte 30 Tage</small></div>
     </div>
-    <div class="card">
-      <h3><span>Mein Plan</span><small id="nemN"></small></h3>
-      <div class="muted info" style="margin-bottom:8px">Lege fest, was du wann nimmst: an bestimmten Wochentagen, alle paar Tage oder nur bei Bedarf. Änderungen gelten ab heute, vergangene Tage behalten ihren alten Plan. Vergessen abzuhaken? Geh oben mit den Pfeilen zum Tag zurück.</div>
+    <div class="card fold" data-fold="nemplan">
+      <h3 class="fh"><span>Mein Plan</span><small id="nemN"></small></h3>
+      <div class="muted info" style="margin-bottom:8px">Lege fest, was du wann nimmst: an bestimmten Wochentagen, alle paar Tage oder nur bei Bedarf. Nimmst du etwas außer der Reihe, hak es oben unter „Heute nicht dran“ ab. Bei „alle x Tage“ zählt der Abstand dann ab diesem Tag. Antippen öffnet ein Mittel zum Bearbeiten. Änderungen gelten ab heute, vergangene Tage behalten ihren alten Plan. Vergessen abzuhaken? Geh oben mit den Pfeilen zum Tag zurück.</div>
       <div id="nemList"></div>
       <button class="ghost full" id="nemAdd" style="margin-top:10px">+ Nahrungsergänzungsmittel hinzufügen</button>
       <button class="ghost full" id="nemImp" style="margin-top:8px">Plan aus Datei laden</button>
@@ -1810,7 +1828,7 @@ function saveDay(key) {
   if (days[key] && isEmpty(days[key])) delete days[key];
   lsSet("atem.days", days);
 }
-function edit(key, fn) { const d = norm(days[key]); fn(d); days[key] = d; saveDay(key); renderAll(); }
+function edit(key, fn) { const d = norm(days[key]); fn(d); days[key] = d; nemTC = null; saveDay(key); renderAll(); }
 function setNote(t) { $("syncNote").textContent = t; }
 lsSet("atem.days", days);   // store migrated format once
 setNote("");
@@ -5613,14 +5631,26 @@ const nemSave = () => lsSet("atem.nems", nems);
 const nemActive = () => nems.filter(n => !n.end);
 const nemVer = (n, k) => n.end && k >= n.end ? null : n.v.filter(v => v.from <= k).pop() || null;
 const nemFirst = () => nems.reduce((a, n) => n.v[0] && (!a || n.v[0].from < a) ? n.v[0].from : a, "");
-const nemDue = (v, k) => !v || v.opt ? false : v.every ? k >= v.a && dayDiff(v.a, k) % v.every === 0 : v.days.includes((kdate(k).getDay() + 6) % 7);
+/* Every n days: counted from the last day it was really taken (since this version began), so a tick on another day moves all the
+   following ones; v.a is only the first date. v.z = the day of the change itself does not count (v.a was chosen after that tick). */
+let nemTC = null;
+function nemLast(id, k) {
+  if (!nemTC) { nemTC = {}; Object.keys(days).sort().forEach(d => (D(d).nem || []).forEach(x => { const L = nemTC[x.n] = nemTC[x.n] || []; if (L[L.length - 1] !== d) L.push(d); })); Promise.resolve().then(() => { nemTC = null; }); }
+  const L = nemTC[id] || []; for (let i = L.length - 1; i >= 0; i--) if (L[i] < k) return L[i];
+  return "";
+}
+function nemEvery(v, k, n) {
+  const l = nemLast(n.id, k), b = l && (v.z ? l > v.from : l >= v.from) ? l : v.a;
+  return k >= b && dayDiff(b, k) % v.every === 0;
+}
+const nemDue = (v, k, n) => !v || v.opt ? false : v.every ? nemEvery(v, k, n) : v.days.includes((kdate(k).getDay() + 6) % 7);
 /* "bei Bedarf" of a day, ticked or not */
 const nemOpt = k => nems.filter(n => (nemVer(n, k) || {}).opt).map(n => { const log = D(k).nem.find(x => x.n === n.id); return { n: n.id, tm: log ? log.tm : "12:00", name: n.name, dose: n.dose, log }; });
 /* rows of a day: planned ones plus ticks that are no longer in the plan */
 function nemRows(k) {
   const op = nemOpt(k), L = D(k).nem.filter(x => !op.some(o => o.log === x)), out = [];
-  nems.forEach(n => { const v = nemVer(n, k); if (nemDue(v, k)) v.times.forEach(tm => out.push({ n: n.id, tm, name: n.name, dose: n.dose, rem: n.rem, log: L.find(x => x.n === n.id && x.tm === tm) })); });
-  L.forEach(x => { if (!out.some(r => r.log === x)) out.push({ n: x.n, tm: x.tm, name: x.name, dose: "", log: x }); });
+  nems.forEach(n => { const v = nemVer(n, k); if (nemDue(v, k, n)) v.times.forEach(tm => out.push({ n: n.id, tm, name: n.name, dose: n.dose, rem: n.rem, log: L.find(x => x.n === n.id && x.tm === tm) })); });
+  L.forEach(x => { if (!out.some(r => r.log === x)) out.push({ n: x.n, tm: x.tm, name: x.name, dose: "", log: x, extra: 1 }); });
   return out.sort((a, b) => a.tm.localeCompare(b.tm));
 }
 const nemAt = (k, tm) => { const d = kdate(k), [h, m] = tm.split(":").map(Number); d.setHours(h, m, 0, 0); return d.getTime(); };
@@ -5643,36 +5673,58 @@ function nemPct(days) {
   for (let i = 0; i < days; i++) { const k = dkey(addDays(new Date(), -i)); nemRows(k).forEach(r => { if (r.log) { due++; done++; } else if (nemAt(k, r.tm) <= now) due++; }); }
   return due ? Math.round(done / due * 100) + " %" : "–";
 }
-const nemVerT = v => v.opt ? "bei Bedarf" : (v.every ? (v.every === 2 ? "jeden 2. Tag" : "alle " + v.every + " Tage") : nemDaysT(v.days)) + " · " + v.times.join(", ") + " Uhr";
-const nemNext = v => { for (let i = 0; i < 31; i++) { const k = dkey(addDays(new Date(), i)); if (nemDue(v, k)) return k; } return todayK(); };
+const nemEvT = e => e === 2 ? "jeden 2. Tag" : "alle " + e + " Tage";
+const nemVerT = v => v.opt ? "bei Bedarf" : (v.every ? nemEvT(v.every) : nemDaysT(v.days)) + " · " + v.times.join(", ") + " Uhr";
+/* next day it is due, today only while something is still open */
+function nemNext(n) {
+  const v = n.v[n.v.length - 1], tk = todayK();
+  for (let i = 0; i < 61; i++) { const k = dkey(addDays(new Date(), i)); if (nemDue(v, k, n) && !(k === tk && v.times.every(tm => D(k).nem.some(x => x.n === n.id && x.tm === tm)))) return k; }
+  return tk;
+}
+const nemDayT = k => { const i = dayDiff(todayK(), k); return i === 0 ? "heute" : i === 1 ? "morgen" : i === 2 ? "übermorgen" : kdate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" }); };
+/* what can be ticked although it is not due on that day: as needed, or simply another day */
+const nemMore = (k, R) => nems.filter(n => nemVer(n, k) && !R.some(r => r.n === n.id) && !D(k).nem.some(x => x.n === n.id))
+  .map(n => { const v = nemVer(n, k); return { n: n.id, tm: v.times[0] || "12:00", name: n.name, sub: v.opt ? "bei Bedarf" : k === todayK() ? nemDayT(nemNext(n)) : "nicht dran" }; });
 const nemDaysT = d => d.length === 7 ? "täglich" : d.join() === "0,1,2,3,4" ? "Mo–Fr" : d.join() === "5,6" ? "Sa, So" : d.map(i => WD[i]).join(", ");
-let nemK = null;   // shown day, null = today
+let nemK = null, nemOpen = false;   // shown day, null = today; list of what is not due unfolded
 function renderNem() {
   const tk = todayK(); if (nemK && nemK >= tk) nemK = null;
   const k = nemK || tk, R = nemRows(k), B = $("nemToday"), done = R.filter(r => r.log).length;
   $("nemDayL").textContent = dayLbl(k); $("nemNext").disabled = k === tk; $("nemPrev").disabled = !nemFirst() || k <= nemFirst();
   $("nemSum").textContent = R.length ? done + " von " + R.length + " genommen" : nemActive().length ? "Für diesen Tag ist nichts geplant." : "Noch nichts im Plan. Füge unten dein erstes Nahrungsergänzungsmittel hinzu.";
+  $("nemBar").style.display = R.length ? "" : "none"; $("nemBar").firstElementChild.style.width = (R.length ? done / R.length * 100 : 0) + "%";
   B.textContent = "";
-  const O = nemOpt(k), GR = [...new Set(R.map(r => r.tm))].map(tm => [tm + " Uhr", R.filter(r => r.tm === tm)]); if (O.length) GR.push(["Bei Bedarf", O]);
-  GR.forEach(([ttl, G]) => {
-    const open = G.filter(r => !r.log), h = mk("div", "nemT", null); h.appendChild(mk("span", "", ttl));
-    if (open.length > 1 && G !== O) { const a = mk("button", "", "Alle abhaken"); a.addEventListener("click", () => { haptic(); nemTick(k, open, true); }); h.appendChild(a); }
-    B.appendChild(h);
-    G.forEach(r => {
-      const b = mk("button", "hrow"), c = mk("span", "chk" + (r.log ? " on" : "")); c.innerHTML = CHECK; if (r.log) c.style.background = "var(--c-nem)";
-      b.setAttribute("role", "checkbox"); b.setAttribute("aria-checked", r.log ? "true" : "false");
-      b.appendChild(c); const nm = mk("span", "nm", r.name); if (r.dose) nm.appendChild(mk("small", "", r.dose)); b.appendChild(nm);
-      b.addEventListener("click", () => { haptic(); nemTick(k, [r], !r.log); });
-      B.appendChild(b);
-    });
-  });
+  const row = (r, sub) => {
+    const b = mk("button", "hrow" + (r.log ? " done" : "")), c = mk("span", "chk" + (r.log ? " on" : "")); c.innerHTML = CHECK; if (r.log) c.style.background = "var(--c-nem)";
+    b.setAttribute("role", "checkbox"); b.setAttribute("aria-checked", r.log ? "true" : "false");
+    b.appendChild(c); b.appendChild(mk("span", "nm", r.name)); if (sub) b.appendChild(mk("span", "nemS", sub));
+    b.addEventListener("click", () => { haptic(); nemTick(k, [r], !r.log); }); return b;
+  };
+  const slot = (ttl, rows, all) => {
+    const g = mk("div", "nemG"), l = mk("div", "nemL"), w = mk("div", "nemW"); l.appendChild(mk("span", "", ttl));
+    if (all && all.length > 1) { const a = mk("button", "", "Alle"); a.setAttribute("aria-label", "Alle um " + ttl + " Uhr abhaken"); a.addEventListener("click", () => { haptic(); nemTick(k, all, true); }); l.appendChild(a); }
+    rows.forEach(x => w.appendChild(x)); g.appendChild(l); g.appendChild(w); B.appendChild(g);
+  };
+  const PL = R.filter(r => !r.extra), X = R.filter(r => r.extra).concat(nemOpt(k).filter(o => o.log)), M = nemMore(k, R);
+  [...new Set(PL.map(r => r.tm))].forEach(tm => { const G = PL.filter(r => r.tm === tm); slot(tm, G.map(r => row(r)), G.filter(r => !r.log)); });
+  // taken although it was not due: says when it is next, so the shift is visible
+  if (X.length) slot("Extra", X.map(r => { const n = nems.find(x => x.id === r.n), v = n && !n.end && n.v[n.v.length - 1]; return row(r, k === tk && v && v.every ? "wieder " + nemDayT(nemNext(n)) : ""); }));
+  if (M.length) {
+    const t = mk("button", "nemMore" + (nemOpen ? " on" : ""), "Heute nicht dran"); if (k !== tk) t.textContent = "An dem Tag nicht dran"; t.appendChild(mk("small", "", String(M.length))); t.setAttribute("aria-expanded", nemOpen ? "true" : "false");
+    const ch = mk("span", "chev"); ch.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'; t.appendChild(ch);
+    t.addEventListener("click", () => { nemOpen = !nemOpen; renderNem(); }); B.appendChild(t);
+    if (nemOpen) { const w = mk("div", "nemX"); M.forEach(r => w.appendChild(row(r, r.sub))); B.appendChild(w); }
+  }
   $("nemStreak").innerHTML = flame(nemStreak()); $("nem7").textContent = nemPct(7); $("nem30").textContent = nemPct(30);
   const A = nemActive(), P = $("nemList"); P.textContent = ""; $("nemN").textContent = A.length ? String(A.length) : "";
-  A.forEach(n => {
-    const v = n.v[n.v.length - 1], row = mk("div", "sess"), l = mk("div");
-    l.appendChild(mk("div", "t", n.name + (n.dose ? " · " + n.dose : "")));
-    l.appendChild(mk("div", "r", nemVerT(v) + (v.every ? " · nächste " + (nemNext(v) === tk ? "heute" : kdate(nemNext(v)).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" })) : "") + (n.rem && !v.opt ? " · mit Erinnerung" : "")));
-    const e = mk("button", "edt", "Bearbeiten"); e.addEventListener("click", () => openNem(n)); const w = mk("div", "acts"); w.appendChild(e);
+  if (!A.length) P.closest(".fold").classList.add("open");
+  const tmOf = n => { const v = n.v[n.v.length - 1]; return v.opt ? "99" : v.times[0]; };
+  A.slice().sort((a, b) => tmOf(a).localeCompare(tmOf(b))).forEach(n => {
+    const v = n.v[n.v.length - 1], row = mk("button", "nemP"), l = mk("div");
+    l.appendChild(mk("div", "t", n.name)); if (n.dose) l.appendChild(mk("div", "r", n.dose));
+    const w = mk("div", "w"); w.appendChild(mk("div", "", v.opt ? "bei Bedarf" : v.every ? nemEvT(v.every) : nemDaysT(v.days)));
+    if (!v.opt) w.appendChild(mk("div", "r", v.every ? "nächste " + nemDayT(nemNext(n)) : v.times.join(", ") + (n.rem ? " · Erinnerung" : "")));
+    row.setAttribute("aria-label", n.name + " bearbeiten"); row.addEventListener("click", () => openNem(n));
     row.appendChild(l); row.appendChild(w); P.appendChild(row);
   });
   nemHint();
@@ -5696,7 +5748,7 @@ let nEd = null;   // open edit dialog { n|null, days, times, rem }
 function openNem(n) {
   const v = n && n.v[n.v.length - 1];
   nEd = { n, days: v ? v.days.slice() : [0, 1, 2, 3, 4, 5, 6], times: v ? v.times.slice() : ["08:00"], rem: n ? n.rem : 1,
-    mode: v ? (v.opt ? "opt" : v.every ? "ev" : "wd") : "wd", every: v && v.every || 2, a: v && v.every ? nemNext(v) : todayK() };
+    mode: v ? (v.opt ? "opt" : v.every ? "ev" : "wd") : "wd", every: v && v.every || 2, a: v && v.every ? nemNext(n) : todayK() }; nEd.a0 = nEd.a;
   if (!nEd.times.length) nEd.times = ["12:00"]; if (!nEd.days.length) nEd.days = [0, 1, 2, 3, 4, 5, 6];
   $("nemMT").textContent = n ? "Bearbeiten" : "Hinzufügen";
   $("nemName").value = n ? n.name : ""; $("nemDose").value = n ? n.dose || "" : ""; $("nemErr").textContent = ""; $("nemDel").style.display = n ? "" : "none";
@@ -5713,7 +5765,7 @@ function paintNemEd() {
   const m = nEd.mode, op = m === "opt", sh = (id, o) => { $(id).style.display = o ? "" : "none"; };
   $("nemMode").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === m));
   sh("nemWdW", m === "wd"); sh("nemEvW", m === "ev"); sh("nemOptT", op); sh("nemTmL", !op); sh("nemTimes", !op); sh("nemRem", !op);
-  $("nemEvV").textContent = nEd.every === 2 ? "jeden 2. Tag" : "alle " + nEd.every + " Tage"; $("nemEvM").disabled = nEd.every <= 2; $("nemEvP").disabled = nEd.every >= 30;
+  $("nemEvV").textContent = nemEvT(nEd.every); $("nemEvM").disabled = nEd.every <= 2; $("nemEvP").disabled = nEd.every >= 30;
   $("nemStart").value = nEd.a; $("nemStart").min = todayK();
   sh("nemTmAdd", !op && nEd.times.length < 6);
   $("nemRem").classList.toggle("on", !!nEd.rem); $("nemRem").setAttribute("aria-checked", nEd.rem ? "true" : "false");
@@ -5755,13 +5807,13 @@ on("nemOk", () => {
   if (!name) return err("Bitte einen Namen eingeben.");
   if (nEd.mode === "wd" && !nEd.days.length) return err("Bitte mindestens einen Tag wählen.");
   if (nEd.mode !== "opt" && !times.length) return err("Bitte eine Uhrzeit wählen.");
-  const tk = todayK(), nv = { from: tk, days: nEd.mode === "wd" ? nEd.days : [], times }, sig = v => JSON.stringify([v.opt ? 1 : 0, v.every || 0, v.every ? nemNext(v) : v.days, v.opt ? 0 : v.times]);
+  const tk = todayK(), nv = { from: tk, days: nEd.mode === "wd" ? nEd.days : [], times }, sig = (v, a) => JSON.stringify([v.opt ? 1 : 0, v.every || 0, v.every ? a : v.days, v.opt ? 0 : v.times]);
   if (nEd.mode === "opt") nv.opt = 1;
-  if (nEd.mode === "ev") { if (!(nEd.a >= tk) || dayDiff(tk, nEd.a) > 30) return err("Die nächste Einnahme muss zwischen heute und in 30 Tagen liegen."); nv.every = nEd.every; nv.a = nEd.a; } let n = nEd.n;
+  if (nEd.mode === "ev") { if (!(nEd.a >= tk) || dayDiff(tk, nEd.a) > 30) return err("Die nächste Einnahme muss zwischen heute und in 30 Tagen liegen."); nv.every = nEd.every; nv.a = nEd.a; if (nEd.n && D(tk).nem.some(x => x.n === nEd.n.id)) nv.z = 1; } let n = nEd.n;
   if (!n) { n = { id: rid(), v: [nv] }; nems.push(n); }
   else {
     const o = n.v[n.v.length - 1];
-    if (sig(o) !== sig(nv)) { if (o.from === tk) n.v.pop(); n.v.push(nv); }
+    if (sig(o, nEd.a0) !== sig(nv, nEd.a)) { if (o.from === tk) n.v.pop(); n.v.push(nv); }
   }
   n.name = name; n.dose = dose; n.rem = nEd.rem; nemSave(); nemClose(); renderAll();
 });
