@@ -1072,7 +1072,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         </div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Übung der Verlauf des Volumens (Gewicht × Wdh. aller Sätze, bei Körpergewicht die Wdh.) über die letzten 60 Tage, nach Datum aufgetragen. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
+          <div class="muted info" style="margin-bottom:6px">Pro Übung der beste Satz jedes Workouts über die letzten 60 Tage, nach Datum aufgetragen. Mit Gewicht zählt das geschätzte One-Rep-Max (1RM = Gewicht × (1 + Wdh. ÷ 30)), also was du einmal schaffen würdest. So lassen sich 8 × 80 kg und 5 × 85 kg vergleichen. Ohne Gewicht zählen die meisten Wdh., bei Halteübungen die längste Zeit. Bei sehr vielen Wdh. ist die Schätzung ungenauer. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
         </div>
@@ -1091,7 +1091,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         <div class="muted" id="gStrWk" style="text-align:center;margin:-4px 0 14px"></div>
         <div class="card" id="ovSehC">
           <h3><span>Progressive Overload Sehnen</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Sehnen-Übung der Verlauf über die letzten 60 Tage: bei Halteübungen die Sekunden aller Sätze, sonst die Wdh. Die gestrichelte Linie zeigt den Trend, die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Ältere ER-Hold-Sätze aus den Gym-Workouts zählen mit. Tippen zeigt die Historie.</div>
+          <div class="muted info" style="margin-bottom:6px">Pro Sehnen-Übung der Verlauf über die letzten 60 Tage: bei Halteübungen die längste Zeit in einem Satz, sonst die meisten Wdh. in einem Satz. Die gestrichelte Linie zeigt den Trend, die Prozentzahl vergleicht die letzte Einheit mit dem Stand vor 60 Tagen. Ältere ER-Hold-Sätze aus den Gym-Workouts zählen mit. Tippen zeigt die Historie.</div>
           <div class="muted" id="ovSehSub"></div>
           <div id="ovSeh"></div>
         </div>
@@ -4337,8 +4337,13 @@ const setT = (x, s) => { const k = kindOf(x);
   if (k === "cardio") return (s.km ? kgT(s.km) + " km" : "") + (s.km && s.sec ? " | " : "") + (s.sec ? fmtMS(s.sec) : "");
   if (k === "plus") return (s.w ? "+" + kgT(s.w) + " kg × " : "") + s.r + (s.w ? "" : " Wdh.");
   return s.w ? kgT(s.w) + " kg × " + s.r : s.r + " Wdh."; };
-const e1 = s => s.km != null ? s.km : s.w ? s.w * (1 + s.r / 30) : (s.r || s.sec || 0);   // Epley estimate; bodyweight by reps, cardio by km
+const e1 = s => s.km != null ? s.km : s.w ? s.w * (s.r > 1 ? 1 + s.r / 30 : 1) : (s.r || s.sec || 0);   // Epley estimate; bodyweight by reps, cardio by km
 const volOf = (x, sets) => kindOf(x) === "cardio" ? sets.reduce((a, s) => a + (s.km || 0), 0) : sets.reduce((a, s) => a + (s.w ? s.w * s.r : s.r || s.sec || 0), 0);
+/* sets that count as "best set": with weight only the weighted ones (kg and bare reps can't be compared), if the exercise ever had any */
+const poW = x => kindOf(x) === "w" && gymAll().some(({ e }) => (e.ex || []).some(it => it.x === x && !it.nc && it.sets.some(s => s.w)));
+const poSets = (x, sets, wt) => wt ? sets.filter(s => s.w) : sets;
+/* USER 2026-12-30: progressive overload = best set of the workout: estimated 1RM (Epley), without weight the most reps, holds the longest time */
+const poBest = (x, sets, wt) => { const k = kindOf(x); return Math.max(0, ...poSets(x, sets, wt).map(s => wt || k === "cardio" ? e1(s) : k === "hold" ? s.sec || 0 : s.r || s.sec || 0)); };
 const topOf = sets => sets.reduce((b, s) => !b || e1(s) > e1(b) ? s : b, null);
 const durT = sec => { const m = Math.round(sec / 60); return m >= 60 ? Math.floor(m / 60) + " h " + (m % 60) + " min" : m + " min"; };
 const pauseT = p => Math.floor(p / 60) + ":" + pad(p % 60);
@@ -4749,20 +4754,20 @@ function openExHist(x) {
   const B = $("gExB"); B.textContent = "";
   const rows = [];
   gymAll().forEach(({ k, e }) => (e.ex || []).forEach(it => { if (it.x === x && it.sets.length) rows.push({ k, e, it }); }));
-  const comp = rows.filter(r => !r.it.nc);
+  const wt = poW(x), comp = rows.filter(r => !r.it.nc).map(r => poSets(x, r.it.sets, wt)).filter(S => S.length);
   if (!rows.length) B.appendChild(mk("div", "muted", "Noch keine Sätze gespeichert."));
   else {
     if (kindOf(x) !== "time") {
-      const best = comp.map(r => topOf(r.it.sets)).reduce((b, s) => !b || e1(s) > e1(b) ? s : b, null);
+      const best = comp.map(topOf).reduce((b, s) => !b || e1(s) > e1(b) ? s : b, null);
       if (best) B.appendChild(mk("div", "gBest", "Bester Satz (vergleichbar): " + setT(x, best) + (best.w && best.r ? " · ≈ " + kgT(Math.round(e1(best) * 2) / 2) + " kg 1RM" : "")));
-      const pts = comp.slice(0, 12).reverse().map(r => e1(topOf(r.it.sets)));
+      const pts = comp.slice(0, 12).reverse().map(S => e1(topOf(S)));
       if (pts.length > 1) {
         const mx = Math.max(...pts), mn = Math.min(...pts), W = 300, Hh = 60, sp = mx - mn || 1;
         const xy = pts.map((v, i) => [i / (pts.length - 1) * W, Hh - 6 - (v - mn) / sp * (Hh - 12)]);
         const box = mk("div");
         box.innerHTML = '<svg viewBox="-4 0 308 60" class="gSpark" aria-label="Verlauf bester Satz"><polyline points="' + xy.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") + '" fill="none" stroke="var(--c-gym)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' + xy.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="var(--c-gym)"/>').join("") + "</svg>";
         B.appendChild(box);
-        B.appendChild(mk("div", "muted", "Bester Satz je Workout (geschätztes 1RM), nur vergleichbare Einträge."));
+        B.appendChild(mk("div", "muted", "Bester Satz je Workout" + (wt ? " (geschätztes 1RM)" : "") + ", nur vergleichbare Einträge."));
       }
     }
     rows.slice(0, 20).forEach(r => {
@@ -5037,19 +5042,23 @@ function renderEmomStats() {
   const B = $("ovEmom"); if (!B) return; B.textContent = "";
   const xs = PLAN("E") ? PLAN("E").ex.map(pe => pe.x) : [];
   emAll().forEach(({ e }) => e.ex.forEach(it => { if (!xs.includes(it.x)) xs.push(it.x); }));
-  const any = xs.length && poRows(B, [[null, xs]]);
+  const any = xs.length && poRows(B, [[null, xs]], true);
   $("ovEmomSub").textContent = any ? "" : "Sobald du EMOM-Wiederholungen speicherst, siehst du hier deinen Fortschritt.";
 }
-/* groups: [[title|null, [exercise ids]]] → one sparkline row per exercise; returns whether any row has data */
-function poRows(B, groups) {
+/* groups: [[title|null, [exercise ids]]] → one sparkline row per exercise; returns whether any row has data.
+   Value = best set of a workout (poBest); sum: all rounds together (EMOM, where holding the reps over the rounds is the point) */
+function poRows(B, groups, sum) {
   let any = false;
   const DAYS = 60, now = Date.now(), cut = now - DAYS * 864e5;
   groups.forEach(([title, xs]) => {
     if (title) B.appendChild(mk("div", "gStH", title));
     xs.forEach(x => {
-      const pts = [];   // newest first: { t, v }
-      gymAll().forEach(({ e }) => !e.dl && (e.ex || []).forEach(it => { if (it.x === x && !it.nc && it.sets.length) pts.push({ t: e.t, v: volOf(x, it.sets) }); }));
-      if (poRow(B, exName(x), pts, v => volT(x, v), () => openExHist(x))) any = true;
+      const pts = [], wt = !sum && poW(x);   // newest first: { t, v }
+      gymAll().forEach(({ e }) => {
+        if (e.dl) return; const S = (e.ex || []).filter(it => it.x === x && !it.nc).flatMap(it => it.sets), v = S.length ? (sum ? volOf(x, S) : poBest(x, S, wt)) : 0;
+        if (v > 0) pts.push({ t: e.t, v });
+      });
+      if (poRow(B, exName(x), pts, v => wt ? "≈ " + kgT(Math.round(v * 2) / 2) + " kg" : !sum && kindOf(x) === "w" ? Math.round(v) + " Wdh." : volT(x, v), () => openExHist(x))) any = true;
     });
   });
   return any;
@@ -5082,6 +5091,7 @@ function poRow(B, name, pts, fmtV, click) {
         if (!win.length) val.appendChild(mk("small", "na", "kein Workout"));
         else if (base && base !== pts[0] && base.v) { const pc = Math.round((pts[0].v / base.v - 1) * 100); val.appendChild(mk("b", pc > 0 ? "up" : pc < 0 ? "down" : "", (pc > 0 ? "+" : pc < 0 ? "−" : "±") + Math.abs(pc) + " %")); }
         else val.appendChild(mk("small", "na", "1 Workout"));
+        if (win.length) val.appendChild(mk("small", "", fmtV(pts[0].v)));
         row.title = "Zuletzt " + fmtV(pts[0].v);
       } else val.appendChild(mk("small", "na", "keine Daten"));
       row.appendChild(sp); row.appendChild(val);
