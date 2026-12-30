@@ -795,7 +795,7 @@ body{-webkit-font-smoothing:antialiased}
 .seg{background:var(--well);border-radius:13px;box-shadow:inset 0 0 0 1px #ffffff0a}
 .seg button{border-radius:10px;font-weight:500;color:var(--mute);transition:background .15s,color .15s}
 .seg button.on{background:var(--sel);color:var(--txt);font-weight:600;box-shadow:0 1px 3px #0006}
-.navSeg,.viewSeg,.wrap>.seg{background:var(--card)}
+.navSeg,.subSeg,.viewSeg,.wrap>.seg{background:var(--card)}   /* .subSeg also sits deeper, in #gymHome */
 /* tabs with sub tabs (USER, 30.12.2026, draft "Eine Zeile"): the open tab unfolds in the same row and carries its sub tabs inside (lineSeg) */
 .seg.line{gap:2px;padding:4px;border-radius:17px;overflow-x:auto;scrollbar-width:none}
 .seg.line::-webkit-scrollbar{display:none}
@@ -937,6 +937,8 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .card{padding:16px}
 .stats{gap:8px}
 .card h3{line-height:1.25}
+/* iOS 26 fades the strip just below the status bar: keep the page title clear of it */
+.wrap{padding-top:calc(env(safe-area-inset-top) + 28px)}
 /* columns that grow with the text size */
 .fTl .r,.fTl .ax{grid-template-columns:calc(var(--t12)*5.4) 1fr calc(var(--t12)*3.7)}
 .fGoal,#fWGoal{grid-template-columns:repeat(auto-fit,minmax(calc(var(--t15)*2.9),1fr))!important}
