@@ -12,6 +12,7 @@ const TEXT = {
   fi: ["Noch 1 Stunde fasten", "Dein Fastenziel ist in einer Stunde erreicht."],
   fw: ["Noch 1 Stunde bis zum Ziel", "Dein Wasserfasten erreicht in einer Stunde das Ziel."],
   ne: ["Nahrungsergänzungsmittel", "Zeit für deine Nahrungsergänzungsmittel. In der App abhaken."],
+  qc: ["Kurz-Check-in", "Wie geht es dir gerade? Tippe für einen Kurz-Check-in."],
   ee: ["Essfenster schließt in 1 Stunde", "Nach der letzten Mahlzeit „Fasten starten“ tippen."],
 };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ "Content-Type": "application/json" }, CORS) });
