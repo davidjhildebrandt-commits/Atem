@@ -1151,9 +1151,12 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     </div>
     <div class="card">
       <h3><span>Mein Plan</span><small id="nemN"></small></h3>
-      <div class="muted info" style="margin-bottom:8px">Lege fest, was du an welchen Tagen um wie viel Uhr nimmst. Änderungen gelten ab heute, vergangene Tage behalten ihren alten Plan. Vergessen abzuhaken? Geh oben mit den Pfeilen zum Tag zurück.</div>
+      <div class="muted info" style="margin-bottom:8px">Lege fest, was du wann nimmst: an bestimmten Wochentagen, alle paar Tage oder nur bei Bedarf. Änderungen gelten ab heute, vergangene Tage behalten ihren alten Plan. Vergessen abzuhaken? Geh oben mit den Pfeilen zum Tag zurück.</div>
       <div id="nemList"></div>
       <button class="ghost full" id="nemAdd" style="margin-top:10px">+ Nahrungsergänzungsmittel hinzufügen</button>
+      <button class="ghost full" id="nemImp" style="margin-top:8px">Plan aus Datei laden</button>
+      <input type="file" id="nemFile" accept=".json,application/json" style="display:none">
+      <div class="muted" id="nemImpN" style="margin-top:8px"></div>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -1443,8 +1446,12 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     <div class="set" style="margin-bottom:10px">
       <label for="nemName">Name</label><input type="text" class="fIn" id="nemName" maxlength="40" autocomplete="off" placeholder="z. B. Magnesium">
       <label for="nemDose">Menge (optional)</label><input type="text" class="fIn" id="nemDose" maxlength="40" autocomplete="off" placeholder="z. B. 1 Kapsel">
-      <label>Tage</label><div class="nemDays" id="nemDays"></div>
-      <label>Uhrzeit</label><div id="nemTimes"></div>
+      <label>Rhythmus</label><div class="seg" id="nemMode"><button data-v="wd">Wochentage</button><button data-v="ev">Alle x Tage</button><button data-v="opt">Bei Bedarf</button></div>
+      <div id="nemWdW"><label>Tage</label><div class="nemDays" id="nemDays"></div></div>
+      <div id="nemEvW"><div class="stepper" style="margin:12px 0 0"><button id="nemEvM" aria-label="Kürzerer Abstand">−</button><div class="v" id="nemEvV" style="font-size:20px"></div><button id="nemEvP" aria-label="Längerer Abstand">+</button></div>
+      <label for="nemStart">Nächste Einnahme</label><input type="date" class="fIn" id="nemStart"></div>
+      <div class="muted" id="nemOptT" style="margin-top:10px;font-size:13px;line-height:1.45">Steht jeden Tag zum Abhaken bereit, zählt aber nicht als offen und erinnert nicht.</div>
+      <div id="nemTmL"><label>Uhrzeit</label></div><div id="nemTimes"></div>
       <button class="ghost full" id="nemTmAdd">+ Uhrzeit</button>
       <button class="fPRow" id="nemRem" role="switch" style="margin-top:8px"><span>Erinnern</span><i></i></button>
       <div class="fErr" id="nemErr"></div>
@@ -5597,6 +5604,8 @@ on("fAddW", () => openFastEd("new"));
 
 /* ================= Nahrungsergänzungsmittel (Ernährung) =================
    atem.nems = [{ id, name, dose, rem:0|1, v:[{ from:"YYYY-MM-DD", days:[0..6, 0 = Mo], times:["08:00"] }], end?:"YYYY-MM-DD" }]
+   A version can have every:2..30 + a:"YYYY-MM-DD" (every n days counted from a; days is ignored then) or opt:1 (as needed: offered
+   every day, never due, no reminder).
    v = versions of the schedule, the last one with from <= day counts, so changes never rewrite past days; end = first day
    it is no longer taken (removed from the plan). Ticks: days[k].nem = [{ id, n:nemId, tm:"08:00", t, name }]. */
 let nems = lsGet("atem.nems", []); if (!Array.isArray(nems)) nems = [];
@@ -5604,10 +5613,13 @@ const nemSave = () => lsSet("atem.nems", nems);
 const nemActive = () => nems.filter(n => !n.end);
 const nemVer = (n, k) => n.end && k >= n.end ? null : n.v.filter(v => v.from <= k).pop() || null;
 const nemFirst = () => nems.reduce((a, n) => n.v[0] && (!a || n.v[0].from < a) ? n.v[0].from : a, "");
+const nemDue = (v, k) => !v || v.opt ? false : v.every ? k >= v.a && dayDiff(v.a, k) % v.every === 0 : v.days.includes((kdate(k).getDay() + 6) % 7);
+/* "bei Bedarf" of a day, ticked or not */
+const nemOpt = k => nems.filter(n => (nemVer(n, k) || {}).opt).map(n => { const log = D(k).nem.find(x => x.n === n.id); return { n: n.id, tm: log ? log.tm : "12:00", name: n.name, dose: n.dose, log }; });
 /* rows of a day: planned ones plus ticks that are no longer in the plan */
 function nemRows(k) {
-  const wd = (kdate(k).getDay() + 6) % 7, L = D(k).nem, out = [];
-  nems.forEach(n => { const v = nemVer(n, k); if (v && v.days.includes(wd)) v.times.forEach(tm => out.push({ n: n.id, tm, name: n.name, dose: n.dose, rem: n.rem, log: L.find(x => x.n === n.id && x.tm === tm) })); });
+  const op = nemOpt(k), L = D(k).nem.filter(x => !op.some(o => o.log === x)), out = [];
+  nems.forEach(n => { const v = nemVer(n, k); if (nemDue(v, k)) v.times.forEach(tm => out.push({ n: n.id, tm, name: n.name, dose: n.dose, rem: n.rem, log: L.find(x => x.n === n.id && x.tm === tm) })); });
   L.forEach(x => { if (!out.some(r => r.log === x)) out.push({ n: x.n, tm: x.tm, name: x.name, dose: "", log: x }); });
   return out.sort((a, b) => a.tm.localeCompare(b.tm));
 }
@@ -5631,6 +5643,8 @@ function nemPct(days) {
   for (let i = 0; i < days; i++) { const k = dkey(addDays(new Date(), -i)); nemRows(k).forEach(r => { if (r.log) { due++; done++; } else if (nemAt(k, r.tm) <= now) due++; }); }
   return due ? Math.round(done / due * 100) + " %" : "–";
 }
+const nemVerT = v => v.opt ? "bei Bedarf" : (v.every ? (v.every === 2 ? "jeden 2. Tag" : "alle " + v.every + " Tage") : nemDaysT(v.days)) + " · " + v.times.join(", ") + " Uhr";
+const nemNext = v => { for (let i = 0; i < 31; i++) { const k = dkey(addDays(new Date(), i)); if (nemDue(v, k)) return k; } return todayK(); };
 const nemDaysT = d => d.length === 7 ? "täglich" : d.join() === "0,1,2,3,4" ? "Mo–Fr" : d.join() === "5,6" ? "Sa, So" : d.map(i => WD[i]).join(", ");
 let nemK = null;   // shown day, null = today
 function renderNem() {
@@ -5639,9 +5653,10 @@ function renderNem() {
   $("nemDayL").textContent = dayLbl(k); $("nemNext").disabled = k === tk; $("nemPrev").disabled = !nemFirst() || k <= nemFirst();
   $("nemSum").textContent = R.length ? done + " von " + R.length + " genommen" : nemActive().length ? "Für diesen Tag ist nichts geplant." : "Noch nichts im Plan. Füge unten dein erstes Nahrungsergänzungsmittel hinzu.";
   B.textContent = "";
-  [...new Set(R.map(r => r.tm))].forEach(tm => {
-    const G = R.filter(r => r.tm === tm), open = G.filter(r => !r.log), h = mk("div", "nemT", null); h.appendChild(mk("span", "", tm + " Uhr"));
-    if (open.length > 1) { const a = mk("button", "", "Alle abhaken"); a.addEventListener("click", () => { haptic(); nemTick(k, open, true); }); h.appendChild(a); }
+  const O = nemOpt(k), GR = [...new Set(R.map(r => r.tm))].map(tm => [tm + " Uhr", R.filter(r => r.tm === tm)]); if (O.length) GR.push(["Bei Bedarf", O]);
+  GR.forEach(([ttl, G]) => {
+    const open = G.filter(r => !r.log), h = mk("div", "nemT", null); h.appendChild(mk("span", "", ttl));
+    if (open.length > 1 && G !== O) { const a = mk("button", "", "Alle abhaken"); a.addEventListener("click", () => { haptic(); nemTick(k, open, true); }); h.appendChild(a); }
     B.appendChild(h);
     G.forEach(r => {
       const b = mk("button", "hrow"), c = mk("span", "chk" + (r.log ? " on" : "")); c.innerHTML = CHECK; if (r.log) c.style.background = "var(--c-nem)";
@@ -5656,7 +5671,7 @@ function renderNem() {
   A.forEach(n => {
     const v = n.v[n.v.length - 1], row = mk("div", "sess"), l = mk("div");
     l.appendChild(mk("div", "t", n.name + (n.dose ? " · " + n.dose : "")));
-    l.appendChild(mk("div", "r", nemDaysT(v.days) + " · " + v.times.join(", ") + " Uhr" + (n.rem ? " · mit Erinnerung" : "")));
+    l.appendChild(mk("div", "r", nemVerT(v) + (v.every ? " · nächste " + (nemNext(v) === tk ? "heute" : kdate(nemNext(v)).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" })) : "") + (n.rem && !v.opt ? " · mit Erinnerung" : "")));
     const e = mk("button", "edt", "Bearbeiten"); e.addEventListener("click", () => openNem(n)); const w = mk("div", "acts"); w.appendChild(e);
     row.appendChild(l); row.appendChild(w); P.appendChild(row);
   });
@@ -5665,7 +5680,7 @@ function renderNem() {
 /* below today's list: how to get reminders while push is off */
 function nemHint() {
   const B = $("nemPushHint"); B.textContent = "";
-  if (!nemActive().some(n => n.rem) || (PS.on && PS.n && pushOK() && Notification.permission === "granted")) return;
+  if (!nemActive().some(n => n.rem && !n.v[n.v.length - 1].opt) || (PS.on && PS.n && pushOK() && Notification.permission === "granted")) return;
   const d = mk("div", "nemHint", "Die Erinnerungen sind noch aus."), b = mk("button", "", "Erinnerungen einschalten"); b.addEventListener("click", openFSet); d.appendChild(b); B.appendChild(d);
 }
 /* line in the Heute list of the check-in (opens the tab; not a habit, so it does not count there) */
@@ -5680,7 +5695,9 @@ on("nemNext", () => { nemK = dkey(addDays(kdate(nemK || todayK()), 1)); renderNe
 let nEd = null;   // open edit dialog { n|null, days, times, rem }
 function openNem(n) {
   const v = n && n.v[n.v.length - 1];
-  nEd = { n, days: v ? v.days.slice() : [0, 1, 2, 3, 4, 5, 6], times: v ? v.times.slice() : ["08:00"], rem: n ? n.rem : 1 };
+  nEd = { n, days: v ? v.days.slice() : [0, 1, 2, 3, 4, 5, 6], times: v ? v.times.slice() : ["08:00"], rem: n ? n.rem : 1,
+    mode: v ? (v.opt ? "opt" : v.every ? "ev" : "wd") : "wd", every: v && v.every || 2, a: v && v.every ? nemNext(v) : todayK() };
+  if (!nEd.times.length) nEd.times = ["12:00"]; if (!nEd.days.length) nEd.days = [0, 1, 2, 3, 4, 5, 6];
   $("nemMT").textContent = n ? "Bearbeiten" : "Hinzufügen";
   $("nemName").value = n ? n.name : ""; $("nemDose").value = n ? n.dose || "" : ""; $("nemErr").textContent = ""; $("nemDel").style.display = n ? "" : "none";
   paintNemEd(); $("nemM").classList.add("on");
@@ -5693,24 +5710,58 @@ function paintNemEd() {
     if (nEd.times.length > 1) { const d = mk("button", "", "×"); d.setAttribute("aria-label", "Uhrzeit entfernen"); d.addEventListener("click", () => { nEd.times.splice(i, 1); paintNemEd(); }); r.appendChild(d); }
     T.appendChild(r);
   });
-  $("nemTmAdd").style.display = nEd.times.length < 6 ? "" : "none";
+  const m = nEd.mode, op = m === "opt", sh = (id, o) => { $(id).style.display = o ? "" : "none"; };
+  $("nemMode").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === m));
+  sh("nemWdW", m === "wd"); sh("nemEvW", m === "ev"); sh("nemOptT", op); sh("nemTmL", !op); sh("nemTimes", !op); sh("nemRem", !op);
+  $("nemEvV").textContent = nEd.every === 2 ? "jeden 2. Tag" : "alle " + nEd.every + " Tage"; $("nemEvM").disabled = nEd.every <= 2; $("nemEvP").disabled = nEd.every >= 30;
+  $("nemStart").value = nEd.a; $("nemStart").min = todayK();
+  sh("nemTmAdd", !op && nEd.times.length < 6);
   $("nemRem").classList.toggle("on", !!nEd.rem); $("nemRem").setAttribute("aria-checked", nEd.rem ? "true" : "false");
 }
 const nemClose = () => { $("nemM").classList.remove("on"); nEd = null; };
 on("nemAdd", () => openNem(null));
+on("nemMode", e => { const b = e.target.closest("button"); if (b) { nEd.mode = b.dataset.v; paintNemEd(); } });
+on("nemEvM", () => { nEd.every = Math.max(2, nEd.every - 1); paintNemEd(); });
+on("nemEvP", () => { nEd.every = Math.min(30, nEd.every + 1); paintNemEd(); });
+$("nemStart").addEventListener("input", () => { nEd.a = $("nemStart").value; });
+/* a ready-made plan as a file: { app:"atem-nems", items:[{ name, dose, rem, times, days | every + start (0 = today) | opt }] }.
+   Adds what is missing by name, never changes or removes what is already in the plan. */
+on("nemImp", () => $("nemFile").click());
+$("nemFile").addEventListener("change", async e => {
+  const f = e.target.files[0], note = t => { $("nemImpN").textContent = t; }; e.target.value = ""; if (!f) return; note("");
+  const nm = x => String(x || "").trim().toLowerCase(), cut = x => String(x || "").trim().slice(0, 40), tk = todayK(); let L;
+  try {
+    const j = JSON.parse(await f.text()); if (j.app !== "atem-nems" || !Array.isArray(j.items)) throw 0;
+    L = j.items.slice(0, 40).map(x => {
+      const times = (Array.isArray(x.times) ? x.times : []).filter(t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)).slice(0, 6).sort(), v = { from: tk, days: [], times };
+      if (x.opt) v.opt = 1;
+      else if (x.every >= 2 && x.every <= 30) { v.every = Math.round(x.every); v.a = dkey(addDays(new Date(), Math.max(0, Math.min(30, Math.round(x.start) || 0)))); }
+      else v.days = [...new Set(Array.isArray(x.days) ? x.days : [0, 1, 2, 3, 4, 5, 6])].filter(d => Number.isInteger(d) && d >= 0 && d < 7).sort();
+      if (!cut(x.name) || (!v.opt && (!times.length || (!v.every && !v.days.length)))) throw 0;
+      return { id: rid(), name: cut(x.name), dose: cut(x.dose), rem: x.rem ? 1 : 0, v: [v] };
+    });
+  } catch (x) { note("Das ist keine Plan-Datei für Nahrungsergänzungsmittel."); return; }
+  const add = L.filter(n => !nemActive().some(o => nm(o.name) === nm(n.name))), sk = L.length - add.length, skT = sk ? sk + " davon " + (sk === 1 ? "steht" : "stehen") + " schon in deinem Plan und " + (sk === 1 ? "bleibt" : "bleiben") + ", wie " + (sk === 1 ? "es ist." : "sie sind.") : "";
+  if (!add.length) { note("Alles aus der Datei steht schon in deinem Plan."); return; }
+  gAsk("", "Plan übernehmen?", add.map(n => n.name + " (" + nemVerT(n.v[0]) + ")").join(", ") + "." + (skT ? " " + skT : ""), [
+    { t: add.length + " hinzufügen", cls: "green", fn: () => { nems.push(...add); nemSave(); renderAll(); note(add.length + " hinzugefügt." + (skT ? " " + skT : "")); } },
+    { t: "Abbrechen", cls: "dark" }]);
+});
 on("nemTmAdd", () => { nEd.times.push("20:00"); paintNemEd(); });
 on("nemRem", () => { nEd.rem = nEd.rem ? 0 : 1; paintNemEd(); });
 on("nemNo", nemClose);
 on("nemOk", () => {
   const name = $("nemName").value.trim(), dose = $("nemDose").value.trim(), times = [...new Set(nEd.times.filter(t => /^\d\d:\d\d/.test(t)).map(t => t.slice(0, 5)))].sort(), err = t => { $("nemErr").textContent = t; };
   if (!name) return err("Bitte einen Namen eingeben.");
-  if (!nEd.days.length) return err("Bitte mindestens einen Tag wählen.");
-  if (!times.length) return err("Bitte eine Uhrzeit wählen.");
-  const tk = todayK(), nv = { from: tk, days: nEd.days, times }; let n = nEd.n;
+  if (nEd.mode === "wd" && !nEd.days.length) return err("Bitte mindestens einen Tag wählen.");
+  if (nEd.mode !== "opt" && !times.length) return err("Bitte eine Uhrzeit wählen.");
+  const tk = todayK(), nv = { from: tk, days: nEd.mode === "wd" ? nEd.days : [], times }, sig = v => JSON.stringify([v.opt ? 1 : 0, v.every || 0, v.every ? nemNext(v) : v.days, v.opt ? 0 : v.times]);
+  if (nEd.mode === "opt") nv.opt = 1;
+  if (nEd.mode === "ev") { if (!(nEd.a >= tk) || dayDiff(tk, nEd.a) > 30) return err("Die nächste Einnahme muss zwischen heute und in 30 Tagen liegen."); nv.every = nEd.every; nv.a = nEd.a; } let n = nEd.n;
   if (!n) { n = { id: rid(), v: [nv] }; nems.push(n); }
   else {
     const o = n.v[n.v.length - 1];
-    if (o.days.join() !== nv.days.join() || o.times.join() !== nv.times.join()) { if (o.from === tk) n.v.pop(); n.v.push(nv); }
+    if (sig(o) !== sig(nv)) { if (o.from === tk) n.v.pop(); n.v.push(nv); }
   }
   n.name = name; n.dose = dose; n.rem = nEd.rem; nemSave(); nemClose(); renderAll();
 });
