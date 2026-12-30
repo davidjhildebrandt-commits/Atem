@@ -811,7 +811,11 @@ body{-webkit-font-smoothing:antialiased}
 .sbtn{border:0;background:var(--fill)}
 .sbtn.gDel{background:none}
 .ib{width:26px;height:26px;border:0;background:#ffffff12;color:var(--mute);font:600 13px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;margin-left:2px}
-.showinfo .ib{background:var(--txt);color:var(--bg)}
+/* one look for every (i): round, 26 px, larger touch area */
+.ib,.ib.sm,.nav .ib{width:26px;height:26px;border-radius:50%;font-size:13px;position:relative}
+.nav .ib{background:#ffffff12;align-self:center;margin-right:4px}
+.ib::after{content:"";position:absolute;inset:-9px}
+.showinfo .ib,.ib.sm.on{background:var(--txt);color:var(--bg)}
 .info{line-height:1.5}
 /* habit rows */
 .hrow{gap:13px;min-height:62px;padding:9px 0;border-top-color:#ffffff0c}
@@ -953,7 +957,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
           <button id="wkNext" aria-label="7 Tage vor"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
-      <div class="muted info" style="margin-bottom:8px">Tippe in der Zeile Check-in auf einen vergangenen Tag, um seinen Check-in zu bearbeiten oder nachzutragen. Tippe oben auf das Datum, um alle Einträge dieses Tages zu sehen.</div>
+      <div class="muted info" style="margin-bottom:8px">Tippe auf ein Feld, um das Habit an diesem Tag an- oder abzuwählen. Tippe oben auf das Datum, um alle Einträge dieses Tages zu sehen und den Check-in zu bearbeiten oder nachzutragen.</div>
       <div class="wk" id="wkGrid"></div>
     </div>
     <div class="note" id="syncNote"></div>
@@ -2095,7 +2099,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 
 /* ================= habits & streaks ================= */
 const HABITS = [
-  { id: "checkin", name: "Check-in", freq: "day", color: "var(--c-checkin)", tab: "tab-checkin", has: d => !!d.checkin },
+  { id: "checkin", name: "Check-in", freq: "day", color: "var(--c-checkin)", tab: "tab-checkin", has: d => !!d.checkin || d.small.some(x => x.h === "checkin") },
   { id: "infrarot", name: "Infrarot", freq: "day", color: "var(--c-infra)", small: true, has: d => d.small.some(x => x.h === "infrarot") },
   { id: "atem", name: "Atem", freq: "day", color: "var(--c-atem)", tab: "tab-atem", has: d => d.sessions.length > 0 },
   { id: "kalt", name: "Kälte", freq: "day", color: "var(--c-kalt)", tab: "tab-kalt", has: d => d.cold.length > 0 },
@@ -2815,7 +2819,7 @@ on("ciSave", () => {
   const sq = symQs(k); if (sq.length) { c.sym = Object.assign({}, c.sym); sq.forEach(q => c.sym[q.id] = ciDraft[q.k]); }
   if (qOn("sick")) { c.sick = ciDraft.sick; c.sickNote = c.sick === 1 ? String(ciDraft.sickNote || "").trim().slice(0, 120) : ""; }
   if (SLP_ON()) { c.bed = ciDraft.bed; c.up = ciDraft.up; }
-  edit(k, d => { d.checkin = c; });
+  edit(k, d => { d.checkin = c; d.small = d.small.filter(x => x.h !== "checkin"); });   // answers replace a bare tick from the week view
   ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll();
 });
 on("ciCancel", () => { ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll(); });
@@ -3700,6 +3704,31 @@ function renderIntervall() {
 
 /* ================= Check-in: week ================= */
 let wkOff = 0;
+/* week view (USER 2026-12-30): a tap ticks or unticks just this habit on this day, no form opens.
+   Unticking keeps the removed entries on the device (atem.wkOff), so the next tap brings times and answers back.
+   A ticked check-in without answers is a small entry {h:"checkin"}, so no statistic ever sees an empty check-in. */
+function toggleField(h, k) {
+  const bin = lsGet("atem.wkOff", {}) || {}, id = k + "|" + h.id, list = h.id === "atem" ? "sessions" : h.id === "kalt" ? "cold" : "small";
+  const mine = x => list !== "small" || x.h === h.id;
+  let note = "";
+  if (doneOn(h, k)) {
+    const d = D(k), its = d[list].filter(mine), ci = h.id === "checkin" ? d.checkin : null;
+    const real = !!ci || its.some(x => (x.rounds || []).length || x.sec);
+    bin[id] = { its, ci };
+    if (real) note = h.name + " am " + kdate(k).toLocaleDateString("de-DE", { day: "numeric", month: "long" }) + " abgewählt. Tippe noch einmal auf das Feld, dann ist der Eintrag mit allen Angaben wieder da.";
+    lsSet("atem.wkOff", bin);
+    edit(k, x => { x[list] = x[list].filter(y => !mine(y)); if (ci) x.checkin = null; });
+  } else {
+    const b = bin[id]; delete bin[id];
+    edit(k, x => {
+      if (b) { x[list].push(...b.its); if (b.ci) x.checkin = b.ci; return; }
+      const t = tOnDay(k);
+      x[list].push(h.id === "atem" ? { id: rid(), t, rounds: [], manual: true } : h.id === "kalt" ? { id: rid(), t, sec: 0, type: cType } : { id: rid(), h: h.id, t });
+    });
+    lsSet("atem.wkOff", bin);
+  }
+  setNote(note);
+}
 function renderWeek() {
   // the last 7 days up to today (not the calendar week); arrows move by 7 days
   const now = new Date(), m = addDays(now, wkOff * 7 - 6), end = addDays(m, 6), tk = todayK();
@@ -3722,10 +3751,10 @@ function renderWeek() {
     for (let i = 0; i < 7; i++) {
       const d = addDays(m, i), k = dkey(d), done = doneOn(h, k), wdone = h.freq === "week" && weekDone(h, monday(d));
       const c = mk("button", "cell" + (d > now ? " fut" : "") + (k === tk ? " tc" : "") + (!done && wdone ? " wkdone" : ""));
-      c.setAttribute("aria-label", h.name + " " + d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) + (done ? ": erledigt" : ": offen"));
+      c.setAttribute("aria-label", h.name + " " + d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }));
+      c.setAttribute("aria-pressed", done ? "true" : "false");
       if (done) { c.style.background = h.color; c.innerHTML = CHECK; }
-      // check-in row: tapping a past day opens that day's check-in directly (edit or nachtragen)
-      c.addEventListener("click", () => { if (h.id === "checkin" && d <= now) openCheckin(k); else openDay(k); });
+      c.addEventListener("click", () => { haptic(); toggleField(h, k); });   // full entries: tap the date (day sheet)
       g.appendChild(c);
     }
   });
@@ -3767,6 +3796,7 @@ function renderDay() {
       const c = d.checkin;
       item((hasSlp(c) ? "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " · Rhythmus " + n1(sleepScore(k).score) + " · " : "") + QS.concat(LOAD).filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + symTxt(c).map(t => " · " + t).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }), () => { $("dayM").classList.remove("on"); openCheckin(k); });
     }
+    if (h.id === "checkin" && !d.checkin) d.small.filter(s => s.h === "checkin").forEach(s => item("abgehakt, ohne Antworten", () => removeEntry(k, "small", s.id), () => { $("dayM").classList.remove("on"); openCheckin(k); }));
     if (h.id === "checkin") d.quick.forEach(x => item("Kurz-Check-in " + hhmm(x.t) + ": " + quickTxt(x), () => removeEntry(k, "quick", x.id), () => openQuick(k, x)));
     if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + " Runden · bestes Halten " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
     if (h.id === "kalt") d.cold.forEach(s => item((s.type === "Dusche" ? "Kalte Dusche" : (s.type || "Kälte")) + (s.sec ? " · " + fmtMS(s.sec) + " min" : ""), () => removeEntry(k, "cold", s.id)));
