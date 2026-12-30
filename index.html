@@ -176,7 +176,6 @@
 
 
   /* ---------- Fasten ---------- */
-  .fSeg{margin-bottom:14px}
   .fTop{border-radius:22px;padding:18px 18px 16px;text-align:center;margin-bottom:14px;background:linear-gradient(150deg,#4a2810,#24140a)}
   .fTop.w{background:linear-gradient(150deg,#173f57,#0b1f2e)}
   .fRingW{position:relative;width:min(230px,62vw);aspect-ratio:1;margin:4px auto 10px}
@@ -522,7 +521,7 @@
 /* ---------- Training (same look as the other tabs; workflow modelled on gym-log apps) ---------- */
 :root{--c-gym:var(--org)}
 #tab-gym input{-webkit-user-select:text;user-select:text}
-.subSeg,.subSeg2{margin-bottom:14px;background:var(--card)}
+.subSeg{margin-bottom:14px;background:var(--card)}
 .subSeg button{min-height:40px}
 .navSeg{margin-bottom:14px;background:var(--card)}
 .nemBar{height:5px;border-radius:3px;background:var(--fill);overflow:hidden;margin:8px 0 6px}
@@ -551,9 +550,7 @@
 .nemTm .fIn{flex:1}.nemTm button{width:40px;height:40px;border-radius:50%;background:var(--fill);color:#e88;font-size:18px;flex:none}
 .nemHint{background:#ffffff0a;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.45;color:var(--mute)}
 .nemHint button{display:block;color:var(--org);font-weight:600;font-size:13px;padding:8px 0 2px}
-.subSeg2{margin-top:-6px}
-.subSeg2 button{min-height:34px;font-size:14px}
-#timer.run .subSeg,#timer.run .subSeg2{visibility:hidden}
+#timer.run .subSeg{visibility:hidden}
 .z2In{display:flex;gap:10px}
 .z2In>div{flex:1}
 .gTplC .gList{margin-bottom:12px}
@@ -790,6 +787,19 @@ body{-webkit-font-smoothing:antialiased}
 .seg button{border-radius:10px;font-weight:500;color:var(--mute);transition:background .15s,color .15s}
 .seg button.on{background:var(--sel);color:var(--txt);font-weight:600;box-shadow:0 1px 3px #0006}
 .navSeg,.viewSeg,.wrap>.seg{background:var(--card)}
+/* tabs with sub tabs (USER, 30.12.2026, draft "Eine Zeile"): the open tab unfolds in the same row and carries its sub tabs inside (lineSeg) */
+.seg.line{gap:2px;padding:4px;border-radius:17px;overflow-x:auto;scrollbar-width:none}
+.seg.line::-webkit-scrollbar{display:none}
+.seg.line button{flex:1 0 auto;min-height:44px;padding:0 8px;border-radius:13px;font-size:14px;white-space:nowrap}
+.seg.line .ln{display:flex;align-items:center;flex:3 0 auto;background:var(--sel);border-radius:13px;padding-right:3px}
+.seg.line .ln>button.on{background:none;box-shadow:none}
+.seg.line .lk{display:flex;flex:2 0 auto;background:var(--well);border-radius:10px;padding:0 2px}
+.seg.line .lk button{padding:0 6px;font-size:13px;color:#c9c1ba}
+.seg.line .lk button.on{background:none;box-shadow:none;color:var(--org)}
+.seg.line .lk span{padding-bottom:3px;border-bottom:2px solid transparent}
+.seg.line .lk .on span{border-color:var(--org)}
+@media (max-width:389px){.seg.line{gap:0;padding:3px}.seg.line button{padding:0 6px;font-size:13px}.seg.line .lk button{padding:0 4px}}
+@media (max-width:359px){.seg.line button{padding:0 4px;font-size:12px}.seg.line .lk{padding:0}.seg.line .lk button{padding:0 3px;font-size:11px}}
 .pbtn,.gAskBtn{border-radius:16px;font-weight:650}
 .pbtn.org,.gAskBtn.green,.fTop .go{background:#f5922f;color:#1d0d02}
 .fTop.w .go{background:#fff;color:#0c2840}
@@ -1042,7 +1052,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 <section id="timer" class="screen">
   <div class="wrap tWrap">
   <div class="hello tHello"><div><h1>Training</h1></div><button class="iconBtn" id="tSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-  <div class="seg subSeg"></div><div class="seg subSeg2"></div>
+  <div class="seg subSeg"></div>
   <div class="seg ivSeg" id="t-mode"><button data-m="hiit">HIIT</button><button data-m="emom">EMOM</button></div>
   <header class="top" id="t-top">
     <div class="phase" id="t-phase">Bereit</div>
@@ -1103,7 +1113,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
   <div class="wrap">
     <div id="gymHome">
       <div class="hello"><h1>Training</h1><button class="iconBtn" id="gSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-      <div class="seg subSeg"></div><div class="seg subSeg2"></div>
+      <div class="seg subSeg"></div>
       <div id="gSubGym">
         <div class="card">
           <h3><span>Strong-Import</span><small id="scLast"></small></h3>
@@ -1231,7 +1241,6 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
   <div class="wrap">
     <div class="hello"><div><h1 data-gt="food">Ernährung</h1><div class="dt" id="fDt"></div></div><button class="iconBtn" id="fSetBtn" aria-label="Fasten-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <div class="seg navSeg" data-g="food"></div>
-    <div class="seg fSeg" id="fSub"><button data-v="if">Intervallfasten</button><button data-v="water">Wasserfasten</button></div>
 
     <div id="fIF">
       <div class="fTop" id="fTopIF">
@@ -2246,17 +2255,39 @@ const navTabs = g => g.tabs.filter(t => tabOn(t[0]));
 const navTo = g => { const ts = navTabs(g); return (ts.find(t => t[0] === navLast[g.id]) || ts[0] || ["tab-checkin"])[0]; };
 /* the screen a tab bar button stands for */
 const btnTab = b => b.dataset.nav ? navTo(NAVG.find(g => g.id === b.dataset.nav)) : b.dataset.tab;
+/* one row of tabs; the open tab carries its sub tabs inside. items: {n, on, d: [data key, value], kids: [{n, on, d}]}.
+   A single tab is not shown, only its sub tabs (as a plain segment); nothing to choose → the row disappears. */
+function lineSeg(seg, items) {
+  const btn = (x, sub) => {
+    const b = mk("button", x.on ? "on" : ""); b.dataset[x.d[0]] = x.d[1]; b.setAttribute("aria-pressed", x.on ? "true" : "false");
+    b.appendChild(sub ? mk("span", "", x.n) : document.createTextNode(x.n)); return b;
+  };
+  const kidsOf = x => x.kids && x.kids.length > 1 ? x.kids : [];
+  const flat = items.length === 1 ? kidsOf(items[0]) : null;
+  seg.textContent = ""; seg.classList.toggle("line", !flat); seg.style.display = !flat || flat.length ? "" : "none";
+  if (flat) { flat.forEach(k => seg.appendChild(btn(k))); return; }
+  items.forEach(x => {
+    const b = btn(x), ks = x.on ? kidsOf(x) : [];
+    if (!ks.length) { seg.appendChild(b); return; }
+    const ln = mk("div", "ln"), lk = mk("div", "lk");
+    lk.setAttribute("role", "group"); lk.setAttribute("aria-label", x.n);
+    ks.forEach(k => lk.appendChild(btn(k, true))); ln.append(b, lk); seg.appendChild(ln);
+  });
+}
+const FKIDS = [["if", "Intervallfasten"], ["water", "Wasserfasten"]];
 function paintNav() {
   NAVG.forEach(g => {
     const ts = navTabs(g);
     document.querySelectorAll('[data-gt="' + g.id + '"]').forEach(e => { e.textContent = ts.length === 1 ? ts[0][1] : g.name; });
     document.querySelectorAll('.navSeg[data-g="' + g.id + '"]').forEach(seg => {
-      seg.textContent = ""; seg.style.display = ts.length > 1 ? "" : "none";
-      ts.forEach(([id, n]) => { const b = mk("button", id === curTab ? "on" : "", n); b.dataset.to = id; seg.appendChild(b); });
+      lineSeg(seg, ts.map(([id, n]) => ({ n, on: id === curTab, d: ["to", id],
+        kids: id === "tab-fast" ? FKIDS.map(([v, m]) => ({ n: m, on: v === fSub, d: ["fk", v] })) : null })));
     });
   });
 }
 document.querySelectorAll(".navSeg").forEach(seg => seg.addEventListener("click", e => {
+  const k = e.target.closest("button[data-fk]");
+  if (k) { fSub = k.dataset.fk; lsSet("atem.fastSub", fSub); renderFast(); $("tab-fast").scrollTop = 0; return; }
   const b = e.target.closest("button[data-to]"); if (!b) return;
   lsSet("atem.lastTab", b.dataset.to); showTab(b.dataset.to);
 }));
@@ -4949,20 +4980,14 @@ function openExHist(x) {
 on("gExOk", () => $("gExM").classList.remove("on"));
 
 /* ---------- Training tab: Kraft (Gym, EMOM) / Mobility / Cardio (HIIT, Zone 2) ----------
-   Top segment = groups, second segment = the parts of the open group (only when it has more than one).
+   One row (lineSeg): the groups, the open group carries its parts inside (only when it has more than one).
    gSub is always a part ("gym", "emom", "stretch", "hiit", "z2"); EMOM and HIIT open the timer section. */
 let gLast = lsGet("atem.gymSub2", {}) || {};   // last part per group, so tapping "Cardio" goes back to where you were
 const grpOf = v => TGROUPS.find(g => g.kids.includes(v)) || TGROUPS[0];
 function paintSub() {
-  const gs = TGROUPS.filter(g => g.kids.some(subOn)), cur = grpOf(gSub), kids = cur.kids.filter(subOn);
-  document.querySelectorAll(".subSeg").forEach(seg => {
-    seg.textContent = ""; seg.style.display = gs.length > 1 ? "" : "none";
-    gs.forEach(g => { const b = mk("button", g === cur ? "on" : "", g.name); b.dataset.grp = g.id; seg.appendChild(b); });
-  });
-  document.querySelectorAll(".subSeg2").forEach(seg => {
-    seg.textContent = ""; seg.style.display = kids.length > 1 ? "" : "none";
-    kids.forEach(id => { const b = mk("button", id === gSub ? "on" : "", TSUBS.find(t => t.id === id).name); b.dataset.sub = id; seg.appendChild(b); });
-  });
+  const gs = TGROUPS.filter(g => g.kids.some(subOn)), cur = grpOf(gSub);
+  document.querySelectorAll(".subSeg").forEach(seg => lineSeg(seg, gs.map(g => ({ n: g.name, on: g === cur, d: ["grp", g.id],
+    kids: g.kids.filter(subOn).map(id => ({ n: TSUBS.find(t => t.id === id).name, on: id === gSub, d: ["sub", id] })) }))));
 }
 function setSub(v) {
   if (window.HT_timerRunning && window.HT_timerRunning()) return;
@@ -4972,11 +4997,11 @@ function setSub(v) {
   lsSet("atem.lastTab", isIv(v) ? "timer" : "tab-gym");
 }
 document.querySelectorAll(".subSeg").forEach(seg => seg.addEventListener("click", e => {
+  const k = e.target.closest("button[data-sub]"); if (k) { setSub(k.dataset.sub); return; }
   const b = e.target.closest("button[data-grp]"); if (!b) return;
   const g = TGROUPS.find(x => x.id === b.dataset.grp), l = gLast[g.id];
   setSub(g.kids.includes(l) && subOn(l) ? l : g.kids.find(subOn));
 }));
-document.querySelectorAll(".subSeg2").forEach(seg => seg.addEventListener("click", e => { const b = e.target.closest("button[data-sub]"); if (b) setSub(b.dataset.sub); }));
 function tplCard(p, all, tk, now) {
   const card = mk("div", "card gTplC"), h = mk("h3"), l = mk("span"); l.appendChild(document.createTextNode(p.name));
   if (D(tk).gym.some(e => e.plan === p.id)) { l.appendChild(document.createTextNode(" ")); l.appendChild(mk("span", "gToday ok", "✓ heute")); }
@@ -5781,7 +5806,7 @@ function fastRow(L, f) {
 }
 function renderFast() {
   $("fDt").textContent = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
-  $("fSub").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === fSub));
+  paintNav();
   $("fIF").style.display = fSub === "if" ? "" : "none"; $("fW").style.display = fSub === "water" ? "" : "none";
   const L = fastsAll(true), done = L.filter(f => !f.active), P = eatPeriods(L);
   // stats
@@ -5907,7 +5932,6 @@ on("fEdOk", () => {
   }
   $("fEdM").classList.remove("on"); fEd = null; renderAll();
 });
-on("fSub", e => { const b = e.target.closest("button"); if (!b) return; fSub = b.dataset.v; lsSet("atem.fastSub", fSub); renderFast(); $("tab-fast").scrollTop = 0; });
 on("fGoIF", () => {
   if (FA && FA.kind === "if") openFastEd("end");
   else if (FA) { fSub = "water"; lsSet("atem.fastSub", fSub); renderFast(); }
