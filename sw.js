@@ -1,4 +1,4 @@
-const CACHE = "atem-v59-strong";
+const CACHE = "atem-v60-nem";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 // cache: "reload" / "no-cache" skip the browser's HTTP cache (GitHub Pages keeps files up to 10 min), so a new version shows up on the next open
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });
@@ -12,9 +12,13 @@ self.addEventListener("fetch", e => {
 // reminders from the push server (push/worker.js)
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Habits", { body: d.body || "", tag: d.tag || "atem", icon: "icon-192.png", badge: "icon-192.png", data: { tab: "tab-fast" } }));
+  e.waitUntil(self.registration.showNotification(d.title || "Habits", { body: d.body || "", tag: d.tag || "atem", icon: "icon-192.png", badge: "icon-192.png", data: { tab: d.tag === "ne" ? "tab-nem" : "tab-fast" } }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => cs.length ? cs[0].focus() : self.clients.openWindow("./#fasten")));
+  const tab = (e.notification.data || {}).tab || "tab-fast";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
+    if (!cs.length) return self.clients.openWindow(tab === "tab-nem" ? "./#nem" : "./#fasten");
+    cs[0].postMessage({ go: tab }); return cs[0].focus();
+  }));
 });

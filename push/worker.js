@@ -11,6 +11,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
 const TEXT = {
   fi: ["Noch 1 Stunde fasten", "Dein Fastenziel ist in einer Stunde erreicht."],
   fw: ["Noch 1 Stunde bis zum Ziel", "Dein Wasserfasten erreicht in einer Stunde das Ziel."],
+  ne: ["Nahrungsergänzungsmittel", "Zeit für deine Nahrungsergänzungsmittel. In der App abhaken."],
   ee: ["Essfenster schließt in 1 Stunde", "Nach der letzten Mahlzeit „Fasten starten“ tippen."],
 };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ "Content-Type": "application/json" }, CORS) });
@@ -111,7 +112,7 @@ export class Hub {
       if (!b || !b.sub || typeof b.sub.endpoint !== "string" || !b.sub.keys) return json({ error: "sub fehlt" }, 400);
       const k = "s:" + await sha(b.sub.endpoint);
       if (url.pathname === "/schedule") {
-        const jobs = (Array.isArray(b.jobs) ? b.jobs : []).slice(0, 20)
+        const jobs = (Array.isArray(b.jobs) ? b.jobs : []).slice(0, 80)
           .filter(j => j && Number(j.at) > 0)
           .filter(j => TEXT[j.id] && Number(j.at) < Date.now() + 40 * 864e5)
           .map(j => ({ id: String(j.id), at: Number(j.at) }));
