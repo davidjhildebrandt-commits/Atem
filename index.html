@@ -545,6 +545,7 @@
 .z2In{display:flex;gap:10px}
 .z2In>div{flex:1}
 .gTplC .gList{margin-bottom:12px}
+.scAsk{text-align:left;font-size:13px;line-height:1.45;margin-bottom:8px}.scMap{max-height:40vh;overflow:auto;text-align:left;margin-bottom:10px}.scMap .set{margin:0 0 10px}
 .gLi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 0;border-top:1px solid #ffffff10;font-size:14px}
 .gLi:first-child{border-top:0}
 .gLi .c{color:var(--mute);width:28px;flex:none;font-variant-numeric:tabular-nums}
@@ -604,7 +605,7 @@
 .emHint{font-size:13px;color:var(--mute);line-height:1.45;margin:12px 4px 0}
 .amRow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #ffffff10;font-size:14px}
 .amRow:first-child{border-top:0}.amRow span:last-child{color:var(--mute);text-align:right}
-.dlWk{margin:4px 0 10px}
+
 .gGoal.nc{color:#f0c25a}
 .gSets{padding:6px 0 0}
 .gRow{display:grid;grid-template-columns:28px minmax(0,1fr) 64px 60px 44px;gap:6px;align-items:center;padding:4px;border-radius:12px}
@@ -945,11 +946,17 @@
 <section id="tab-gym" class="screen">
   <div class="wrap">
     <div id="gymHome">
-      <div class="hello"><div><h1>Training</h1><div class="dt" id="gPlanDt"></div></div><button class="iconBtn" id="gSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+      <div class="hello"><h1>Training</h1><button class="iconBtn" id="gSetBtn" aria-label="Training-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
       <div class="seg subSeg"></div><div class="seg subSeg2"></div>
       <div id="gSubGym">
-        <div id="gDlNote"></div>
-        <div id="gPlans"></div>
+        <div class="card">
+          <h3><span>Strong-Import</span><small id="scLast"></small></h3>
+          <div class="muted info" style="margin-bottom:8px">Dein Gym-Training planst und trackst du in Strong. In Strong: Profil › Einstellungen › Daten exportieren, die CSV-Datei sichern und hier auswählen. Nimm ruhig jedes Mal den ganzen Export, vorhandene Workouts werden nicht doppelt eingetragen. Die Datei wird nur auf diesem Gerät gelesen.</div>
+          <div class="muted" id="gWk" style="margin-bottom:10px"></div>
+          <button class="pbtn org" id="gMyImp" style="margin-top:0">Strong-Export (CSV) auswählen</button>
+          <input type="file" id="gMyFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" style="display:none">
+          <div class="muted" id="gMyNote" style="margin-top:8px"></div>
+        </div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
           <div class="muted info" style="margin-bottom:6px">Pro Übung der Verlauf des Volumens (Gewicht × Wdh. aller Sätze, bei Körpergewicht die Wdh.) über die letzten 60 Tage, nach Datum aufgetragen. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Tippen zeigt die Historie.</div>
@@ -958,13 +965,12 @@
         </div>
         <div class="card">
           <h3><span>Trainingsfaktoren</span><small>alle Workouts</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Was macht dein Training stärker? Jedes Workout wird mit dem letzten Workout desselben Plans verglichen: pro Übung das Volumen (Gewicht × Wdh., bei Körpergewicht die Wdh., bei Halteübungen die Sekunden), gemittelt über alle Übungen, die in beiden vorkommen. Zone 2, Mobility, Deload, nachgetragene Workouts und „Nicht vergleichbar“ zählen nicht. Wirkung vergleicht Workouts mit und ohne den Faktor: grün bis +5 = mit dem Faktor deutlich mehr Volumen, rot bis −5 = deutlich weniger (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Workout mit dem Faktor, mindestens 5 mit und 5 ohne. Nüchtern kommt aus dem Fasten (beim Start lief ein Fasten), Mobility vorher aus einer Mobility-Einheit in den 2 Stunden davor; deine Antwort nach dem Workout zählt immer. Atem und Kälte vorher: am selben Tag vor dem Workout. Alkohol am Vortag kommt aus dem Check-in. Welche Faktoren gefragt werden, stellst du im Zahnrad ein. Ein Zusammenhang, kein Beweis.</div>
+          <div class="muted info" style="margin-bottom:6px">Was macht dein Training stärker? Jedes Workout wird mit dem letzten Workout desselben Plans verglichen: pro Übung das Volumen (Gewicht × Wdh., bei Körpergewicht die Wdh., bei Halteübungen die Sekunden), gemittelt über alle Übungen, die in beiden vorkommen. Zone 2, Mobility, Deload, nachgetragene Workouts und „Nicht vergleichbar“ zählen nicht. Wirkung vergleicht Workouts mit und ohne den Faktor: grün bis +5 = mit dem Faktor deutlich mehr Volumen, rot bis −5 = deutlich weniger (+5 = eine ganze Standardabweichung). Gezählt wird ab dem ersten Workout mit dem Faktor, mindestens 5 mit und 5 ohne. Nüchtern kommt aus dem Fasten (beim Start lief ein Fasten), Mobility vorher aus einer Mobility-Einheit in den 2 Stunden davor; deine Antwort im Workout zählt immer. Atem und Kälte vorher: am selben Tag vor dem Workout. Alkohol am Vortag kommt aus dem Check-in. Welche Faktoren gefragt werden, stellst du im Zahnrad ein. Ein Zusammenhang, kein Beweis.</div>
           <div id="ovTF"></div>
         </div>
         <div class="card fold" data-fold="gymhist">
           <h3 class="fh"><span>Letzte Workouts</span></h3>
           <div id="gHist"></div>
-          <button class="ghost full keep" id="gAdd" style="margin-top:10px">+ Workout nachtragen</button>
         </div>
       </div>
       <div id="gSubStr" style="display:none">
@@ -1282,17 +1288,6 @@
     <div class="setGrp" id="tSubList"></div>
     <div class="setH">Trainingsfaktoren</div>
     <div class="setGrp" id="tfSet"></div>
-    <div class="setH">Deload</div>
-    <div class="setGrp" id="dlSet"></div>
-    <div class="setH">Eigener Plan aus Strong <small id="gMySub"></small></div>
-    <div class="setGrp">
-    <div class="muted" id="gMyTxt" style="margin-bottom:8px"></div>
-    <div class="muted" id="gMyHow" style="margin-bottom:10px;font-size:13px;line-height:1.45"></div>
-    <button class="sbtn" id="gMyImp">Strong-Export (CSV) auswählen</button>
-    <button class="sbtn gDel" id="gMyDel" style="margin-top:8px;display:none">Eigenen Plan entfernen</button>
-    <input type="file" id="gMyFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" style="display:none">
-    <div class="muted" id="gMyNote" style="margin-top:8px;min-height:1em"></div>
-    </div>
     <button class="pbtn" id="gSetOk">Fertig</button>
   </div>
 </div>
@@ -1388,16 +1383,6 @@
   </div>
 </div>
 
-<div class="modal" id="gPrevM">
-  <div class="box gBox gPrev">
-    <h3 id="gPrevT"></h3>
-    <p id="gPrevS"></p>
-    <div id="gPrevB"></div>
-    <button class="pbtn org" id="gPrevGo">Workout beginnen</button>
-    <button class="sbtn" id="gPrevX" style="margin-top:8px">Schließen</button>
-  </div>
-</div>
-
 <div class="modal" id="gMenuM">
   <div class="box gBox">
     <h3 id="gMenuT"></h3>
@@ -1483,10 +1468,7 @@
   <div class="box gBox">
     <h3>Aus Strong übernehmen</h3>
     <p id="scSum"></p>
-    <div class="muted" id="scHow" style="text-align:left;font-size:13px;margin:0 0 10px;line-height:1.45"></div>
-    <div id="scLbl" style="text-align:left;font-size:13px;color:var(--mute);margin:0 0 2px">Deine Vorlagen:</div>
     <div id="scList"></div>
-    <div id="scDemo"></div>
     <button class="pbtn org" id="scGo">Übernehmen</button>
     <button class="sbtn" id="scX">Abbrechen</button>
   </div>
@@ -1879,7 +1861,7 @@ const TGROUPS = [
   { id: "cardio", name: "Cardio", kids: ["hiit", "z2"] },
 ];
 const TSUBS = [
-  { id: "gym", name: "Gym", sub: "Kraft · Workouts aus deinen Vorlagen" },
+  { id: "gym", name: "Gym", sub: "Kraft · Fortschritt aus deinem Strong-Export" },
   { id: "emom", name: "EMOM", sub: "Kraft · EMOM-Timer" },
   { id: "stretch", name: "Mobility", sub: "Mobility-Routine" },
   { id: "hiit", name: "HIIT", sub: "Cardio · HIIT-Timer" },
@@ -2058,7 +2040,7 @@ function paintTSubs() {
     L.appendChild(r);
   });
 }
-const openTSet = () => { paintTSubs(); paintMyPlan(); paintDeload(); paintTFSet(); $("gSetM").classList.add("on"); };
+const openTSet = () => { paintTSubs(); paintTFSet(); $("gSetM").classList.add("on"); };
 on("gSetBtn", openTSet); on("tSetBtn", openTSet);
 on("gSetOk", () => $("gSetM").classList.remove("on"));
 on("fSetBtn", () => { paintPush(); $("fSetM").classList.add("on"); });
@@ -2067,7 +2049,7 @@ on("fSetOk", () => $("fSetM").classList.remove("on"));
 /* X top right in every pop-up that has a plain "close" action: it presses that button, so saving/re-rendering stays the same.
    Pop-ups that ask a real question (end exercise? log this training?) keep only their own buttons. */
 const MX = { setM: "setOk", ciSetM: "ciSetOk", gSetM: "gSetOk", fSetM: "fSetOk", abM: "abOk", sumM: "sumOk", coldM: "cCancel", editM: "edCancel",
-  amM: "amNo", dayM: "dayOk", gPrevM: "gPrevX", gMenuM: "gMenuOk", gRestM: "grRestOk", gDetM: "gDetOk", gExM: "gExOk", gSumM: "gSumOk",
+  amM: "amNo", dayM: "dayOk", gMenuM: "gMenuOk", gRestM: "grRestOk", gDetM: "gDetOk", gExM: "gExOk", gSumM: "gSumOk",
   quickM: "qkCancel", gAddM: "gAddNo", fEdM: "fEdNo", scM: "scX" };
 Object.entries(MX).forEach(([m, btn]) => {
   const box = $(m) && $(m).querySelector(".box"); if (!box || !$(btn)) return;
@@ -3705,8 +3687,8 @@ const PL = lsGet("atem.plan", null) || {};
 const EX = PL.ex && typeof PL.ex === "object" ? PL.ex : {};
 const PLANS = Array.isArray(PL.plans) ? PL.plans.filter(p => p && p.id && Array.isArray(p.ex)) : [];
 const STR_SEC = 30;
-/* Own plan of another person, taken over from their Strong export (see "Eigener Plan aus Strong" below).
-   It lives only in localStorage atem.myPlan and never replaces the frozen plan above in the code:
+/* What the Strong import remembers, localStorage atem.myPlan: kinds of the imported exercises (k) and the time of the last import (t).
+   plans = templates from an older version of the import, only used for names now:
    { v:1, t, plans:[{ id:"u1", name, wd, ex:[{ x:"s:Name", s, band, lo, hi, p }] }], k:{ "s:Name": "w"|"reps"|"hold"|"cardio" } } */
 let MY = lsGet("atem.myPlan", null);
 const myOn = () => !!(MY && Array.isArray(MY.plans) && MY.plans.length);
@@ -3763,33 +3745,9 @@ function goalOf(pe, prev, x) {
   if (pe.hi && sets.length >= pe.s && reps.every(r => r >= pe.hi)) return { t: wk && w ? "⬆ Mehr Gewicht, wieder bei " + (pe.lo || pe.hi) + " Wdh." : "⬆ Schwerere Variante", c: "up" };
   return { t: wk && w ? "➕ Gleiches Gewicht, mehr Wdh." : "➕ Mehr Wdh." };
 }
-/* ---------- Deload (optional, Training gear): every N weeks one gym workout with half the sets and ~60 % of the last weight.
-   atem.deload { on, wk:6|7|8, since (ms, when switched on) }. Deload workouts are saved with dl:1 and left out of
-   "Vorher", %, goals, PRs and progressive overload, like nicht-vergleichbare entries. */
-let DL = Object.assign({ on: false, wk: 8, since: 0 }, lsGet("atem.deload", {}));
-const dlSave = () => lsSet("atem.deload", DL);
-function dlDue() {
-  if (!DL.on) return false;
-  const last = gymAll().find(r => r.e.dl);
-  const base = Math.max(DL.since || 0, last ? last.e.t : 0);
-  return Date.now() - base >= DL.wk * 7 * 864e5;
-}
+/* Deload workouts (dl:1) come only from older entries of the former gym tracking; they stay out of "Vorher", %, PRs and
+   progressive overload, like nicht-vergleichbare entries. */
 const dlW = w => w ? Math.max(0, Math.round(w * 0.6 / 2.5) * 2.5) : 0;
-function paintDeload() {
-  const B = $("dlSet"); if (!B) return; B.textContent = "";
-  const r = mk("button", "featRow" + (DL.on ? " on" : "")); r.setAttribute("role", "switch"); r.setAttribute("aria-checked", DL.on ? "true" : "false");
-  const tx = mk("span", "tx"); tx.appendChild(mk("b", "", "Deload-Workout automatisch"));
-  tx.appendChild(mk("small", "", "Alle " + DL.wk + " Wochen ein leichteres Gym-Workout: halbe Sätze, ca. 60 % Gewicht, schon eingetragen. Kein Muss, hilft bei zwickenden Gelenken oder Stillstand."));
-  r.appendChild(tx); r.appendChild(mk("span", "sw"));
-  r.addEventListener("click", () => { DL.on = !DL.on; if (DL.on) DL.since = Date.now(); dlSave(); paintDeload(); renderGym(); });
-  B.appendChild(r);
-  if (DL.on) {
-    const sg = mk("div", "seg dlWk");
-    [6, 7, 8].forEach(n => { const b = mk("button", n === DL.wk ? "on" : "", n + " Wochen"); b.addEventListener("click", () => { DL.wk = n; dlSave(); paintDeload(); renderGym(); }); sg.appendChild(b); });
-    B.appendChild(sg);
-  }
-}
-
 /* ---------- notes: per exercise in entry.xn {x: text}, for the whole workout in entry.note (both local only, part of the backup via days) ---------- */
 const NOTE_MAX = 500;
 /* latest note before `before`: for exercise x, or (x null) the workout note of plan pid */
@@ -3871,32 +3829,30 @@ function gaDeload(on) {
 /* past: {t0, sec} for a back-dated workout of the frozen plan */
 function startPlan(pid, past) {
   const p = PLAN(pid); if (!p) return; gBeep(880, 0.01);
-  const dl = !past && !notGym(pid) && dlDue();
-  GA = { id: rid(), plan: pid, t0: past ? past.t0 : Date.now(), past: past ? past.sec : 0, rest: null, ...(dl ? { dl: 1 } : {}), ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: gaSets(pe, dl) })) };
-  gaSave(); $("gPrevM").classList.remove("on"); renderGym(); $("tab-gym").scrollTop = 0;
+  GA = { id: rid(), plan: pid, t0: past ? past.t0 : Date.now(), past: past ? past.sec : 0, rest: null, ex: p.ex.map(pe => ({ x: pe.x, nc: false, sets: gaSets(pe) })) };
+  gaSave(); renderGym(); $("tab-gym").scrollTop = 0;
 }
 /* ---------- Nachtragen: a complete past workout of the plan (Gym, Mobility) or a HIIT / EMOM session.
    Saved straight away without sets (quick:1, ex:[]), so it counts for habit, week and consistency but never for progressive overload. */
 let gAddFix = null;
-function openGymAdd(fix) {
-  gAddFix = fix || null;
+function openGymAdd(fix) {   // "S" Mobility, "I" HIIT / EMOM
+  gAddFix = fix;
   const sel = $("gAddPl"); sel.textContent = "";
   let opts;
   const ivm = window.HT_ivMode ? window.HT_ivMode() : "hiit", ivN = ivm === "emom" ? "EMOM" : "HIIT";
   if (fix === "I") opts = [[ivm, ivN]];
-  else opts = (fix === "S" ? MOBP : fix ? [fix] : gymPlanIds()).filter(id => PLAN(id)).map(id => [id, PLAN(id).name]);
-  if (!opts.length) { gAsk("", "Kein Trainingsplan", "Auf diesem Gerät ist noch kein Plan für dieses Training. Importiere zuerst deinen Strong-Export oder ein Backup mit deinem Plan.", [{ t: "OK", cls: "dark" }]); return; }
+  else opts = MOBP.filter(id => PLAN(id)).map(id => [id, PLAN(id).name]);
+  if (!opts.length) { gAsk("", "Kein Trainingsplan", "Auf diesem Gerät ist noch kein Plan für dieses Training. Importiere zuerst ein Backup mit deinem Plan.", [{ t: "OK", cls: "dark" }]); return; }
   opts.forEach(([v, n]) => { const o = mk("option", "", n); o.value = v; sel.appendChild(o); });
   $("gAddPlW").style.display = opts.length > 1 ? "" : "none";
-  $("gAddT").textContent = fix === "S" ? "Einheit nachtragen" : fix === "I" ? ivN + " nachtragen" : "Workout nachtragen";
+  $("gAddT").textContent = fix === "S" ? "Einheit nachtragen" : ivN + " nachtragen";
   $("gAddP").textContent = fix === "I" ? "Trägt eine komplette Einheit ein. Sie zählt für " + ivN + " und die Wochenübersicht. Wiederholungen werden nicht erfasst, darum zählt sie nicht für Progressive Overload."
-    : "Trägt " + (fix === "S" ? "eine komplette Einheit (Mobility-Routine oder Sehnen)" : "ein komplettes Workout aus deinem Plan") + " ein. " + (fix === "S" ? "Die Mobility-Routine zählt für Mobility und die Konsistenz, Sehnen-Einheiten stehen in der Liste." : "Es zählt für die Wochenübersicht und die Konsistenz.") + " Gewichte und Wiederholungen werden nicht erfasst, darum zählt es nicht für Progressive Overload.";
-  const dur = fix === "S" ? 15 : fix === "I" ? 25 : 60, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
+    : "Trägt eine komplette Einheit (Mobility-Routine oder Sehnen) ein. Die Mobility-Routine zählt für Mobility und die Konsistenz, Sehnen-Einheiten stehen in der Liste. Einzelne Sätze werden nicht erfasst, darum zählt sie nicht für Progressive Overload.";
+  const dur = fix === "S" ? 15 : 25, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
   $("gAddWhen").value = toLoc(t.getTime()); $("gAddWhen").max = toLoc(Date.now());
   $("gAddDur").value = String(dur); $("gAddErr").textContent = "";
   $("gAddM").classList.add("on");
 }
-on("gAdd", () => openGymAdd());
 on("gStrAdd", () => openGymAdd("S"));
 on("gAddNo", () => $("gAddM").classList.remove("on"));
 on("gAddOk", () => {
@@ -4118,24 +4074,7 @@ function gTick() {
 setInterval(() => { if (GA) gTick(); }, 250);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && GA) gTick(); });
 
-/* ---------- template preview, history, exercise history ---------- */
-function openPreview(pid) {
-  const p = PLAN(pid), last = gymAll().find(r => r.e.plan === pid);
-  $("gPrevT").textContent = p.name;
-  $("gPrevS").textContent = last ? "Zuletzt durchgeführt: " + agoT(last.e.t) : "Noch nie durchgeführt";
-  const B = $("gPrevB"); B.textContent = "";
-  p.ex.forEach(pe => {
-    const r = mk("button", "gPvRow"); r.appendChild(mk("span", "ic", exName(pe.x).charAt(0)));
-    const t = mk("span", "tx"); t.appendChild(mk("b", "", pe.s + " × " + exName(pe.x))); t.appendChild(mk("small", "", pe.band || (kindOf(pe.x) === "time" ? "je 0:30" : "")));
-    r.appendChild(t);
-    const pv = lastOf(pe.x); r.appendChild(mk("span", "lv", pv && kindOf(pe.x) !== "time" ? setT(pe.x, topOf(pv.sets)) : ""));
-    r.addEventListener("click", () => openExHist(pe.x));
-    B.appendChild(r);
-  });
-  $("gPrevGo").onclick = () => startPlan(pid);
-  $("gPrevM").classList.add("on");
-}
-on("gPrevX", () => $("gPrevM").classList.remove("on"));
+/* ---------- history, exercise history ---------- */
 let gDet = null;
 function openGymDet(k, id) { gDet = { k, id }; paintGymDet(); $("gDetM").classList.add("on"); }
 function paintGymDet() {
@@ -4241,7 +4180,7 @@ document.querySelectorAll(".subSeg").forEach(seg => seg.addEventListener("click"
 document.querySelectorAll(".subSeg2").forEach(seg => seg.addEventListener("click", e => { const b = e.target.closest("button[data-sub]"); if (b) setSub(b.dataset.sub); }));
 function tplCard(p, all, tk, now) {
   const card = mk("div", "card gTplC"), h = mk("h3"), l = mk("span"); l.appendChild(document.createTextNode(p.name));
-  if (isMobP(p.id) && D(tk).gym.some(e => e.plan === p.id)) { l.appendChild(document.createTextNode(" ")); l.appendChild(mk("span", "gToday ok", "✓ heute")); }
+  if (D(tk).gym.some(e => e.plan === p.id)) { l.appendChild(document.createTextNode(" ")); l.appendChild(mk("span", "gToday ok", "✓ heute")); }
   h.appendChild(l);
   const last = all.find(r => r.e.plan === p.id);
   h.appendChild(mk("small", "", last ? agoT(last.e.t) : "noch nie")); card.appendChild(h);
@@ -4256,7 +4195,7 @@ function tplCard(p, all, tk, now) {
     ul.appendChild(r);
   });
   card.appendChild(ul);
-  const b = mk("button", "pbtn org", isMobP(p.id) ? "Starten" : "Workout beginnen"); b.addEventListener("click", () => startPlan(p.id)); card.appendChild(b);
+  const b = mk("button", "pbtn org", "Starten"); b.addEventListener("click", () => startPlan(p.id)); card.appendChild(b);
   return card;
 }
 function histList(L, list) {
@@ -4297,25 +4236,27 @@ function renderGym() {
     const anyS = poRows(SB, sg);
     $("ovSehSub").textContent = anyS ? "" : "Sobald du Sehnen-Einheiten speicherst, siehst du hier deinen Fortschritt.";
   } else {
-    const P = $("gPlans"); P.textContent = "";
-    gymPlanIds().filter(id => PLAN(id)).forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
-    const DN = $("gDlNote"); DN.textContent = "";
-    if (dlDue()) DN.appendChild(mk("div", "gDlBar", "Deload fällig: dein nächstes Workout wird leichter, mit halben Sätzen und ca. 60 % vom letzten Gewicht. Im Workout kannst du es abwählen."));
-    if (!gymPlanIds().length) P.appendChild(mk("div", "muted emptyNote", "Noch kein Trainingsplan auf diesem Gerät. Importiere deinen Strong-Export über das Zahnrad oben oder in den Einstellungen ein Backup, das deinen Plan enthält."));
-    paintMyPlan();
+    const m = monday(now); let n = 0; for (let i = 0; i < 7; i++) n += D(dkey(addDays(m, i))).gym.filter(e => !notGym(e.plan)).length;
+    $("gWk").textContent = "Diese Woche " + n + (n === 1 ? " Workout" : " Workouts") + ", Ziel " + goalShort(goalN("gym")) + ".";
+    const li = all.find(r => r.e.src === "strong" && !notGym(r.e.plan)); $("scLast").textContent = li ? "Stand " + dayLbl(li.k) : "";
     histList($("gHist"), all.filter(r => !notGym(r.e.plan)));
     renderGymStats();
   }
   paintGymDet();
 }
-["gDetM", "gExM", "gSumM", "gPrevM", "gMenuM", "gRestM", "scM", "gAddM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "gDetM") gDet = null; } }));
+["gDetM", "gExM", "gSumM", "gMenuM", "gRestM", "scM", "gAddM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "gDetM") gDet = null; } }));
 
 /* ---------- progressive overload per exercise (bottom of the Gym sub tab) ---------- */
 const volT = (x, v) => { const k = kindOf(x); if (k === "cardio") return kgT(Math.round(v * 10) / 10) + " km"; if (k === "hold") return Math.round(v) + " s"; if (k === "reps") return Math.round(v) + " Wdh."; return Math.round(v).toLocaleString("de-DE") + " kg"; };
 function renderGymStats() {
   const B = $("ovGym"); B.textContent = "";
-  const any = poRows(B, (myOn() ? gymPlanIds() : ["A", "B"].filter(id => PLAN(id))).map(pid => [planName(pid), PLAN(pid).ex.map(pe => pe.x)]));
-  $("ovGymSub").textContent = any ? "" : "Sobald du Workouts speicherst, siehst du hier deinen Fortschritt.";
+  // every exercise of the last 60 days, under the workout it was last done in (cycling counts for Zone 2)
+  const cut = Date.now() - 60 * 864e5, gs = new Map(), seen = new Set(), all = gymAll().filter(r => !notGym(r.e.plan));
+  all.filter(r => r.e.t >= cut).forEach(({ e }) => (e.ex || []).forEach(it => {
+    if (it.x === "cycling" || !it.sets.length || seen.has(it.x)) return;
+    seen.add(it.x); const n = planName(e.plan, e); if (!gs.has(n)) gs.set(n, []); gs.get(n).push(it.x);
+  }));
+  $("ovGymSub").textContent = poRows(B, [...gs]) ? "" : all.length ? "Kein Workout in den letzten 60 Tagen. Importiere deinen aktuellen Strong-Export." : "Sobald du deinen Strong-Export importierst, siehst du hier deinen Fortschritt.";
   renderTF();
 }
 
@@ -4369,11 +4310,13 @@ function tfVal(f, r) {
 function tfSet(k, id, key, v) {
   edit(k, d => { const y = d.gym.find(z => z.id === id); if (!y) return; y.f = Object.assign({}, y.f); if (v == null) delete y.f[key]; else y.f[key] = v; if (!Object.keys(y.f).length) delete y.f; });
 }
+/* workouts of the same kind: same former plan, or (Strong import without a plan) the same name */
+const tfKey = e => PLANS.some(p => p.id === e.plan) ? e.plan : "n:" + scKey(e.name || e.plan);
 /* % volume change against the last comparable workout of the same plan, or null */
 function tfDelta(r, all) {
   const e = r.e; if (!tfAsks(e) || e.dl || !e.ex) return null;
   all = all || gymAll();
-  const prev = all.find(p => p.e.t < e.t && p.e.plan === e.plan && !p.e.dl && !p.e.quick && p.e.ex && p.e.ex.length);
+  const prev = all.find(p => p.e.t < e.t && !notGym(p.e.plan) && tfKey(p.e) === tfKey(e) && !p.e.dl && !p.e.quick && p.e.ex && p.e.ex.length);
   if (!prev) return null;
   let s = 0, n = 0;
   e.ex.forEach(it => {
@@ -4412,7 +4355,7 @@ function renderTF() {
   const all = gymAll(), rows = TF.filter(tfOn);
   const pts = all.slice().reverse().map(r => ({ r, d: tfDelta(r, all) })).filter(p => p.d != null);   // oldest first
   if (!rows.length) { B.appendChild(mk("div", "muted", "Alle Trainingsfaktoren sind im Zahnrad abgeschaltet.")); return; }
-  if (!pts.length) { B.appendChild(mk("div", "muted", "Sobald du ein Workout zum zweiten Mal speicherst, vergleicht die App das Volumen mit dem letzten Mal und zeigt hier, was dein Training stärkt.")); return; }
+  if (!pts.length) { B.appendChild(mk("div", "muted", "Sobald ein Workout zum zweiten Mal importiert ist, vergleicht die App das Volumen mit dem letzten Mal und zeigt hier, was dein Training stärkt.")); return; }
   const cell = f => {
     const i0 = pts.findIndex(p => tfVal(f, p.r) === 1), yes = [], no = [];
     if (i0 >= 0) pts.slice(i0).forEach(p => { const x = tfVal(f, p.r); if (x === 1) yes.push(p.d); else if (x === 0) no.push(p.d); });
@@ -4454,7 +4397,7 @@ function paintTFSet() {
   TF.filter(f => !f.on || f.on()).forEach(f => {
     const on = tfOff[f.k] !== true, r = mk("button", "featRow" + (on ? " on" : "")); r.setAttribute("role", "switch"); r.setAttribute("aria-checked", on ? "true" : "false");
     const tx = mk("span", "tx"); tx.appendChild(mk("b", "", f.short));
-    tx.appendChild(mk("small", "", f.ask ? (f.k === "fast" ? "Frage nach dem Workout, vorbelegt aus dem Fasten" : f.k === "stretch" ? "Frage nach dem Workout, vorbelegt aus deinen Mobility-Einheiten" : "Frage nach dem Workout") : f.k === "alc" ? "Automatisch aus dem Check-in" : "Automatisch: Einheit am selben Tag vor dem Workout"));
+    tx.appendChild(mk("small", "", f.ask ? (f.k === "fast" ? "Antwort im Workout, vorbelegt aus dem Fasten" : f.k === "stretch" ? "Antwort im Workout, vorbelegt aus deinen Mobility-Einheiten" : "Antwort im Workout unter „Letzte Workouts“") : f.k === "alc" ? "Automatisch aus dem Check-in" : "Automatisch: Einheit am selben Tag vor dem Workout"));
     r.appendChild(tx); r.appendChild(mk("span", "sw"));
     r.addEventListener("click", () => { if (on) tfOff[f.k] = true; else delete tfOff[f.k]; lsSet("atem.tf", tfOff); paintTFSet(); renderGym(); });
     B.appendChild(r);
@@ -4586,11 +4529,11 @@ function importStrong(j) {
 window.HT_importStrong = j => { const n = importStrong(j); renderAll(); return n; };
 // The history is no longer bundled with the app (personal data stays on the device). Entries already imported (ids strong-*) stay untouched.
 
-/* ---------- Eigener Plan aus Strong (for other people using the app) ----------
-   Strong's CSV export ("Daten exportieren") holds only finished workouts, one row per set; templates are not in it.
-   So the templates are derived from the workouts: every workout name that came up at least twice lately becomes
-   a template, with the exercise order of its last session, the usual number of working sets and the rep range.
-   The frozen plan in the code stays untouched: the own plan sits in atem.myPlan and can be removed again. */
+/* ---------- Strong import ----------
+   Gym workouts are planned and logged in Strong (USER, 30.12.2026); the app only takes over the CSV export ("Daten exportieren",
+   finished workouts, one row per set). Exercises that the app knows from its earlier own gym log (atem.plan.ex) keep their id, so
+   the progress goes on in one line: same name automatically, others by the choice in the import dialog (atem.exMap
+   {Strong name: exercise id}). Everything else gets the id "s:<Strong name>", its kind sits in atem.myPlan.k. */
 function csvRows(txt) {
   txt = txt.replace(/^﻿/, "");
   const first = txt.split(/\r?\n/, 1)[0], sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : first.includes("\t") && !first.includes(",") ? "\t" : ",";
@@ -4657,115 +4600,93 @@ function scKinds(ws) {
   });
   return k;
 }
-const scSet = (s, k) => k === "cardio" ? { km: s.km, sec: s.sec } : k === "hold" ? { sec: s.sec } : { w: s.w, r: s.r };
-/* Templates come only from workouts the person marked in Strong: workout name starting with "habit:" (any case, spaces
-   around the colon allowed), e.g. "habit: Gym A - Full Body". Per marked name the latest marked workout is the template. */
+const scSet = (s, k) => k === "cardio" ? { km: s.km, sec: s.sec } : k === "hold" || k === "time" ? { sec: s.sec } : { w: s.w, r: s.r };
+/* older versions made templates from workouts named "habit: …"; the marker is still taken off the name */
 const SC_MARK = /^\s*habit\s*:\s*/i;
 const scClean = n => String(n || "").replace(SC_MARK, "").replace(/\s+/g, " ").trim();
 const scKey = n => scClean(n).toLowerCase();
-function scTemplates(ws, kinds) {
-  const by = new Map();
-  ws.forEach(w => { if (!w.mark) return; const k = scKey(w.raw); if (k) by.set(k, w); });   // oldest first, so the latest wins
-  return [...by.entries()].sort((a, b) => b[1].t - a[1].t).slice(0, 12).map(([key, lastW]) => {
-    const list = ws.filter(w => scKey(w.raw) === key);
-    const wdc = [0, 0, 0, 0, 0, 0, 0]; list.slice(-8).forEach(w => wdc[new Date(w.t).getDay()]++);
-    const top = wdc.indexOf(Math.max(...wdc)), wd = wdc[top] >= Math.max(2, Math.ceil(list.slice(-8).length * 0.6)) ? top : null;
-    const ex = lastW.ex.map(e => {
-      const k = kinds[e.x], rests = e.rest.slice().sort((a, b) => a - b);
-      const p = rests.length ? Math.round(rests[rests.length >> 1] / 15) * 15 : k === "cardio" ? 0 : k === "hold" ? 60 : 90;
-      const pe = { x: e.x, s: Math.max(1, Math.min(10, e.sets.length)), p };
-      if (k === "w" || k === "reps") {
-        const rs = e.sets.map(q => q.r).filter(r => r > 0);
-        if (rs.length) { const lo = Math.min(...rs), hi = Math.min(30, Math.max(...rs)); if (hi > lo) { pe.lo = lo; pe.hi = hi; pe.band = lo + "-" + hi; } else pe.band = lo + " Wdh."; }
-      }
-      return pe;
-    });
-    return { name: scClean(lastW.raw), key, n: list.length, lastT: lastW.t, wd, ex };
-  });
+let exMap = lsGet("atem.exMap", {}) || {};
+const exNorm = n => String(n).toLowerCase().replace(/\s+/g, " ").trim();
+const exAuto = n => Object.keys(EX).find(id => exNorm(EX[id].n) === exNorm(n));
+const exId = n => exMap[n] && EX[exMap[n]] ? exMap[n] : exMap[n] === "" ? "s:" + n : exAuto(n) || "s:" + n;
+/* which kind of session a workout is: a known plan by name, stretching routines → Mobility, else a gym workout ("X") */
+const scPlan = w => { const p = [...PLANS, ...(MY && MY.plans || [])].find(p => scKey(p.name) === scKey(w.raw)); return p ? p.id : /stretch|dehn|mobility/i.test(w.raw) ? "S" : "X"; };
+const scCls = id => isMobP(id) ? "m" : id === "E" ? "e" : "g";
+/* the entry a workout already has here: imported before, or logged in the app at the same time */
+function scHave(w) {
+  const id = "sc-" + scHash(w.key), c = scCls(scPlan(w)), L = D(dkey(new Date(w.t))).gym;
+  return L.find(e => e.id === id || (e.src === "strong" && Math.abs(e.t - w.t) < 120000))
+    || L.find(e => e.src !== "strong" && scCls(e.plan) === c && w.t < (e.end || e.t) + 6e5 && w.t + w.dur * 1000 > e.t - 6e5);
 }
 let SC = null;   // pending import shown in the dialog
 function scOpen(txt) {
-  const ws = parseStrong(txt), kinds = scKinds(ws), tpls = scTemplates(ws, kinds);
-  $("scHow").textContent = SC_HOW;
-  const demo = gymAll().filter(r => String(r.e.id).startsWith("strong-")).length;
-  SC = { ws, kinds, tpls, on: tpls.map(() => true), demo: false, nDemo: demo };
+  const ws = parseStrong(txt); SC = { ws, kinds: scKinds(ws), map: {} };
   const f = d => new Date(d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" });
-  $("scSum").textContent = ws.length + (ws.length === 1 ? " Workout" : " Workouts") + " vom " + f(ws[0].t) + " bis " + f(ws[ws.length - 1].t) + " gefunden. " + (tpls.length ? (tpls.length === 1 ? "1 markiertes Workout wird deine Vorlage." : tpls.length + " markierte Workouts werden deine Vorlagen.") : "Keins davon ist mit „habit:“ markiert, darum kommen nur die Workouts in den Verlauf" + (myOn() ? " und deine bisherigen Vorlagen bleiben." : ", Vorlagen entstehen keine."));
-  $("scHow").style.display = tpls.length ? "none" : "";
-  $("scLbl").style.display = tpls.length ? "" : "none";
+  const nw = ws.filter(w => { const h = scHave(w); return !h || h.quick; }).length;
+  $("scSum").textContent = ws.length + (ws.length === 1 ? " Workout" : " Workouts") + " vom " + f(ws[0].t) + " bis " + f(ws[ws.length - 1].t) + " gefunden, davon " + nw + " neu.";
   const L = $("scList"); L.textContent = "";
-  tpls.forEach((tp, i) => {
-    const b = mk("button", "gMenuRow gNc on"); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", "true");
-    b.appendChild(mk("span", "sw"));
-    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", tp.name));
-    tx.appendChild(mk("small", "", tp.ex.length + " Übungen · " + tp.n + "× gemacht · zuletzt " + f(tp.lastT) + " · " + tp.ex.map(pe => exName(pe.x)).slice(0, 4).join(", ") + (tp.ex.length > 4 ? " …" : "")));
-    b.appendChild(tx);
-    b.addEventListener("click", () => { SC.on[i] = !SC.on[i]; b.classList.toggle("on", SC.on[i]); b.setAttribute("aria-checked", SC.on[i] ? "true" : "false"); });
-    L.appendChild(b);
-  });
-  const Dm = $("scDemo"); Dm.textContent = "";
-  if (SC.demo) {
-    const b = mk("button", "gMenuRow gNc on"); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", "true");
-    b.appendChild(mk("span", "sw"));
-    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", "Mitgelieferten Verlauf entfernen")); tx.appendChild(mk("small", "", demo + " Workouts, die mit der App kamen und nicht von dir sind."));
-    b.appendChild(tx);
-    b.addEventListener("click", () => { SC.demo = !SC.demo; b.classList.toggle("on", SC.demo); b.setAttribute("aria-checked", SC.demo ? "true" : "false"); });
-    Dm.appendChild(b);
+  // exercises of the last 90 days without a known name: ask once whether they continue an exercise from the app's own log
+  const own = [...new Set(gymAll().filter(r => scCls(r.e.plan) === "g").flatMap(r => (r.e.ex || []).map(i => i.x)))].filter(x => EX[x] && x !== "cycling").sort((a, b) => exName(a).localeCompare(exName(b)));
+  const cnt = {}; ws.filter(w => w.t > ws[ws.length - 1].t - 90 * 864e5 && scCls(scPlan(w)) === "g").forEach(w => w.ex.forEach(e => { if (!exAuto(e.n)) cnt[e.n] = (cnt[e.n] || 0) + 1; }));
+  const ask = own.length ? Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]) : [];
+  if (ask.length) {
+    L.appendChild(mk("div", "muted scAsk", "Diese Übungen heißen in Strong anders als in deinem bisherigen Verlauf. Gehört eine zu einer alten Übung, wähle sie aus, dann läuft ihr Fortschritt weiter."));
+    const box = mk("div", "scMap"); L.appendChild(box);
+    ask.forEach(n => {
+      const r = mk("div", "set"), s = mk("select", "fIn"), l = mk("label", "", n); s.setAttribute("aria-label", n);
+      [["", "Eigene Übung"], ...own.map(x => [x, exName(x)])].forEach(([v, t]) => { const o = mk("option", "", t); o.value = v; s.appendChild(o); });
+      s.value = own.includes(exMap[n]) ? exMap[n] : "";
+      s.addEventListener("change", () => { SC.map[n] = s.value; });
+      r.appendChild(l); r.appendChild(s); box.appendChild(r);
+    });
   }
   $("scM").classList.add("on");
 }
 function scApply() {
   if (!SC) return;
-  const { ws, kinds } = SC, chosen = SC.tpls.filter((_, i) => SC.on[i]);
-  const plans = chosen.map((tp, i) => ({ id: "u" + (i + 1), name: tp.name, wd: tp.wd, ex: tp.ex }));
-  const pid = n => (plans.find(p => scKey(p.name) === scKey(n)) || { id: "X" }).id;
-  if (SC.demo) Object.keys(days).forEach(k => { const d = D(k); if (d.gym.some(e => String(e.id).startsWith("strong-"))) { days[k] = norm(Object.assign({}, d, { gym: d.gym.filter(e => !String(e.id).startsWith("strong-")) })); saveDay(k); } });
+  const { ws, kinds } = SC;
+  Object.assign(exMap, SC.map); Object.keys(exMap).forEach(n => { if (!exMap[n]) delete exMap[n]; }); lsSet("atem.exMap", exMap);
+  const k0 = Object.assign({}, MY && MY.k || {}); Object.entries(kinds).forEach(([x, v]) => { k0[x] = v; });
+  MY = { v: 1, t: Date.now(), plans: MY && MY.plans || [], k: k0 }; lsSet("atem.myPlan", MY);
   lsSet("atem.strongV", Math.max(2, lsGet("atem.strongV", 0)));   // the bundled history does not come back
-  let n = 0;
+  // n = the Strong name, kept on entries that go to a known exercise, so the choice can be changed with a later import
+  const exOf = e => { const x = exId(e.n), o = { x, nc: false, sets: e.sets.map(s => scSet(s, kindOf(x))) }; if (x !== "s:" + e.n) o.n = e.n; return o; };
+  // two Strong exercises that belong to the same one here become one item, so nothing is counted twice
+  const exAll = L => { const out = []; L.forEach(i => { const h = out.find(o => o.x === i.x); if (h) h.sets = h.sets.concat(i.sets); else out.push(i); }); return out; };
+  let n = 0, own = 0;
   ws.forEach(w => {
-    const k = dkey(new Date(w.t)), id = "sc-" + scHash(w.key);
-    const have = D(k).gym.find(e => e.id === id || (e.src === "strong" && Math.abs(e.t - w.t) < 120000));   // already there (also from an earlier import)
-    if (have) { const np = pid(w.raw); if (np !== "X" && (have.plan !== np || have.name !== w.name)) { have.plan = np; have.name = w.name; saveDay(k); } return; }
-    const entry = { id, t: w.t, end: w.t + w.dur * 1000, plan: pid(w.raw), name: w.name, src: "strong", ex: w.ex.map(e => ({ x: e.x, nc: false, sets: e.sets.map(s => scSet(s, kinds[e.x])) })) };
+    const k = dkey(new Date(w.t)), have = scHave(w), pid = scPlan(w);
+    if (have && have.src !== "strong") {
+      if (!have.quick) { own++; return; }   // logged in the app with its sets: that entry stays as it is
+      // nachgetragen without sets: now it gets them
+      delete have.quick; Object.assign(have, { t: w.t, end: w.t + w.dur * 1000, src: "strong", name: w.name, ex: exAll(w.ex.map(exOf)) }); saveDay(k); n++; return;
+    }
+    if (have) {   // imported before: only follow a changed exercise choice
+      let ch = false;
+      (have.ex || []).forEach(i => {
+        const nm = i.n || (String(i.x).startsWith("s:") ? i.x.slice(2) : null); if (!nm) return;
+        const x = exId(nm); if (x === i.x || have.ex.some(o => o !== i && o.x === x)) return;
+        if (have.xn && have.xn[i.x]) { have.xn[x] = have.xn[i.x]; delete have.xn[i.x]; }
+        i.x = x; if (x === "s:" + nm) delete i.n; else i.n = nm; ch = true;
+      });
+      if (ch) saveDay(k); return;
+    }
+    const entry = { id: "sc-" + scHash(w.key), t: w.t, end: w.t + w.dur * 1000, plan: pid, name: w.name, src: "strong", ex: exAll(w.ex.map(exOf)) };
     days[k] = mergeDay({ gym: [entry] }, days[k]); saveDay(k); n++;
   });
-  if (plans.length) {
-    const k = Object.assign({}, MY && MY.k || {});
-    Object.entries(kinds).forEach(([x, v]) => { k[x] = v; });
-    MY = { v: 1, t: Date.now(), plans, k };
-  } else if (MY) MY = Object.assign({}, MY, { k: Object.assign({}, MY.k, kinds) });
-  else MY = { v: 1, t: Date.now(), plans: [], k: kinds };
-  lsSet("atem.myPlan", MY);
-  if (GA && !PLAN(GA.plan)) { GA = null; gaSave(); grBuilt = null; }
   SC = null; $("scM").classList.remove("on");
   renderAll();
-  $("gMyNote").textContent = $("impNote").textContent = n + (n === 1 ? " Workout" : " Workouts") + " aus Strong übernommen" + (plans.length ? ", " + plans.length + (plans.length === 1 ? " Vorlage." : " Vorlagen.") : ".");
+  $("gMyNote").textContent = n + (n === 1 ? " Workout" : " Workouts") + " aus Strong übernommen." + (own ? " " + own + " hattest du schon in der App getrackt, " + (own === 1 ? "es bleibt" : "sie bleiben") + " unverändert." : "");
 }
-const SC_HOW = "So wird ein Workout zur Vorlage: Öffne es in Strong in der Historie, bearbeite es und setze „habit:“ vor den Namen, z. B. „habit: Gym A - Full Body“. Groß- und Kleinschreibung ist egal. Gibt es einen Namen mehrmals, zählt das letzte markierte Workout (Übungen, Reihenfolge, Sätze). Dann in Strong unter Einstellungen die Daten als CSV exportieren und die Datei hier auswählen.";
-function paintMyPlan() {
-  const own = myOn();
-  $("gPlanDt").textContent = own ? "Dein Plan aus Strong" : "";
-  $("gPlanDt").style.display = own ? "" : "none";
-  $("gMySub").textContent = own ? "seit " + new Date(MY.t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" }) : "";
-  $("gMyTxt").textContent = own
-    ? "Deine Vorlagen und dein Verlauf kommen aus deinem Strong-Export. Ein neuer Export ergänzt neue Workouts; enthält er markierte Workouts, werden die Vorlagen daraus neu gebaut."
-    : "Du nutzt Strong? Dann kannst du deine Workouts und deine Vorlagen hierher übernehmen.";
-  $("gMyHow").textContent = SC_HOW;
-  $("gMyDel").style.display = own ? "" : "none";
-}
-window.HT_strongPick = () => $("gMyFile").click();
 on("gMyImp", () => $("gMyFile").click());
 $("gMyFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   $("gMyNote").textContent = "";
   try { scOpen(await f.text()); }
-  catch (err) { $("gMyNote").textContent = $("impNote").textContent = err && err.message === "format" ? "Das sieht nicht nach einem Strong-Export aus. In Strong: Profil › Einstellungen › Daten exportieren." : "In der Datei wurden keine Workouts gefunden."; }
+  catch (err) { $("gMyNote").textContent = err && err.message === "format" ? "Das sieht nicht nach einem Strong-Export aus. In Strong: Profil › Einstellungen › Daten exportieren." : "In der Datei wurden keine Workouts gefunden."; }
 });
 on("scGo", scApply);
 on("scX", () => { SC = null; $("scM").classList.remove("on"); });
-on("gMyDel", () => gAsk("", "Eigenen Plan entfernen?", "Deine Vorlagen aus Strong verschwinden. Dein Verlauf bleibt erhalten.", [
-  { t: "Entfernen", cls: "red", fn: () => { MY = MY ? { v: 1, t: MY.t, plans: [], k: MY.k } : null; lsSet("atem.myPlan", MY); if (GA && !PLAN(GA.plan)) { GA = null; gaSave(); grBuilt = null; } renderAll(); } },
-  { t: "Abbrechen", cls: "dark" }]));
 
 /* ================= Fasten =================
    Finished fasts live in days[day of the end].fast = [{id, kind:"if"|"water", t:start, end, goal:h, w?:[{t,kg}]}],
