@@ -941,7 +941,9 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .stats{gap:8px}
 .card h3{line-height:1.25}
 /* iOS 26 fades the strip just below the status bar: keep the page title clear of it */
-.wrap{padding-top:calc(env(safe-area-inset-top) + 28px)}
+.wrap,.gTop{padding-top:calc(env(safe-area-inset-top) + 28px)}
+.bar{padding:calc(env(safe-area-inset-top) + 28px) 16px 10px;min-height:calc(env(safe-area-inset-top) + 82px)}
+.modal{padding-top:calc(env(safe-area-inset-top) + 28px)}
 /* columns that grow with the text size */
 .fTl .r,.fTl .ax{grid-template-columns:calc(var(--t12)*5.4) 1fr calc(var(--t12)*3.7)}
 .stat span,.stat .sub2{display:block;line-height:1.3}
@@ -958,7 +960,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .gChip,.gFin,.gRow .ck{height:44px;min-height:44px}
 .gMore{width:44px;height:44px;border-radius:12px}
 #timer .ex .exDel{width:44px}
-.bar .fin{min-height:44px;bottom:6px;border-radius:12px;padding:8px 16px}
+.bar .fin{min-height:44px;bottom:10px;border-radius:12px;padding:8px 16px}
 .fold .fh{min-height:44px;margin:-8px 0 4px}
 .fold:not(.open) .fh{margin-bottom:-8px}
 .fold:not(.open) .fh~.keep{margin-top:16px!important}
@@ -1336,7 +1338,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 <!-- ================= TAB: FASTEN ================= -->
 <section id="tab-fast" class="screen">
   <div class="wrap">
-    <div class="hello"><div><h1 data-gt="food">Ernährung</h1><div class="dt" id="fDt"></div></div><button class="iconBtn" id="fSetBtn" aria-label="Fasten-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="hello"><div><h1 data-gt="food">Ernährung</h1></div><button class="iconBtn" id="fSetBtn" aria-label="Fasten-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <div class="seg navSeg" data-g="food"></div>
 
     <div id="fIF">
@@ -5981,7 +5983,6 @@ function fastRow(L, f) {
   row.appendChild(left); row.appendChild(acts(() => openFastEd("edit", f), del)); L.appendChild(row);
 }
 function renderFast() {
-  $("fDt").textContent = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
   paintNav();
   $("fIF").style.display = fSub === "if" ? "" : "none"; $("fW").style.display = fSub === "water" ? "" : "none";
   const L = fastsAll(true), done = L.filter(f => !f.active), P = eatPeriods(L), GP = openGaps(L);
