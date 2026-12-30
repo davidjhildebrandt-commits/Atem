@@ -586,6 +586,7 @@
 .z2In{display:flex;gap:10px}
 .z2In>div{flex:1}
 .gTplC .gList{margin-bottom:12px}
+.scOld{text-align:left;margin-bottom:12px}.scOld summary{color:var(--mute);font-size:14px;padding:12px 0;cursor:pointer}
 .scH{font-weight:600;text-align:left;margin:10px 0 4px}.scPick{text-align:left;margin-bottom:12px}.scPick .hrow{min-height:52px}
 .scAsk{text-align:left;font-size:13px;line-height:1.45;margin-bottom:8px}.scMap{max-height:40vh;overflow:auto;text-align:left;margin-bottom:10px}.scMap .set{margin:0 0 10px}
 .gLi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 0;border-top:1px solid #ffffff10;font-size:14px}
@@ -1072,7 +1073,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
         </div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Pro Übung der beste Satz jedes Workouts über die letzten 60 Tage, nach Datum aufgetragen. Mit Gewicht zählt das geschätzte One-Rep-Max (1RM = Gewicht × (1 + Wdh. ÷ 30)), also was du einmal schaffen würdest. So lassen sich 8 × 80 kg und 5 × 85 kg vergleichen. Ohne Gewicht zählen die meisten Wdh., bei Halteübungen die längste Zeit. Bei Klimmzügen und Dips zählt dein Körpergewicht plus Zusatzgewicht, mit Unterstützung (Assisted) dein Körpergewicht minus Unterstützung. Bei sehr vielen Wdh. ist die Schätzung ungenauer. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Gezeigt werden die Übungen der Workouts, die du ausgewählt hast. Ihr Verlauf enthält auch Sätze derselben Übung aus anderen Workouts. Tippen zeigt die Historie.</div>
+          <div class="muted info" style="margin-bottom:6px">Pro Übung der beste Satz jedes Workouts über die letzten 60 Tage, nach Datum aufgetragen. Mit Gewicht zählt das geschätzte One-Rep-Max (1RM = Gewicht × (1 + Wdh. ÷ 30)), also was du einmal schaffen würdest. So lassen sich 8 × 80 kg und 5 × 85 kg vergleichen. Ohne Gewicht zählen die meisten Wdh., bei Halteübungen die längste Zeit. Bei Klimmzügen und Dips zählt dein Körpergewicht plus Zusatzgewicht, mit Unterstützung (Assisted) dein Körpergewicht minus Unterstützung. Bei sehr vielen Wdh. ist die Schätzung ungenauer. Jede Linie reicht vom ersten bis zum letzten Workout im Zeitraum, so stehen alle Verläufe in einer Spalte. Die gestrichelte Linie zeigt den Trend. Die Prozentzahl vergleicht das letzte Workout mit dem Stand vor 60 Tagen. „Nicht vergleichbar“ zählt nicht mit. Gezeigt werden die Übungen aus der letzten Version der Workouts, die du ausgewählt hast, also vom letzten Mal, als du sie gemacht hast. Ihr Verlauf enthält auch Sätze derselben Übung aus anderen Workouts. Tippen zeigt die Historie.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
           <div class="muted" id="bwHint" style="margin-top:8px"></div>
@@ -5042,14 +5043,15 @@ function renderGym() {
 const volT = (x, v) => { const k = kindOf(x); if (k === "cardio") return kgT(Math.round(v * 10) / 10) + " km"; if (k === "hold") return Math.round(v) + " s"; if (k === "reps") return Math.round(v) + " Wdh."; return Math.round(v).toLocaleString("de-DE") + " kg"; };
 function renderGymStats() {
   const B = $("ovGym"); B.textContent = "";
-  // every exercise of the last 60 days, under the workout it was last done in (cycling counts for Zone 2)
-  const cut = Date.now() - 60 * 864e5, gs = new Map(), seen = new Set(), all = gymAll().filter(r => !notGym(r.e.plan));
+  // USER 2026-12-30: per chosen workout the exercises of its latest version, i.e. of the last time it was done (cycling counts for
+  // Zone 2). The history of an exercise takes in all its sets, from the app and from Strong.
+  const cut = Date.now() - 60 * 864e5, gs = new Map(), done = new Set(), all = gymAll().filter(r => !notGym(r.e.plan));
   $("poPick").style.display = all.length ? "" : "none";
   const rec = all.filter(r => r.e.t >= cut);
-  rec.filter(r => poShown(r.e)).forEach(({ e }) => (e.ex || []).forEach(it => {
-    if (it.x === "cycling" || !it.sets.length || seen.has(it.x)) return;
-    seen.add(it.x); const n = planName(e.plan, e); if (!gs.has(n)) gs.set(n, []); gs.get(n).push(it.x);
-  }));
+  rec.filter(r => poShown(r.e)).forEach(({ e }) => {
+    const k = poKey(e), xs = e.dl || e.quick ? [] : [...new Set((e.ex || []).filter(it => it.x !== "cycling" && it.sets.length).map(it => it.x))]; if (done.has(k) || !xs.length) return;
+    done.add(k); gs.set(planName(e.plan, e), xs);
+  });
   $("ovGymSub").textContent = poRows(B, [...gs]) ? "" : rec.length && !rec.some(r => poShown(r.e)) ? "Von den ausgewählten Workouts gibt es in den letzten 60 Tagen keins." : all.length ? "Kein Workout in den letzten 60 Tagen. Importiere deinen aktuellen Strong-Export." : "Sobald du deinen Strong-Export importierst, siehst du hier deinen Fortschritt.";
   // body weight: only offered when a listed exercise needs it
   const need = [...gs.values()].flat().some(bwKind), bb = $("bwBtn"), cur = BW[BW.length - 1];
@@ -5125,8 +5127,8 @@ function tfVal(f, r) {
 function tfSet(k, id, key, v) {
   edit(k, d => { const y = d.gym.find(z => z.id === id); if (!y) return; y.f = Object.assign({}, y.f); if (v == null) delete y.f[key]; else y.f[key] = v; if (!Object.keys(y.f).length) delete y.f; });
 }
-/* workouts of the same kind: same former plan, or (Strong import without a plan) the same name */
-const tfKey = e => PLANS.some(p => p.id === e.plan) ? e.plan : "n:" + scKey(e.name || e.plan);
+/* workouts of the same kind: same former plan or same name, also across app and Strong when linked in the import (poKey) */
+const tfKey = e => poKey(e);
 /* % volume change against the last comparable workout of the same plan, or null */
 function tfDelta(r, all) {
   const e = r.e; if (!tfAsks(e) || e.dl || !e.ex) return null;
@@ -5463,22 +5465,54 @@ const exId = n => exMap[n] && EX[exMap[n]] ? exMap[n] : exMap[n] === "" ? "s:" +
 /* which kind of session a workout is: a known plan by name, stretching routines → Mobility, else a gym workout ("X") */
 const scPlan = w => { const p = [...PLANS, ...(MY && MY.plans || [])].find(p => scKey(p.name) === scKey(w.raw)); return p ? p.id : /stretch|dehn|mobility/i.test(w.raw) ? "S" : "X"; };
 const scCls = id => isMobP(id) ? "m" : id === "E" ? "e" : "g";
-/* the entry a workout already has here: imported before, or logged in the app at the same time */
-function scHave(w) {
-  const id = "sc-" + scHash(w.key), c = scCls(scPlan(w)), L = D(dkey(new Date(w.t))).gym;
-  return L.find(e => e.id === id || (e.src === "strong" && Math.abs(e.t - w.t) < 120000))
-    || L.find(e => e.src !== "strong" && scCls(e.plan) === c && w.t < (e.end || e.t) + 6e5 && w.t + w.dur * 1000 > e.t - 6e5);
+/* The entries the workouts of a file already have here (Map workout → entry): imported before, or logged in the app. App entries are
+   never overwritten or doubled, however often a file is imported: same time first, then the same day with the same workout name or at
+   least half the exercises (entered later, or the clock differs). Each entry stands for one Strong workout only. */
+function scMatch(ws, W, X) {
+  const out = new Map(), used = new Set(), L = w => D(dkey(new Date(w.t))).gym, take = (w, e) => { if (e) { out.set(w, e); used.add(e.id); } };
+  const app = w => L(w).filter(e => e.src !== "strong" && !used.has(e.id) && scCls(e.plan) === scCls(scPlan(w)));
+  ws.forEach(w => { const id = "sc-" + scHash(w.key); take(w, L(w).find(e => e.id === id) || L(w).find(e => e.src === "strong" && !used.has(e.id) && Math.abs(e.t - w.t) < 120000)); });
+  ws.forEach(w => { if (!out.has(w)) take(w, app(w).find(e => w.t < (e.end || e.t) + 6e5 && w.t + w.dur * 1000 > e.t - 6e5)); });
+  ws.forEach(w => {
+    if (out.has(w)) return; const xs = new Set(w.ex.map(e => X(e.n)));
+    take(w, app(w).find(e => { const ex = (e.ex || []).filter(i => i.sets && i.sets.length), n = ex.filter(i => xs.has(i.x)).length; return wkTo(wkOwn(e), W) === wkTo(scKey(w.name), W) || (n >= 2 && n >= Math.min(ex.length, xs.size) / 2); }));
+  });
+  return out;
+}
+/* Suggestions for the import dialog, the user confirms or changes them. Exercise: same words apart from spelling, equipment equal or
+   left out in one of the names. Assisted never goes with unassisted. */
+const SC_EQ = /^(barbell|dumbbell|cable|machine|band|smith|kettlebell|assisted|plate|bodyweight)$/;
+function scWords(n) {
+  const w = String(n).toLowerCase().replace(/\bdb\b/g, "dumbbell").replace(/\bbb\b/g, "barbell").split(/[^a-z0-9äöüß]+/).map(x => x.length > 3 ? x.replace(/s$/, "") : x).filter(Boolean);
+  return { eq: w.filter(x => SC_EQ.test(x)).sort().join(), b: w.filter(x => !SC_EQ.test(x)).sort().join(), as: w.includes("assisted") };
+}
+function scSugEx(n, own) {
+  const a = scWords(n), H = own.filter(x => { const b = scWords(exName(x)); return a.b === b.b && a.as === b.as && (a.eq === b.eq || !a.eq || !b.eq); });
+  return H.length === 1 ? H[0] : "";
+}
+/* workout: same start of the name ("Full Body A: …" / "Full Body A (…)"), else the one with most exercises in common (at least half) */
+function scSugWk(k, ws, X) {
+  const F = [...new Set(ws.filter(w => scCls(scPlan(w)) === "g").slice().reverse().map(w => scKey(w.name)))], st = n => n.split(/[:(–-]/)[0].trim(), a = F.filter(f => st(f) === st(k));
+  if (a.length && st(k)) return a[0];
+  const me = gymAll().find(r => wkOwn(r.e) === k && r.e.ex && r.e.ex.length); if (!me) return "";
+  const xs = me.e.ex.map(i => i.x); let best = "", sc = 0;
+  F.forEach(f => { const w = ws.filter(w => scKey(w.name) === f).pop(), ys = new Set(w.ex.map(e => X(e.n))), v = xs.filter(x => ys.has(x)).length / Math.min(xs.length, ys.size); if (v >= 0.5 && v > sc) { sc = v; best = f; } });
+  return best;
 }
 /* USER 2026-12-30: which workouts (by name) are tracked, atem.poSel {name key: 1|0}. Progressive Overload lists only the exercises of
    these; the history of an exercise still takes in its sets from every other workout. No choice yet or a new name = shown. */
 let poSel = lsGet("atem.poSel", {}) || {};
-const poKey = e => scKey(planName(e.plan, e)), poShown = e => poSel[poKey(e)] !== 0;
+/* A workout logged in the app and the same one in Strong may have different names: atem.wkMap {app name key: Strong name key, "" = own} */
+let wkMap = lsGet("atem.wkMap", {}) || {};
+const wkOwn = e => scKey((PLANS.find(p => p.id === e.plan) || { name: planName(e.plan, e) }).name);
+const wkTo = (k, M) => { for (let i = 0; i < 5 && M[k]; i++) k = M[k]; return k; };
+const poKey = e => wkTo(wkOwn(e), wkMap), poShown = e => poSel[poKey(e)] !== 0;
 /* names to choose from: of the file and of the app's own log of the last 60 days */
-function scNames(ws) {
+function scNames(ws, M) {
   const N = new Map(), add = (k, name, t, c) => { const o = N.get(k) || { k, name, n: 0, t: 0 }; o.n += c; if (t > o.t) { o.t = t; o.name = name; } N.set(k, o); };
-  ws.filter(w => scCls(scPlan(w)) === "g").forEach(w => add(scKey(w.name), w.name, w.t, 1));
+  ws.filter(w => scCls(scPlan(w)) === "g").forEach(w => add(wkTo(scKey(w.name), M), w.name, w.t, 1));
   const inF = new Set(N.keys()), cut = Date.now() - 60 * 864e5;
-  gymAll().filter(r => !notGym(r.e.plan) && (!ws.length || r.e.t >= cut)).forEach(({ e }) => { const k = poKey(e); if (!inF.has(k)) add(k, planName(e.plan, e), e.t, 1); });
+  gymAll().filter(r => !notGym(r.e.plan) && (!ws.length || r.e.t >= cut)).forEach(({ e }) => { const k = wkTo(wkOwn(e), M); if (!inF.has(k)) add(k, planName(e.plan, e), e.t, 1); });
   const L = [...N.values()].sort((a, b) => b.t - a.t), last = L.length ? L[0].t : 0, first = !Object.keys(poSel).length;
   // first time: what was done in the last 60 days before the newest workout; later the saved choice
   return L.map(o => Object.assign(o, { on: o.k in poSel ? poSel[o.k] === 1 : !first || o.t > last - 60 * 864e5 }));
@@ -5496,37 +5530,49 @@ function scSelUI(L) {
   });
 }
 const scSelSave = () => { SC.sel.forEach(o => { poSel[o.k] = o.on ? 1 : 0; }); lsSet("atem.poSel", poSel); };
-on("poPick", () => { SC = { pick: 1, sel: scNames([]) }; $("scT").textContent = "Workouts auswählen"; $("scSum").textContent = ""; $("scGo").textContent = "Speichern"; $("scList").textContent = ""; scSelUI($("scList")); $("scM").classList.add("on"); });
+on("poPick", () => { SC = { pick: 1, sel: scNames([], wkMap) }; $("scT").textContent = "Workouts auswählen"; $("scSum").textContent = ""; $("scGo").textContent = "Speichern"; $("scList").textContent = ""; scSelUI($("scList")); $("scM").classList.add("on"); });
 let SC = null;   // pending import shown in the dialog
 function scOpen(txt) {
-  const ws = parseStrong(txt); SC = { ws, kinds: scKinds(ws), map: {}, sel: scNames(ws) };
+  const ws = parseStrong(txt), end = ws[ws.length - 1].t, isG = r => scCls(r.e.plan) === "g";
+  SC = { ws, kinds: scKinds(ws), map: {}, wk: {}, sel: [], ask: [], askW: [], known: new Set() };
   $("scT").textContent = "Aus Strong übernehmen"; $("scGo").textContent = "Übernehmen";
-  const f = d => new Date(d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" });
-  const nw = ws.filter(w => { const h = scHave(w); return !h || h.quick; }).length;
-  $("scSum").textContent = ws.length + (ws.length === 1 ? " Workout" : " Workouts") + " vom " + f(ws[0].t) + " bis " + f(ws[ws.length - 1].t) + " gefunden, davon " + nw + " neu.";
-  const L = $("scList"); L.textContent = ""; scSelUI(L);
-  // exercises of the last 90 days without a known name: ask once whether they continue an exercise from the app's own log
-  const own = [...new Set(gymAll().filter(r => scCls(r.e.plan) === "g").flatMap(r => (r.e.ex || []).map(i => i.x)))].filter(x => EX[x] && x !== "cycling").sort((a, b) => exName(a).localeCompare(exName(b)));
-  const cnt = {}; ws.filter(w => w.t > ws[ws.length - 1].t - 90 * 864e5 && scCls(scPlan(w)) === "g").forEach(w => w.ex.forEach(e => { if (!exAuto(e.n)) cnt[e.n] = (cnt[e.n] || 0) + 1; }));
-  const ask = own.length ? Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]) : [];
-  if (ask.length) {
-    L.appendChild(mk("div", "scH", "Übungen zuordnen")); L.appendChild(mk("div", "muted scAsk", "Diese Übungen heißen in Strong anders als in deinem bisherigen Verlauf. Gehört eine zu einer alten Übung, wähle sie aus, dann läuft ihr Fortschritt weiter."));
-    const box = mk("div", "scMap"); L.appendChild(box);
-    ask.forEach(n => {
-      const r = mk("div", "set"), s = mk("select", "fIn"), l = mk("label", "", n); s.setAttribute("aria-label", n);
-      [["", "Eigene Übung"], ...own.map(x => [x, exName(x)])].forEach(([v, t]) => { const o = mk("option", "", t); o.value = v; s.appendChild(o); });
-      s.value = own.includes(exMap[n]) ? exMap[n] : "";
-      s.addEventListener("change", () => { SC.map[n] = s.value; });
-      r.appendChild(l); r.appendChild(s); box.appendChild(r);
-    });
-  }
-  $("scM").classList.add("on");
+  // exercises of the last 90 days without a known name: ask whether they continue an exercise from the app's own log
+  SC.own = [...new Set(gymAll().filter(isG).flatMap(r => (r.e.ex || []).map(i => i.x)))].filter(x => EX[x] && x !== "cycling").sort((a, b) => exName(a).localeCompare(exName(b)));
+  const cnt = {}; ws.filter(w => w.t > end - 90 * 864e5 && scCls(scPlan(w)) === "g").forEach(w => w.ex.forEach(e => { if (!exAuto(e.n)) cnt[e.n] = (cnt[e.n] || 0) + 1; }));
+  if (SC.own.length) SC.ask = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+  SC.ask.forEach(n => { if (n in exMap) SC.known.add(n); SC.map[n] = n in exMap ? (SC.own.includes(exMap[n]) ? exMap[n] : "") : scSugEx(n, SC.own); });
+  // workouts logged in the app in the last 60 days whose name is not in the file
+  const inF = new Map(); ws.filter(w => scCls(scPlan(w)) === "g").forEach(w => { inF.delete(scKey(w.name)); inF.set(scKey(w.name), w.name); }); SC.inF = [...inF].reverse();
+  gymAll().filter(r => isG(r) && r.e.src !== "strong" && r.e.t > Date.now() - 60 * 864e5).forEach(({ e }) => { const k = wkOwn(e); if (!inF.has(k) && !SC.askW.some(o => o.k === k)) SC.askW.push({ k, name: planName(e.plan, e) }); });
+  if (inF.size) SC.askW.forEach(({ k }) => { if (k in wkMap) SC.known.add("w:" + k); SC.wk[k] = k in wkMap && (!wkMap[k] || inF.has(wkMap[k])) ? wkMap[k] : scSugWk(k, ws, scX1); }); else SC.askW = [];
+  scPaint(); $("scM").classList.add("on");
+}
+const scX1 = n => n in SC.map ? SC.map[n] || "s:" + n : exId(n);   // exercise id with the choices of the open dialog
+const scW1 = () => Object.assign({}, wkMap, SC.wk);
+function scPaint() {
+  const { ws } = SC, L = $("scList"), f = d => new Date(d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" });
+  const M = scMatch(ws, scW1(), scX1), nw = ws.filter(w => !M.has(w) || M.get(w).quick).length, own = ws.filter(w => M.has(w) && M.get(w).src !== "strong" && !M.get(w).quick).length;
+  $("scSum").textContent = ws.length + (ws.length === 1 ? " Workout" : " Workouts") + " vom " + f(ws[0].t) + " bis " + f(ws[ws.length - 1].t) + " gefunden, davon " + nw + " neu." + (own ? " " + own + (own === 1 ? " hast du schon in der App getrackt, es bleibt" : " hast du schon in der App getrackt, sie bleiben") + " unverändert." : "");
+  const old = new Map(SC.sel.map(o => [o.k, o.on])); SC.sel = scNames(ws, scW1()).map(o => old.has(o.k) ? Object.assign(o, { on: old.get(o.k) }) : o);
+  const open = L.querySelector("details[open]"); L.textContent = ""; scSelUI(L);
+  const pick = (id, label, opts, val, set) => { const r = mk("div", "set"), s = mk("select", "fIn"); s.setAttribute("aria-label", label); opts.forEach(([v, t]) => { const o = mk("option", "", t); o.value = v; s.appendChild(o); }); s.value = val; s.addEventListener("change", () => { set(s.value); scPaint(); }); r.appendChild(mk("label", "", label)); r.appendChild(s); return { id, r }; };
+  const W = SC.askW.map(o => pick("w:" + o.k, o.name, [["", "Eigenes Workout"], ...SC.inF], SC.wk[o.k], v => { SC.wk[o.k] = v; }));
+  const E = SC.ask.map(n => pick(n, n, [["", "Eigene Übung"], ...SC.own.map(x => [x, exName(x)])], SC.map[n], v => { SC.map[n] = v; }));
+  const box = (T, title, txt, I) => { if (!I.length) return; T.appendChild(mk("div", "scH", title)); T.appendChild(mk("div", "muted scAsk", txt)); const b = mk("div", "scMap"); I.forEach(x => b.appendChild(x.r)); T.appendChild(b); };
+  const both = (T, ok) => {
+    box(T, "Workouts verbinden", "Diese Workouts hast du in der App getrackt, in Strong gibt es sie unter diesem Namen nicht. Welches Strong-Workout ist dasselbe?", W.filter(ok));
+    box(T, "Übungen verbinden", "Diese Übungen aus Strong gibt es in deinem App-Verlauf nicht unter demselben Namen. Verbundene Übungen laufen in einem Verlauf weiter. Vorschläge sind schon ausgewählt.", E.filter(ok));
+  };
+  both(L, x => !SC.known.has(x.id));
+  // decided in an earlier import: out of the way, still changeable
+  if ([...W, ...E].some(x => SC.known.has(x.id))) { const d = mk("details", "scOld"); d.open = !!open; d.appendChild(mk("summary", "", "Frühere Verbindungen ändern")); both(d, x => SC.known.has(x.id)); L.appendChild(d); }
 }
 function scApply() {
   if (!SC) return;
   scSelSave(); if (SC.pick) { SC = null; $("scM").classList.remove("on"); renderAll(); return; }
   const { ws, kinds } = SC;
-  Object.assign(exMap, SC.map); Object.keys(exMap).forEach(n => { if (!exMap[n]) delete exMap[n]; }); lsSet("atem.exMap", exMap);
+  Object.assign(exMap, SC.map); lsSet("atem.exMap", exMap); Object.assign(wkMap, SC.wk); lsSet("atem.wkMap", wkMap);
+  const M = scMatch(ws, wkMap, exId);
   const k0 = Object.assign({}, MY && MY.k || {}); Object.entries(kinds).forEach(([x, v]) => { k0[x] = v; });
   MY = { v: 1, t: Date.now(), plans: MY && MY.plans || [], k: k0 }; lsSet("atem.myPlan", MY);
   lsSet("atem.strongV", Math.max(2, lsGet("atem.strongV", 0)));   // the bundled history does not come back
@@ -5536,7 +5582,7 @@ function scApply() {
   const exAll = L => { const out = []; L.forEach(i => { const h = out.find(o => o.x === i.x); if (h) h.sets = h.sets.concat(i.sets); else out.push(i); }); return out; };
   let n = 0, own = 0;
   ws.forEach(w => {
-    const k = dkey(new Date(w.t)), have = scHave(w), pid = scPlan(w);
+    const k = dkey(new Date(w.t)), m = M.get(w), have = m && D(k).gym.find(e => e.id === m.id), pid = scPlan(w);
     if (have && have.src !== "strong") {
       if (!have.quick) { own++; return; }   // logged in the app with its sets: that entry stays as it is
       // nachgetragen without sets: now it gets them
