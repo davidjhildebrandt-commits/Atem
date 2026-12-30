@@ -941,10 +941,12 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .wrap{padding-top:calc(env(safe-area-inset-top) + 28px)}
 /* columns that grow with the text size */
 .fTl .r,.fTl .ax{grid-template-columns:calc(var(--t12)*5.4) 1fr calc(var(--t12)*3.7)}
-.fGoal,#fWGoal{grid-template-columns:repeat(auto-fit,minmax(calc(var(--t15)*2.9),1fr))!important}
 .stat span,.stat .sub2{display:block;line-height:1.3}
 .gTitle h1{font-weight:700;letter-spacing:-.02em}
-.fGoal button{padding:0}
+.fGoal button{padding:0 4px;white-space:nowrap}
+.fGoal,#fWGoal{grid-template-columns:repeat(3,1fr)!important;gap:10px}
+#fWGoalW{margin-bottom:18px}
+#fWGoalW>.muted{margin-bottom:10px!important}
 /* touch areas */
 .seg button,.nav button:not(.ib),.sess .del,.sess .edt,.dsec .add,.dsec .it .del,.dsec .it .edt,.fine2 button,.ailH .edt,.ailCh button,.nemDays button,
 .gLi,.gNoteAdd,.gNc,.edAdd,.gTplHint button,.gDlBar button,.nemHint button,.fTop .lnk,.gRow .pv,.gRow input,.gRow .fx,.mmss input,.emSt .rds input,
@@ -2372,7 +2374,7 @@ function lineSeg(seg, items) {
     ks.forEach(k => lk.appendChild(btn(k, true))); ln.append(b, lk); seg.appendChild(ln);
   });
 }
-const FKIDS = [["if", "Intervallfasten"], ["water", "Wasserfasten"]];
+const FKIDS = [["if", "Intervall"], ["water", "Wasser"]];   // short: they sit inside "Fasten"
 function paintNav() {
   NAVG.forEach(g => {
     const ts = navTabs(g);
@@ -5893,7 +5895,7 @@ function paintFastTop() {
     $("fGoIF").textContent = "Fasten beenden"; $("fAltIF").textContent = "Beginn ändern"; $("fAltIF").style.display = "";
   } else if (FA) {
     const el = now - FA.start;
-    ring("fRingIF", el / (FA.goal * HR)); ringTxt("fRingIF", "Wasserfasten", hT(el) + " h", "läuft seit " + dtLbl(FA.start));
+    ring("fRingIF", el / (FA.goal * HR)); ringTxt("fRingIF", "Wasserfasten", hT(el) + " h", "läuft seit " + dtLbl(FA.start).replace(/^(Heute|Gestern)/, x => x.toLowerCase()));
     info = "Das Wasserfasten zählt auch für deine Serie.";
     $("fGoIF").textContent = "Zum Wasserfasten"; $("fAltIF").style.display = "none";
   } else {
@@ -5923,7 +5925,7 @@ function paintFastTop() {
     const g = wGoal * HR;
     if (FA) {   // intermittent fast running: carry it over
       const el = now - FA.start;
-      ring("fRingW", el / g); ringTxt("fRingW", "Du fastest bereits", hT(el) + " h", "seit " + dtLbl(FA.start));
+      ring("fRingW", el / g); ringTxt("fRingW", "Du fastest bereits", hT(el) + " h", "seit " + dtLbl(FA.start).replace(/^(Heute|Gestern)/, x => x.toLowerCase()));
       info = "Übernimm dein laufendes Fasten, dann zählt es ab der letzten Mahlzeit.";
       $("fGoW").textContent = "Als Wasserfasten fortführen"; $("fAltW").style.display = "none";
     } else {
