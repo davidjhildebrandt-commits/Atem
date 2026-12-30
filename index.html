@@ -531,6 +531,7 @@
 #tab-gym input{-webkit-user-select:text;user-select:text}
 .subSeg,.subSeg2{margin-bottom:14px;background:var(--card)}
 .subSeg button{min-height:40px}
+.navSeg{margin-bottom:14px;background:var(--card)}
 .subSeg2{margin-top:-6px}
 .subSeg2 button{min-height:34px;font-size:14px}
 #timer.run .subSeg,#timer.run .subSeg2{visibility:hidden}
@@ -802,9 +803,10 @@
 <section id="tab-atem" class="screen">
   <div class="wrap">
     <div class="hello">
-      <h1>Atem</h1>
+      <h1 data-gt="wim">Wim Hof</h1>
       <button class="iconBtn" id="openSettings" aria-label="Atem-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
+    <div class="seg navSeg" data-g="wim"></div>
     <div class="startCard">
       <svg class="mini" viewBox="-110 -110 220 220" id="miniHex"></svg>
       <div>
@@ -836,7 +838,8 @@
 <!-- ================= TAB: KÄLTE ================= -->
 <section id="tab-kalt" class="screen">
   <div class="wrap">
-    <div class="hello"><h1>Kälte</h1></div>
+    <div class="hello"><h1 data-gt="wim">Wim Hof</h1></div>
+    <div class="seg navSeg" data-g="wim"></div>
     <div class="coldTop">
       <div class="seg" id="cdType" style="margin:0 auto 10px;max-width:300px;background:#0006"><button data-v="Eisbad">Eisbad</button><button data-v="Dusche">Kalte Dusche</button></div>
       <div class="lbl" id="cdLbl">Stoppuhr</div>
@@ -1012,7 +1015,8 @@
 <!-- ================= TAB: FASTEN ================= -->
 <section id="tab-fast" class="screen">
   <div class="wrap">
-    <div class="hello"><div><h1>Fasten</h1><div class="dt" id="fDt"></div></div><button class="iconBtn" id="fSetBtn" aria-label="Fasten-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="hello"><div><h1 data-gt="food">Ernährung</h1><div class="dt" id="fDt"></div></div><button class="iconBtn" id="fSetBtn" aria-label="Fasten-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="seg navSeg" data-g="food"></div>
     <div class="seg fSeg" id="fSub"><button data-v="if">Intervallfasten</button><button data-v="water">Wasserfasten</button></div>
 
     <div id="fIF">
@@ -1135,7 +1139,7 @@
     </div>
     <div class="card" id="goalCard">
       <h3><span>Ziele</span></h3>
-      <div class="muted info" style="margin-bottom:8px">Wie oft willst du was machen? 7× pro Woche heißt täglich. Die Ziele gelten für Heute-Liste, Serien, Wochenansicht und Konsistenz. Intervallfasten zählt Tage pro Woche, an denen ein Fasten das gewählte Intervall erreicht (Wasserfasten zählt mit). Das Intervall ist dasselbe wie im Fasten-Tab unter Ziel. Wasserfasten zählt Fastentage pro Jahr, gemessen an den letzten 12 Monaten.</div>
+      <div class="muted info" style="margin-bottom:8px">Wie oft willst du was machen? 7× pro Woche heißt täglich. Die Ziele gelten für Heute-Liste, Serien, Wochenansicht und Konsistenz. Intervallfasten zählt Tage pro Woche, an denen ein Fasten das gewählte Intervall erreicht (Wasserfasten zählt mit). Das Intervall ist dasselbe wie unter Ernährung → Fasten → Ziel. Wasserfasten zählt Fastentage pro Jahr, gemessen an den letzten 12 Monaten.</div>
       <div id="goalList"></div>
     </div>
     <div class="card">
@@ -1188,9 +1192,8 @@
 <!-- ================= TAB BAR ================= -->
 <nav class="tabbar" id="tabbar"><div class="in">
   <button data-tab="tab-checkin" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Check-in<i class="badge" id="ciBadge" style="display:none"></i></button>
-  <button data-tab="tab-atem"><svg viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>Atem</button>
-  <button data-tab="tab-kalt"><svg viewBox="0 0 24 24"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>Kälte</button>
-  <button data-tab="tab-fast"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M10 2h4M12 13l3 2"/></svg>Fasten<i class="badge" id="fBadge" style="display:none"></i></button>
+  <button data-nav="wim"><svg viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg><span data-gt="wim">Wim Hof</span></button>
+  <button data-nav="food"><svg viewBox="0 0 24 24"><path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v18M17 21v-7M17 14V3c2.5 1.2 3.5 4 3.5 7.5 0 2-1.2 3.5-3.5 3.5z"/></svg><span data-gt="food">Ernährung</span><i class="badge" id="fBadge" style="display:none"></i></button>
   <button data-tab="tab-gym"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Training<i class="badge" id="gBadge" style="display:none"></i></button>
   <button data-tab="tab-stats"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profil</button>
 </div></nav>
@@ -1830,9 +1833,9 @@ const goalShort = n => n === 7 ? "täglich" : n + "× pro Woche";
    Data is never touched: entries stay in days[] and come back when the feature is shown again.
    atem.features stores only switched-off ids ({id: false}); default = everything on. */
 const FEATURES = [
-  { id: "atem", name: "Atem", sub: "Reiter Atem", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
-  { id: "kalt", name: "Kälte", sub: "Reiter Kälte", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
-  { id: "fasten", name: "Fasten", sub: "Reiter Fasten", color: "var(--org)", tab: "tab-fast", habits: [] },
+  { id: "atem", name: "Atem", sub: "Reiter Wim Hof", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
+  { id: "kalt", name: "Kälte", sub: "Reiter Wim Hof", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
+  { id: "fasten", name: "Fasten", sub: "Reiter Ernährung", color: "var(--org)", tab: "tab-fast", habits: [] },
   { id: "training", name: "Training", sub: "Reiter Training. Kraft, Mobility und Cardio wählst du dort über das Zahnrad", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
   { id: "infrarot", name: "Infrarot", sub: "Habit in der Heute-Liste", color: "var(--c-infra)", habits: ["infrarot"] },
   { id: "lesen", name: "Lesen", sub: "Habit in der Heute-Liste, 10 Seiten am Tag", color: "var(--c-read)", habits: ["lesen"] },
@@ -1901,6 +1904,33 @@ let gSub = lsGet("atem.gymSub", "gym");
 // old sub tab "timer" (Intervall) → the timer mode it was on; the timer script reads emom.mode, so keep both in step
 if (gSub === "timer") { const m = lsGet("emom.mode", "hiit"); gSub = m === "emom" ? "emom" : "hiit"; lsSet("atem.gymSub", gSub); }
 if (isIv(gSub)) lsSet("emom.mode", gSub);
+/* Tabs with sub tabs of their own (USER, 30.12.2026): Wim Hof = Atem + Kälte, Ernährung = Fasten (more to come). Every sub tab
+   stays its own .screen; the tab bar button (data-nav) opens the one used last (atem.navSub). With only one sub tab
+   switched on, title and tab bar show its name and the segment disappears. */
+const NAVG = [
+  { id: "wim", name: "Wim Hof", tabs: [["tab-atem", "Atem"], ["tab-kalt", "Kälte"]] },
+  { id: "food", name: "Ernährung", tabs: [["tab-fast", "Fasten"]] },
+];
+let navLast = lsGet("atem.navSub", {}) || {};
+const navOf = id => NAVG.find(g => g.tabs.some(t => t[0] === id));
+const navTabs = g => g.tabs.filter(t => tabOn(t[0]));
+const navTo = g => { const ts = navTabs(g); return (ts.find(t => t[0] === navLast[g.id]) || ts[0] || ["tab-checkin"])[0]; };
+/* the screen a tab bar button stands for */
+const btnTab = b => b.dataset.nav ? navTo(NAVG.find(g => g.id === b.dataset.nav)) : b.dataset.tab;
+function paintNav() {
+  NAVG.forEach(g => {
+    const ts = navTabs(g);
+    document.querySelectorAll('[data-gt="' + g.id + '"]').forEach(e => { e.textContent = ts.length === 1 ? ts[0][1] : g.name; });
+    document.querySelectorAll('.navSeg[data-g="' + g.id + '"]').forEach(seg => {
+      seg.textContent = ""; seg.style.display = ts.length > 1 ? "" : "none";
+      ts.forEach(([id, n]) => { const b = mk("button", id === curTab ? "on" : "", n); b.dataset.to = id; seg.appendChild(b); });
+    });
+  });
+}
+document.querySelectorAll(".navSeg").forEach(seg => seg.addEventListener("click", e => {
+  const b = e.target.closest("button[data-to]"); if (!b) return;
+  lsSet("atem.lastTab", b.dataset.to); showTab(b.dataset.to);
+}));
 let ciView = lsGet("atem.ciView", "today");
 function paintCiView() {
   $("todayCard").style.display = ciView === "week" ? "none" : "";
@@ -1913,8 +1943,10 @@ function showTab(id) {
   if (id === "tab-gym" && !GA && !gymSideOn()) id = "timer";
   document.documentElement.classList.add("sbcover");
   curTab = id;
+  const ng = navOf(id); if (ng && navLast[ng.id] !== id) { navLast[ng.id] = id; lsSet("atem.navSub", navLast); }
+  paintNav();
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
-  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === id || (id === "timer" && b.dataset.tab === "tab-gym") || (id === "settings" && b.dataset.tab === "tab-stats")));
+  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", (ng ? b.dataset.nav === ng.id : b.dataset.tab === id) || (id === "timer" && b.dataset.tab === "tab-gym") || (id === "settings" && b.dataset.tab === "tab-stats")));
   $("tabbar").classList.remove("hide");
   const s = $(id); if (s) s.scrollTop = 0;
   hideTip();
@@ -1922,7 +1954,7 @@ function showTab(id) {
 document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => {
   if (window.HT_timerRunning && window.HT_timerRunning()) return;
   if (b.dataset.tab === "tab-gym" && isIv(gSub) && !GA) { showTab("timer"); return; }
-  showTab(b.dataset.tab); if (b.dataset.tab === "tab-gym") renderGym();
+  showTab(btnTab(b)); if (b.dataset.tab === "tab-gym") renderGym();
 }));
 function showOverlay(id) {
   document.documentElement.classList.remove("sbcover");
@@ -1933,7 +1965,8 @@ function showOverlay(id) {
 function fixSub() { if (!subOn(gSub)) { const t = TSUBS.find(t => subOn(t.id)); if (t) { gSub = t.id; lsSet("atem.gymSub", gSub); } } }
 function paintFeatures() {
   fixSub();
-  document.querySelectorAll("#tabbar button").forEach(b => b.style.display = tabOn(b.dataset.tab) ? "" : "none");
+  document.querySelectorAll("#tabbar button").forEach(b => b.style.display = (b.dataset.nav ? navTabs(NAVG.find(g => g.id === b.dataset.nav)).length : tabOn(b.dataset.tab)) ? "" : "none");
+  paintNav();
   const L = $("featList"); L.textContent = "";
   const flip = id => { if (featOn(id)) featOff[id] = false; else delete featOff[id]; lsSet("atem.features", featOff); paintFeatures(); renderAll(); };
   const row = (name, sub, color, on, fixed, click, cls) => {
@@ -3511,6 +3544,21 @@ on("sumOk", closeSum); $("sumOk").addEventListener("pointerup", closeSum);
     { x: "activehang", s: 1, band: "30–45 s · nach Runde 2", p: 0 }] });
   pl.v = Math.max(pl.v || 1, 4); lsSet("atem.plan", pl); lsSet("atem.planV", 4);
 })();
+/* Plan update 5 (USER, 30.12.2026): "Sehnen Schulter" (R) becomes part of the stretching routine (S) as its first exercise.
+   Entries already saved as R stay as they are. Waits while an S or R session is running (its sets belong to the old list). */
+const PLAN_OLD = { R: "Sehnen Schulter" };   // names of templates that are gone, for older entries
+(() => {
+  if (lsGet("atem.planV", 1) >= 5) return;
+  const pl = lsGet("atem.plan", null), ga = lsGet("atem.gymActive", null);
+  if (!pl || !pl.ex || !Array.isArray(pl.plans) || (ga && (ga.plan === "S" || ga.plan === "R"))) return;
+  const S = pl.plans.find(p => p && p.id === "S"), R = pl.plans.find(p => p && p.id === "R");
+  if (S && Array.isArray(S.ex) && R && Array.isArray(R.ex)) {
+    S.ex = R.ex.filter(e => e && !S.ex.some(z => z && z.x === e.x)).concat(S.ex);
+    pl.plans = pl.plans.filter(p => p !== R);
+    if (pl.ex.erhold) pl.ex.erhold.note = "Sehnen Schulter. Ellenbogen am Körper, Handtuch dazwischen, ca. 70 %. Arme im Wechsel ohne Extrapause.";
+  }
+  pl.v = Math.max(pl.v || 1, 5); lsSet("atem.plan", pl); lsSet("atem.planV", 5);
+})();
 const PL = lsGet("atem.plan", null) || {};
 const EX = PL.ex && typeof PL.ex === "object" ? PL.ex : {};
 const PLANS = Array.isArray(PL.plans) ? PL.plans.filter(p => p && p.id && Array.isArray(p.ex)) : [];
@@ -3520,10 +3568,10 @@ const STR_SEC = 30;
    { v:1, t, plans:[{ id:"u1", name, wd, ex:[{ x:"s:Name", s, band, lo, hi, p }] }], k:{ "s:Name": "w"|"reps"|"hold"|"cardio" } } */
 let MY = lsGet("atem.myPlan", null);
 const myOn = () => !!(MY && Array.isArray(MY.plans) && MY.plans.length);
-/* plans that are not gym workouts: S Mobility-Routine, R / T Sehnen (both in the Mobility sub tab), E EMOM reps */
+/* plans that are not gym workouts: S Mobility-Routine (with Sehnen Schulter), T Sehnenblock, R old Sehnen Schulter entries, E EMOM reps */
 const MOBP = ["S", "R", "T"], isMobP = id => MOBP.includes(id), notGym = id => isMobP(id) || id === "E";
 const PLAN = id => (myOn() && MY.plans.find(p => p.id === id)) || PLANS.find(p => p.id === id);
-const planName = (id, e) => e && e.name ? e.name : (PLAN(id) || { name: "Training" }).name;
+const planName = (id, e) => e && e.name ? e.name : (PLAN(id) || { name: PLAN_OLD[id] || "Training" }).name;
 const exName = x => EX[x] ? EX[x].n : String(x).replace(/^s:/, "");
 const exInfo = x => EX[x] || { n: exName(x) };
 const kindOf = x => (EX[x] || {}).k || (MY && MY.k && MY.k[x]) || "w";
@@ -4102,9 +4150,9 @@ function renderGym() {
     $("gStrWk").textContent = "Mobility diese Woche an " + n + (n === 1 ? " Tag" : " Tagen") + ".";
     histList($("gStrHist"), all.filter(r => isMobP(r.e.plan)));
     const SB = $("ovSeh"); SB.textContent = "";
-    const sg = ["R", "T"].filter(id => PLAN(id));
+    const sg = [["Sehnen Schulter", ["R", "S"].flatMap(id => PLAN(id) ? PLAN(id).ex.map(pe => pe.x) : []).filter(x => x === "erhold")], ["Sehnenblock", PLAN("T") ? PLAN("T").ex.map(pe => pe.x) : []]].filter(g => g[1].length);
     $("ovSehC").style.display = sg.length ? "" : "none";
-    const anyS = poRows(SB, sg.map(id => [planName(id), PLAN(id).ex.map(pe => pe.x)]));
+    const anyS = poRows(SB, sg);
     $("ovSehSub").textContent = anyS ? "" : "Sobald du Sehnen-Einheiten speicherst, siehst du hier deinen Fortschritt.";
   } else {
     const P = $("gPlans"); P.textContent = "";
@@ -4963,7 +5011,7 @@ if (location.hash === "#timer" && tabOn("timer")) showTab("timer");
 else if (location.hash === "#fasten" && tabOn("tab-fast")) showTab("tab-fast");
 else if (D(todayK()).checkin) showTab(lsGet("atem.lastTab", "tab-checkin"));
 else showTab("tab-checkin");
-document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => lsSet("atem.lastTab", b.dataset.tab === "tab-gym" && isIv(gSub) && !GA ? "timer" : b.dataset.tab)));
+document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => lsSet("atem.lastTab", b.dataset.tab === "tab-gym" && isIv(gSub) && !GA ? "timer" : btnTab(b))));
 })();
 </script>
 <script>
