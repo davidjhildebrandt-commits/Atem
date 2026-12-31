@@ -17,7 +17,6 @@ pruefe("Jede Funktion aus- und einschalten", async a => {
     for (const b of await a.s.locator("#tabbar button:visible").all()) { await b.tap(); assert.equal(await a.s.locator(".screen.on").count(), 1); }
     await a.reiter("Check-in");
     if (["Atem", "Kälte", "Infrarot", "Lesen", "Journaling"].includes(n)) assert.equal(await a.s.locator("#todayList .nm", { hasText: n }).count(), 0, n);
-    if (n === "Atem") assert.ok((await leiste()).includes("Kälte"), "nur noch Kälte: der Reiter heißt so");
     if (n === "Training") assert.ok(!(await leiste()).includes("Training"));
     await oeffnen(a); await schalter(a, n).tap();
   }
@@ -127,7 +126,7 @@ pruefe("Alte Daten bleiben lesbar", { ls: { "atem.features": { "training.timer":
   "2026-06-03": { checkin: { sleep: 4, wake: 3, energy: 5, mood: 2, out: 1 } }, "2026-06-04": { train: [{ id: "t", t: ms("2026-06-04"), name: "Calisthenics EMOM", sec: 600 }] } } } }, async a => {
   const d = await a.lies("atem.days");
   assert.equal(d["2026-06-02"].cold[0].type, "Eisbad"); assert.equal(d["2026-06-03"].checkin.energy, 10); assert.equal(d["2026-06-03"].checkin.noout, 0);
-  for (const r of ["Wim Hof", "Ernährung", "Training", "Profil"]) await a.reiter(r);
+  for (const r of ["Atem", "Kälte", "Ernährung", "Training", "Profil"]) await a.reiter(r);
   await a.reiter("Training"); await a.unter("EMOM");
   assert.match(await a.text("ivList"), /Calisthenics EMOM/);
 });

@@ -104,17 +104,21 @@ export class Hub {
 
   async alarm() {
     const now = Date.now() + 5000, all = await this.st.list({ prefix: "s:" });
+    const out = [];
     for (const [k, v] of all) {
       const due = v.jobs.filter(j => j.at <= now);
       if (!due.length) continue;
       v.jobs = v.jobs.filter(j => j.at > now);
-      // saved before sending: a new plan that arrives meanwhile must not be overwritten afterwards
+      // all devices are saved before the first message goes out: a new plan that arrives meanwhile must not be overwritten afterwards
       if (v.jobs.length) await this.st.put(k, v); else await this.st.delete(k);
+      out.push([k, v.sub, due]);
+    }
+    for (const [k, sub, due] of out) {
       let gone = false;
       for (const j of due) {
         if (Date.now() - j.at > 30 * 60e3) continue;   // missed by more than 30 min: skip
         const tx = TEXT[j.id] || ["Habit Tracker", "Erinnerung"];
-        try { const s = await this.send(v.sub, { title: tx[0], body: tx[1], tag: j.id }); if (s === 404 || s === 410) gone = true; } catch (e) {}
+        try { const s = await this.send(sub, { title: tx[0], body: tx[1], tag: j.id }); if (s === 404 || s === 410) gone = true; } catch (e) {}
       }
       if (gone) await this.st.delete(k);
     }

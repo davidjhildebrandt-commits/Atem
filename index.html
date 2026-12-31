@@ -183,6 +183,7 @@
   .orb{width:min(78vw,52vh,420px);aspect-ratio:1;position:relative;display:grid;place-items:center}
   .orb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .hint{text-align:center;font-size:var(--t13);color:var(--mute);line-height:1.6}
+  #hint{min-height:calc(var(--t13)*1.6 + var(--t15)*1.6 + 2px)}
   .hint b{display:block;color:var(--txt);font-weight:500;font-size:var(--t15);margin-bottom:2px}
   #breathNum{font-weight:200;fill:var(--onact)}
   .halo{fill:var(--c-atem)}
@@ -375,6 +376,7 @@
   .ailCh{gap:6px}.ailCh button{min-height:36px;padding:4px 10px;font-size:var(--t13);border-radius:9px}
   .ail{border-top:1px solid #ffffff10;padding:10px 0}.ail:first-child{border-top:0;padding-top:0}
   .ailH{display:flex;justify-content:space-between;align-items:center;gap:10px}.ailH b{display:block;font-size:var(--t15);font-weight:500}.ailH small{color:var(--mute);font-size:var(--t12)}
+  #ailList .sess .edt{padding-right:0}
   .ailH .edt{font-size:var(--t13);color:#cfc8c1;padding:8px 0 8px 10px;min-height:40px;flex:none}
   .ailC svg{width:100%;display:block;margin:4px 0}.ailC .ax{font-size:12px;fill:#9a928b}.ailC .gl{stroke:#ffffff12;stroke-width:1}
   .ailN{font-size:var(--t13)}.ailT{font-size:var(--t13);color:#cfc8c1;line-height:1.45;margin-top:5px}
@@ -1219,10 +1221,9 @@ body:has(#abBar.on) #say{bottom:calc(var(--tabh) + var(--tabpad) + 84px)}
 <section id="tab-atem" class="screen">
   <div class="wrap">
     <div class="hello">
-      <h1 data-gt="wim">Wim Hof</h1>
+      <h1>Atem</h1>
       <button class="iconBtn" id="openSettings" aria-label="Atem-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
-    <div class="seg navSeg" data-g="wim"></div>
     <div class="startCard">
       <svg class="mini" viewBox="-110 -110 220 220" id="miniOrb" aria-hidden="true"></svg>
       <div>
@@ -1254,15 +1255,14 @@ body:has(#abBar.on) #say{bottom:calc(var(--tabh) + var(--tabpad) + 84px)}
 <!-- ================= TAB: KÄLTE ================= -->
 <section id="tab-kalt" class="screen">
   <div class="wrap">
-    <div class="hello"><h1 data-gt="wim">Wim Hof</h1></div>
-    <div class="seg navSeg" data-g="wim"></div>
+    <div class="hello"><h1>Kälte</h1></div>
     <div class="coldTop">
       <div class="seg" id="cdType" style="margin:0 auto 10px;max-width:300px;background:#0006"><button data-v="Eisbad">Eisbad</button><button data-v="Dusche">Kalte Dusche</button></div>
       <div class="lbl" id="cdLbl">Stoppuhr</div>
       <div class="tm" id="cdTime">00:00</div>
       <div class="row2">
         <button class="go" id="cdStart">Start</button>
-        <button class="sec" id="cdManual">Manuell eintragen</button>
+        <button class="sec" id="cdManual">Nachtragen</button>
       </div>
     </div>
     <div class="stats">
@@ -1510,7 +1510,7 @@ body:has(#abBar.on) #say{bottom:calc(var(--tabh) + var(--tabpad) + 84px)}
           <div class="mid"><div class="lb"></div><div class="tm">0:00</div><div class="sb"></div></div></div>
         <div id="fWGoalW"><div class="muted" style="margin-bottom:6px">Ziel</div><div class="fGoal" id="fWGoal" style="grid-template-columns:repeat(6,1fr)"></div></div>
         <div class="fInfo" id="fInfoW"></div>
-        <div class="row2"><button class="go" id="fGoW">Starten</button><button class="sec" id="fAltW">Andere Zeit</button></div>
+        <div class="row2"><button class="go" id="fGoW">Fasten starten</button><button class="sec" id="fAltW">Andere Zeit</button></div>
         <button class="lnk" id="fEdW" style="display:none">Beginn ändern</button>
       </div>
       <div class="stats">
@@ -1562,7 +1562,7 @@ body:has(#abBar.on) #say{bottom:calc(var(--tabh) + var(--tabpad) + 84px)}
     </div>
     <div class="card">
       <h3><span>Konsistenz</span><small id="ovScore" class="scoreIn"></small></h3>
-      <div class="muted info" style="margin-bottom:8px">Die Prozentzahl zeigt, wie gut du die Ziele des gewählten Reiters in diesem Monat erreicht hast, im laufenden Monat bis heute und frühestens ab deinem ersten Eintrag. Je heller ein Tag, desto mehr geschafft. Tippe auf einen Tag für Details. Wasserfasten zählt über 12 Monate.</div>
+      <div class="muted info" style="margin-bottom:8px">Die Prozentzahl zeigt, wie gut du die Ziele des gewählten Reiters im Monat erreicht hast, frühestens ab deinem ersten Eintrag. Je heller ein Tag, desto mehr geschafft, ein Tipp zeigt Details. Wasserfasten zählt über 12 Monate.</div>
       <div class="nav moNav">
         <button id="ovPrev" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <b id="ovMon" aria-live="polite"></b>
@@ -1619,9 +1619,9 @@ body:has(#abBar.on) #say{bottom:calc(var(--tabh) + var(--tabpad) + 84px)}
       <div class="muted" id="impNote" style="margin-top:6px;min-height:1em"></div>
       <div id="abBox" style="margin-top:8px;border-top:1px solid #ffffff10;padding-top:6px">
         <button class="featRow" id="abOn" role="switch"><span class="tx"><b>Automatisches Backup</b><small id="abSub"></small></span><span class="sw"></span></button>
-        <button class="sbtn" id="abDirBtn" style="display:none">Ordner wählen</button>
+        <button class="ghost full" id="abDirBtn" style="display:none">Ordner wählen</button>
         <div class="muted" id="abInfo" style="margin-top:8px"></div>
-        <button class="sbtn" id="abListBtn" style="margin-top:10px">Sicherungen auf diesem Gerät</button>
+        <button class="ghost full" id="abListBtn" style="margin-top:10px">Sicherungen auf diesem Gerät</button>
       </div>
     </div>
     <div class="card fold" data-fold="safety">
@@ -1717,7 +1717,8 @@ body:has(#abBar.on) #say{bottom:calc(var(--tabh) + var(--tabpad) + 84px)}
 <!-- ================= TAB BAR ================= -->
 <nav class="tabbar" id="tabbar"><div class="in">
   <button data-tab="tab-checkin" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Check-in<i class="badge" id="ciBadge" style="display:none"></i></button>
-  <button data-nav="wim"><svg viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg><span data-gt="wim">Wim Hof</span></button>
+  <button data-tab="tab-atem"><svg viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg><span>Atem</span></button>
+  <button data-tab="tab-kalt"><svg viewBox="0 0 24 24"><path d="M12 2v20M4.500 6.500l15 11M19.500 6.500l-15 11M9 3.500l3 2.500 3-2.500M9 20.500l3-2.500 3 2.500"/></svg><span>Kälte</span></button>
   <button data-nav="food"><svg viewBox="0 0 24 24"><path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v18M17 21v-7M17 14V3c2.5 1.2 3.5 4 3.5 7.5 0 2-1.2 3.5-3.5 3.5z"/></svg><span data-gt="food">Ernährung</span><i class="badge" id="fBadge" style="display:none"></i></button>
   <button data-tab="tab-gym"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Training<i class="badge" id="gBadge" style="display:none"></i></button>
   <button data-tab="tab-stats"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profil</button>
@@ -1730,8 +1731,8 @@ body:has(#abBar.on) #say{bottom:calc(var(--tabh) + var(--tabpad) + 84px)}
   <div class="box">
     <h3>Übung beenden</h3>
     <p>Bist du sicher, dass du die Übung beenden möchtest?</p>
-    <button class="pbtn org" id="yesBtn">Ja</button>
-    <button class="sbtn" id="noBtn">Nein</button>
+    <button class="pbtn org" id="yesBtn">Beenden</button>
+    <button class="sbtn" id="noBtn">Weitermachen</button>
   </div>
 </div>
 
@@ -2239,7 +2240,7 @@ setNote("");
    install (or a re-added home-screen app) gets everything back. Keys added later are included automatically.
    Not included: atem.pushSig (belongs to this device's push subscription) and the IndexedDB of the daily backup
    (it only holds older copies of this same file and the folder handle of this browser). */
-const BAK_PRE = ["atem.", "emom."], BAK_SKIP = ["atem.pushSig", "atem.daysBad", "atem.tour"];
+const BAK_PRE = ["atem.", "emom."], BAK_SKIP = ["atem.pushSig", "atem.daysBad", "atem.tour", "atem.trPend", "atem.ivRun"];
 function bakKeys() {
   const o = {};
   for (let i = 0; i < localStorage.length; i++) {
@@ -2316,6 +2317,7 @@ function importBackup(j) {
     if (["atem.gymActive", "atem.coldRun", "atem.coldType", "atem.iceRun"].includes(k) && localStorage.getItem(k) !== null) return;
     if (k === "atem.gymActive" && (!isObj(v) || has("gym", e => e.id === v.id))) return;   // that workout is already saved
     if (k === "atem.coldRun" && (!isObj(v) || has("cold", e => e.t === v.start))) return;   // that measurement is already saved
+    if (k === "atem.neu" && v === 1) return;   // never turns someone with the old defaults into a new user
     if (k === "atem.autoBak") { if (typeof v.on === "boolean" && v.on !== AB.on) ab = v.on; return; }
     if (BAK_LISTS[k]) { if (!Array.isArray(v)) return; const [key, ok] = BAK_LISTS[k]; v = bakUnion(cur(k, []), v.filter(x => isObj(x) && ok(x)), key); if (k === "atem.bw") v.sort((a, b) => a.d.localeCompare(b.d)); if (k === "atem.amrap") v = v.sort((a, b) => b.t - a.t).slice(0, 24); }
     else if (k === "atem.custom") { if (!isObj(v)) return; const c = cur(k, {}), L = x => (Array.isArray(x) ? x : []).filter(y => isObj(y) && y.name); v = { habits: bakUnion(L(c.habits), L(v.habits).filter(x => x.id), x => x.id), marks: bakUnion(L(c.marks), L(v.marks).filter(x => x.k), x => x.k) }; }
@@ -2331,8 +2333,8 @@ function importBackup(j) {
     ["hiit", "emom"].forEach(m => { const c = ps.find(x => isEm(x.name) === (m === "emom")); if (c) cf[m] = JSON.parse(JSON.stringify(c)); });
     w["emom.cfgs"] = cf; pre = ps.length;
   }
-  // a full backup of someone with the old defaults brings those back
-  if (isObj(j.ls) && !("atem.neu" in j.ls) && localStorage.getItem("atem.neu") !== null) w["atem.neu"] = 0;
+  // a backup of someone with the old defaults brings those back, also an older file without settings (only days)
+  if ((isObj(j.ls) || ks.length) && !("atem.neu" in (j.ls || {})) && localStorage.getItem("atem.neu") !== null) w["atem.neu"] = 0;
   const reload = Object.keys(w).length > 0, out = {};
   Object.entries(w).forEach(([k, v]) => out[k] = JSON.stringify(v));
   lsAll(Object.assign({ "atem.days": JSON.stringify(nd) }, fa ? { "atem.fastActive": JSON.stringify(fa) } : {}, out));
@@ -2559,8 +2561,8 @@ const goalShort = n => n === 7 ? "täglich" : n + "× pro Woche";
    Data is never touched: entries stay in days[] and come back when the feature is shown again.
    atem.features stores only switched-off ids ({id: false}); default = everything on. */
 const FEATURES = [
-  { id: "atem", name: "Atem", sub: "Reiter Wim Hof", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
-  { id: "kalt", name: "Kälte", sub: "Reiter Wim Hof", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
+  { id: "atem", name: "Atem", sub: "Reiter Atem", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
+  { id: "kalt", name: "Kälte", sub: "Reiter Kälte", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
   { id: "nem", name: "NEM", sub: "Nahrungsergänzungsmittel, Reiter Ernährung", color: "var(--c-nem)", tab: "tab-nem", habits: [] },
   { id: "fasten", name: "Fasten", sub: "Reiter Ernährung", color: "var(--org)", tab: "tab-fast", habits: [] },
   { id: "training", name: "Training", sub: "Reiter Training. Kraft, Mobility und Cardio wählst du dort über das Zahnrad", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
@@ -2639,11 +2641,10 @@ let gSub = lsGet("atem.gymSub", "gym");
 // old sub tab "timer" (Intervall) → the timer mode it was on; the timer script reads emom.mode, so keep both in step
 if (gSub === "timer") { const m = lsGet("emom.mode", "hiit"); gSub = m === "emom" ? "emom" : "hiit"; lsSet("atem.gymSub", gSub); }
 if (isIv(gSub)) lsSet("emom.mode", gSub);
-/* Tabs with sub tabs of their own (USER, 30.12.2026): Wim Hof = Atem + Kälte, Ernährung = Nahrungsergänzungsmittel + Fasten. Every sub tab
+/* Tabs with sub tabs of their own (USER, 30.12.2026): Ernährung = Nahrungsergänzungsmittel + Fasten. Every sub tab
    stays its own .screen; the tab bar button (data-nav) opens the one used last (atem.navSub). With only one sub tab
    switched on, title and tab bar show its name and the segment disappears. */
 const NAVG = [
-  { id: "wim", name: "Wim Hof", tabs: [["tab-atem", "Atem"], ["tab-kalt", "Kälte"]] },
   { id: "food", name: "Ernährung", tabs: [["tab-nem", "NEM"], ["tab-fast", "Fasten"]] },
 ];
 let navLast = lsGet("atem.navSub", {}) || {};
@@ -2695,8 +2696,11 @@ function paintCiView() {
   $("ciView").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === ciView));
 }
 on("ciView", e => { const b = e.target.closest("button"); if (!b) return; ciView = b.dataset.v; lsSet("atem.ciView", ciView); paintCiView(); if (ciView === "week") renderWeek(); });
+let ciTop = 0;   // where the Check-in tab was left: ticking a habit in another tab comes back to the same row
 function showTab(id) {
   if (!tabOn(id)) id = "tab-checkin";
+  const back = id === "tab-checkin" && curTab !== id && !ciEditing && !!D(todayK()).checkin;
+  if (curTab === "tab-checkin" && id !== curTab) ciTop = $(curTab).scrollTop;
   if (id === "tab-gym" && !GA && !gymSideOn()) id = "timer";
   document.documentElement.classList.add("sbcover");
   curTab = id;
@@ -2706,7 +2710,7 @@ function showTab(id) {
   document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", (ng ? b.dataset.nav === ng.id : b.dataset.tab === id) || (id === "timer" && b.dataset.tab === "tab-gym") || ((id === "settings" || id === "about") && b.dataset.tab === "tab-stats")));
   $("tabbar").classList.remove("hide");
   if (stale.has(id)) renderView(id);
-  const s = $(id); if (s) s.scrollTop = 0;
+  const s = $(id); if (s) s.scrollTop = back ? ciTop : 0;
   hideTip();
 }
 document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => {
@@ -2829,6 +2833,7 @@ function paintFeatures() {
   FEATURES.forEach(f => row(f.name, f.sub + (!featOn(f.id) && keep["f." + f.id] ? " · archiviert, im Profil sichtbar" : ""), f.color, featOn(f.id), false, () => {
     const id = "f." + f.id;
     if (!featOn(f.id)) { setKeep(id, 0); return flip(f.id); }
+    if (f.id === "kalt" && cw || f.id === "training" && GA || f.id === "fasten" && FA) return gAsk("", "„" + f.name + "“ läuft gerade", "Beende es zuerst, dann kannst du es abschalten.", [{ t: "OK", cls: "dark" }]);
     const has = f.habits.length && Object.keys(days).some(k => f.habits.some(h => H(h).has(D(k))));
     if (!has) return flip(f.id);
     askArch(f.name, v => { setKeep(id, v); flip(f.id); });
@@ -3403,7 +3408,7 @@ on("ciSave", () => {
   if (qOn("sick")) { c.sick = ciDraft.sick; c.sickNote = c.sick === 1 ? String(ciDraft.sickNote || "").trim().slice(0, 120) : ""; }
   if (SLP_ON()) { c.bed = ciDraft.bed; c.up = ciDraft.up; }
   edit(k, d => { d.checkin = c; d.small = d.small.filter(x => x.h !== "checkin"); });   // answers replace a bare tick from the week view
-  ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll(); say("Check-in gespeichert.");
+  ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll(); $("tab-checkin").scrollTop = 0; say("Check-in gespeichert.");
 });
 on("ciCancel", () => { ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll(); });
 /* Check-in gear: choose the questions */
@@ -3461,7 +3466,7 @@ function renderCheckin() {
     if (hasSlp(c)) {
       const ss = sleepScore(tk), r = mk("div", "vr"), lb = mk("span", "", "Schlafrhythmus"), ib = mk("button", "ib sm", "i"); ib.setAttribute("aria-label", "Erklärung Schlafrhythmus"); lb.appendChild(ib); r.appendChild(lb);
       const m = mk("span", "mini"); { const i = mk("i"); i.style.width = ss.score * 10 + "%"; m.appendChild(i); }
-      r.appendChild(m); const b = mk("b", "", n1(ss.score) + "/10"); b.style.minWidth = "40px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
+      r.appendChild(m); const b = mk("b", "", n1(ss.score) + "/10"); b.style.minWidth = "48px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
       box.appendChild(r);
       box.appendChild(mk("div", "vrSub", hm(c.bed) + "–" + hm(c.up) + " · " + durTxt(slpDur(c)) + (ss.off != null ? " · " + offTxt(ss.off) : "")));
       const ex = mk("div", "vrSub vrInfo", "1 bis 10, je zur Hälfte aus Schlafdauer und Einschlafzeit, verglichen mit dem Median deiner letzten 13 Nächte."); ex.style.display = "none"; box.appendChild(ex);
@@ -3470,7 +3475,7 @@ function renderCheckin() {
     QS.concat(LOAD).filter(q => c[q.k]).forEach(q => {
       const r = mk("div", "vr"); r.appendChild(mk("span", "", q.short));
       const m = mk("span", "mini"); { const i = mk("i"); i.style.width = c[q.k] * 10 + "%"; m.appendChild(i); }
-      r.appendChild(m); const b = mk("b", "", c[q.k] + "/10"); b.style.minWidth = "40px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
+      r.appendChild(m); const b = mk("b", "", c[q.k] + "/10"); b.style.minWidth = "48px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
       box.appendChild(r);
     });
     const ya = YN.filter(y => c[y.k] === 1), yo = YN.filter(y => qOn(y.k) && c[y.k] === 0);
@@ -3493,7 +3498,7 @@ function renderCheckin() {
     const ck = mk("span", "chk" + (done ? " on" : "")); ck.innerHTML = CHECK; if (done) ck.style.background = hb.color;
     row.appendChild(ck);
     const nm = mk("span", "nm", hb.name); const wTx = wDone ? "diese Woche erledigt (" + wc + "/" + hb.n + ")" : wc + " von " + hb.n + " diese Woche";
-    nm.appendChild(mk("small", "", (hb.goal ? hb.goal + " · " : "") + (hb.small ? (done ? (wk ? wTx + " · heute erledigt" : "erledigt") : (wk ? wTx : "täglich")) : !wk ? "täglich" : wTx)));
+    nm.appendChild(mk("small", "", (hb.goal ? hb.goal + " · " : "") + (hb.small ? (done ? (wk ? wTx : "erledigt") : (wk ? wTx : "täglich")) : !wk ? "täglich" : wTx)));
     if (treats(hb.id).length) nm.appendChild(mk("small", "trt", "Behandlung: " + treats(hb.id).map(a => a.name).join(", ")));
     row.appendChild(nm);
     const s = streakOf(hb), st = mk("span", "st"); { const sb = mk("b"); sb.innerHTML = flame(s); st.appendChild(sb); } st.appendChild(document.createTextNode(unit(hb, s)));
@@ -3519,7 +3524,7 @@ const ailOn = (a, k) => a.start <= k && (!a.end || k <= a.end);
 const symAt = (id, k) => { const c = D(k).checkin, v = c && c.sym ? Number(c.sym[id]) : 0; return v >= 1 && v <= 10 ? v : null; };
 const symQs = k => AIL.filter(a => ailOn(a, k)).map(a => ({ k: "sym:" + a.id, id: a.id, q: "Wie schlimm ist „" + a.name + "“ gerade?", lo: "kaum", hi: "sehr schlimm", short: a.name, yest: false }));
 const symPrev = (id, k) => { for (let i = 0; i <= 30; i++) { const v = symAt(id, dkey(addDays(kdate(k), -i))); if (v) return v; } return null; };
-const symTxt = c => AIL.filter(a => c.sym && c.sym[a.id]).map(a => a.name + " " + c.sym[a.id]);
+const symTxt = c => AIL.filter(a => c.sym && c.sym[a.id]).map(a => a.name + " " + c.sym[a.id] + "/10");
 const treats = hid => AIL.filter(a => ailOn(a, todayK()) && (a.treat || []).includes(hid));
 let am = null;
 function openAil(a) {
@@ -3569,9 +3574,9 @@ function renderAil() {
     } else w.appendChild(mk("div", "muted", "Noch kein Wert. Der Check-in fragt danach."));
     (a.treat || []).forEach(id => {
       const r = H(id); if (!r) return;
-      const x = mxCell({ val: k => k < a.start ? null : doneOn(r, k) ? 1 : 0 }, { k: "sym:" + a.id, sym: a.id, neg: true }, all, 0), sg = v => (n1(Math.abs(v)) === "0" ? "±" : v > 0 ? "+" : "−") + n1(Math.abs(v));
+      const x = mxCell({ val: k => k < a.start ? null : doneOn(r, k) ? 1 : 0 }, { k: "sym:" + a.id, sym: a.id, neg: true }, all, 0), sg = v => { const t = n1(Math.abs(v)); return t === "0" ? "unverändert" : t + (t === "1" ? " Punkt " : " Punkte ") + (v > 0 ? "schlimmer" : "besser"); };
       w.appendChild(mk("div", "ailT", r.name + ": " + (x.v == null ? "noch zu wenig Tage für einen Vergleich (" + x.yes.length + " mit, " + x.no.length + " ohne, je " + MX_MIN + " nötig)"
-        : "in den 3 Tagen danach " + sg(x.a) + " Punkte, ohne " + sg(x.b) + ". " + (x.sure ? (x.v > 0 ? "Scheint zu helfen." : "Ohne lief es bisher besser.") : "Noch vorläufig."))));
+        : "in den 3 Tagen danach " + sg(x.a) + ", ohne " + sg(x.b) + ". " + (x.sure ? (x.v > 0 ? "Scheint zu helfen." : "Ohne lief es bisher besser.") : "Noch vorläufig."))));
     });
     B.appendChild(w);
   });
@@ -3647,7 +3652,7 @@ function paintSettings() {
     seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", String(S[seg.dataset.k]) === b.dataset.v));
   });
   $("mvolW").style.display = S.pan === 3 ? "" : "none";
-  $("startTitle").textContent = S.rounds + " Runden · " + S.breaths + " Atemzüge";
+  $("startTitle").textContent = S.rounds + (S.rounds === 1 ? " Runde · " : " Runden · ") + S.breaths + "\u00a0Atemzüge";
 }
 document.querySelectorAll("#setM .seg[data-k]").forEach(seg => seg.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -3772,13 +3777,16 @@ on("edSave", () => {
   if (e.id == null) { const x = { id: rid(), late: Date.now() }; fill(x); edit(nk, d => d[e.list].push(x)); return; }
   const old = D(e.k)[e.list].find(y => y.id === e.id); if (!old) return;
   const x = JSON.parse(JSON.stringify(old)); fill(x); x.edited = Date.now();
-  if (nk === e.k) edit(e.k, d => { d[e.list] = d[e.list].map(y => y.id === e.id ? x : y); });
-  else { removeEntry(e.k, e.list, e.id); edit(nk, d => d[e.list].push(x)); }
+  const p = e.list === "train" ? emPair(D(e.k), old) : null, mv = e.t - e.t0, p2 = p && Object.assign({}, p, { t: p.t + mv, end: p.end + mv }); if (p) x.g = p.id;
+  if (nk === e.k) edit(e.k, d => { d[e.list] = d[e.list].map(y => y.id === e.id ? x : y); if (p) d.gym = d.gym.map(y => y.id === p.id ? p2 : y); });
+  else { removeEntry(e.k, e.list, e.id); edit(nk, d => { d[e.list].push(x); if (p) d.gym.push(p2); }); }
 });
 /* short confirmation above the tab bar; role=status, so VoiceOver reads it too */
 let sayT = 0;
 function say(t) { const e = $("say"); e.textContent = t; e.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => { e.classList.remove("on"); e.textContent = ""; }, 2200); }
-function removeEntry(k, list, id) { edit(k, d => { d[list] = d[list].filter(x => x.id !== id); }); }
+/* the reps saved with an EMOM (plan "E" in gym) belong to its entry in train; entries from before the link g are matched by time */
+const emPair = (d, x) => d.gym.find(e => e.plan === "E" && (x.g ? e.id === x.g : x.sec > 0 && Math.abs((e.end || 0) - x.t) < 5000)) || null;
+function removeEntry(k, list, id) { edit(k, d => { const x = list === "train" && d.train.find(y => y.id === id), p = x && emPair(d, x); d[list] = d[list].filter(y => y.id !== id); if (p) d.gym = d.gym.filter(y => y !== p); }); }
 
 function holdStats(k) {
   const all = []; D(k).sessions.forEach(x => (x.rounds || []).forEach(r => { if (r > 0) all.push(r); }));
@@ -3833,7 +3841,7 @@ function monoPath(P) {
 let gradN = 0;
 const fadeDef = (id, c, a) => '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + c + ';stop-opacity:' + a + '"/><stop offset="1" style="stop-color:' + c + ';stop-opacity:.02"/></linearGradient></defs>';
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-/* Wim Hof charts, last 30 days (USER 30.12.2026, design "Spuren"): one bar per day on a grey track, never a continuous line;
+/* Atem and Kälte charts, last 30 days (USER 30.12.2026, design "Spuren"): one bar per day on a grey track, never a continuous line;
    a day off is an empty track. o.series: [{ name, color, val(key) }], o.stack: values on top of each other (Kälte), else the
    second one in front of the first (Durchschnitt before Maximum). o.done(key): day has an entry; one without a time gets a short stub. */
 function trackChart(box, o) {
@@ -3984,6 +3992,8 @@ function renderCons() {
   // days before the first own entry were not missed, the app was not there yet; imported Strong workouts only count for Training
   const kS = ks.find(k => { const d = D(k); return !isEmpty(d.gym.length ? Object.assign({}, d, { gym: d.gym.filter(e => e.src !== "strong") }) : d); }) || tk;
   const keysT = month.filter(k => k <= tk && k >= (k0 || tk)), keysO = keysT.filter(k => k >= kS); let keys = keysO;
+  // Mobility and Zone 2 can come from Strong too: such a row starts with its own first day when that is earlier
+  const rowFrom = (has, f) => { const a = ks.find(has); if (a && a < kS) keys = keysT.filter(k => k >= a); f(); keys = keysO; };
   $("ovMon").textContent = m0.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
   $("ovPrev").disabled = consOff <= minOff; $("ovNext").disabled = consOff >= 0;
   const G = [["habits", "Habits"], ["training", "Training"], ["food", "Ernährung"]].map(([id, name]) => ({ id, name, rows: [], pcs: [], has: [] }));
@@ -4007,9 +4017,9 @@ function renderCons() {
   if (subOn("gym")) grp.has.push(["Gym", k => D(k).gym.some(e => !notGym(e.plan))]);
   if (subOn("gym")) { keys = keysT; sesRow("Gym", "var(--c-gymc)", keys.reduce((a, k) => a + D(k).gym.filter(e => !notGym(e.plan)).length, 0), goalN("gym")); keys = keysO; }
   if (subOn("emom")) hRow(H("emom"));
-  if (subOn("stretch")) goalRow("Mobility", "var(--c-stretch)", k => D(k).gym.some(e => e.plan === "S"), goalN("stretch"));
+  if (subOn("stretch")) { const has = k => D(k).gym.some(e => e.plan === "S"); rowFrom(has, () => goalRow("Mobility", "var(--c-stretch)", has, goalN("stretch"))); }
   if (subOn("hiit")) hRow(H("hiit"));
-  if (subOn("z2")) hRow(H("z2"));
+  if (subOn("z2")) rowFrom(k => doneOn(H("z2"), k), () => hRow(H("z2")));
   grp = G[2];
   // Fasten with its goals (only once the kind was tracked): Intervallfasten days like a habit, Wasserfasten days in the last 12 months against the yearly goal
   if (featOn("fasten")) {
@@ -4152,8 +4162,9 @@ function renderMatrix() {
 
 /* ================= Intervall: log ================= */
 let trPending = null;
+{ const p = lsGet("atem.trPend", null); if (p && p.at > 0 && Array.isArray(p.ex)) setTimeout(() => window.HT_offerTraining(p), 0); }   // finished, but the app closed before saving
 window.HT_offerTraining = info => {
-  trPending = info;
+  info.at = info.at || Date.now(); trPending = info; lsSet("atem.trPend", info);
   if (info.mode === "emom") return openEmomReps(info);
   $("trTitle").textContent = info.completed ? "Training geschafft" : "Training beendet";
   $("trSub").textContent = (info.name ? info.name + " · " : "") + fmtMS(info.dur) + " min. Als " + trainLbl(info) + " eintragen?";
@@ -4161,12 +4172,13 @@ window.HT_offerTraining = info => {
 };
 const trainLbl = x => ivModeOf(x) === "emom" ? "EMOM" : "HIIT";
 function logTrain(kind) {
-  const info = trPending || { dur: 0 }; trPending = null;
+  const info = trPending || { dur: 0 }; trPending = null; lsSet("atem.trPend", null);
+  const t = (info.at || Date.now()) - Math.round((info.dur || 0) * 1000);   // counts for the day it began, like Atemübung and Kälte
   $("trainM").classList.remove("on");
-  edit(todayK(), d => d.train.push(Object.assign({ id: rid(), t: Date.now(), kind, name: info.name || "", sec: Math.round(info.dur || 0), manual: !!info.manual }, info.mode ? { mode: info.mode } : {}))); say("Eingetragen.");
+  edit(dkey(new Date(t)), d => d.train.push(Object.assign({ id: rid(), t, kind, name: info.name || "", sec: Math.round(info.dur || 0), manual: !!info.manual }, info.mode ? { mode: info.mode } : {}, info.g ? { g: info.g } : {}))); say("Eingetragen.");
 }
 on("trHiit", () => logTrain("train"));
-on("trNo", () => { trPending = null; $("trainM").classList.remove("on"); });
+on("trNo", () => { trPending = null; lsSet("atem.trPend", null); $("trainM").classList.remove("on"); });
 
 /* ---------- EMOM: actual reps ----------
    During an EMOM the phone stays in the pocket, so reps are confirmed once at the end: every station comes prefilled
@@ -4216,15 +4228,14 @@ function openEmomReps(info) {
 }
 function emSave(withReps) {
   const r = emRep; emRep = null; $("emRepM").classList.remove("on"); if (!r) return;
-  trPending = r.info; logTrain("train");
-  if (!withReps) return;
-  const end = Date.now(), t = end - Math.round((r.info.dur || 0) * 1000);
-  const ex = r.st.map(st => ({ x: st.x, nc: false, sets: st.rd.filter(v => v > 0).map(v => ({ r: v })) })).filter(e => e.sets.length);
-  if (ex.length) edit(dkey(new Date(t)), d => d.gym.push({ id: rid(), t, end, plan: "E", name: r.info.name || "EMOM", ex }));
+  const end = r.info.at || Date.now(), t = end - Math.round((r.info.dur || 0) * 1000), gid = rid();
+  const ex = !withReps ? [] : r.st.map(st => ({ x: st.x, nc: false, sets: st.rd.filter(v => v > 0).map(v => ({ r: v })) })).filter(e => e.sets.length);
+  trPending = r.info; if (ex.length) trPending.g = gid; logTrain("train");
+  if (ex.length) edit(dkey(new Date(t)), d => d.gym.push({ id: gid, t, end, plan: "E", name: r.info.name || "EMOM", ex }));
 }
 on("emRepOk", () => emSave(true));
 on("emRepOnly", () => emSave(false));
-on("emRepNo", () => { emRep = null; trPending = null; $("emRepM").classList.remove("on"); });
+on("emRepNo", () => { emRep = null; trPending = null; lsSet("atem.trPend", null); $("emRepM").classList.remove("on"); });
 
 /* AMRAP test (Intervall → EMOM): every 4 weeks one minute max reps per station, results in atem.amrap [{ t, r:[{ n, v }] }] */
 const AM_DAYS = 28;
@@ -4382,11 +4393,12 @@ function renderDay() {
     }
     if (h.id === "checkin" && !d.checkin) d.small.filter(s => s.h === "checkin").forEach(s => item("abgehakt, ohne Antworten", () => removeEntry(k, "small", s.id), () => { $("dayM").classList.remove("on"); openCheckin(k); }));
     if (h.id === "checkin") d.quick.forEach(x => item("Kurz-Check-in " + hhmm(x.t) + ": " + quickTxt(x), () => removeEntry(k, "quick", x.id), () => { $("dayM").classList.remove("on"); openQuick(k, x); }));
-    if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + " Runden · bestes Halten " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
+    if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + ((s.rounds || []).length === 1 ? " Runde" : " Runden") + " · längste Retention " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
     if (h.id === "kalt") d.cold.forEach(s => item((s.type === "Dusche" ? "Kalte Dusche" : (s.type || "Kälte")) + (s.sec ? " · " + fmtMS(s.sec) + " min" : ""), () => removeEntry(k, "cold", s.id)));
     if (h.small) d.small.filter(s => s.h === h.id).forEach(s => item("erledigt", () => removeEntry(k, "small", s.id)));
     if (h.id === "z2") d.z2.forEach(s => item(z2Txt(s), () => removeEntry(k, "z2", s.id)));
     if (h.id === "emom" || h.id === "hiit") d.train.filter(s => ivModeOf(s) === h.id).forEach(s => item((s.name || trainLbl(s)) + (s.sec ? " · " + fmtMS(s.sec) + " min" : " · manuell"), () => removeEntry(k, "train", s.id)));
+    if (h.id === "emom") d.gym.filter(e => e.plan === "E" && !d.train.some(x => emPair(d, x) === e)).forEach(e => item("Wiederholungen" + (e.name ? " · " + e.name : ""), () => removeEntry(k, "gym", e.id)));
     B.appendChild(sec);
   });
 }
@@ -4600,7 +4612,7 @@ function renderCombo() {
     g += '<rect x="' + L + '" y="' + y + '" width="' + pw + '" height="' + rh + '" rx="' + rh / 2 + '" fill="#ffffff0d"/>';
     if (h.wk) run(keys.map((k, i) => !on[i] && h.wk(k)), "#ffffff14");
     run(on, h.color);
-    if (lb) keys.forEach((k, i) => { if (!on[i]) return; const t = h.lbl(k), tw = t.length * 7, fit = slot - 5; g += '<text class="cl" x="' + X(i).toFixed(1) + '" y="' + (y + 11.4) + '" text-anchor="middle"' + (tw > fit ? ' textLength="' + fit.toFixed(1) + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(t) + '</text>'; });
+    if (lb) keys.forEach((k, i) => { if (!on[i]) return; const t = h.lbl(k), tw = t.length * 7 + (t.match(/M/g) || []).length * 4, fit = slot - 10; g += '<text class="cl" x="' + X(i).toFixed(1) + '" y="' + (y + 11.4) + '" text-anchor="middle"' + (tw > fit ? ' textLength="' + fit.toFixed(1) + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(t) + '</text>'; });
     rows.push(g); y += rh + 6;
   });
   s += rows.join("");
@@ -4963,12 +4975,12 @@ let lastDay = todayK();
 const ciTouched = () => { if (ciEditing || QS.some(q => ciDraft[q.k]) || ciDraft.lateSet) return true; const b = ciBlank(ciKey); return ["sick", "sickNote", "bed", "up", ...YN.map(y => y.k).filter(k => k !== "late")].some(k => (ciDraft[k] || 0) !== (b[k] || 0)); };
 const appBusy = () => ciTouched() || !!document.querySelector(".modal.on,.sheet.on,#tour.on") || st.phase !== "idle" || !!(window.HT_timerRunning && window.HT_timerRunning());
 // new day while the app stayed open → re-render and ask for today's check-in
-function newDay() { lastDay = todayK(); ciEditing = false; ciDraft = ciBlank(); renderAll(); if (!D(lastDay).checkin && st.phase === "idle" && !GA && !(window.HT_timerRunning && window.HT_timerRunning())) showTab("tab-checkin"); }
+function newDay() { lastDay = todayK(); wkSel = null; ciEditing = false; ciDraft = ciBlank(); renderAll(); if (!D(lastDay).checkin && st.phase === "idle" && !GA && !cw && !(window.HT_timerRunning && window.HT_timerRunning())) showTab("tab-checkin"); }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   if (st.phase !== "idle" || cw) lockOn();
   winSync();
-  if (lastDay !== todayK()) newDay();
+  if (lastDay !== todayK() && !(ciTouched() && new Date().getHours() < 3)) newDay();   // a check-in begun just before midnight stays, the next morning starts fresh
 });
 setInterval(() => { if (lastDay !== todayK() && document.visibilityState === "visible" && !cw && !appBusy() && !(document.activeElement && document.activeElement.matches("input,textarea,select"))) newDay(); }, 5000);   // midnight while it is on screen
 
@@ -6566,7 +6578,7 @@ function paintFastTop() {
     } else {
       ring("fRingW", 0); ringTxt("fRingW", "Dein Ziel", WGOALS.find(x => x[0] === wGoal)[1], "ab der letzten Mahlzeit");
       info = "Nur Wasser, Tee und Elektrolyte. Lies vorher „Sicher fasten“ unten.";
-      $("fGoW").textContent = "Starten"; $("fAltW").textContent = "Andere Zeit"; $("fAltW").style.display = "";
+      $("fGoW").textContent = "Fasten starten"; $("fAltW").textContent = "Andere Zeit"; $("fAltW").style.display = "";
     }
   }
   $("fInfoW").innerHTML = info;
@@ -6654,7 +6666,7 @@ function renderFast() {
   if (!ws.length) LW.appendChild(mk("div", "muted", "Noch kein Wasserfasten eingetragen."));
   ws.forEach(f => fastRow(LW, f));
   const mx = ws.reduce((m, f) => !m || f.end - f.t > m.end - m.t ? f : m, null);
-  $("fWMax").textContent = mx ? (mx.end - mx.t >= 48 * HR ? Math.floor((mx.end - mx.t) / 864e5) + " T" : Math.floor((mx.end - mx.t) / HR) + " h") : "–";
+  $("fWMax").textContent = mx ? (mx.end - mx.t >= 48 * HR ? Math.floor((mx.end - mx.t) / 864e5) + " Tage" : Math.floor((mx.end - mx.t) / HR) + " h") : "–";
   $("fWMaxSub").textContent = mx ? longT(mx.end - mx.t) : "";
   $("fWLast").textContent = ws.length ? kdate(dkey(new Date(ws[0].t))).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }) : "–";
   $("fWLastSub").textContent = ws.length ? longT(ws[0].end - ws[0].t) : "";
@@ -6701,9 +6713,9 @@ function putFast(entry, oldK) {
   const k = dkey(new Date(entry.end)); days[k] = norm(days[k]); days[k].fast.push(entry); saveDay(k);
 }
 function endFast(end) {
-  const e = { id: rid(), kind: FA.kind, t: FA.start, end, goal: FA.goal };
+  const e = { id: rid(), kind: FA.kind, t: Math.floor(FA.start / 6e4) * 6e4, end, goal: FA.goal };   // whole minutes like the end, or 16:00 h could miss a goal of 16 h by seconds
   if (FA.w && FA.w.length) e.w = FA.w;
-  const water = FA.kind === "water", dur = end - FA.start;
+  const water = FA.kind === "water", dur = end - e.t;
   putFast(e); FA = null; faSave(); renderAll(); if (!water) say("Fasten gespeichert.");
   if (water) gAsk("🎉", "Wasserfasten beendet", longT(dur) + " gefastet. Brich das Fasten sanft: klein anfangen, z. B. Brühe, gedünstetes Gemüse oder Eier, und " + (dur >= 72 * HR ? "heute nur leichte, kleine Mahlzeiten." : "langsam essen."), [{ t: "Fertig", cls: "green" }]);
 }
@@ -7101,6 +7113,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("mess
   if ((ios || and) && !inApp) {
     document.querySelectorAll(".homeTx").forEach(e => e.textContent = ios
       ? "Tippe in Safari auf „Teilen“ (eventuell zuerst auf die drei Punkte) und dann auf „Zum Home-Bildschirm“. Die App dort beginnt leer. Hast du hier schon Einträge, speichere vorher ein Backup und lade es danach dort."
+      : !/Chrome\//.test(ua) || /SamsungBrowser|EdgA|OPR|; wv\)/.test(ua) ? "Öffne das Menü deines Browsers und füge die App zum Startbildschirm hinzu. Bleib in diesem Browser, in einem anderen beginnt die App leer."
       : "Öffne in Chrome das Menü mit den drei Punkten und tippe auf „Zum Startbildschirm hinzufügen“. Deine Einträge bleiben dabei erhalten.");
     $("homeCard2").style.display = ""; $("homeCard").style.display = lsGet("atem.homeHint", 0) ? "none" : "";
     on("homeOk", () => { lsSet("atem.homeHint", 1); $("homeCard").style.display = "none"; });
@@ -7118,6 +7131,7 @@ else if (D(todayK()).checkin) showTab(lsGet("atem.lastTab", "tab-checkin"));
 else showTab("tab-checkin");
 if (location.hash) history.replaceState(null, "", location.pathname + location.search);   // used up: a later reload must not open the Kurz-Check-in again
 window.HT_ready = 1;
+window.HT_showTimer = m => { gSub = m; showTab("timer"); };
 document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => lsSet("atem.lastTab", b.dataset.tab === "tab-gym" && isIv(gSub) && !GA ? "timer" : btnTab(b))));
 
 /* ================= Einführung =================
@@ -7128,7 +7142,7 @@ document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("cli
   const behind = () => document.querySelectorAll(".screen,#tabbar,#abBar");
   let steps = [], n = 0, was = null;
   const tourSteps = () => {
-    const w = navTabs(NAVG[0]).map(t => t[0]), f = navTabs(NAVG[1]).map(t => t[0]), nm = g => { const ts = navTabs(g); return ts.length === 1 ? ts[0][1] : g.name; };
+    const f = navTabs(NAVG[0]).map(t => t[0]), nm = g => { const ts = navTabs(g); return ts.length === 1 ? ts[0][1] : g.name; };
     const tr = [];
     if (subOn("gym")) tr.push("Gym-Workouts übernimmst du aus der App Strong.");
     if (ivOn()) tr.push("Für " + ["emom", "hiit"].filter(subOn).map(x => x.toUpperCase()).join(" und ") + " gibt es einen Timer.");
@@ -7136,8 +7150,9 @@ document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("cli
       { tab: "tab-checkin", at: "#ciFormCard,#ciDoneCard", t: "Dein Check-in", p: "Jeden Morgen beantwortest du hier ein paar kurze Fragen, zum Beispiel zu Schlaf, Energie und Stimmung." },
       { tab: "tab-checkin", at: "#ciView,#todayCard,#weekCard", t: "Deine Habits", p: "Unter „Heute“ siehst du, was ansteht, und hakst es ab. „Woche“ zeigt dir alle Tage auf einen Blick." },
       { tab: "tab-checkin", at: "#ciSetBtn", t: "Zahnrad: Reiter anpassen", p: "Hier wählst du, welche Fragen der Check-in stellt. Auch andere Reiter haben oben rechts ein Zahnrad mit eigenen Einstellungen." },
-      w.length && { tab: w[0], at: "#" + w[0] + " .wrap", t: nm(NAVG[0]), p: [w.includes("tab-atem") && "Die Atemübung führt dich durch alle Runden. Runden, Tempo und Klang stellst du über das Zahnrad ein.", w.includes("tab-kalt") && "Für Eisbad und kalte Dusche gibt es einen Timer."].filter(Boolean).join(" ") },
-      f.length && { tab: f[0], at: "#" + f[0] + " .wrap", t: nm(NAVG[1]), p: [f.includes("tab-nem") && "Unter NEM planst du deine Nahrungsergänzungsmittel und hakst sie ab.", f.includes("tab-fast") && "Beim Fasten läuft ein Timer bis zu deinem Ziel."].filter(Boolean).join(" ") },
+      tabOn("tab-atem") && { tab: "tab-atem", at: "#tab-atem .wrap", t: "Atem", p: "Die Atemübung führt dich durch alle Runden. Runden, Tempo und Klang stellst du über das Zahnrad ein." },
+      tabOn("tab-kalt") && { tab: "tab-kalt", at: "#tab-kalt .wrap", t: "Kälte", p: "Für Eisbad und kalte Dusche gibt es eine Stoppuhr. Du kannst Zeiten auch von Hand nachtragen." },
+      f.length && { tab: f[0], at: "#" + f[0] + " .wrap", t: nm(NAVG[0]), p: [f.includes("tab-nem") && "Unter NEM planst du deine Nahrungsergänzungsmittel und hakst sie ab.", f.includes("tab-fast") && "Beim Fasten läuft ein Timer bis zu deinem Ziel."].filter(Boolean).join(" ") },
       tabOn("tab-gym") && { tab: "tab-gym", at: "#tab-gym .wrap,#timer.on", t: "Training", p: tr.concat("Welche Bereiche du siehst, legst du über das Zahnrad fest.").join(" ") },
       { tab: "tab-stats", at: "#cbCard", t: "Profil", p: "Hier läuft alles zusammen: dein Verlauf, wie regelmäßig du dranbleibst und was dir gut tut. Je mehr Tage du einträgst, desto mehr siehst du." },
       { tab: "settings", at: "#featList", card: true, t: "Mach die App zu deiner", p: "Das Zahnrad im Profil öffnet diese Seite: Funktionen, eigene Habits, Ziele und Backup. Mehr zu einer Karte erklärt dir das kleine „i“." },
@@ -7179,7 +7194,7 @@ document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("cli
   const step = d => { n += d; paint(); };
   /* groups of the choice: title, then [id, name, what it does]; "t:" = part of Training (TSUBS). A new FEATURES entry needs a row here. */
   const PICK = [
-    ["Wim Hof", [["atem", "Atem", "Geführte Atemübung in mehreren Runden"], ["kalt", "Kälte", "Timer für Eisbad und kalte Dusche"]]],
+    ["Atem und Kälte", [["atem", "Atem", "Geführte Atemübung in mehreren Runden"], ["kalt", "Kälte", "Timer für Eisbad und kalte Dusche"]]],
     ["Ernährung", [["nem", "Nahrungsergänzungsmittel", "Plan mit Uhrzeiten zum Abhaken"], ["fasten", "Fasten", "Timer für Intervall- und Wasserfasten"]]],
     ["Training", [["t:gym", "Gym", "Fortschritt aus deinen Workouts in der App Strong"], ["t:emom", "EMOM", "Kraft-Timer: jede Minute ein neuer Satz"], ["t:stretch", "Mobility", "Dehnen und Beweglichkeit"], ["t:hiit", "HIIT", "Timer für kurze, harte Intervalle"], ["t:z2", "Zone 2", "Lockere Ausdauer mit Dauer und Strecke"]]],
     ["Tägliche Habits zum Abhaken", [["infrarot", "Infrarot", "Infrarottherapie"], ["lesen", "Lesen", "10 Seiten am Tag"], ["journal", "Journaling", "Gedanken aufschreiben"]]],
@@ -7279,6 +7294,7 @@ function build(){
  return seg;
 }
 const total=s=>s.filter(x=>x.t!=="prep").reduce((a,x)=>a+x.d,0);
+const done=s=>Math.round(s.filter(x=>x.t!=="prep").reduce((a,x)=>a+(x.ran==null?x.d:x.ran),0));   // ran = skipped after so many seconds
 
 let voice=null;
 const hasTTS="speechSynthesis" in window;
@@ -7325,8 +7341,22 @@ function enter(){
  else if(s.t==="rr"){beep(660,.45);say("Rundenpause. Danach "+(s.r===cfg.rounds?"letzte Runde":"Runde "+s.r)+" mit "+ex.n,false)}
  renderQueue();
 }
+/* the running timer is noted every second: if the phone closes the app, it is back on hold at the same place */
+const RK="atem.ivRun";
+const note=()=>{if(run)store.set(RK,{m:mode,k:run.k,e:elapsed(),at:Date.now(),ran:run.seg.map(s=>s.ran==null?null:s.ran)})};
+const drop=()=>{try{localStorage.removeItem(RK)}catch(e){}};
+function resume(){
+ const o=store.get(RK,null);drop();
+ if(!o||!cfgs[o.m]||!(Date.now()-o.at<72e5)||!window.HT_showTimer)return;
+ mode=o.m;cfg=cfgs[mode];T.dataset.mode=mode;render();
+ const seg=build();if(!seg[o.k]||!Array.isArray(o.ran)||seg.length!==o.ran.length||!(o.e>=0&&o.e<seg[o.k].d))return;
+ seg.forEach((s,i)=>{if(o.ran[i]!=null)s.ran=o.ran[i]});
+ window.HT_showTimer(mode);
+ const n=performance.now();run={seg,k:o.k,t0:n-o.e*1000,paused:true,pAt:n,lastSec:null};
+ T.classList.add("run");setPlay(false);tabbar(false);iv=setInterval(tick,100);renderQueue();paint(seg[o.k],seg[o.k].d-o.e);note();
+}
 function elapsed(){return((run.paused?run.pAt:performance.now())-run.t0)/1000}
-function doneSecs(){if(!run)return 0;let a=0;for(let i=0;i<run.k;i++)if(run.seg[i].t!=="prep")a+=run.seg[i].d;const s=run.seg[run.k];if(s&&s.t!=="prep")a+=Math.min(s.d,elapsed());return a}
+function doneSecs(){if(!run)return 0;let a=0;for(let i=0;i<run.k;i++)if(run.seg[i].t!=="prep")a+=run.seg[i].ran==null?run.seg[i].d:run.seg[i].ran;const s=run.seg[run.k];if(s&&s.t!=="prep")a+=Math.min(s.d,elapsed());return a}
 function tick(){
  if(!run)return;
  let s=run.seg[run.k],e=elapsed(),k0=run.k;
@@ -7335,7 +7365,7 @@ function tick(){
   s=run.seg[run.k];e=elapsed()}
  if(run.k!==k0)enter();   // after the background only the current step is announced, not every one that was skipped
  const rem=s.d-e,sec=Math.ceil(rem);
- if(sec!==run.lastSec){run.lastSec=sec;
+ if(sec!==run.lastSec){run.lastSec=sec;note();
   if(sec<=3&&sec>=1&&s.d>4){beep(880,.15);say(String(sec),true)}
   const ex=cfg.ex[s.i];
   if(s.t==="work"&&ex&&ex.sw&&!run.sw&&sec===Math.ceil(s.d/2)&&s.d>=10){run.sw=true;beep(1100,.2);say("Seite wechseln!",true)}
@@ -7353,19 +7383,19 @@ function paint(s,rem){
  $("ring").style.strokeDashoffset=282.74*(1-rem/s.d);
 }
 function finish(){
- const dur=total(run.seg);
+ const dur=done(run.seg),full=total(run.seg);
  clearInterval(iv);iv=null;beep(1320,.8);say("Geschafft! Training beendet. Stark gemacht.",true);
- run=null;wake(false);T.classList.remove("run");tabbar(true);
+ run=null;drop();wake(false);T.classList.remove("run");tabbar(true);
  $("top").dataset.p="done";$("phase").textContent="Geschafft!";
  $("time").textContent="00:00";$("exn").textContent="Training beendet";$("sub").textContent="";$("ring").style.strokeDashoffset=0;
  setPlay(false);setTimeout(()=>{if(!run)idle()},6000);
- if(window.HT_offerTraining)window.HT_offerTraining({name:cfg.name||"",dur,completed:true,mode,rounds:cfg.rounds,done:cfg.rounds,ex:clone(cfg.ex)});
+ if(dur>=full*0.5&&window.HT_offerTraining)window.HT_offerTraining({name:cfg.name||"",dur,completed:true,mode,rounds:cfg.rounds,done:cfg.rounds,ex:clone(cfg.ex)});
 }
 function stop(){
  const dur=run?Math.round(doneSecs()):0,full=run?total(run.seg):1;
  // rounds finished: the round of the current segment, minus one if that round's last station is not over yet
  let done=0;if(run){const s=run.seg[run.k];done=s?(s.r-(s.t==="work"&&s.i===cfg.ex.length-1&&elapsed()>=s.d-1?0:1)):cfg.rounds;if(s&&s.t==="rest"&&s.i===0)done=s.r-1}
- clearInterval(iv);iv=null;run=null;wake(false);if(hasTTS)speechSynthesis.cancel();T.classList.remove("run");tabbar(true);idle();
+ clearInterval(iv);iv=null;run=null;drop();wake(false);if(hasTTS)speechSynthesis.cancel();T.classList.remove("run");tabbar(true);idle();
  if(dur>=full*0.5&&window.HT_offerTraining)window.HT_offerTraining({name:cfg.name||"",dur,completed:false,mode,rounds:cfg.rounds,done:Math.max(0,done),ex:clone(cfg.ex)});
 }
 function togglePause(){
@@ -7376,10 +7406,11 @@ function togglePause(){
 }
 function jump(d){
  if(!run)return;const n=run.k+d;
- if(n<0)return;if(n>=run.seg.length)return finish();
+ if(n<0)return;if(d>0)run.seg[run.k].ran=Math.min(run.seg[run.k].d,elapsed());else run.seg.forEach((s,i)=>{if(i>=n)delete s.ran});
+ if(n>=run.seg.length)return finish();
  run.k=n;run.t0=run.paused?run.pAt:performance.now();enter();tick();
 }
-function setPlay(on){$("pico").innerHTML=on?'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>':'<path d="M8 5v14l11-7z"/>';$("play").setAttribute("aria-label",on?"Pause":"Start");$("pause2").textContent=on?"Pause":"Weiter"}
+function setPlay(on){$("pico").innerHTML=on?'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>':'<path d="M8 5v14l11-7z"/>';$("play").setAttribute("aria-label",on?"Pause":"Start");$("pause2").textContent=on||!run?"Pause":"Fortsetzen"}
 function renderQueue(){
  const cls={work:"dw",rest:"dr",rr:"dr",prep:"dp"},nm={prep:"Vorlauf",rest:"Pause",rr:"Rundenpause"};
  $("queue").innerHTML='<h2>Ablauf</h2>'+run.seg.map((s,k)=>'<div class="qi '+(k<run.k?"past":k===run.k?"now":"")+'"'+(k===run.k?' id="t-qnow"':"")+'><span>'+(s.t==="work"?"R"+s.r+" · "+esc(short(cfg.ex[s.i].n)):nm[s.t])+'</span><span class="'+cls[s.t]+'">'+mmss(s.d)+'</span></div>').join("");
@@ -7427,7 +7458,7 @@ const sheetObs=new MutationObserver(()=>{const open=[...T.querySelectorAll(".she
 T.querySelectorAll(".sheet").forEach(s=>sheetObs.observe(s,{attributes:true,attributeFilter:["class"]}));
 
 $("play").onclick=togglePause;$("pause2").onclick=togglePause;$("stop").onclick=stop;$("back").onclick=()=>jump(-1);$("next").onclick=()=>jump(1);
-render();if(window.HT_ivModeChanged)window.HT_ivModeChanged();
+render();resume();if(window.HT_ivModeChanged)window.HT_ivModeChanged();
 }
 </script>
 </body>

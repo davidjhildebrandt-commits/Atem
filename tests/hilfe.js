@@ -2,7 +2,7 @@
 /* Gemeinsames Gerüst: kleiner Server, Browser, feste Uhrzeit, Sammeln von Konsolenfehlern. */
 const http = require("node:http"), fs = require("node:fs"), path = require("node:path");
 const nodeTest = require("node:test"), assert = require("node:assert/strict");
-const { chromium } = require("playwright");
+const pw = require("playwright"), MOTOR = process.env.MOTOR || "chromium";   // MOTOR=webkit: Technik von Safari
 
 const APP = path.resolve(process.env.APP_DIR || path.join(__dirname, ".."));
 const TYP = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".png": "image/png", ".json": "application/json" };
@@ -24,7 +24,7 @@ nodeTest.before(async () => {
   });
   await new Promise(ok => server.listen(Number(process.env.PORT) || 0, "127.0.0.1", ok));
   basis = "http://127.0.0.1:" + server.address().port;
-  browser = await chromium.launch();
+  browser = await pw[MOTOR].launch();
 });
 nodeTest.after(async () => { if (browser) await browser.close(); if (server) { server.closeAllConnections(); server.close(); } });
 
@@ -62,8 +62,8 @@ async function oeffne({ ls = {}, zeit = JETZT, leer = false } = {}) {   // leer:
 
 /* ein Test = eine frische App; am Ende darf nichts in der Konsole stehen */
 function pruefe(name, opt, fn) {
-  if (typeof opt === "function") { fn = opt; opt = {}; }
-  nodeTest.test(name, { timeout: 60000 }, async () => {
+  if (!fn) { fn = opt; opt = {}; }
+  nodeTest.test(name, { timeout: 60000, skip: opt.nurChromium && MOTOR !== "chromium" ? "braucht CDP, das gibt es nur in Chromium" : false }, async () => {
     const a = await oeffne(typeof opt === "function" ? opt() : opt);
     try { await fn(a); assert.deepEqual(a.fehler, [], "Fehler in der Konsole"); }
     catch (e) {

@@ -13,7 +13,7 @@ const phase = async (a, t) => { await a.s.waitForFunction(t => document.getEleme
 const nah = (ist, soll) => assert.ok(ist >= soll && ist <= soll + 3, ist + " statt etwa " + soll);
 
 pruefe("Atem: ganze Übung, Fertig, gespeichert", { ls: kurz }, async a => {
-  await a.reiter("Wim Hof");
+  await a.reiter("Atem");
   await a.tipp("startBtn");
   const halten = [40, 65, 90];
   for (const h of halten) {
@@ -37,7 +37,7 @@ pruefe("Atem: ganze Übung, Fertig, gespeichert", { ls: kurz }, async a => {
 });
 
 pruefe("Atem: abbrechen", { ls: kurz }, async a => {
-  await a.reiter("Wim Hof");
+  await a.reiter("Atem");
   await a.tipp("startBtn"); await phase(a, "Atme 30 Mal");
   await a.tipp("finBtn"); await a.tipp("noBtn");
   assert.ok(await a.id("session").isVisible(), "Nein: Übung läuft weiter");
@@ -55,7 +55,7 @@ pruefe("Atem: abbrechen", { ls: kurz }, async a => {
 });
 
 pruefe("Atem: der Tipp auf Fertig löst nichts darunter aus", { ls: kurz }, async a => {
-  await a.reiter("Wim Hof"); await a.tipp("startBtn"); await phase(a, "Atme 30 Mal");
+  await a.reiter("Atem"); await a.tipp("startBtn"); await phase(a, "Atme 30 Mal");
   await doppelt(a); await phase(a, "Ausatmen"); await a.s.clock.fastForward(30000);
   await a.tipp("finBtn"); await a.tipp("yesBtn"); await a.id("sumM").waitFor();
   await a.s.evaluate(() => window.addEventListener("click", e => { window.klickZiel = e.target.id || e.target.tagName; }, true));
@@ -64,7 +64,7 @@ pruefe("Atem: der Tipp auf Fertig löst nichts darunter aus", { ls: kurz }, asyn
 });
 
 pruefe("Atem: Kennzahlen, nachtragen, ändern, löschen", { ls: { "atem.days": { [tag(2)]: { sessions: [atem(tag(2), [30])] }, [tag(1)]: { sessions: [atem(tag(1), [60, 90])] }, [HEUTE]: { sessions: [atem(HEUTE, [80, 100, 120])] } } } }, async a => {
-  await a.reiter("Wim Hof");
+  await a.reiter("Atem");
   assert.equal(await a.text("atStreak"), "3"); assert.equal(await a.text("atBestStreak"), "Rekord 3 Tage");
   assert.equal(await a.text("atMax"), "2:00"); assert.equal(await a.text("atAvg"), "1:40");
   assert.equal(await a.text("atTrend"), "▲ +0:25 ggü. gestern");
@@ -92,13 +92,13 @@ pruefe("Atem: Kennzahlen, nachtragen, ändern, löschen", { ls: { "atem.days": {
 });
 
 pruefe("Kälte: Stoppuhr, nachtragen, Kennzahlen", async a => {
-  await a.reiter("Wim Hof"); await a.unter("Kälte");
+  await a.reiter("Kälte");
   await a.id("cdType").getByText("Eisbad").tap();
   await a.tipp("cdStart");
   assert.equal(await a.text("cdStart"), "Stopp");
   await a.s.clock.fastForward(125000);
   await a.neuLaden();   // läuft nach dem Schließen der App weiter
-  await a.reiter("Wim Hof");
+  await a.reiter("Kälte");
   await a.tipp("cdStart");
   assert.match(await a.text("cVal"), /^2:0[5-9]$/);
   await a.tipp("cPlus"); await a.tipp("ctMinus");
@@ -118,4 +118,15 @@ pruefe("Kälte: Stoppuhr, nachtragen, Kennzahlen", async a => {
   const [m, s] = (await a.text("kWeek")).split(":").map(Number);
   assert.equal(m * 60 + s, c.sec + 180);
   assert.equal(await a.text("kN"), "an 2 von 30 Tagen");
+});
+
+pruefe("Atem und Kälte sind eigene Reiter, alle Namen passen auch auf das kleinste iPhone", async a => {
+  await a.reiter("Atem"); assert.equal(await a.s.locator(".screen.on h1").innerText(), "Atem"); assert.equal(await a.s.locator(".screen.on .navSeg").count(), 0);
+  await a.reiter("Kälte"); assert.equal(await a.s.locator(".screen.on h1").innerText(), "Kälte");
+  for (const width of [320, 375, 393]) {
+    await a.s.setViewportSize({ width, height: 700 });
+    const r = await a.s.locator("#tabbar button").evaluateAll(L => L.map(b => { const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let q; while ((q = w.nextNode()) && !q.data.trim()); const g = document.createRange(); g.selectNodeContents(q); const t = g.getBoundingClientRect(), x = b.getBoundingClientRect(); return { n: b.innerText.trim(), l: t.left - x.left, r: x.right - t.right }; }));
+    assert.deepEqual(r.map(x => x.n), ["Check-in", "Atem", "Kälte", "Ernährung", "Training", "Profil"]);
+    for (const x of r) assert.ok(x.l >= -1 && x.r >= -1, width + " px: " + JSON.stringify(x));
+  }
 });

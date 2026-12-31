@@ -31,14 +31,14 @@ const serien = { ls: { "atem.goals": { kalt: 2 }, "atem.days": zusammen(
 pruefe("Serien: heute offen, Lücke, Wochenziel", serien, async a => {
   const serie = n => a.s.locator("#todayList .hrow", { hasText: n }).locator(".st").innerText().then(t => t.replace(/\s+/g, " ").trim());
   assert.equal(await serie("Atem"), "3 Tage"); assert.equal(await serie("Kälte"), "2 Wochen");
-  await a.reiter("Wim Hof");
+  await a.reiter("Atem");
   assert.equal(await a.text("atBestStreak"), "Rekord 4 Tage");
-  await a.unter("Kälte");
+  await a.reiter("Kälte");
   assert.equal(await a.text("kStreak"), "2");
 });
 
 pruefe("Kälte mit Wochenziel: Rekord und Beschriftung", serien, async a => {
-  await a.reiter("Wim Hof"); await a.unter("Kälte");
+  await a.reiter("Kälte");
   assert.equal(await a.text("kBestStreak"), "Rekord 2 Wochen", "nur Wochen, in denen das Ziel erreicht war");
   assert.match(await a.id("kStreak").locator("..").innerText(), /Wochen in Folge/, "die Zahl sind Wochen, nicht Tage");
 });
