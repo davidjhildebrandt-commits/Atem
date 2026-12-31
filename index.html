@@ -721,7 +721,7 @@
 .backBtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pgT{font-size:var(--t28);font-weight:500;margin:-6px 0 16px;letter-spacing:.2px}
 .featRow .goTo{width:20px;height:20px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#aboutCard .featRow{border-top:0;margin-top:-8px}
+#aboutCard{padding-top:4px;padding-bottom:4px}
 .abText h4{font-size:var(--t15);font-weight:600;color:var(--org);margin:16px 0 4px}
 .abText p,.donTx{font-size:var(--t15);line-height:1.45;margin:0 0 10px}.abText p:last-child{margin-bottom:0}
 .abText .abBy{color:var(--mute);font-size:var(--t13);margin-top:14px}
@@ -1596,8 +1596,7 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
       <button class="ghost full" id="tourAgain">Tour noch einmal ansehen</button>
     </div>
     <div class="card" id="aboutCard">
-      <h3><span>Über die App</span></h3>
-      <button class="featRow" id="toAbout"><span class="tx"><b>Philosophie und Entwickler</b><small id="toAboutSub">Warum es diese App gibt</small></span><svg class="goTo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="featRow" id="toAbout"><span class="tx"><b>Über die App</b></span><svg class="goTo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -2954,7 +2953,7 @@ const DONATE = { by: "", once: "", month: "" };
     $("donNote").textContent = "Öffnet " + (DONATE.by || "die Spendenseite") + " im Browser. Die App gibt keine Daten weiter und erfährt nicht, ob du gespendet hast. Alle Funktionen bleiben für jeden gleich.";
   };
   if (ks.length) {
-    $("donCard").style.display = $("donHint").style.display = ""; $("toAbout").querySelector("b").textContent = "Philosophie und Spenden"; $("toAboutSub").textContent = "Warum die App kostenlos ist"; paint();
+    $("donCard").style.display = $("donHint").style.display = ""; paint();
     on("donSeg", e => { const b = e.target.closest("button"); if (b) { v = b.dataset.v; paint(); } });
   }
   on("toAbout", () => showTab("about"));
