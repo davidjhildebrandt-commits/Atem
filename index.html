@@ -1183,16 +1183,11 @@ body:has(#abBar.on) #say{bottom:calc(var(--tabh) + var(--tabpad) + 84px)}
       <div class="muted" id="ciMiss" style="text-align:center;margin-top:8px"></div>
       <button class="ghost full" id="ciCancel" style="margin-top:8px;display:none">Abbrechen</button>
     </div>
-    <div id="ciDoneCard" class="card ciView" style="display:none">
-      <h3><span>Check-in erledigt</span><button class="ghost" id="ciEdit" style="padding:6px 12px">Bearbeiten</button></h3>
+    <div id="ciDoneCard" class="card ciView fold" data-fold="cidone" style="display:none">
+      <h3 class="fh"><span>Check-in erledigt</span><small style="margin-left:auto"></small></h3>
       <div class="muted info" style="margin-bottom:8px">Frühere Check-ins: auf „Woche“ tippen, Tag wählen, dann „Einträge ansehen und bearbeiten“.</div>
       <div id="ciValues"></div>
-    </div>
-    <div class="card fold" data-fold="quick" id="qkCard">
-      <h3 class="fh"><span>Kurz-Check-in</span><small id="qkSub"></small></h3>
-      <div class="muted info" style="margin-bottom:8px">So geht es dir gerade, auch mehrmals am Tag. Fehlt am nächsten Morgen der Check-in, zählt im Profil der Durchschnitt.</div>
-      <div id="qkList"></div>
-      <button class="ghost full keep" id="qkAdd" style="margin-top:10px">+ Kurz-Check-in</button>
+      <button class="ghost full" id="ciEdit" style="margin-top:10px">Bearbeiten</button>
     </div>
     <div class="seg viewSeg" id="ciView"><button data-v="today">Heute</button><button data-v="week">Woche</button></div>
     <div class="card" id="todayCard">
@@ -1211,6 +1206,12 @@ body:has(#abBar.on) #say{bottom:calc(var(--tabh) + var(--tabpad) + 84px)}
       <div class="muted info" style="margin-bottom:8px">Der Ring zeigt, wie viel du geschafft hast. Tag wählen, dann Felder an- oder abwählen. Roter Punkt = krank.</div>
       <div id="wkGrid"></div>
       <button class="ghost full" id="wkDay" style="margin-top:12px">Einträge ansehen und bearbeiten</button>
+    </div>
+    <div class="card fold" data-fold="quick" id="qkCard">
+      <h3 class="fh"><span>Kurz-Check-in</span><small id="qkSub"></small></h3>
+      <div class="muted info" style="margin-bottom:8px">So geht es dir gerade, auch mehrmals am Tag. Fehlt am nächsten Morgen der Check-in, zählt im Profil der Durchschnitt.</div>
+      <div id="qkList"></div>
+      <button class="ghost full keep" id="qkAdd" style="margin-top:10px">+ Kurz-Check-in</button>
     </div>
     <div class="note" id="syncNote"></div>
   </div>
@@ -3408,7 +3409,9 @@ on("ciSave", () => {
   if (qOn("sick")) { c.sick = ciDraft.sick; c.sickNote = c.sick === 1 ? String(ciDraft.sickNote || "").trim().slice(0, 120) : ""; }
   if (SLP_ON()) { c.bed = ciDraft.bed; c.up = ciDraft.up; }
   edit(k, d => { d.checkin = c; d.small = d.small.filter(x => x.h !== "checkin"); });   // answers replace a bare tick from the week view
-  ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll(); $("tab-checkin").scrollTop = 0; say("Check-in gespeichert.");
+  ciEditing = false; ciDraft = ciBlank(); ciKey = todayK();
+  if ($("ciDoneCard").classList.contains("open")) $("ciDoneCard").querySelector(".fh").click();   // folded after every save, so that Heute shows without scrolling (USER 31.12.2026)
+  renderAll(); $("tab-checkin").scrollTop = 0; say("Check-in gespeichert.");
 });
 on("ciCancel", () => { ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll(); });
 /* Check-in gear: choose the questions */

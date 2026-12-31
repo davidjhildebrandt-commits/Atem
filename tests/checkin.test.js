@@ -24,6 +24,10 @@ pruefe("Check-in: alle Fragen beantworten, speichern, bearbeiten", async a => {
 
   const c = (await a.tagDaten()).checkin;
   for (const [k, v] of Object.entries({ sleep: 7, wake: 4, energy: 8, mood: 9, alc: 1, work: 1, workB: 3, workM: 6, weed: 0, smoke: 0, caf: 0, screen: 0, noout: 0, sick: 1, sickNote: "Erkältung", bed: 1390, up: 420 })) assert.equal(c[k], v, k);
+  // eingeklappt: die Heute-Liste ist ohne Scrollen zu sehen
+  assert.ok(!(await a.id("ciValues").isVisible()), "Check-in ist nach dem Speichern eingeklappt");
+  assert.ok((await a.s.locator("#todayList .hrow").nth(3).boundingBox()).y < 620, "Habits stehen im Bild");
+  await a.klapp("cidone");
   const t = await a.text("ciValues");
   for (const x of ["23:10–07:00 · 7 h 50 min", "Schlafqualität 7/10", "Belastung psychisch 6/10", "Alkohol", "Krank: Erkältung"]) assert.ok(t.includes(x), x + " fehlt in: " + t);
   assert.ok(!(await a.id("ciBadge").isVisible()));
@@ -32,10 +36,11 @@ pruefe("Check-in: alle Fragen beantworten, speichern, bearbeiten", async a => {
   await werte(a, { "Energie": 2 });
   await frage(a, "gearbeitet").getByText("Nein", { exact: true }).tap();
   await a.tipp("ciSave");
+  assert.ok(!(await a.id("ciValues").isVisible()), "nach dem Ändern wieder eingeklappt");
   const d = (await a.tagDaten()).checkin;
   assert.equal(d.energy, 2); assert.equal(d.mood, 9); assert.equal(d.work, 0); assert.ok(!("workB" in d));
   // nach dem Neuladen noch da
-  await a.neuLaden();
+  await a.neuLaden(); await a.klapp("cidone");
   assert.ok((await a.text("ciValues")).includes("Energie 2/10"));
 });
 
