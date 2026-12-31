@@ -104,12 +104,16 @@ pruefe("Backup: speichern und auf leerem Gerät laden", { ls: { "atem.goals": { 
   assert.deepEqual(await a.lies("atem.goals"), { atem: 5 }); assert.equal((await a.lies("atem.nems"))[0].name, "Testamin");
 });
 
-pruefe("Backup-Hinweis: schließen, eine Woche Ruhe", { ls: { "atem.autoBak": { on: true, last: "", ask: "", snap: "" } } }, async a => {
+pruefe("Backup-Hinweis kommt nicht vor den ersten Einträgen", { ls: { "atem.autoBak": { on: true, last: "", ask: "", snap: "" } } }, async a => {
+  await a.reiter("Profil"); assert.ok(!(await a.id("abBar").isVisible()));
+});
+
+pruefe("Backup-Hinweis: schließen, eine Woche Ruhe", { ls: { "atem.autoBak": { on: true, last: "", ask: "", snap: "" }, "atem.days": { [tag(1)]: { checkin: ci() }, [tag(2)]: { checkin: ci() }, [tag(3)]: { checkin: ci() } } } }, async a => {
   await a.tipp("abX"); await a.id("abBar").waitFor({ state: "hidden" });
   await a.neuLaden(); await a.reiter("Profil"); assert.ok(!(await a.id("abBar").isVisible()));
 });
 
-pruefe("Backup-Hinweis verdeckt keinen Knopf", { ls: { "atem.autoBak": { on: true, last: "", ask: "", snap: "" } } }, async a => {
+pruefe("Backup-Hinweis verdeckt keinen Knopf", { ls: { "atem.autoBak": { on: true, last: "", ask: "", snap: "" }, "atem.days": { [tag(1)]: { checkin: ci() }, [tag(2)]: { checkin: ci() }, [tag(3)]: { checkin: ci() } } } }, async a => {
   await a.id("abBar").waitFor();
   await oeffnen(a);
   await a.s.locator("#settings").evaluate(e => { e.scrollTop = e.scrollHeight; });

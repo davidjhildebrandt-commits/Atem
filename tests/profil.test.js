@@ -19,7 +19,7 @@ pruefe("Konsistenz: Anteile, Ziele, Durchschnitt, Monate", { ls: { "atem.feature
   assert.equal(await a.text("ovScore"), "Habits 64 %");              // (50 + 75 + 67) / 3
   await a.tipp("ovPrev");
   assert.equal(await a.text("ovMon"), "Dezember 2026");
-  assert.deepEqual(await balken(a, "Atem"), ["2/31", "6 %"]);
+  assert.deepEqual(await balken(a, "Atem"), ["2/2", "100 %"]);     // erst ab dem ersten Eintrag
   assert.ok(await a.id("ovPrev").isDisabled(), "davor gibt es keine Einträge");
 });
 

@@ -10,6 +10,7 @@ const drei = { [tag(1)]: { sessions: [atem(tag(1))] }, [tag(2)]: { sessions: [at
 pruefe("Unlesbare Einträge werden beiseitegelegt, nicht überschrieben", { ls: { "atem.goals": {} } }, async a => {
   await a.s.evaluate(() => localStorage.setItem("atem.days", '{"2027-01-19":{"sess'));
   await a.neuLaden(); await a.s.locator("#tab-checkin.on").waitFor();
+  await a.id("gAskM").getByText("Einträge nicht lesbar").waitFor();
   assert.equal(await roh(a, "atem.daysBad"), '{"2027-01-19":{"sess');
 });
 
@@ -65,4 +66,20 @@ pruefe("Erster Start: Einführung lässt sich beenden", { leer: true }, async a 
   await a.s.locator("#tour.on").waitFor(); await a.s.keyboard.press("Escape");
   await a.s.locator("#tour.on").waitFor({ state: "detached" }).catch(() => {}); assert.ok(!(await a.id("tour").isVisible()));
   await a.neuLaden(); assert.ok(!(await a.id("tour").isVisible()));
+});
+
+pruefe("Mitternacht: ein begonnener Check-in bleibt stehen", { zeit: ms(HEUTE, "23:59") }, async a => {
+  const f = a.s.locator("#ciFormCard .seg button", { hasText: /^Ja$/ }).last(); await f.tap();
+  await a.s.clock.runFor(3 * 6e4); assert.ok(await a.s.locator("#ciFormCard .seg button.on", { hasText: /^Ja$/ }).count() > 0);
+});
+
+pruefe("Mitternacht: Abhaken landet auf dem neuen Tag", { zeit: ms(HEUTE, "23:59") }, async a => {
+  await a.s.clock.runFor(3 * 6e4); await a.s.locator("#todayList .hrow", { hasText: "Lesen" }).tap();
+  assert.deepEqual(Object.keys(await a.lies("atem.days")), [tag(-1)]);
+});
+
+pruefe("Mobility ohne eigenen Plan eintragen", async a => {
+  await a.reiter("Training"); await a.unter("Mobility"); await a.s.locator(".screen.on button:visible", { hasText: "Einheit nachtragen" }).first().tap();
+  await a.s.locator(".modal.on .pbtn.org").tap();
+  assert.equal((await a.tagDaten()).gym[0].plan, "S");
 });

@@ -126,7 +126,7 @@
   .startCard h2{margin:0 0 4px;font-size:var(--t20);font-weight:500}
   .startCard p{margin:0;color:#cfc8c1;font-size:var(--t15)}
   .startBtn{margin-top:12px;background:var(--act);color:var(--onact);font-weight:600;padding:11px 22px;border-radius:999px;font-size:var(--t15);min-height:44px}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
   .stat{background:var(--card);border-radius:16px;padding:12px 12px 10px}
   .stat b{display:block;font-size:var(--t22);font-weight:500}
   .stat span{font-size:var(--t12);color:var(--mute)}
@@ -958,7 +958,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .modal{padding-top:calc(env(safe-area-inset-top) + 28px)}
 /* columns that grow with the text size */
 .fTl .r,.fTl .ax{grid-template-columns:calc(var(--t12)*5.4) 1fr calc(var(--t12)*3.7)}
-.stat span,.stat .sub2{display:block;line-height:1.3}
+.stat span,.stat .sub2{display:block;line-height:1.3;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
 .gTitle h1{font-weight:700;letter-spacing:-.02em}
 .fGoal button{padding:0 4px;white-space:nowrap}
 .fGoal,#fWGoal{grid-template-columns:repeat(3,1fr)!important;gap:10px}
@@ -972,7 +972,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .gChip,.gFin,.gRow .ck{height:44px;min-height:44px}
 .gMore{width:44px;height:44px;border-radius:12px}
 #timer .ex .exDel{width:44px}
-.bar .fin{min-height:44px;bottom:10px;border-radius:22px;padding:8px 18px}
+.bar{justify-content:flex-start;padding-right:130px;padding-left:20px}.bar .fin{min-height:44px;bottom:10px;border-radius:22px;padding:8px 18px}
 .fold .fh{min-height:44px;margin:-8px 0 4px}
 .fold:not(.open) .fh{margin-bottom:-8px}
 .fold:not(.open) .fh~.keep{margin-top:16px!important}
@@ -1136,6 +1136,7 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #say{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--tabpad) + 14px);transform:translate(-50%,8px);z-index:70;max-width:calc(100% - 40px);padding:10px 18px;border-radius:999px;background:var(--sel);color:var(--txt);font-size:var(--t15);font-weight:500;box-shadow:0 4px 18px #0008;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #say.on{opacity:1;transform:translate(-50%,0)}
+body:has(#abBar.on) #say{bottom:calc(var(--tabh) + var(--tabpad) + 84px)}
 @media (prefers-reduced-motion:reduce){#say{transition:none;transform:translate(-50%,0)}}
 .sess{flex-wrap:wrap;row-gap:0}.sess>div:first-child{flex:1 1 150px;min-width:0;text-wrap:balance}.sess .acts,.sess>.del{margin-left:auto}
 .dsec .it{flex-wrap:wrap}.dsec .it>span{flex:1 1 auto;max-width:100%;overflow-wrap:anywhere}.dsec .it>span+.del{margin-left:auto}
@@ -1167,10 +1168,16 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
 <section id="tab-checkin" class="screen on">
   <div class="wrap">
     <div class="hello"><div><h1 id="ciHello">Guten Morgen</h1><div class="dt" id="ciDate"></div></div><button class="iconBtn" id="ciSetBtn" aria-label="Check-in-Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div id="homeCard" class="card" style="display:none">
+      <h3><span>Zum Home-Bildschirm</span></h3>
+      <p class="muted homeTx" style="margin:0 0 12px"></p>
+      <button class="ghost full" id="homeOk">Verstanden</button>
+    </div>
     <div id="ciFormCard" class="card">
       <h3><span id="ciFormTitle">Check-in</span><small id="ciFormSub"></small></h3>
       <div id="ciForm"></div>
       <button class="pbtn org" id="ciSave" disabled>Check-in speichern</button>
+      <div class="muted" id="ciMiss" style="text-align:center;margin-top:8px"></div>
       <button class="ghost full" id="ciCancel" style="margin-top:8px;display:none">Abbrechen</button>
     </div>
     <div id="ciDoneCard" class="card ciView" style="display:none">
@@ -1302,7 +1309,7 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
       <div class="hiitOnly emHint" style="margin:0 4px 12px">Vorher: 5 min einlaufen, 2 × 20 Pogo Hops, 3 × 5 Broad Jumps. Steigern: 4. Runde, dann 45 s / 45 s. Alle 2–3 Wochen stattdessen Bergsprints (6–8 × 10–15 s, 2 min Gehpause).</div>
       <div class="emomOnly emHint" style="margin:0 4px 12px">Pro Station 30–40 s Arbeit. Steigern: 1 Wdh. mehr, dann eine 6. Runde.</div>
       <div class="tog"><button id="t-tVoice" aria-pressed="true">Sprache</button><button id="t-tBeep" aria-pressed="true">Töne</button><button id="t-tPrep" aria-pressed="true">10 s Vorlauf</button></div>
-      <p class="tnote">Bildschirm bleibt während des Trainings an. Stummschalter am iPhone aus, damit du die Töne hörst.</p>
+      <p class="tnote">Bildschirm bleibt während des Trainings an. Schalte dein Handy laut, damit du die Töne hörst.</p>
     </div>
     <div class="runinfo">
       <div class="ctl"><button id="t-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12l-9-6zM6 6v12"/></svg>Zurück</button><button id="t-pause2">Pause</button><button id="t-next">Weiter<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6zM18 6v12"/></svg></button></div>
@@ -1318,7 +1325,7 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
     </div>
     <div class="card hist emomOnly fold" data-fold="amrap">
       <h3 class="fh"><span>AMRAP-Test</span><small id="amSub"></small></h3>
-      <div class="muted info" style="margin-bottom:8px;line-height:1.45">Alle 4 Wochen statt EMOM: pro Station 1 min so viele saubere Wdh. wie möglich, dazwischen 2 min Pause. Danach EMOM mit etwa der Hälfte.</div>
+      <div class="muted info" style="margin-bottom:8px;line-height:1.45">AMRAP heißt: so viele Wiederholungen wie möglich. Alle 4 Wochen statt EMOM: pro Übung 1 min so viele saubere Wdh. wie möglich, dazwischen 2 min Pause. Danach EMOM mit etwa der Hälfte.</div>
       <div id="amList"></div>
       <button class="ghost full keep" id="amAdd" style="margin-top:10px">+ Test-Ergebnis eintragen</button>
     </div>
@@ -1355,7 +1362,7 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
         </div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Dein bester Satz pro Workout, verglichen mit dem Stand vor 60 Tagen. Mit Gewicht zählt das geschätzte One-Rep-Max, sonst Wdh. oder Zeit. Orange = stärker, Blau = schwächer. Antippen zeigt Gewichte und Verlauf.</div>
+          <div class="muted info" style="margin-bottom:6px">Dein bester Satz pro Workout, verglichen mit dem Stand vor 60 Tagen. Mit Gewicht zählt das geschätzte One-Rep-Max (was du genau einmal schaffst), sonst Wdh. oder Zeit. Orange = stärker, Blau = schwächer. Antippen zeigt Gewichte und Verlauf.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
           <div class="muted" id="bwHint" style="margin-top:8px"></div>
@@ -1384,7 +1391,7 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
       <div id="gSubZ2" style="display:none">
         <div class="card">
           <h3><span>Zone 2</span><small id="z2Last"></small></h3>
-          <div class="muted info" style="margin-bottom:8px">Ruhiges Ausdauertraining, z. B. auf dem Rad. Trag danach Dauer und Strecke ein.</div>
+          <div class="muted info" style="margin-bottom:8px">Ruhiges Ausdauertraining, z. B. auf dem Rad. Du kannst dabei noch in ganzen Sätzen sprechen. Trag danach Dauer und Strecke ein.</div>
           <div class="set z2In" style="margin-bottom:0">
             <div><label for="z2Min">Dauer in Minuten</label><input type="text" inputmode="numeric" class="fIn" id="z2Min" autocomplete="off"></div>
             <div><label for="z2Km">Strecke in km</label><input type="text" inputmode="decimal" class="fIn" id="z2Km" autocomplete="off"></div>
@@ -1480,7 +1487,7 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
       </div>
       <div class="card">
         <h3><span>Ziel</span><small id="fGoalSub"></small></h3>
-        <div class="muted info" style="margin-bottom:10px">Fasten : Essen in Stunden. Starte nach der letzten Mahlzeit, beende bei der ersten. Wie oft pro Woche, stellst du im Profil unter Ziele ein.</div>
+        <div class="muted info" style="margin-bottom:10px">Fasten : Essen in Stunden. Starte nach der letzten Mahlzeit, beende bei der ersten. OMAD heißt eine Mahlzeit am Tag. Wie oft pro Woche, stellst du im Profil unter Ziele ein.</div>
         <div class="fGoal" id="fGoal"></div>
       </div>
       <div class="card">
@@ -1554,7 +1561,7 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
     </div>
     <div class="card">
       <h3><span>Konsistenz</span><small id="ovScore" class="scoreIn"></small></h3>
-      <div class="muted info" style="margin-bottom:8px">Die Prozentzahl zeigt, wie gut du die Ziele des gewählten Reiters in diesem Monat erreicht hast, im laufenden Monat bis heute. Je heller ein Tag, desto mehr geschafft. Tippe auf einen Tag für Details. Wasserfasten zählt über 12 Monate.</div>
+      <div class="muted info" style="margin-bottom:8px">Die Prozentzahl zeigt, wie gut du die Ziele des gewählten Reiters in diesem Monat erreicht hast, im laufenden Monat bis heute und frühestens ab deinem ersten Eintrag. Je heller ein Tag, desto mehr geschafft. Tippe auf einen Tag für Details. Wasserfasten zählt über 12 Monate.</div>
       <div class="nav moNav">
         <button id="ovPrev" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <b id="ovMon" aria-live="polite"></b>
@@ -1625,6 +1632,10 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
         <p><b>Vorher ärztlich klären</b> solltest du Atemübung, Kälte und Fasten bei Herz- oder Kreislauferkrankungen, Diabetes, Essstörungen, Schwangerschaft oder wenn du Medikamente nimmst.</p>
         <p><b>Keine medizinische Beratung:</b> Die App zeigt Zusammenhänge in deinen Einträgen, sie stellt keine Diagnose. Frag bei Beschwerden und vor Entscheidungen zu deiner Gesundheit eine Ärztin oder einen Arzt.</p>
       </div>
+    </div>
+    <div class="card" id="homeCard2" style="display:none">
+      <h3><span>Zum Home-Bildschirm</span></h3>
+      <p class="muted homeTx" style="margin:0"></p>
     </div>
     <div class="card">
       <h3><span>Einführung</span></h3>
@@ -1697,7 +1708,7 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
         </g>
       </svg>
     </div>
-    <div class="hint" id="hint">Zweimal tippen, um in die Retention zu gehen.</div>
+    <div class="hint" id="hint">Zweimal tippen, dann ausatmen und Luft anhalten (Retention).</div>
     <button class="vh" id="stageBtn">Nächste Phase</button>
   </div>
 </section>
@@ -1822,9 +1833,9 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
 <div class="modal" id="fSetM">
   <div class="box setBox">
     <h3>Ernährung</h3>
-    <div class="setH">Erinnerungen aufs iPhone</div>
+    <div class="setH">Erinnerungen</div>
     <div class="setGrp">
-    <div class="muted" style="margin-bottom:10px">Zu deinen NEM-Uhrzeiten und je 1 Stunde vor Ende von Fasten und Essfenster. Nur in der App vom Home-Bildschirm. An deinen Push-Server gehen nur Zeiten, keine Namen.</div>
+    <div class="muted" style="margin-bottom:10px">Zu deinen NEM-Uhrzeiten und je 1 Stunde vor Ende von Fasten und Essfenster. Nur in der App vom Home-Bildschirm. An den Server für Erinnerungen gehen die Mitteilungsadresse deines Geräts, Art und Uhrzeit, keine Namen.</div>
     <div id="fPush"></div>
     </div>
     <button class="pbtn" id="fSetOk">Fertig</button>
@@ -2247,7 +2258,7 @@ async function bakShare() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   return true;
 }
-on("expBtn", async () => { if (await bakShare()) abDone(); });
+on("expBtn", async () => { if (await bakShare()) { abDone(); say("Backup gespeichert."); } });
 on("impBtn", () => $("impFile").click());
 // a file may be damaged or not from this app: only lists whose entries carry their id get in
 const bakList = (L, key) => (Array.isArray(L) ? L : []).filter(x => x && typeof x === "object" && typeof x[key] === "string");
@@ -2275,7 +2286,7 @@ function lsAll(w) {
 function importBackup(j) {
   if (!isObj(j) || (j.app && j.app !== "atem")) throw new Error("format");
   const src = isObj(j.days) ? j.days : j, ks = Object.keys(src).filter(k => isDay(k) && isObj(src[k]));
-  if (!ks.length && j.app !== "atem") throw new Error("format");
+  if (!ks.length && j.app !== "atem" && !isObj(j.plan)) throw new Error("format");
   const nd = Object.assign({}, days), w = {}; let n = 0, set = 0, pre = 0;
   ks.forEach(k => {
     LISTS.forEach(L => { if (Array.isArray(src[k][L])) src[k][L].forEach((x, i) => { if (x && typeof x === "object" && !x.id) x.id = "imp-" + k + "-" + L + "-" + i; }); });   // a second import must not double them
@@ -2300,6 +2311,7 @@ function importBackup(j) {
     if (["atem.days", "atem.plan", "atem.myPlan", "atem.fastActive"].includes(k)) return;   // handled above
     if (["atem.gymActive", "atem.coldRun", "atem.coldType", "atem.iceRun"].includes(k) && localStorage.getItem(k) !== null) return;
     if (k === "atem.gymActive" && (!isObj(v) || has("gym", e => e.id === v.id))) return;   // that workout is already saved
+    if (k === "atem.coldRun" && (!isObj(v) || has("cold", e => e.t === v.start))) return;   // that measurement is already saved
     if (k === "atem.autoBak") { if (typeof v.on === "boolean" && v.on !== AB.on) ab = v.on; return; }
     if (BAK_LISTS[k]) { if (!Array.isArray(v)) return; const [key, ok] = BAK_LISTS[k]; v = bakUnion(cur(k, []), v.filter(x => isObj(x) && ok(x)), key); if (k === "atem.bw") v.sort((a, b) => a.d.localeCompare(b.d)); if (k === "atem.amrap") v = v.sort((a, b) => b.t - a.t).slice(0, 24); }
     else if (k === "atem.custom") { if (!isObj(v)) return; const c = cur(k, {}), L = x => (Array.isArray(x) ? x : []).filter(y => isObj(y) && y.name); v = { habits: bakUnion(L(c.habits), L(v.habits).filter(x => x.id), x => x.id), marks: bakUnion(L(c.marks), L(v.marks).filter(x => x.k), x => x.k) }; }
@@ -2387,7 +2399,8 @@ async function abRescue() {
   if (Object.keys(days).length) return;
   if ($("tour").classList.contains("on")) { setTimeout(abRescue, 1000); return; }   // after the tour, not underneath it
   let b = null; try { b = await abBest(); } catch (e) {}
-  if (!b || Object.keys(days).length) return;
+  if (Object.keys(days).length) return;
+  if (!b) { if (daysBad) gAsk("", "Einträge nicht lesbar", "Deine gespeicherten Einträge sind beschädigt. Die App hat sie unverändert beiseitegelegt. Lade dein letztes Backup in den Einstellungen.", [{ t: "OK", cls: "dark" }]); return; }
   gAsk("", "Einträge wiederherstellen?", (daysBad ? "Deine gespeicherten Einträge sind nicht lesbar. " : "In der App sind keine Einträge mehr. ") + "Auf dem Gerät liegt eine Sicherung vom " + b.k.slice(0, 10).split("-").reverse().join(".") + " mit " + b.n + (b.n === 1 ? " Tag." : " Tagen."), [
     { t: "Wiederherstellen", cls: "green", fn: () => { try { if (importBackup(JSON.parse(b.j)).reload) bakReload(); } catch (e) { gAsk("", "Das hat nicht geklappt", "Die Sicherung ließ sich nicht laden. Es wurde nichts geändert.", [{ t: "OK", cls: "dark" }]); } } },
     { t: "Später", cls: "dark" }]);
@@ -2399,7 +2412,7 @@ async function abWriteDir(h) {
 function abDone() { AB.last = todayK(); abSave(); lsBad = false; abBar(); abUI(); }
 function abBar() {
   // USER 2026-12-30: ask once a week, also after the bar was closed
-  const wk = d => !d || new Date(todayK() + "T12:00") - new Date(d + "T12:00") > 6.5 * 864e5, show = AB.on && wk(AB.last) && wk(AB.ask);
+  const wk = d => !d || new Date(todayK() + "T12:00") - new Date(d + "T12:00") > 6.5 * 864e5, show = AB.on && Object.keys(days).length > 2 && wk(AB.last) && wk(AB.ask);   // nothing worth saving in the first two days
   $("abBar").classList.toggle("on", show || lsBad);
   $("abBar").firstChild.textContent = lsBad ? "Speicher voll. Neue Einträge sind nicht gesichert." : "Wöchentliches Backup";
 }
@@ -2419,7 +2432,7 @@ async function abNow() {
       if ((await abDir.requestPermission({ mode: "readwrite" })) === "granted") { await abWriteDir(abDir); abDone(); return; }
     } catch (e) {}
   }
-  if (await bakShare()) abDone();
+  if (await bakShare()) { abDone(); say("Backup gespeichert."); }
 }
 on("abNow", abNow);
 on("abX", () => { if (lsBad) lsBad = false; else { AB.ask = todayK(); abSave(); } abBar(); });
@@ -2477,7 +2490,7 @@ if ("serviceWorker" in navigator) {
   // The very first start only gets its service worker, nothing to reload.
   let hadSW = !!navigator.serviceWorker.controller, due = false, begun = false;
   ["click", "pointerup", "input"].forEach(t => $("ciFormCard").addEventListener(t, () => { begun = true; }));
-  const free = () => !cw && !GA && !appBusy() && !(begun && !D(todayK()).checkin) && !(document.activeElement && document.activeElement.matches("input,textarea,select"));
+  const free = () => !lsBad && !cw && !GA && !appBusy() && !(begun && !D(todayK()).checkin) && !(document.activeElement && document.activeElement.matches("input,textarea,select"));
   const swap = () => { if (due && free()) { due = false; location.reload(); } };
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (!hadSW) { hadSW = true; return; } due = true; swap(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); swap(); });
@@ -2542,7 +2555,7 @@ const goalShort = n => n === 7 ? "täglich" : n + "× pro Woche";
 const FEATURES = [
   { id: "atem", name: "Atem", sub: "Reiter Wim Hof", color: "var(--c-atem)", tab: "tab-atem", habits: ["atem"] },
   { id: "kalt", name: "Kälte", sub: "Reiter Wim Hof", color: "var(--c-kalt)", tab: "tab-kalt", habits: ["kalt"] },
-  { id: "nem", name: "NEM", sub: "Reiter Ernährung", color: "var(--c-nem)", tab: "tab-nem", habits: [] },
+  { id: "nem", name: "NEM", sub: "Nahrungsergänzungsmittel, Reiter Ernährung", color: "var(--c-nem)", tab: "tab-nem", habits: [] },
   { id: "fasten", name: "Fasten", sub: "Reiter Ernährung", color: "var(--org)", tab: "tab-fast", habits: [] },
   { id: "training", name: "Training", sub: "Reiter Training. Kraft, Mobility und Cardio wählst du dort über das Zahnrad", color: "var(--c-hiit)", tab: "tab-gym", habits: [] },
   { id: "infrarot", name: "Infrarot", sub: "Habit in der Heute-Liste", color: "var(--c-infra)", habits: ["infrarot"] },
@@ -2867,7 +2880,7 @@ on("cuOk", () => {
     const n = { k: cu.c ? cu.c.k : "m" + rid(), name, q: (v.q || "").trim(), type: v.type, neg: v.type === "rate" && v.neg ? 1 : 0 };
     if (cu.c) { ren(cu.c, n); ren((n.type === "yn" ? YN : QS).find(q => q.k === n.k), cuMark(n)); } else { CU.marks.push(n); (n.type === "yn" ? YN : QS).push(cuMark(n)); if (n.type === "yn") ciDraft[n.k] = 0; }
   }
-  cuSave(); cuDone();
+  cuSave(); cuDone(); say("Gespeichert.");
 });
 const cuDone = () => { $("custM").classList.remove("on"); cu = null; applyGoals(); paintFeatures(); if ($("ciSetM").classList.contains("on")) paintCiSet(); renderAll(); };
 on("cuNo", () => { $("custM").classList.remove("on"); cu = null; });
@@ -3032,6 +3045,7 @@ function paintGoals() {
   if (subOn("stretch")) row("stretch", "Mobility", "var(--c-stretch)");
   if (subOn("hiit")) row("hiit", "HIIT", H("hiit").color);
   if (subOn("z2")) row("z2", "Zone 2", H("z2").color);
+  if (!goalIds().length) L.appendChild(mk("div", "muted", "Noch keine Ziele. Schalte oben eine Funktion ein oder leg ein eigenes Habit an."));
   if (featOn("fasten")) {
     L.appendChild(mk("div", "goalSec", "Fasten")); row("if", "Intervallfasten", "var(--c-fast)");
     // the interval is the same setting as the Ziel card in the Fasten tab (atem.fastGoal): a day counts once a fast reaches it
@@ -3354,6 +3368,8 @@ function buildCiForm() {
     f.appendChild(w);
   }
   $("ciSave").disabled = !ciComplete();
+  const open = [...QSon(), ...(loadOn() && ciDraft.work === 1 ? LOAD : []), ...symQs(ciKey)].filter(q => !ciDraft[q.k]).length;
+  $("ciMiss").textContent = open ? (open === 1 ? "Eine Bewertung" : open + " Bewertungen") + " von 1 bis 10 " + (open === 1 ? "fehlt" : "fehlen") + " noch." : ""; $("ciMiss").style.display = open ? "" : "none";
 }
 function openCheckin(k) {
   ciKey = k || todayK();
@@ -3474,6 +3490,10 @@ function renderCheckin() {
     L.appendChild(row);
   });
   nemRow(L);
+  if (ah.length === 1 && !nemActive().length) {   // only the check-in: show the next step
+    L.appendChild(mk("div", "muted", "Leg dein erstes eigenes Habit an, zum Beispiel Spazieren. Du hakst es dann hier ab.")).style.margin = "10px 0";
+    const b = L.appendChild(mk("button", "ghost full", "+ Eigenes Habit")); b.addEventListener("click", () => openCu("habit"));
+  }
   $("todayCount").textContent = n + " von " + ah.length + " erledigt"; $("dayBar").firstChild.style.width = (ah.length ? n / ah.length * 100 : 0) + "%";
 }
 
@@ -3511,7 +3531,7 @@ on("ailOk", () => {
   if (!v.start || v.start > todayK() || (v.end && (v.end < v.start || v.end > todayK()))) { $("ailErr").textContent = "Bitte prüfe Beginn und Ende."; return; }
   const n = { id: am.a ? am.a.id : rid(), name, start: v.start, end: v.end || null, treat: v.treat };
   if (am.a) Object.assign(am.a, n); else AIL.push(n);
-  ailSave(); $("ailM").classList.remove("on"); am = null; renderAll();
+  ailSave(); $("ailM").classList.remove("on"); am = null; renderAll(); say("Gespeichert.");
 });
 on("ailNo", () => { $("ailM").classList.remove("on"); am = null; });
 on("ailDel", () => { const a = am.a; gAsk("", "„" + a.name + "“ löschen?", "Der ganze Verlauf dazu wird endgültig gelöscht. Ist die Beschwerde nur vorbei, wähle stattdessen „Vorbei“.", [
@@ -3945,11 +3965,13 @@ let consOff = 0;   // shown month: 0 = the current one, -1 = the one before
 function renderOverview() { cbOrd = null; renderCons(); renderCombo(); renderMatrix(); }
 /* USER 2026-12-31: Konsistenz shows one calendar month, arrows go back to the month of the first record. The running month counts up to today */
 function renderCons() {
-  const tk = todayK(), now = new Date(), k0 = Object.keys(days).sort()[0], f0 = k0 ? kdate(k0) : now;
+  const tk = todayK(), now = new Date(), ks = Object.keys(days).sort(), k0 = ks[0], f0 = k0 ? kdate(k0) : now;
   const minOff = Math.min(0, (f0.getFullYear() - now.getFullYear()) * 12 + f0.getMonth() - now.getMonth()); consOff = Math.max(minOff, consOff);
   const m0 = new Date(now.getFullYear(), now.getMonth() + consOff, 1), mEnd = new Date(m0.getFullYear(), m0.getMonth() + 1, 0), month = [];
   for (let d = m0; d <= mEnd; d = addDays(d, 1)) month.push(dkey(d));
-  const keys = month.filter(k => k <= tk);
+  // days before the first own entry were not missed, the app was not there yet; imported Strong workouts only count for Training
+  const kS = ks.find(k => { const d = D(k); return !isEmpty(d.gym.length ? Object.assign({}, d, { gym: d.gym.filter(e => e.src !== "strong") }) : d); }) || tk;
+  const keysT = month.filter(k => k <= tk && k >= (k0 || tk)), keysO = keysT.filter(k => k >= kS); let keys = keysO;
   $("ovMon").textContent = m0.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
   $("ovPrev").disabled = consOff <= minOff; $("ovNext").disabled = consOff >= 0;
   const G = [["habits", "Habits"], ["training", "Training"], ["food", "Ernährung"]].map(([id, name]) => ({ id, name, rows: [], pcs: [], has: [] }));
@@ -3971,7 +3993,7 @@ function renderCons() {
   grp = G[1];
   // Training in the order of the tab: Gym, EMOM, Mobility, HIIT, Zone 2 (each only when switched on)
   if (subOn("gym")) grp.has.push(["Gym", k => D(k).gym.some(e => !notGym(e.plan))]);
-  if (subOn("gym")) sesRow("Gym", "var(--c-gymc)", keys.reduce((a, k) => a + D(k).gym.filter(e => !notGym(e.plan)).length, 0), goalN("gym"));
+  if (subOn("gym")) { keys = keysT; sesRow("Gym", "var(--c-gymc)", keys.reduce((a, k) => a + D(k).gym.filter(e => !notGym(e.plan)).length, 0), goalN("gym")); keys = keysO; }
   if (subOn("emom")) hRow(H("emom"));
   if (subOn("stretch")) goalRow("Mobility", "var(--c-stretch)", k => D(k).gym.some(e => e.plan === "S"), goalN("stretch"));
   if (subOn("hiit")) hRow(H("hiit"));
@@ -4129,7 +4151,7 @@ const trainLbl = x => ivModeOf(x) === "emom" ? "EMOM" : "HIIT";
 function logTrain(kind) {
   const info = trPending || { dur: 0 }; trPending = null;
   $("trainM").classList.remove("on");
-  edit(todayK(), d => d.train.push(Object.assign({ id: rid(), t: Date.now(), kind, name: info.name || "", sec: Math.round(info.dur || 0), manual: !!info.manual }, info.mode ? { mode: info.mode } : {})));
+  edit(todayK(), d => d.train.push(Object.assign({ id: rid(), t: Date.now(), kind, name: info.name || "", sec: Math.round(info.dur || 0), manual: !!info.manual }, info.mode ? { mode: info.mode } : {}))); say("Eingetragen.");
 }
 on("trHiit", () => logTrain("train"));
 on("trNo", () => { trPending = null; $("trainM").classList.remove("on"); });
@@ -4200,7 +4222,7 @@ function renderAmrap() {
   const B = $("amList"); if (!B) return; B.textContent = "";
   const L = lsGet("atem.amrap", []), a = L[0];
   const left = a ? AM_DAYS - Math.floor((Date.now() - a.t) / 864e5) : 0, due = $("amDue");
-  if (due) { due.style.display = left <= 0 ? "" : "none"; due.textContent = a ? "AMRAP-Test fällig: mach heute statt der EMOM-Einheit den Test (Protokoll unten in der Karte AMRAP-Test, i)." : "Noch kein AMRAP-Test: mach heute statt der EMOM-Einheit den ersten Test (Protokoll unten in der Karte AMRAP-Test, i)."; }
+  if (due) { due.style.display = left <= 0 && (a || emAll().length) ? "" : "none"; due.textContent = a ? "AMRAP-Test fällig: mach heute statt der EMOM-Einheit den Test (Protokoll unten in der Karte AMRAP-Test, i)." : "Noch kein AMRAP-Test: mach heute statt der EMOM-Einheit den ersten Test (Protokoll unten in der Karte AMRAP-Test, i)."; }
   if (!a) { $("amSub").textContent = "noch kein Test"; B.appendChild(mk("div", "muted", "Noch kein Test eingetragen.")); return; }
   $("amSub").textContent = left <= 0 ? "fällig" : "nächster in " + left + (left === 1 ? " Tag" : " Tagen");
   B.appendChild(mk("div", "muted", "Letzter Test: " + agoT(a.t).replace(/^Vor /, "vor ")));
@@ -4229,7 +4251,7 @@ on("amOk", () => {
   const r = amStations.map((n, i) => ({ n, v: parseInt(($("amI" + i) || {}).value, 10) || 0 })).filter(x => x.v > 0);
   $("amM").classList.remove("on"); if (!r.length) return;
   const L = lsGet("atem.amrap", []); L.unshift({ t: Date.now(), r }); lsSet("atem.amrap", L.slice(0, 24));
-  renderAmrap();
+  renderAmrap(); say("Gespeichert.");
 });
 $("amM").addEventListener("click", e => { if (e.target === $("amM")) $("amM").classList.remove("on"); });
 window.HT_ivModeChanged = () => renderIntervall();
@@ -4347,7 +4369,7 @@ function renderDay() {
       item((hasSlp(c) ? "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " · Rhythmus " + n1(sleepScore(k).score) + " · " : "") + QS.concat(LOAD).filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + symTxt(c).map(t => " · " + t).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }), () => { $("dayM").classList.remove("on"); openCheckin(k); });
     }
     if (h.id === "checkin" && !d.checkin) d.small.filter(s => s.h === "checkin").forEach(s => item("abgehakt, ohne Antworten", () => removeEntry(k, "small", s.id), () => { $("dayM").classList.remove("on"); openCheckin(k); }));
-    if (h.id === "checkin") d.quick.forEach(x => item("Kurz-Check-in " + hhmm(x.t) + ": " + quickTxt(x), () => removeEntry(k, "quick", x.id), () => openQuick(k, x)));
+    if (h.id === "checkin") d.quick.forEach(x => item("Kurz-Check-in " + hhmm(x.t) + ": " + quickTxt(x), () => removeEntry(k, "quick", x.id), () => { $("dayM").classList.remove("on"); openQuick(k, x); }));
     if (h.id === "atem") d.sessions.forEach(s => item(s.manual ? "manuell eingetragen" : ((s.rounds || []).length + " Runden · bestes Halten " + fmt(Math.max(0, ...(s.rounds || [0])))), () => removeEntry(k, "sessions", s.id)));
     if (h.id === "kalt") d.cold.forEach(s => item((s.type === "Dusche" ? "Kalte Dusche" : (s.type || "Kälte")) + (s.sec ? " · " + fmtMS(s.sec) + " min" : ""), () => removeEntry(k, "cold", s.id)));
     if (h.small) d.small.filter(s => s.h === h.id).forEach(s => item("erledigt", () => removeEntry(k, "small", s.id)));
@@ -4920,13 +4942,13 @@ function lockOff() { wlWant = false; try { wl && wl.release().catch(() => {}); }
 function winSync(k) {
   const raw = localStorage.getItem("atem.days"), ch = raw !== null && raw !== daysRaw;
   if (ch) { daysLoad(); nemTC = null; memo = null; }
-  if (k === "atem.fastActive") FA = faGet(); else if (k === "atem.gymActive") { GA = lsGet(k, null); grBuilt = null; } else if (k === "atem.coldRun") { cw = lsGet(k, null); paintCold(); }
+  if (k === "atem.fastActive") FA = faGet(); else if (k === "atem.gymActive") { GA = lsGet(k, null); grBuilt = null; } else if (k === "atem.coldRun") { cw = lsGet(k, null); if (cw && (cw.sec || !(cw.start > 0))) cw = null; paintCold(); if (!cw) $("cdTime").textContent = "00:00"; }
   if (k || ch) renderAll();
 }
 window.addEventListener("storage", e => { if (["atem.days", "atem.fastActive", "atem.gymActive", "atem.coldRun"].includes(e.key) && e.newValue !== null) winSync(e.key); });
 let lastDay = todayK();
 /* half-filled check-in, open pop-up or running unit: don't redraw or reload underneath it */
-const ciTouched = () => ciEditing || QS.some(q => ciDraft[q.k]) || !!ciDraft.lateSet;
+const ciTouched = () => { if (ciEditing || QS.some(q => ciDraft[q.k]) || ciDraft.lateSet) return true; const b = ciBlank(ciKey); return ["sick", "sickNote", "bed", "up", ...YN.map(y => y.k).filter(k => k !== "late")].some(k => (ciDraft[k] || 0) !== (b[k] || 0)); };
 const appBusy = () => ciTouched() || !!document.querySelector(".modal.on,.sheet.on,#tour.on") || st.phase !== "idle" || !!(window.HT_timerRunning && window.HT_timerRunning());
 // new day while the app stayed open → re-render and ask for today's check-in
 function newDay() { lastDay = todayK(); ciEditing = false; ciDraft = ciBlank(); renderAll(); if (!D(lastDay).checkin && st.phase === "idle" && !GA && !(window.HT_timerRunning && window.HT_timerRunning())) showTab("tab-checkin"); }
@@ -4936,7 +4958,7 @@ document.addEventListener("visibilitychange", () => {
   winSync();
   if (lastDay !== todayK()) newDay();
 });
-setInterval(() => { if (lastDay !== todayK() && document.visibilityState === "visible" && !appBusy()) newDay(); }, 5000);   // midnight while it is on screen
+setInterval(() => { if (lastDay !== todayK() && document.visibilityState === "visible" && !cw && !appBusy() && !(document.activeElement && document.activeElement.matches("input,textarea,select"))) newDay(); }, 5000);   // midnight while it is on screen
 
 /* ================= breathing session engine ================= */
 const st = { phase: "idle", round: 1, breath: 0, t0: 0, holds: [], sid: null, dayKey: null, raf: 0, lastCycle: -1, min: 0, lg: -1 };
@@ -4976,7 +4998,7 @@ function startBreathing() {
   setBar(); st.lg = -1;
   st.from = st.t0; st.run = false; st.ct = -1; pkPlay("breath");
   $("phaseTitle").textContent = "Atme " + S.breaths + " Mal tief";
-  $("hint").textContent = "Zweimal tippen, um in die Retention zu gehen.";
+  $("hint").textContent = "Zweimal tippen, dann ausatmen und Luft anhalten (Retention).";
   el.bG.style.display = ""; el.hG.style.display = "none";
   loop();
 }
@@ -5148,7 +5170,7 @@ on("sumOk", closeSum); $("sumOk").addEventListener("pointerup", () => setTimeout
 })();
 /* Plan update 5 (USER, 30.12.2026): "Sehnen Schulter" (R) becomes part of the stretching routine (S) as its first exercise.
    Entries already saved as R stay as they are. Waits while an S or R session is running (its sets belong to the old list). */
-const PLAN_OLD = { R: "Sehnen Schulter" };   // names of templates that are gone, for older entries
+const PLAN_OLD = { R: "Sehnen Schulter", S: "Mobility" };   // names of templates that are gone, for older entries
 (() => {
   if (lsGet("atem.planV", 1) >= 5) return;
   const pl = lsGet("atem.plan", null), ga = lsGet("atem.gymActive", null);
@@ -5343,12 +5365,12 @@ function openGymAdd(fix) {   // "S" Mobility, "I" HIIT / EMOM
   const ivm = window.HT_ivMode ? window.HT_ivMode() : "hiit", ivN = ivm === "emom" ? "EMOM" : "HIIT";
   if (fix === "I") opts = [[ivm, ivN]];
   else opts = MOBP.filter(id => PLAN(id)).map(id => [id, PLAN(id).name]);
-  if (!opts.length) { gAsk("", "Kein Trainingsplan", "Auf diesem Gerät ist noch kein Plan für dieses Training. Importiere zuerst ein Backup mit deinem Plan.", [{ t: "OK", cls: "dark" }]); return; }
+  if (!opts.length) opts = [["S", "Mobility"]];   // without a plan of their own people still log the session itself
   opts.forEach(([v, n]) => { const o = mk("option", "", n); o.value = v; sel.appendChild(o); });
   $("gAddPlW").style.display = opts.length > 1 ? "" : "none";
   $("gAddT").textContent = fix === "S" ? "Einheit nachtragen" : ivN + " nachtragen";
   $("gAddP").textContent = fix === "I" ? "Trägt eine komplette Einheit ein. Sie zählt für " + ivN + " und die Wochenübersicht. Wiederholungen werden nicht erfasst, darum zählt sie nicht für Progressive Overload."
-    : "Trägt eine ganze Einheit ohne einzelne Sätze ein. Sehnen-Einheiten zählen nicht für das Mobility-Ziel.";
+    : "Trägt eine ganze Einheit ohne einzelne Sätze ein." + (opts.some(o => o[0] !== "S") ? " Sehnen-Einheiten zählen nicht für das Mobility-Ziel." : "");
   const dur = fix === "S" ? 15 : 25, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
   $("gAddWhen").value = toLoc(t.getTime()); $("gAddWhen").max = toLoc(Date.now());
   $("gAddDur").value = String(dur); $("gAddErr").textContent = "";
@@ -5358,17 +5380,17 @@ on("gStrAdd", () => openGymAdd("S"));
 on("gAddNo", () => $("gAddM").classList.remove("on"));
 on("gAddOk", () => {
   const pid = $("gAddPl").value, t0 = fromLoc($("gAddWhen").value), min = parseInt($("gAddDur").value, 10), err = t => { $("gAddErr").textContent = t; };
-  if (!pid || (gAddFix !== "I" && !PLAN(pid))) return err("Bitte ein Workout wählen.");
+  if (!pid || (gAddFix !== "I" && !PLAN(pid) && pid !== "S")) return err("Bitte ein Workout wählen.");
   if (!t0) return err("Bitte Datum und Uhrzeit wählen.");
   if (!(min >= 1 && min <= 600)) return err("Dauer zwischen 1 und 600 Minuten.");
   if (t0 + min * 6e4 > Date.now() + 6e4) return err("Das Workout würde erst in der Zukunft enden.");
   $("gAddM").classList.remove("on");
   const k = dkey(new Date(t0));
   if (gAddFix === "I") {
-    edit(k, d => d.train.push({ id: rid(), t: t0, kind: "train", mode: pid, name: "", sec: min * 60, manual: true }));
+    edit(k, d => d.train.push({ id: rid(), t: t0, kind: "train", mode: pid, name: "", sec: min * 60, manual: true })); say("Eingetragen.");
     return;
   }
-  edit(k, d => d.gym.push({ id: rid(), t: t0, end: t0 + min * 6e4, plan: pid, late: Date.now(), quick: 1, ex: [] }));
+  edit(k, d => d.gym.push({ id: rid(), t: t0, end: t0 + min * 6e4, plan: pid, late: Date.now(), quick: 1, ex: [] })); say("Eingetragen.");
 });
 function pctOf(i) {
   const ae = GA.ex[i], k = kindOf(ae.x); if (k === "time") return null;
@@ -5615,7 +5637,7 @@ function paintGymDet() {
 on("gDetOk", () => { $("gDetM").classList.remove("on"); gDet = null; });
 on("gDetDel", () => {
   if (!gDet) return; const g = gDet;
-  gAsk("", "Eintrag löschen?", "Dieses Workout wird aus dem Verlauf entfernt.", [{ t: "Löschen", cls: "red", fn: () => { $("gDetM").classList.remove("on"); gDet = null; removeEntry(g.k, "gym", g.id); } }, { t: "Abbrechen", cls: "dark" }]);
+  gAsk("", "Eintrag löschen?", "Dieses Workout wird aus dem Verlauf entfernt.", [{ t: "Löschen", cls: "red", fn: () => { $("gDetM").classList.remove("on"); gDet = null; removeEntry(g.k, "gym", g.id); say("Gelöscht."); } }, { t: "Abbrechen", cls: "dark" }]);
 });
 function openExHist(x) {
   const ex = EX[x] || {}; $("gExT").textContent = exName(x); $("gExS").textContent = ex.note || "";
@@ -5722,14 +5744,14 @@ function renderGym() {
   $("gSubZ2").style.display = z2 ? "" : "none";
   if (z2) renderZ2();
   else if (st) {
-    const P = $("gStrPlans"); P.textContent = ""; if (!PLAN("S")) P.appendChild(mk("div", "muted emptyNote", "Noch keine Mobility-Routine. Sie kommt mit deinem Plan aus einem Backup."));
+    const P = $("gStrPlans"); P.textContent = ""; if (!PLAN("S")) P.appendChild(mk("div", "muted emptyNote", "Mach deine eigene Mobility-Einheit und trag sie danach hier unten ein. So zählt sie für dein Ziel."));
     MOBP.filter(id => PLAN(id)).forEach(id => P.appendChild(tplCard(PLAN(id), all, tk, now)));
     const m = monday(now); let n = 0; for (let i = 0; i < 7; i++) if (D(dkey(addDays(m, i))).gym.some(e => e.plan === "S")) n++;
     $("gStrWk").textContent = "Mobility diese Woche an " + n + (n === 1 ? " Tag" : " Tagen") + ".";
     histList($("gStrHist"), all.filter(r => isMobP(r.e.plan)));
   } else {
     const m = monday(now); let n = 0; for (let i = 0; i < 7; i++) n += D(dkey(addDays(m, i))).gym.filter(e => !notGym(e.plan)).length;
-    $("gWk").textContent = "Diese Woche " + n + (n === 1 ? " Workout" : " Workouts") + ", Ziel " + goalShort(goalN("gym")) + ".";
+    $("gWk").textContent = !all.some(r => !notGym(r.e.plan)) ? "Strong ist eine App, in der du deine Workouts aufzeichnest. Lies hier ihre Export-Datei ein. Den Weg dorthin erklärt das kleine „i“." : "Diese Woche " + n + (n === 1 ? " Workout" : " Workouts") + ", Ziel " + goalShort(goalN("gym")) + ".";
     const li = all.find(r => r.e.src === "strong" && !notGym(r.e.plan)); $("scLast").textContent = li ? "Stand " + dayLbl(li.k) : "";
     histList($("gHist"), all.filter(r => !notGym(r.e.plan)));
     renderGymStats();
@@ -5772,7 +5794,7 @@ on("bwOk", () => {
   if (!kg || kg < 25 || kg > 350) return err("Bitte ein Gewicht zwischen 25 und 350 kg eintragen.");
   if (!/^\d{4}-\d\d-\d\d$/.test(d) || d > todayK()) return err("Bitte ein Datum bis heute wählen.");
   BW = BW.filter(b => b.d !== d).concat({ d, kg: Math.round(kg * 10) / 10 }).sort((a, b) => a.d.localeCompare(b.d)); lsSet("atem.bw", BW);
-  $("bwM").classList.remove("on"); renderAll();
+  $("bwM").classList.remove("on"); renderAll(); say("Gespeichert.");
 });
 
 /* ================= Trainingsfaktoren + matrix (Gym sub tab, USER package 4) =================
@@ -6024,7 +6046,7 @@ on("z2Ok", () => {
   if (km && km > 500) return err("Strecke höchstens 500 km.");
   err(""); $("z2Min").value = ""; $("z2Km").value = "";
   const t = Date.now();
-  edit(todayK(), d => d.z2.push({ id: rid(), t, km: Math.round((km || 0) * 100) / 100, sec: Math.round((min || 0) * 60) }));
+  edit(todayK(), d => d.z2.push({ id: rid(), t, km: Math.round((km || 0) * 100) / 100, sec: Math.round((min || 0) * 60) })); say("Eingetragen.");
 });
 on("z2Add", () => openEdit(todayK(), "z2", null));
 
@@ -6613,7 +6635,7 @@ function endFast(end) {
   const e = { id: rid(), kind: FA.kind, t: FA.start, end, goal: FA.goal };
   if (FA.w && FA.w.length) e.w = FA.w;
   const water = FA.kind === "water", dur = end - FA.start;
-  putFast(e); FA = null; faSave(); renderAll();
+  putFast(e); FA = null; faSave(); renderAll(); if (!water) say("Fasten gespeichert.");
   if (water) gAsk("🎉", "Wasserfasten beendet", longT(dur) + " gefastet. Brich das Fasten sanft: klein anfangen, z. B. Brühe, gedünstetes Gemüse oder Eier, und " + (dur >= 72 * HR ? "heute nur leichte, kleine Mahlzeiten." : "langsam essen."), [{ t: "Fertig", cls: "green" }]);
 }
 on("fEdOk", () => {
@@ -6640,7 +6662,7 @@ on("fEdOk", () => {
       else { const f = fEd.f, n = { id: f.id, kind: fEd.kind, t: s, end: e, goal: fEd.kind === f.kind ? f.goal : fEd.kind === "water" ? null : fGoal }; if (f.w) n.w = f.w; putFast(n, f.k); }
     }
   }
-  $("fEdM").classList.remove("on"); fEd = null; renderAll();
+  $("fEdM").classList.remove("on"); fEd = null; renderAll(); say("Gespeichert.");
 });
 on("fGoIF", () => {
   if (FA && FA.kind === "if") openFastEd("end");
@@ -6736,7 +6758,7 @@ function renderNem() {
   const tk = todayK(); if (nemK && nemK >= tk) nemK = null;
   const k = nemK || tk, R = nemRows(k), B = $("nemToday"), done = R.filter(r => r.log).length;
   $("nemDayL").textContent = dayLbl(k); $("nemNext").disabled = k === tk; $("nemPrev").disabled = !nemFirst() || k <= nemFirst();
-  $("nemSum").textContent = R.length ? done + " von " + R.length + " genommen" : nemActive().length ? "Für diesen Tag ist nichts geplant." : "Noch nichts im Plan. Füge unten dein erstes NEM hinzu.";
+  $("nemSum").textContent = R.length ? done + " von " + R.length + " genommen" : nemActive().length ? "Für diesen Tag ist nichts geplant." : "Noch nichts im Plan. Füge unten dein erstes Nahrungsergänzungsmittel (NEM) hinzu.";
   $("nemBar").style.display = R.length ? "" : "none"; $("nemBar").firstElementChild.style.width = (R.length ? done / R.length * 100 : 0) + "%";
   B.textContent = "";
   const row = (r, sub) => {
@@ -6863,7 +6885,7 @@ on("nemOk", () => {
     const L = D(tk).nem.filter(x => x.n === n.id), free = nv.opt ? [] : times.filter(tm => !L.some(x => x.tm === tm));
     L.filter(x => o.times.includes(x.tm) && !times.includes(x.tm)).forEach(x => { if (free.length) x.tm = free.shift(); }); saveDay(tk);
   }
-  n.name = name; n.dose = dose; n.rem = nEd.rem; nemSave(); nemClose(); renderAll();
+  n.name = name; n.dose = dose; n.rem = nEd.rem; nemSave(); nemClose(); renderAll(); say("Gespeichert.");
 });
 on("nemDel", () => {
   const n = nEd.n;
@@ -6944,10 +6966,10 @@ function paintQc() {
   b.addEventListener("click", async () => {
     qcMsg = "";
     if (o) { PS.q = 0; psSave(); paintQc(); syncPush(true); return; }
-    if (!pushOK()) { qcMsg = "Öffne die App vom Home-Bildschirm aus, dann lassen sich Erinnerungen einschalten (ab iOS 16.4)."; paintQc(); return; }
+    if (!pushOK()) { qcMsg = "Öffne die App vom Home-Bildschirm aus, dann lassen sich Erinnerungen einschalten (iPhone ab iOS 16.4)."; paintQc(); return; }
     qcMsg = "Wird eingeschaltet …"; paintQc();
     try {
-      if (await Notification.requestPermission() !== "granted") qcMsg = "Mitteilungen sind nicht erlaubt. Du kannst sie in den iPhone-Einstellungen unter Mitteilungen für diese App erlauben.";
+      if (await Notification.requestPermission() !== "granted") qcMsg = "Mitteilungen sind nicht erlaubt. Du kannst sie in den Einstellungen deines Handys unter Mitteilungen für diese App erlauben.";
       else { await pushSub(true); if (!PS.on) { PS.f = 0; PS.e = 0; } PS.on = 1; PS.q = 1; psSave(); qcMsg = ""; await syncPush(true); }
     } catch (e) { qcMsg = "Das hat nicht geklappt: " + (e && e.message || e); }
     paintQc(); paintPush();
@@ -6962,7 +6984,7 @@ function paintPush() {
   const B = $("fPush"); B.textContent = ""; nemHint();
   const note = t => B.appendChild(mk("div", "muted", t));
   if (!PUSH_URL) return note("Der Push-Server wird gerade eingerichtet. Danach kannst du die Erinnerungen hier einschalten.");
-  if (!pushOK()) return note("Öffne die Habit-App vom Home-Bildschirm aus, dann lassen sich Erinnerungen einschalten (ab iOS 16.4).");
+  if (!pushOK()) return note("Öffne die App vom Home-Bildschirm aus, dann lassen sich Erinnerungen einschalten (iPhone ab iOS 16.4).");
   const row = (txt, on, fn) => { const r = mk("button", "fPRow" + (on ? " on" : "")); r.appendChild(mk("span", "", txt)); r.appendChild(mk("i")); r.addEventListener("click", fn); B.appendChild(r); };
   const on0 = PS.on && Notification.permission === "granted";
   row("Erinnerungen", on0, async () => {
@@ -6970,7 +6992,7 @@ function paintPush() {
     pushMsg = "Wird eingeschaltet …"; paintPush();
     try {
       const p = await Notification.requestPermission();
-      if (p !== "granted") { pushMsg = "Mitteilungen sind nicht erlaubt. Du kannst sie in den iPhone-Einstellungen unter Mitteilungen für diese App erlauben."; paintPush(); return; }
+      if (p !== "granted") { pushMsg = "Mitteilungen sind nicht erlaubt. Du kannst sie in den Einstellungen deines Handys unter Mitteilungen für diese App erlauben."; paintPush(); return; }
       await pushSub(true); PS.on = 1; psSave(); pushMsg = ""; await syncPush(true);
     } catch (e) { pushMsg = "Das hat nicht geklappt: " + (e && e.message || e); }
     paintPush();
@@ -7001,6 +7023,20 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("mess
   nemK = null; renderNem(); showTab(t);
   if (t === "tab-checkin" && !document.querySelector(".modal.on")) openQuick();
 });
+
+/* Opened in a phone's browser: how to get the app onto the home screen. On the iPhone the home-screen app has a storage of its own,
+   so it should be added before anything is entered (WebKit bug 181849); Safari also deletes data after 7 days of Safari use without a visit. */
+{
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), and = /Android/.test(ua);
+  const inApp = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  if ((ios || and) && !inApp) {
+    document.querySelectorAll(".homeTx").forEach(e => e.textContent = ios
+      ? "Tippe in Safari auf „Teilen“ (eventuell zuerst auf die drei Punkte) und dann auf „Zum Home-Bildschirm“. Die App dort beginnt leer. Hast du hier schon Einträge, speichere vorher ein Backup und lade es danach dort."
+      : "Öffne in Chrome das Menü mit den drei Punkten und tippe auf „Zum Startbildschirm hinzufügen“. Deine Einträge bleiben dabei erhalten.");
+    $("homeCard2").style.display = ""; $("homeCard").style.display = lsGet("atem.homeHint", 0) ? "none" : "";
+    on("homeOk", () => { lsSet("atem.homeHint", 1); $("homeCard").style.display = "none"; });
+  }
+}
 
 /* ================= start ================= */
 paintSettings(); paintCold(); paintCiView(); paintSub(); paintFeatures();
