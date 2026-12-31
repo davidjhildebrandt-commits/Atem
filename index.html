@@ -2828,7 +2828,8 @@ const ciBlank = (k = todayK()) => {
    Schlafqualität = the user's own 1–10 rating (question "sleep").
    Schlafrhythmus = computed from the sleep window: checkin.bed / checkin.up = minutes after midnight (0–1439) of last night's
    bedtime and this morning's wake-up.
-   Modelled on Apple's sleep score (Dauer 50, Einschlafzeit 30, without the 20 points for interruptions): points / 80 = s (0–1).
+   Modelled on Apple's sleep score (Dauer max 50, Einschlafzeit max 30 points, no interruptions), but both parts weigh the
+   same (the user's choice, 50:50): s (0–1) = mean of the two shares.
    Apple publishes only the maximum points; both curves come from a private reconstruction fitted to one person's nights:
    gist.github.com/MulletBoy/5025c85c276bb70854879ea5e57153dd. Dauer: full from 8.8 h, no deduction for long sleep.
    Einschlafzeit: compared with the MEDIAN of the previous 13 nights that have sleep times (the user's choice, Apple probably
@@ -2852,7 +2853,7 @@ function sleepScore(k, cc) {
   prev.sort((a, b) => a - b);
   const n = prev.length, ref = n ? Math.round((prev[(n - 1) >> 1] + prev[n >> 1]) / 2) : null;
   const off = ref == null ? null : clkDiff(c.bed, ref);
-  const s = off == null ? pD / 50 : (pD + bedPts(off)) / 80;
+  const s = off == null ? pD / 50 : (pD / 50 + bedPts(off) / 30) / 2;
   return { score: Math.round((1 + 9 * s) * 10) / 10, dur, off };
 }
 /* ---------- Spät gegessen: last meal before falling asleep ----------
@@ -3106,7 +3107,7 @@ function renderCheckin() {
       r.appendChild(m); const b = mk("b", "", n1(ss.score) + "/10"); b.style.minWidth = "40px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
       box.appendChild(r);
       box.appendChild(mk("div", "vrSub", hm(c.bed) + "–" + hm(c.up) + " · " + durTxt(slpDur(c)) + (ss.off != null ? " · " + offTxt(ss.off) : "")));
-      const ex = mk("div", "vrSub vrInfo", "1 bis 10, wie bei Apple aus Schlafdauer (gut 60 %) und Einschlafzeit, verglichen mit dem Median deiner letzten 13 Nächte."); ex.style.display = "none"; box.appendChild(ex);
+      const ex = mk("div", "vrSub vrInfo", "1 bis 10, je zur Hälfte aus Schlafdauer und Einschlafzeit, verglichen mit dem Median deiner letzten 13 Nächte."); ex.style.display = "none"; box.appendChild(ex);
       ib.addEventListener("click", e => { e.stopPropagation(); const o = ex.style.display === "none"; ex.style.display = o ? "" : "none"; ib.classList.toggle("on", o); });
     }
     QS.concat(LOAD).filter(q => c[q.k]).forEach(q => {
