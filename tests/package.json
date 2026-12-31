@@ -1,0 +1,8 @@
+{
+  "name": "habits-tests",
+  "private": true,
+  "description": "Funktionstests der App Habits",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "playwright": "1.63.0" }
+}
