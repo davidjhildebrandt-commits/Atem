@@ -4494,7 +4494,7 @@ function pkStart() {
 }
 function pkFade(x, to, sec) { const g = x.g.gain, t = x.g.context.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + sec); }
 function pkQuiet(sec) {
-  Object.keys(PK.el).forEach(k => { const x = PK.el[k]; if (PK.cur !== k) return; pkFade(x, 0, sec); setTimeout(() => { if (PK.cur !== k) x.el.pause(); }, sec * 1000 + 60); });
+  Object.keys(PK.el).forEach(k => { const x = PK.el[k]; if (PK.cur !== k) return; pkFade(x, 0, sec); setTimeout(() => { if (PK.cur === k) return; x.el.pause(); if (k === "breath") try { x.el.currentTime = 0; } catch (e) {} }, sec * 1000 + 60); });   // rewound now, so the next round starts without a seek
   PK.cur = null; if (PK.src) { try { PK.src.stop(); } catch (e) {} PK.src = null; }
 }
 function pkBuf(k, at) { const b = PK.buf[k]; if (!b || !PK.ctx) return null; const s = PK.ctx.createBufferSource(), g = PK.ctx.createGain(); g.gain.value = pkVol(); s.buffer = b; s.connect(g); g.connect(PK.ctx.destination); s.start(0, Math.min(at || 0, b.duration)); return s; }
@@ -4502,7 +4502,16 @@ function pkPlay(ph, at) {   // false: the pack has nothing for this phase, the c
   if (!PK.ctx) return false; pkQuiet(0.12);
   if (!pkOn(ph)) return false;
   if (ph === "recover") { PK.src = pkBuf(pkKey(ph), at); return true; }
-  const x = PK.el[ph]; PK.cur = ph; try { x.el.currentTime = at || 0; } catch (e) {} x.el.play().catch(() => {}); pkFade(x, pkVol(), 0.06); return true;
+  const x = PK.el[ph]; PK.cur = ph; if (Math.abs(x.el.currentTime - (at || 0)) > 0.01) try { x.el.currentTime = at || 0; } catch (e) {} x.el.play().catch(() => {}); pkFade(x, pkVol(), 0.06); return true;
+}
+/* The breathing track is the clock of the circle: it waits until the sound really runs (phones need a moment) and follows it.
+   Only fresh readings count, because currentTime can move in steps. */
+function pkSync(now) {
+  const el = PK.cur === "breath" && PK.el.breath && PK.el.breath.el; if (!el) return;
+  const c = el.currentTime;
+  if (!st.run) { if (!el.paused && c > 0.02) st.run = true; else if (now - st.from < 1500) { st.t0 = now; return; } else return; }
+  if (el.paused || el.ended || c === st.ct) return;
+  st.ct = c; const t = now - c * 1000; if (Math.abs(t - st.t0) > 40) st.t0 = t;
 }
 function pkStop(fade) {
   if (!PK.ctx) return; const old = PK.el; pkQuiet(fade || 0.01); PK.el = {}; PK.ctx = null;
@@ -4624,7 +4633,7 @@ function startSession() {
 function startBreathing() {
   st.phase = "breath"; st.breath = 0; st.lastCycle = -1; st._ex = -1; st.t0 = performance.now();
   setBar(); st.lg = -1;
-  pkPlay("breath");
+  st.from = st.t0; st.run = false; st.ct = -1; pkPlay("breath");
   $("phaseTitle").textContent = "Atme " + S.breaths + " Mal tief";
   $("hint").textContent = "Zweimal tippen, um in die Retention zu gehen.";
   el.bG.style.display = ""; el.hG.style.display = "none";
@@ -4657,7 +4666,7 @@ function loop() {
   cancelAnimationFrame(st.raf);
   const tick = now => {
     if (st.phase === "breath") {
-      const T = S.tempo * 1000, e = now - st.t0;
+      pkSync(now); const T = S.tempo * 1000, e = Math.max(0, now - st.t0);
       const cyc = Math.floor(e / T), f = (e % T) / T;
       if (e >= (S.breaths + HOLD_GAP) * T) { drawBreath(0, 0); startHold(); }
       else if (cyc >= S.breaths) drawBreath(0, 0);
