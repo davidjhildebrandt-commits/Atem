@@ -350,8 +350,7 @@
   .cons .trk i{display:block;height:100%;border-radius:5px}
   .cons .pc{text-align:right;color:#ddd}
   .cons .pc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
-  .scoreIn{white-space:nowrap;font-weight:600;color:var(--org);margin-left:6px}
-  .card h3 .scoreIn small{font-size:var(--t14);font-weight:500;color:var(--txt)}
+  .scoreIn{white-space:nowrap}.scoreIn b{margin-left:2px;font-weight:600;color:var(--org);font-variant-numeric:tabular-nums}
   .cbSeg small{opacity:.65;font-size:var(--t11);white-space:nowrap}
   .qkT{width:100%;border-collapse:collapse;font-size:var(--t13);margin-bottom:8px}
   .qkT th,.qkT td{padding:6px 3px;text-align:center;border-bottom:1px solid #ffffff10;font-variant-numeric:tabular-nums}
@@ -1471,7 +1470,7 @@ html.shortvp{--tabpad:4px}
       <div class="cbFocus" id="cbFocus"></div>
     </div>
     <div class="card">
-      <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span></h3>
+      <h3><span>Konsistenz</span><small id="ovScore" class="scoreIn"></small></h3>
       <div class="muted info" style="margin-bottom:8px">Die Prozentzahl zeigt, wie gut du die Ziele des gewählten Reiters in diesem Monat erreicht hast, im laufenden Monat bis heute. Je heller ein Tag, desto mehr geschafft. Tippe auf einen Tag für Details. Wasserfasten zählt über 12 Monate.</div>
       <div class="nav moNav">
         <button id="ovPrev" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -3744,7 +3743,7 @@ function renderCons() {
   GS.forEach(g => { const b = mk("button", g === cg ? "on" : "", g.name); b.addEventListener("click", () => { consTab = g.id; lsSet("atem.consTab", consTab); renderCons(); }); S.appendChild(b); });
   // USER 2026-12-31: no percentages in the tabs (too wide); the one beside the title belongs to the open group
   const C = $("ovCons"); C.textContent = ""; if (cg && cg.has.length) consCal(C, cg, month, tk); if (cg) cg.rows.forEach(r => C.appendChild(r));
-  const sc = $("ovScore"); sc.textContent = ""; if (cg) { sc.appendChild(mk("small", "", cg.name + " ")); sc.appendChild(document.createTextNode(avg(cg.pcs))); }
+  const sc = $("ovScore"); sc.textContent = ""; if (cg) { sc.appendChild(document.createTextNode(cg.name + " ")); sc.appendChild(mk("b", "", avg(cg.pcs))); }
 }
 on("ovPrev", () => { consOff--; hideTip(); renderCons(); });
 on("ovNext", () => { if (consOff < 0) { consOff++; hideTip(); renderCons(); } });
