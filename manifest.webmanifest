@@ -1,6 +1,7 @@
 {
   "name": "Habits",
   "short_name": "Habits",
+  "description": "Habits, Check-in, Atemübungen, Kälte, Training und Ernährung an einem Ort.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
@@ -8,6 +9,11 @@
   "orientation": "portrait",
   "background_color": "#121110",
   "theme_color": "#121110",
+  "categories": [
+    "health",
+    "fitness",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "icon-192.png",

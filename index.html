@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://atem-push.davidjhildebrandt.workers.dev; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#121110">
 <title>Habits</title>
@@ -223,7 +225,7 @@
   .fTl .d.today{color:var(--org);font-weight:600}
   .fTl .fBar{position:relative;height:14px;border-radius:7px;background:var(--well);overflow:hidden}
   .fTl .fBar i{position:absolute;top:0;bottom:0}
-  .fTl .fBar i.f{background:#7fa9b83d;border-radius:7px}
+  .fTl .fBar i.f{background:#7fa9b890;border-radius:7px}
   .fTl .fBar i.e{background:var(--up);border-radius:7px}
   .fTl .fBar i.n{background:#fff;width:2px;margin-left:-1px;opacity:.7}
   .fTl .fBar i.z{background:#a898ec;opacity:.8;border-radius:7px}
@@ -732,10 +734,11 @@
 .featRow.sub.dis{opacity:.4}
 #abBar{position:fixed;left:10px;right:10px;bottom:calc(var(--tabh) + var(--tabpad) + 10px);z-index:16;display:none;align-items:center;gap:8px;background:var(--pop);border:1px solid #ffffff1a;border-radius:14px;padding:8px 8px 8px 14px;font-size:var(--t15);box-shadow:0 6px 20px #0008}
 #abBar.on{display:flex}
-.tabbar.hide~#abBar{display:none}   /* breathing session, running timer, running workout: no backup reminder */
+body:has(#abBar.on) .tabspace{height:calc(var(--tabh) + var(--tabpad) + 92px)}   /* last button stays reachable above the reminder */
+#tab-gym.on.running~#abBar,.tabbar.hide~#abBar{display:none}   /* breathing session, running timer, running workout: no backup reminder */
 #abBar span{flex:1;min-width:0}
-#abBar #abNow{background:var(--org);color:#fff;font-weight:600;border-radius:10px;padding:8px 12px;min-height:38px}
-#abBar #abX{color:var(--mute);padding:8px 10px;min-height:38px}
+#abBar #abNow{background:var(--act);color:var(--onact);font-weight:600;border-radius:10px;padding:8px 12px;min-height:38px}
+#abBar #abX{color:#cfc8c1;min-width:44px;padding:8px 10px;min-height:38px}
 .abRow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid #ffffff10}
 .abRow:first-child{border-top:0}
 .abRow span{flex:1}
@@ -750,7 +753,7 @@
 .gBox h3,.gBox > p{text-align:center}
 .gDx{padding:9px 0;border-top:1px solid var(--fill)}
 .gDx:first-child{border-top:0}
-.gDx.nc .gDxS{opacity:.55}
+.gDx.nc .gDxS{opacity:.75}
 .gDxH{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--t15)}
 .gDxH .gExN{font-size:var(--t15);flex:1}
 .gDxS{font-size:var(--t13);color:#cfc8c1;margin-top:3px;line-height:1.5}
@@ -1128,6 +1131,28 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
   @keyframes tourFade{from{opacity:0}}
   @keyframes tourPop{from{opacity:0;transform:scale(.95) translateY(8px)}}
 }
+
+/* ---------- small screens and large system font ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#say{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--tabpad) + 14px);transform:translate(-50%,8px);z-index:70;max-width:calc(100% - 40px);padding:10px 18px;border-radius:999px;background:var(--sel);color:var(--txt);font-size:var(--t15);font-weight:500;box-shadow:0 4px 18px #0008;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#say.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#say{transition:none;transform:translate(-50%,0)}}
+.sess{flex-wrap:wrap;row-gap:0}.sess>div:first-child{flex:1 1 150px;min-width:0;text-wrap:balance}.sess .acts,.sess>.del{margin-left:auto}
+.dsec .it{flex-wrap:wrap}.dsec .it>span{flex:1 1 auto;max-width:100%;overflow-wrap:anywhere}.dsec .it>span+.del{margin-left:auto}
+.seg button{font-size:min(var(--t15),4vw);padding-left:3px;padding-right:3px}
+.goalRow .tx b,.cons>span:first-child,.mxR .n,.wkH span{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.cons{grid-template-columns:calc(var(--t13)*8) minmax(0,1fr) max(58px,calc(var(--t13)*4))}.cons>span:first-child{min-width:0;overflow-wrap:anywhere}
+.goalRow .lkB{width:44px;margin:0 -10px 0 -12px}
+.nemDays{grid-template-columns:repeat(7,minmax(0,1fr))}.nemDays button{padding:0}
+.stepper button,#timer .step button{flex:none}.stepper .v{min-width:min(130px,34vw)}
+.cuCols button{position:relative}.cuCols button::after{content:"";position:absolute;inset:-11px -4px}
+.fTl .v.op{min-height:44px;min-width:44px;margin:-14px 0}
+.gLi .c{width:auto;min-width:28px;white-space:nowrap}.fPh .h{width:auto;min-width:46px;white-space:nowrap}
+.gDxH .gExN,.gExN{min-height:44px}
+.fTop .lb,.fTop .fInfo.muted{color:#cfc8c1}
+#emRepM .sbtn+.sbtn{margin-top:8px}
+#timer .exn{font-size:min(var(--t17),18px);padding:0 20px}#timer .sub{font-size:min(var(--t13),14px);padding:0 22px}#timer .time{font-size:clamp(44px,14vw,72px)}
+@media (max-width:359px){.goalRow{gap:6px}#timer .ringw{width:min(74vw,250px)}.nemDays{gap:4px}.sess{gap:4px}}
 </style>
 </head>
 <body>
@@ -1194,12 +1219,12 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
       <svg class="mini" viewBox="-110 -110 220 220" id="miniOrb" aria-hidden="true"></svg>
       <div>
         <h2 id="startTitle">4 Runden · 40 Atemzüge</h2>
-        <p>Atmen, halten, erholen.</p>
+        <p>Nur im Sitzen oder Liegen, nie im Wasser oder beim Fahren.</p>
         <button class="startBtn" id="startBtn">Übung starten</button>
       </div>
     </div>
     <div class="stats">
-      <div class="stat"><b id="atStreak">0</b><span>Tage in Folge</span><small class="sub2" id="atBestStreak"></small></div>
+      <div class="stat"><b id="atStreak">0</b><span id="atStreakL">Tage in Folge</span><small class="sub2" id="atBestStreak"></small></div>
       <div class="stat"><b id="atMax">–</b><span>Max. Retention heute</span><small class="sub2" id="atMaxSub"></small></div>
       <div class="stat"><b id="atAvg">–</b><span>Ø Retention heute</span><small class="sub2" id="atTrend"></small></div>
     </div>
@@ -1233,7 +1258,7 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
       </div>
     </div>
     <div class="stats">
-      <div class="stat"><b id="kStreak">0</b><span>Tage in Folge</span><small class="sub2" id="kBestStreak"></small></div>
+      <div class="stat"><b id="kStreak">0</b><span id="kStreakL">Tage in Folge</span><small class="sub2" id="kBestStreak"></small></div>
       <div class="stat"><b id="kToday">0:00</b><span>Minuten heute</span></div>
       <div class="stat"><b id="kWeek">0:00</b><span>Minuten diese Woche</span></div>
     </div>
@@ -1460,9 +1485,9 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
       </div>
       <div class="card">
         <h3><span>Essfenster</span><small id="fTlSub">letzte 14 Tage</small></h3>
-        <div class="muted info" style="margin-bottom:10px">Ein Tag pro Zeile, 0 bis 24 Uhr. Orange = Essfenster, Türkis = Fasten, Lila = Schlaf aus dem Check-in. Steht rechts „offen“, fehlt der Fastenbeginn: antippen und nachtragen.</div>
+        <div class="muted info" style="margin-bottom:10px">Ein Tag pro Zeile, 0 bis 24 Uhr. Orange = Essfenster, Blaugrau = Fasten, Lila = Schlaf aus dem Check-in. Steht rechts „offen“, fehlt der Fastenbeginn: antippen und nachtragen.</div>
         <div class="fTl" id="fTl"></div>
-        <div class="lgd" id="fTlLgd" style="margin-top:10px"><span><i style="background:var(--up)"></i>Essfenster</span><span><i style="background:#7fa9b866"></i>Fasten</span><span><i style="background:#a898ec"></i>Schlaf</span></div>
+        <div class="lgd" id="fTlLgd" style="margin-top:10px"><span><i style="background:var(--up)"></i>Essfenster</span><span><i style="background:#7fa9b890"></i>Fasten</span><span><i style="background:#a898ec"></i>Schlaf</span></div>
       </div>
       <div class="card fold" data-fold="flistif">
         <h3 class="fh"><span>Letzte Fastenzeiten</span></h3>
@@ -1591,6 +1616,16 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
         <button class="sbtn" id="abListBtn" style="margin-top:10px">Sicherungen auf diesem Gerät</button>
       </div>
     </div>
+    <div class="card fold" data-fold="safety">
+      <h3 class="fh"><span>Sicherheit</span><small>bitte lesen</small></h3>
+      <div class="fRules">
+        <p><b>Atem:</b> Du kannst dabei ohnmächtig werden. Übe nur im Sitzen oder Liegen, nie im Wasser, nie vor dem Schwimmen oder Tauchen, nie beim Fahren und nie im Stehen. Bei Schwangerschaft oder Epilepsie lass die Übung ganz weg.</p>
+        <p><b>Kälte:</b> Geh nie allein ins Eisbad und mach die Atemübung nicht währenddessen. Steig langsam ein. Geh sofort raus, wenn dir schwindelig wird, du Schmerzen in der Brust hast oder deine Hände taub werden.</p>
+        <p><b>Wasserfasten:</b> Über 72 h nur mit ärztlicher Begleitung. Mehr steht unter Fasten in „Sicher fasten“.</p>
+        <p><b>Vorher ärztlich klären</b> solltest du Atemübung, Kälte und Fasten bei Herz- oder Kreislauferkrankungen, Diabetes, Essstörungen, Schwangerschaft oder wenn du Medikamente nimmst.</p>
+        <p><b>Keine medizinische Beratung:</b> Die App zeigt Zusammenhänge in deinen Einträgen, sie stellt keine Diagnose. Frag bei Beschwerden und vor Entscheidungen zu deiner Gesundheit eine Ärztin oder einen Arzt.</p>
+      </div>
+    </div>
     <div class="card">
       <h3><span>Einführung</span></h3>
       <button class="ghost full" id="tourAgain">Tour noch einmal ansehen</button>
@@ -1629,8 +1664,9 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
     </div>
     <div class="card abText">
       <h3><span>Datenschutz im Detail</span></h3>
-      <p>Deine Einträge liegen im Speicher dieser App auf deinem Gerät. Backup-Dateien liegen dort, wo du sie speicherst.</p>
-      <p>Einzige Ausnahme sind die Erinnerungen, falls du sie einschaltest. Dann kennt ein kleiner Server die Mitteilungsadresse deines Geräts sowie Art und Uhrzeit der nächsten Erinnerungen, zum Beispiel für das Fasten. Deine übrigen Einträge bekommt er nicht.</p>
+      <p>Deine Einträge liegen im Speicher dieser App auf deinem Gerät. Backup-Dateien liegen dort, wo du sie speicherst. Sie enthalten alle Einträge und sind nicht verschlüsselt.</p>
+      <p>Beim Öffnen lädt die App ihre Dateien von GitHub Pages. GitHub sieht und speichert dabei deine IP-Adresse.</p>
+      <p>Einzige Ausnahme für deine Einträge sind die Erinnerungen, falls du sie einschaltest. Dann kennt ein kleiner Server die Mitteilungsadresse deines Geräts sowie Art und Uhrzeit der nächsten Erinnerungen, zum Beispiel für das Fasten. Deine übrigen Einträge bekommt er nicht. Zugestellt werden sie vom Mitteilungsdienst deines Geräts, beim iPhone von Apple. Schaltest du sie wieder aus, werden diese Angaben auf dem Server gelöscht.</p>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -1643,9 +1679,9 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
     <button class="fin" id="finBtn">Beenden</button>
   </div>
   <div class="stage" id="stage">
-    <h2 id="phaseTitle">Atme 40 Mal tief</h2>
+    <h2 id="phaseTitle" aria-live="polite">Atme 40 Mal tief</h2>
     <div class="orb">
-      <svg viewBox="-110 -110 220 220" id="orbSvg">
+      <svg viewBox="-110 -110 220 220" id="orbSvg" aria-hidden="true">
         <g id="breathG">
           <circle id="hOuter" class="halo" opacity=".14"/>
           <circle id="hMid" class="halo" opacity=".22"/>
@@ -1662,6 +1698,7 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
       </svg>
     </div>
     <div class="hint" id="hint">Zweimal tippen, um in die Retention zu gehen.</div>
+    <button class="vh" id="stageBtn">Nächste Phase</button>
   </div>
 </section>
 
@@ -1694,6 +1731,7 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
     <button class="pbtn" id="abOk">Schließen</button>
   </div>
 </div>
+<div id="say" role="status"></div>
 <div id="abBar" role="status"><span>Wöchentliches Backup</span><button id="abNow">Jetzt sichern</button><button id="abX" aria-label="Später">✕</button></div>
 
 <div class="modal" id="sumM">
@@ -2033,6 +2071,24 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
 
 <div class="tip" id="tip" role="status"></div>
 <script>
+/* last resort: the start failed with an error, so show a way to the data instead of an empty page */
+window.addEventListener("error", function (ev) {
+  if (window.HT_ready || !ev.error || document.getElementById("rescue")) return;
+  var d = document.createElement("div"); d.id = "rescue"; d.className = "modal on"; d.style.zIndex = 99;
+  d.innerHTML = '<div class="box"><h3>Die App konnte nicht starten</h3><p>Deine Daten sind noch auf diesem Gerät. Sichere sie zuerst und lade die App dann neu.</p><button class="pbtn">Backup speichern</button><button class="ghost full" style="margin-top:10px">Neu laden</button></div>';
+  document.body.appendChild(d);
+  var b = d.querySelectorAll("button");
+  b[1].onclick = function () { location.reload(); };
+  b[0].onclick = function () {
+    var ls = {}, days = {}, k, i, v;
+    for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (!/^(atem|emom)\./.test(k) || k === "atem.pushSig") continue; v = localStorage.getItem(k); try { v = JSON.parse(v); } catch (e) {} if (k === "atem.days") days = v; else ls[k] = v; }
+    var n = "habits-backup-notfall.json", f = new File([JSON.stringify({ app: "atem", v: 4, at: new Date().toISOString(), days: days, fastActive: ls["atem.fastActive"] || null, plan: ls["atem.plan"] || null, myPlan: ls["atem.myPlan"] || null, ls: ls })], n, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: n }).catch(function () {}); return; }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = n; a.click();
+  };
+});
+</script>
+<script>
 /* one shared AudioContext for all timers (Atem, Kälte, Gym, Intervall). iOS puts a context into
    "suspended" or "interrupted" after the app was in the background, the screen was locked or another
    app played audio; it then stays silent until it is resumed (or rebuilt) during a tap. */
@@ -2068,13 +2124,17 @@ const pad = n => String(n).padStart(2, "0");
 const fmt = s => pad(Math.floor(s / 60)) + ":" + pad(Math.floor(s % 60));
 const fmtMS = s => Math.floor(s / 60) + ":" + pad(Math.floor(s % 60));
 const dkey = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-const kdate = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
-const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
+const kdate = k => new Date(+k.slice(0, 4), k.slice(5, 7) - 1, +k.slice(8, 10));   // called tens of thousands of times by Profil, so no split/map
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const monday = d => addDays(d, -((d.getDay() + 6) % 7));
 const todayK = () => dkey(new Date());
 const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const lsGet = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+/* a stored value of the wrong kind (null, text instead of a list …) counts as missing, so it can never stop the start */
+const lsFit = (x, def) => x == null || (def != null && (typeof x !== typeof def || Array.isArray(x) !== Array.isArray(def))) ? def : Array.isArray(x) ? x.filter(e => e != null) : x;
+const lsGet = (k, def) => { try { return lsFit(JSON.parse(localStorage.getItem(k) || "null"), def); } catch (e) { return def; } };
+/* false = not stored (storage full); the bar at the bottom then says so (abBar) */
+let lsBad = false;
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { if (!lsBad) { lsBad = true; setTimeout(() => { abBar(); abSnap().catch(() => {}); }, 0); } return false; } };
 /* First start = this app has never saved anything here. Must run before the first lsSet. atem.tour stays "open" until the tour is
    finished or skipped, so a reload in between shows it again; people who already use the app never get it by themselves. */
 try { if (!Object.keys(localStorage).some(k => /^(atem|emom)\./.test(k))) lsSet("atem.tour", "open"); } catch (e) {}
@@ -2102,7 +2162,8 @@ const MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August",
    (old versions stored only `sessions`; those days keep working) */
 const LISTS = ["sessions", "cold", "train", "small", "gym", "fast", "z2", "quick", "nem"];
 function norm(v) {
-  v = v || {};
+  v = v && typeof v === "object" ? Object.assign({}, v) : {};
+  LISTS.concat("ice").forEach(L => { if (Array.isArray(v[L])) v[L] = v[L].filter(x => x && typeof x === "object"); });
   const cold = Array.isArray(v.cold) ? v.cold.slice() : [];
   // older versions of this app kept ice baths in `ice` ({id,t,sec,temp}); they become cold entries of type Eisbad
   if (Array.isArray(v.ice)) v.ice.forEach(x => { if (x && !cold.some(c => c.id === String(x.id))) cold.push({ id: String(x.id || rid()), t: Number(x.t) || 0, sec: Math.max(0, Number(x.sec) || 0), type: "Eisbad", temp: x.temp == null || isNaN(Number(x.temp)) ? null : Number(x.temp) }); });
@@ -2129,16 +2190,32 @@ function mergeDay(a, b) {
 }
 const same = (a, b) => JSON.stringify(norm(a)) === JSON.stringify(norm(b));
 
-let days = {};
-Object.entries(lsGet("atem.days", {})).forEach(([k, v]) => { const n = norm(v); if (!isEmpty(n)) days[k] = n; });
+const isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k) && dkey(kdate(k)) === k;
+let days = {}, daysRaw = null, daysBad = false;   // daysRaw = what this window last read or wrote, daysBad = the stored days were unreadable
+function daysLoad() {
+  const raw = localStorage.getItem("atem.days"); let o = {}; days = {}; daysRaw = raw;
+  if (raw) { try { o = JSON.parse(raw); } catch (e) { o = null; } }
+  if (!o || typeof o !== "object" || Array.isArray(o)) {
+    // unreadable: put the text aside untouched (atem.daysBad), never write over it
+    daysBad = true; o = {};
+    try { localStorage.removeItem("atem.days"); localStorage.setItem("atem.daysBad", raw); } catch (e) { try { localStorage.setItem("atem.days", raw); } catch (x) {} }
+  }
+  Object.entries(o).forEach(([k, v]) => { const n = norm(v); if (isDay(k) && !isEmpty(n)) days[k] = n; });
+}
+daysLoad();
 const D = k => days[k] || norm(null);
-function saveDay(key) {
+/* cache for lists that one redraw asks for hundreds of times: valid until the running task ends or days are saved */
+let memo = null;
+const once = (key, fn) => { if (!memo) { memo = new Map(); Promise.resolve().then(() => { memo = null; }); } let v = memo.get(key); if (v === undefined) memo.set(key, v = fn()); return v; };
+const daysSave = () => { memo = null; const ok = lsSet("atem.days", days); if (ok) { daysRaw = localStorage.getItem("atem.days"); if (lsBad) { lsBad = false; abBar(); } } return ok; };
+function saveDay(key, wait) {   // wait: many days in a row, the caller writes them once at the end (daysSave)
+  memo = null;
   if (days[key] && isEmpty(days[key])) delete days[key];
-  lsSet("atem.days", days);
+  if (!wait) daysSave();
 }
 function edit(key, fn) { const d = norm(days[key]); fn(d); days[key] = d; nemTC = null; saveDay(key); renderAll(); }
 function setNote(t) { $("syncNote").textContent = t; }
-lsSet("atem.days", days);   // store migrated format once
+if (Object.keys(days).length) setTimeout(daysSave, 0);   // store migrated format once
 setNote("");
 
 /* backup */
@@ -2147,7 +2224,7 @@ setNote("");
    install (or a re-added home-screen app) gets everything back. Keys added later are included automatically.
    Not included: atem.pushSig (belongs to this device's push subscription) and the IndexedDB of the daily backup
    (it only holds older copies of this same file and the folder handle of this browser). */
-const BAK_PRE = ["atem.", "emom."], BAK_SKIP = ["atem.pushSig", "atem.tour"];
+const BAK_PRE = ["atem.", "emom."], BAK_SKIP = ["atem.pushSig", "atem.daysBad", "atem.tour"];
 function bakKeys() {
   const o = {};
   for (let i = 0; i < localStorage.length; i++) {
@@ -2172,53 +2249,89 @@ async function bakShare() {
 }
 on("expBtn", async () => { if (await bakShare()) abDone(); });
 on("impBtn", () => $("impFile").click());
-// merges a backup into this device (adds missing entries, never deletes); returns {n, reload}
+// a file may be damaged or not from this app: only lists whose entries carry their id get in
+const bakList = (L, key) => (Array.isArray(L) ? L : []).filter(x => x && typeof x === "object" && typeof x[key] === "string");
+const bakAll = (L, f) => Array.isArray(L) && L.every(x => x && typeof x === "object" && f(x));
+const bakPlans = L => bakAll(L, p => typeof p.id === "string" && bakAll(p.ex, e => typeof e.x === "string"));
+const bakDay = d => { const o = Object.assign({}, d); LISTS.forEach(L => { if (o[L]) o[L] = (Array.isArray(o[L]) ? o[L] : []).filter(x => x && typeof x === "object"); });
+  if (o.gym) o.gym = o.gym.filter(e => !e.ex || bakAll(e.ex, i => bakAll(i.sets, () => true))); return o; };
+/* Lists of data that are not in days: a backup only adds what is missing here (own entry of this device wins). Value: [key of an entry, valid?] */
+const BAK_LISTS = {
+  "atem.bw": [x => x.d, x => isDay(x.d || "") && x.kg > 0], "atem.nems": [x => x.id, x => x.id && Array.isArray(x.v) && x.v.length && x.v.every(v => v && v.from && (Array.isArray(v.days) || v.every || v.opt) && Array.isArray(v.times))],
+  "atem.ailments": [x => x.id, x => x.id && x.name && isDay(x.start || "")], "atem.periods": [x => x.id, x => x.id && isDay(x.from || "") && isDay(x.to || "") && x.goals && typeof x.goals === "object"],
+  "atem.amrap": [x => x.t, x => x.t > 0 && Array.isArray(x.r)]
+};
+const BAK_MAPS = ["atem.goals", "atem.keep", "atem.ciQs", "atem.exMap", "atem.wkMap", "atem.poSel", "atem.wkOff"];   // key by key, the backup wins
+const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+const bakUnion = (have, add, key) => have.concat(add.filter(x => !have.some(y => key(y) === key(x))));
+/* writes all values or none: on an error (storage full) everything is put back and it throws */
+function lsAll(w) {
+  const old = {}; Object.keys(w).forEach(k => old[k] = localStorage.getItem(k));
+  try { Object.entries(w).forEach(([k, v]) => localStorage.setItem(k, v)); }
+  catch (e) { Object.keys(w).forEach(k => localStorage.removeItem(k)); Object.entries(old).forEach(([k, v]) => { if (v !== null) localStorage.setItem(k, v); }); throw new Error("voll"); }
+}
+/* merges a backup into this device (adds missing entries, never deletes); returns {n, reload, set, pre}.
+   Everything is checked and prepared first, then written in one go: it works completely or throws ("format" / "voll") and changes nothing. */
 function importBackup(j) {
-  const src = j.days || j; let n = 0;
-  Object.keys(src).forEach(k => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !src[k] || typeof src[k] !== "object") return;
-    const before = norm(days[k]), m = mergeDay(src[k], days[k]);
+  if (!isObj(j) || (j.app && j.app !== "atem")) throw new Error("format");
+  const src = isObj(j.days) ? j.days : j, ks = Object.keys(src).filter(k => isDay(k) && isObj(src[k]));
+  if (!ks.length && j.app !== "atem") throw new Error("format");
+  const nd = Object.assign({}, days), w = {}; let n = 0, set = 0, pre = 0;
+  ks.forEach(k => {
+    LISTS.forEach(L => { if (Array.isArray(src[k][L])) src[k][L].forEach((x, i) => { if (x && typeof x === "object" && !x.id) x.id = "imp-" + k + "-" + L + "-" + i; }); });   // a second import must not double them
+    const before = norm(days[k]), m = mergeDay(bakDay(src[k]), days[k]);
     n += LISTS.reduce((a, L) => a + m[L].length - before[L].length, 0) + (m.checkin && !before.checkin ? 1 : 0);
-    days[k] = m; saveDay(k);
+    if (!isEmpty(m)) nd[k] = m;
   });
-  if (j.fastActive && j.fastActive.start && !FA) { FA = j.fastActive; faSave(); n++; }
+  const has = (L, f) => Object.values(nd).some(d => d[L].some(f)), cur = (k, d) => lsGet(k, d);
+  // a fast that was running back then is only taken over when it can still be running (nothing later is recorded)
+  let fa = null; const jf = j.fastActive;
+  if (isObj(jf) && jf.start > Date.now() - 40 * 864e5 && jf.start <= Date.now() && jf.goal > 0 && !FA && !has("fast", f => f.end > jf.start)) { fa = jf; n++; }
   // the personal plan comes only from the device or a backup; an existing plan on this device is kept
-  let reload = false;
-  if (j.plan && Array.isArray(j.plan.plans) && j.plan.plans.length && !(lsGet("atem.plan", {}) || {}).plans) { lsSet("atem.plan", j.plan); reload = true; }
-  if (j.myPlan && Array.isArray(j.myPlan.plans) && j.myPlan.plans.length && !lsGet("atem.myPlan", null)) { lsSet("atem.myPlan", j.myPlan); reload = true; }
-  // v4: every other setting from the backup replaces the one on this device (that is what restoring means);
+  let pl = cur("atem.plan", null);
+  if (isObj(j.plan) && isObj(j.plan.ex) && bakPlans(j.plan.plans) && j.plan.plans.length && !(pl || {}).plans) { pl = JSON.parse(JSON.stringify(j.plan)); w["atem.plan"] = pl; }
+  if (isObj(j.myPlan) && bakPlans(j.myPlan.plans) && !cur("atem.myPlan", null)) w["atem.myPlan"] = j.myPlan;
+  // v4: settings from the backup replace the ones on this device, data lists (BAK_LISTS, own habits) are only completed;
   // running timers (workout, cold) only when nothing runs here, the daily-backup bookkeeping keeps this device's dates
-  let set = 0;
-  if (j.ls && typeof j.ls === "object") Object.entries(j.ls).forEach(([k, v]) => {
+  let ab = null;
+  if (isObj(j.ls)) Object.entries(j.ls).forEach(([k, v]) => {
     if (!BAK_PRE.some(p => k.startsWith(p)) || BAK_SKIP.includes(k) || v === null || v === undefined) return;
+    if (k === "emom.cfgs" && !(isObj(v) && Object.values(v).every(c => c && bakAll(c.ex, () => true)))) return;
     if (["atem.days", "atem.plan", "atem.myPlan", "atem.fastActive"].includes(k)) return;   // handled above
     if (["atem.gymActive", "atem.coldRun", "atem.coldType", "atem.iceRun"].includes(k) && localStorage.getItem(k) !== null) return;
-    if (k === "atem.autoBak") { if (typeof v.on === "boolean" && v.on !== AB.on) { AB.on = v.on; abSave(); set++; } return; }
-    const cur = localStorage.getItem(k), nv = JSON.stringify(v);
-    if (cur === nv) return;
-    try { localStorage.setItem(k, nv); bakPend[k] = nv; set++; } catch (e) {}
+    if (k === "atem.gymActive" && (!isObj(v) || has("gym", e => e.id === v.id))) return;   // that workout is already saved
+    if (k === "atem.autoBak") { if (typeof v.on === "boolean" && v.on !== AB.on) ab = v.on; return; }
+    if (BAK_LISTS[k]) { if (!Array.isArray(v)) return; const [key, ok] = BAK_LISTS[k]; v = bakUnion(cur(k, []), v.filter(x => isObj(x) && ok(x)), key); if (k === "atem.bw") v.sort((a, b) => a.d.localeCompare(b.d)); if (k === "atem.amrap") v = v.sort((a, b) => b.t - a.t).slice(0, 24); }
+    else if (k === "atem.custom") { if (!isObj(v)) return; const c = cur(k, {}), L = x => (Array.isArray(x) ? x : []).filter(y => isObj(y) && y.name); v = { habits: bakUnion(L(c.habits), L(v.habits).filter(x => x.id), x => x.id), marks: bakUnion(L(c.marks), L(v.marks).filter(x => x.k), x => x.k) }; }
+    else if (BAK_MAPS.includes(k)) { if (!isObj(v)) return; v = Object.assign({}, cur(k, {}), v); }
+    if (localStorage.getItem(k) !== JSON.stringify(v)) { w[k] = v; set++; }
   });
-  if (set) reload = true;
   // interval templates (HIIT / EMOM): added by name, and they become the current HIIT and EMOM setup
-  let pre = 0;
-  const ps = j.plan && Array.isArray(j.plan.presets) ? j.plan.presets.filter(c => c && c.name && Array.isArray(c.ex) && c.ex.length) : [];
+  const ps = isObj(j.plan) && Array.isArray(j.plan.presets) ? j.plan.presets.filter(c => c && c.name && Array.isArray(c.ex) && c.ex.length) : [];
   if (ps.length) {
-    const pl = lsGet("atem.plan", null) || {}, have = Array.isArray(pl.presets) ? pl.presets : [];
-    pl.presets = have.filter(c => !ps.some(x => x.name === c.name)).concat(ps); lsSet("atem.plan", pl);
-    const isEm = n => /emom|calisthenics/i.test(n || ""), cf = lsGet("emom.cfgs", null) || {};
+    pl = pl || {}; const have = Array.isArray(pl.presets) ? pl.presets : [];
+    pl.presets = have.filter(c => !ps.some(x => x.name === c.name)).concat(ps); w["atem.plan"] = pl;
+    const isEm = n => /emom|calisthenics/i.test(n || ""), cf = w["emom.cfgs"] || cur("emom.cfgs", null) || {};
     ["hiit", "emom"].forEach(m => { const c = ps.find(x => isEm(x.name) === (m === "emom")); if (c) cf[m] = JSON.parse(JSON.stringify(c)); });
-    lsSet("emom.cfgs", cf); bakPend["atem.plan"] = JSON.stringify(pl); bakPend["emom.cfgs"] = JSON.stringify(cf); pre = ps.length; reload = true;
+    w["emom.cfgs"] = cf; pre = ps.length;
   }
+  const reload = Object.keys(w).length > 0, out = {};
+  Object.entries(w).forEach(([k, v]) => out[k] = JSON.stringify(v));
+  lsAll(Object.assign({ "atem.days": JSON.stringify(nd) }, fa ? { "atem.fastActive": JSON.stringify(fa) } : {}, out));
+  Object.assign(bakPend, out); days = nd; memo = null; daysRaw = localStorage.getItem("atem.days"); nemTC = null;
+  if (fa) FA = fa;
+  if (ab !== null) { AB.on = ab; abSave(); set++; }
   renderAll();
   return { n, reload, set, pre };
 }
+const bakErr = e => e && e.message === "voll" ? "Der Speicher ist voll. Es wurde nichts geändert." : "Das ist kein lesbares Backup dieser App. Es wurde nichts geändert.";
 $("impFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const r = importBackup(JSON.parse(await f.text()));
     $("impNote").textContent = r.n + " Einträge importiert." + (r.set ? " Einstellungen und Vorlagen übernommen, die App lädt neu." : r.pre ? " " + r.pre + (r.pre === 1 ? " Timer-Vorlage" : " Timer-Vorlagen") + " übernommen." : r.reload ? " Trainingsplan übernommen." : "");
     if (r.reload) bakReload();
-  } catch (err) { $("impNote").textContent = "Backup konnte nicht gelesen werden."; }
+  } catch (err) { $("impNote").textContent = bakErr(err); }
   e.target.value = "";
 });
 
@@ -2248,30 +2361,51 @@ async function abTx(store, mode, fn) {
   return new Promise((res, rej) => {
     const t = db.transaction(store, mode), req = fn(t.objectStore(store)); let out;
     if (req) req.onsuccess = () => { out = req.result; };
-    t.oncomplete = () => { db.close(); res(out); }; t.onerror = () => { db.close(); rej(t.error); };
+    t.oncomplete = () => { db.close(); res(out); }; t.onerror = t.onabort = () => { db.close(); rej(t.error); };   // full storage: abort only
   });
 }
+const abKeys = async () => ((await abTx("snap", "readonly", s => s.getAllKeys())) || []).sort();
+const abN = j => { try { return Object.keys(JSON.parse(j).days).length; } catch (e) { return 0; } };
+/* newest copy that has days in it: {k, j, n} or null */
+async function abBest() {
+  for (const k of (await abKeys()).reverse()) { const j = await abTx("snap", "readonly", s => s.get(k)), n = abN(j); if (n) return { k, j, n }; }
+  return null;
+}
+/* Keys: "YYYY-MM-DD" = daily copy (the last 14), "YYYY-MM-DD+" = state before many days went missing (the last 2, never pushed
+   out by daily copies). An app without any days never writes a copy, so a loss can't work its way through all 14. */
 async function abSnap() {
-  const k = todayK();
+  const k = todayK(), n = Object.keys(days).length; if (!n) return;
+  const b = await abBest();
+  if (b && b.n > n + 7 && !b.k.endsWith("+")) await abTx("snap", "readwrite", s => s.put(b.j, b.k + "+"));
   await abTx("snap", "readwrite", s => s.put(bakJSON(), k));
-  const keys = (await abTx("snap", "readonly", s => s.getAllKeys())) || [];
-  const old = keys.sort().slice(0, Math.max(0, keys.length - 14));
+  const ks = await abKeys(), old = ks.filter(x => !x.endsWith("+")).slice(0, -14).concat(ks.filter(x => x.endsWith("+")).slice(0, -2));
   if (old.length) await abTx("snap", "readwrite", s => { old.forEach(x => s.delete(x)); });
   AB.snap = k; abSave();
+}
+/* start without any days although a copy on the device has some: offer it */
+async function abRescue() {
+  if (Object.keys(days).length) return;
+  if ($("tour").classList.contains("on")) { setTimeout(abRescue, 1000); return; }   // after the tour, not underneath it
+  let b = null; try { b = await abBest(); } catch (e) {}
+  if (!b || Object.keys(days).length) return;
+  gAsk("", "Einträge wiederherstellen?", (daysBad ? "Deine gespeicherten Einträge sind nicht lesbar. " : "In der App sind keine Einträge mehr. ") + "Auf dem Gerät liegt eine Sicherung vom " + b.k.slice(0, 10).split("-").reverse().join(".") + " mit " + b.n + (b.n === 1 ? " Tag." : " Tagen."), [
+    { t: "Wiederherstellen", cls: "green", fn: () => { try { if (importBackup(JSON.parse(b.j)).reload) bakReload(); } catch (e) { gAsk("", "Das hat nicht geklappt", "Die Sicherung ließ sich nicht laden. Es wurde nichts geändert.", [{ t: "OK", cls: "dark" }]); } } },
+    { t: "Später", cls: "dark" }]);
 }
 async function abWriteDir(h) {
   const fh = await h.getFileHandle(bakName(), { create: true }), w = await fh.createWritable();
   await w.write(bakJSON()); await w.close();
 }
-function abDone() { AB.last = todayK(); abSave(); abBar(); abUI(); }
+function abDone() { AB.last = todayK(); abSave(); lsBad = false; abBar(); abUI(); }
 function abBar() {
   // USER 2026-12-30: ask once a week, also after the bar was closed
   const wk = d => !d || new Date(todayK() + "T12:00") - new Date(d + "T12:00") > 6.5 * 864e5, show = AB.on && wk(AB.last) && wk(AB.ask);
-  $("abBar").classList.toggle("on", show);
+  $("abBar").classList.toggle("on", show || lsBad);
+  $("abBar").firstChild.textContent = lsBad ? "Speicher voll. Neue Einträge sind nicht gesichert." : "Wöchentliches Backup";
 }
 async function abDaily() {
   if (!AB.on) { abBar(); return; }
-  const k = todayK();
+  const k = todayK(); abBar();
   if (AB.snap !== k) { try { await abSnap(); } catch (e) {} }
   if (AB.last !== k && canDir && abDir) {
     try { if ((await abDir.queryPermission({ mode: "readwrite" })) === "granted") { await abWriteDir(abDir); abDone(); return; } } catch (e) {}
@@ -2288,7 +2422,7 @@ async function abNow() {
   if (await bakShare()) abDone();
 }
 on("abNow", abNow);
-on("abX", () => { AB.ask = todayK(); abSave(); abBar(); });
+on("abX", () => { if (lsBad) lsBad = false; else { AB.ask = todayK(); abSave(); } abBar(); });
 on("abOn", () => { AB.on = !AB.on; if (AB.on) AB.ask = ""; abSave(); abUI(); abDaily(); });
 on("abDirBtn", async () => {
   try {
@@ -2313,7 +2447,7 @@ async function abList() {
   try { keys = ((await abTx("snap", "readonly", s => s.getAllKeys())) || []).sort().reverse(); } catch (e) {}
   if (!keys.length) { L.appendChild(mk("div", "muted", "Noch keine Sicherung vorhanden.")); return; }
   keys.forEach(k => {
-    const r = mk("div", "abRow"); r.appendChild(mk("span", "", WD[(new Date(k + "T12:00").getDay() + 6) % 7] + ", " + k.split("-").reverse().join(".")));
+    const d = k.slice(0, 10), r = mk("div", "abRow"); r.appendChild(mk("span", "", WD[(new Date(d + "T12:00").getDay() + 6) % 7] + ", " + d.split("-").reverse().join(".") + (d === k ? "" : ", mit mehr Einträgen")));
     const g = mk("button", "", "Zurückholen");
     g.addEventListener("click", async () => {
       try {
@@ -2334,17 +2468,19 @@ document.addEventListener("visibilitychange", () => {
 (async () => {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if (canDir) { try { abDir = (await abTx("kv", "readonly", s => s.get("dir"))) || null; } catch (e) {} }
-  abUI(); abDaily();
+  abUI(); await abDaily(); abRescue();
 })();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {}));
-  // when a new version takes over, reload once so it shows right away (not while a session or timer runs)
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (reloaded || st.phase !== "idle" || cw || (window.HT_timerRunning && window.HT_timerRunning())) return;
-    reloaded = true; location.reload();
-  });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
+  // when a new version takes over, reload once so it shows right away, but not while a session or timer runs, a pop-up or
+  // field is open or a check-in is begun (its answers would be lost): then on the next return to the app.
+  // The very first start only gets its service worker, nothing to reload.
+  let hadSW = !!navigator.serviceWorker.controller, due = false, begun = false;
+  ["click", "pointerup", "input"].forEach(t => $("ciFormCard").addEventListener(t, () => { begun = true; }));
+  const free = () => !cw && !GA && !appBusy() && !(begun && !D(todayK()).checkin) && !(document.activeElement && document.activeElement.matches("input,textarea,select"));
+  const swap = () => { if (due && free()) { due = false; location.reload(); } };
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!hadSW) { hadSW = true; return; } due = true; swap(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); swap(); });
 }
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
@@ -2369,8 +2505,10 @@ const HABITS = [
    the day before, so Heute, week, Ziele, Konsistenz, chart, matrix and backup work without special cases.
    Archive: switching a habit or question off asks whether Profil should go on showing its history; atem.keep {"f.<feature>"|"q.<question>": 1}. */
 const CU = Object.assign({ habits: [], marks: [] }, lsGet("atem.custom", {}) || {});
+CU.habits = bakList(CU.habits, "id"); CU.marks = bakList(CU.marks, "k");
 const keep = lsGet("atem.keep", {}) || {}, setKeep = (id, v) => { if (v) keep[id] = 1; else delete keep[id]; lsSet("atem.keep", keep); };
 const CU_COLS = ["#eb6263", "#e2914a", "#d8b83f", "#7fb85a", "#2fb394", "#3a9fd6", "#7d86f0", "#c86bd6"];
+CU.habits.forEach(c => { if (!/^#[0-9a-f]{3,8}$/i.test(c.color)) c.color = CU_COLS[0]; });   // may come from a file and ends up in SVG and CSS
 CU.habits.forEach(c => HABITS.push({ id: c.id, name: c.name, goal: c.sub || "", freq: "day", color: c.color, small: true, cust: true, has: d => d.small.some(x => x.h === c.id) }));
 const ivModeOf = x => x.mode === "emom" || x.mode === "hiit" ? x.mode : x.kind === "emom" || x.kind === "hiit" ? x.kind : /emom|calisthenics/i.test(x.name || "") ? "emom" : "hiit";
 const TRH = ["emom", "hiit", "z2"];   // habits that live in Training (not in the Check-in tab, own rows in Ziele / Konsistenz)
@@ -2467,7 +2605,8 @@ function bestOf(h) {
     for (let i = 1; i < keys.length; i++) { run = dkey(addDays(kdate(keys[i - 1]), 1)) === keys[i] ? run + 1 : 1; best = Math.max(best, run); }
     return best;
   }
-  const weeks = [...new Set(keys.map(k => dkey(monday(kdate(k)))))].sort();
+  const weeks = [...new Set(keys.map(k => dkey(monday(kdate(k)))))].filter(w => weekDone(h, kdate(w))).sort();
+  if (!weeks.length) return 0;
   let best = 1, run = 1;
   for (let i = 1; i < weeks.length; i++) { run = dkey(addDays(kdate(weeks[i - 1]), 7)) === weeks[i] ? run + 1 : 1; best = Math.max(best, run); }
   return best;
@@ -2554,7 +2693,8 @@ function showTab(id) {
 document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => {
   if (window.HT_timerRunning && window.HT_timerRunning()) return;
   if (b.dataset.tab === "tab-gym" && isIv(gSub) && !GA) { showTab("timer"); return; }
-  showTab(btnTab(b)); if (b.dataset.tab === "tab-gym") renderGym();
+  if (b.dataset.tab === "tab-gym") stale.add("tab-gym");   // showTab draws it, once
+  showTab(btnTab(b));
 }));
 function showOverlay(id) {
   document.documentElement.classList.remove("sbcover");
@@ -2737,7 +2877,7 @@ on("cuDel", () => {
     { t: "Endgültig löschen", cls: "red", fn: () => {
       const out = (a, f) => { const i = a.findIndex(f); if (i >= 0) a.splice(i, 1); };
       Object.values(days).forEach(d => { if (hab) d.small = d.small.filter(x => x.h !== c.id); else { if (d.checkin) delete d.checkin[c.k]; d.quick.forEach(x => delete x[c.k]); d.quick = d.quick.filter(x => QS.some(q => x[q.k])); } });
-      Object.keys(days).forEach(k => { if (isEmpty(days[k])) delete days[k]; }); lsSet("atem.days", days);
+      Object.keys(days).forEach(k => { if (isEmpty(days[k])) delete days[k]; }); daysSave();
       if (hab) { out(CU.habits, x => x.id === c.id); out(HABITS, x => x.id === c.id); out(FEATURES, f => f.id === "c." + c.id); delete goals[c.id]; lsSet("atem.goals", goals); periods.forEach(p => delete p.goals[c.id]); periods = periods.filter(p => Object.keys(p.goals).length); perSave(); delete featOff["c." + c.id]; lsSet("atem.features", featOff); setKeep("f.c." + c.id, 0); AIL.forEach(a => a.treat = (a.treat || []).filter(x => x !== c.id)); ailSave(); }
       else { out(CU.marks, x => x.k === c.k); out(QS, q => q.k === c.k); out(YN, q => q.k === c.k); delete ciQs[c.k]; lsSet("atem.ciQs", ciQs); setKeep("q." + c.k, 0); }
       cuSave(); cuDone();
@@ -3060,7 +3200,7 @@ function bedAt(k, c) {
 }
 function mealGap(k, c) {
   const B = bedAt(k, c); if (B == null || B > Date.now()) return null;
-  const f = fastsC().filter(x => x.t <= B && x.end >= B).pop();
+  const L = fastsC(); let f = null; for (let i = L.length - 1; i >= 0 && !f; i--) if (L[i].t <= B && L[i].end >= B) f = L[i];
   return f ? { t: f.t, ms: B - f.t, bed: B, late: B - f.t < LATE_H * HR ? 1 : 0 } : null;
 }
 function lateVal(k) {   // for the check-in of day k (= the evening before)
@@ -3235,7 +3375,7 @@ on("ciSave", () => {
   if (qOn("sick")) { c.sick = ciDraft.sick; c.sickNote = c.sick === 1 ? String(ciDraft.sickNote || "").trim().slice(0, 120) : ""; }
   if (SLP_ON()) { c.bed = ciDraft.bed; c.up = ciDraft.up; }
   edit(k, d => { d.checkin = c; d.small = d.small.filter(x => x.h !== "checkin"); });   // answers replace a bare tick from the week view
-  ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll();
+  ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll(); say("Check-in gespeichert.");
 });
 on("ciCancel", () => { ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll(); });
 /* Check-in gear: choose the questions */
@@ -3375,7 +3515,7 @@ on("ailOk", () => {
 });
 on("ailNo", () => { $("ailM").classList.remove("on"); am = null; });
 on("ailDel", () => { const a = am.a; gAsk("", "„" + a.name + "“ löschen?", "Der ganze Verlauf dazu wird endgültig gelöscht. Ist die Beschwerde nur vorbei, wähle stattdessen „Vorbei“.", [
-  { t: "Endgültig löschen", cls: "red", fn: () => { Object.values(days).forEach(d => { if (d.checkin && d.checkin.sym) delete d.checkin.sym[a.id]; }); lsSet("atem.days", days); AIL = AIL.filter(x => x !== a); ailSave(); $("ailM").classList.remove("on"); am = null; renderAll(); } }, { t: "Abbrechen", cls: "dark" }]); });
+  { t: "Endgültig löschen", cls: "red", fn: () => { Object.values(days).forEach(d => { if (d.checkin && d.checkin.sym) delete d.checkin.sym[a.id]; }); daysSave(); AIL = AIL.filter(x => x !== a); ailSave(); $("ailM").classList.remove("on"); am = null; renderAll(); } }, { t: "Abbrechen", cls: "dark" }]); });
 on("ailAdd", () => openAil());
 function renderAil() {
   const B = $("ailList"), tk = todayK(); B.textContent = "";
@@ -3397,7 +3537,7 @@ function renderAil() {
     } else w.appendChild(mk("div", "muted", "Noch kein Wert. Der Check-in fragt danach."));
     (a.treat || []).forEach(id => {
       const r = H(id); if (!r) return;
-      const x = mxCell({ val: k => k < a.start ? null : doneOn(r, k) ? 1 : 0 }, { k: "sym:" + a.id, sym: a.id, neg: true }, all, 0), sg = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + n1(Math.abs(v));
+      const x = mxCell({ val: k => k < a.start ? null : doneOn(r, k) ? 1 : 0 }, { k: "sym:" + a.id, sym: a.id, neg: true }, all, 0), sg = v => (n1(Math.abs(v)) === "0" ? "±" : v > 0 ? "+" : "−") + n1(Math.abs(v));
       w.appendChild(mk("div", "ailT", r.name + ": " + (x.v == null ? "noch zu wenig Tage für einen Vergleich (" + x.yes.length + " mit, " + x.no.length + " ohne, je " + MX_MIN + " nötig)"
         : "in den 3 Tagen danach " + sg(x.a) + " Punkte, ohne " + sg(x.b) + ". " + (x.sure ? (x.v > 0 ? "Scheint zu helfen." : "Ohne lief es bisher besser.") : "Noch vorläufig."))));
     });
@@ -3436,7 +3576,7 @@ on("qkSave", () => {
   qkMarks().forEach(q => { if (qk.v[q.k]) e[q.k] = qk.v[q.k]; else delete e[q.k]; });
   if (qk.id && qk.k !== k) removeEntry(qk.k, "quick", qk.id);
   edit(k, d => { d.quick = d.quick.filter(x => x.id !== e.id).concat(e).sort((a, b) => a.t - b.t); });
-  $("quickM").classList.remove("on"); qk = null;
+  $("quickM").classList.remove("on"); qk = null; say("Gespeichert.");
 });
 on("qkCancel", () => { $("quickM").classList.remove("on"); qk = null; });
 on("qkAdd", () => openQuick());
@@ -3460,7 +3600,7 @@ function renderQuick() {
   }
   all.slice(0, 8).forEach(({ k, x }) => {
     const row = mk("div", "sess"), left = mk("div"); left.appendChild(mk("div", "t", dayLbl(k) + ", " + hhmm(x.t))); left.appendChild(mk("div", "r", quickTxt(x))); row.appendChild(left);
-    const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(k, "quick", x.id));
+    const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => askDel(() => removeEntry(k, "quick", x.id)));
     row.appendChild(acts(() => openQuick(k, x), del)); L.appendChild(row);
   });
 }
@@ -3519,7 +3659,7 @@ function mmssInput(sec, onChange) {
 /* id == null: add a new (back-dated) entry */
 function openEdit(k, list, id) {
   const x = id == null ? { t: Date.now() - 36e5 } : D(k)[list].find(e => e.id === id); if (!x) return;
-  ed = { k, list, id, t: x.t || tOnDay(k) };
+  ed = { k, list, id, t: x.t || tOnDay(k) }; ed.t0 = ed.t;
   if (list === "sessions") ed.rounds = (x.rounds || []).slice();
   else if (list === "train") { ed.sec = x.sec || 0; ed.name = x.name || ""; ed.kind = x.kind || "train"; }
   else { ed.sec = id == null ? 120 : x.sec || 0; ed.type = id == null ? cType : x.type === "Eisbad" ? "Eisbad" : "Dusche"; ed.temp = x.temp != null ? x.temp : lsGet("atem.iceTemp", 5); }
@@ -3574,6 +3714,7 @@ function paintEdit() {
       set.appendChild(mk("label", "", "Wassertemperatur"));
       const st = mk("div", "stepper"); st.style.justifyContent = "flex-start";
       const mi = mk("button", "", "−"), v = mk("div", "v", ed.temp + " °C"), pl = mk("button", "", "+");
+      mi.setAttribute("aria-label", "1 °C weniger"); pl.setAttribute("aria-label", "1 °C mehr"); v.setAttribute("aria-live", "polite");
       v.style.fontSize = "24px"; v.style.minWidth = "90px";
       mi.addEventListener("click", () => { ed.temp = Math.max(-2, ed.temp - 1); v.textContent = ed.temp + " °C"; });
       pl.addEventListener("click", () => { ed.temp = Math.min(25, ed.temp + 1); v.textContent = ed.temp + " °C"; });
@@ -3587,8 +3728,8 @@ on("edSave", () => {
   if (!ed) return;
   if (!ed.t) { $("edErr").textContent = "Bitte Datum und Uhrzeit wählen."; return; }
   if (ed.t > Date.now() + 6e4) { $("edErr").textContent = "Der Zeitpunkt liegt in der Zukunft."; return; }
-  const e = ed; ed = null; $("editM").classList.remove("on");
-  const nk = dkey(new Date(e.t));
+  const e = ed; ed = null; $("editM").classList.remove("on"); say(e.id == null ? "Eingetragen." : "Gespeichert.");
+  const nk = e.id != null && e.t === e.t0 ? e.k : dkey(new Date(e.t));   // unchanged time stays on its day, also in another time zone
   const fill = x => {
     x.t = e.t;
     if (e.list === "sessions") { x.rounds = e.rounds.filter(r => r > 0); x.manual = !x.rounds.length; }
@@ -3602,6 +3743,9 @@ on("edSave", () => {
   if (nk === e.k) edit(e.k, d => { d[e.list] = d[e.list].map(y => y.id === e.id ? x : y); });
   else { removeEntry(e.k, e.list, e.id); edit(nk, d => d[e.list].push(x)); }
 });
+/* short confirmation above the tab bar; role=status, so VoiceOver reads it too */
+let sayT = 0;
+function say(t) { const e = $("say"); e.textContent = t; e.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => { e.classList.remove("on"); e.textContent = ""; }, 2200); }
 function removeEntry(k, list, id) { edit(k, d => { d[list] = d[list].filter(x => x.id !== id); }); }
 
 function holdStats(k) {
@@ -3613,7 +3757,7 @@ const last30 = () => { const out = [], t = new Date(); for (let i = 29; i >= 0; 
 function renderAtem() {
   const h = H("atem"), tk = todayK(), yk = dkey(addDays(new Date(), -1));
   const s = streakOf(h), b = bestOf(h);
-  $("atStreak").innerHTML = flame(s); $("atBestStreak").textContent = "Rekord " + b + " " + unit(h, b);
+  $("atStreak").innerHTML = flame(s); $("atStreakL").textContent = unit(h, s) + " in Folge"; $("atBestStreak").textContent = "Rekord " + b + " " + unit(h, b);
   const td = holdStats(tk), yd = holdStats(yk);
   $("atMax").textContent = td ? fmtMS(td.max) : "–";
   $("atMaxSub").textContent = yd ? "gestern " + fmtMS(yd.max) : "";
@@ -3635,7 +3779,7 @@ function renderAtem() {
     const row = mk("div", "sess"), left = mk("div");
     left.appendChild(mk("div", "t", dayLbl(k) + " · " + hhmm(x.t) + (x.manual ? " · ohne Runden" : "")));
     if (x.rounds && x.rounds.length) left.appendChild(mk("div", "r", x.rounds.map((r, j) => "R" + (j + 1) + " " + fmt(r)).join("  ·  ")));
-    const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(k, "sessions", x.id));
+    const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => askDel(() => removeEntry(k, "sessions", x.id)));
     row.appendChild(left); row.appendChild(acts(() => openEdit(k, "sessions", x.id), del)); L.appendChild(row);
   });
 }
@@ -3694,7 +3838,7 @@ function trackChart(box, o) {
 on("atManual", () => openEdit(todayK(), "sessions", null));
 
 /* ================= Kälte ================= */
-let cw = lsGet("atem.coldRun", null);   // {start}
+let cw = lsGet("atem.coldRun", null); if (cw && !(cw.start > 0)) cw = null;   // {start} or, stopped but not saved yet, {start, sec}
 { const legacy = lsGet("atem.iceRun", null); if (!cw && typeof legacy === "number") { cw = { start: legacy }; lsSet("atem.coldRun", cw); lsSet("atem.coldType", "Eisbad"); } try { localStorage.removeItem("atem.iceRun"); } catch (e) {} }
 let cTemp = lsGet("atem.iceTemp", 5), cLastMin = 0;
 let cIv = null, cDur = 120, cType = lsGet("atem.coldType", "Dusche") === "Eisbad" ? "Eisbad" : "Dusche", cAuto = false;
@@ -3704,6 +3848,7 @@ function coldTick() {
   const mins = Math.floor(s / 60);
   if (cw) { if (mins > cLastMin) { cLastMin = mins; chime(660); } $("cdLbl").textContent = mins ? mins + (mins === 1 ? " Minute geschafft" : " Minuten geschafft") : "Läuft … ruhig atmen"; }
 }
+if (cw && cw.sec) { const w = cw; setTimeout(() => openColdLog(w.sec, w.start), 0); cw = null; }   // stopped, but the app closed before saving
 function paintCold() {
   $("cdStart").textContent = cw ? "Stopp" : "Start";
   $("cdLbl").textContent = cw ? "Läuft … ruhig atmen" : "Stoppuhr";
@@ -3714,8 +3859,8 @@ function paintCold() {
 on("cdStart", () => {
   if (!cw) { audio(); chime(523); cw = { start: Date.now() }; lsSet("atem.coldRun", cw); paintCold(); return; }
   const s = Math.max(1, Math.round((Date.now() - cw.start) / 1000));
-  cw = null; lsSet("atem.coldRun", null); lockOff(); paintCold(); $("cdTime").textContent = fmt(s);
-  openColdLog(s, true);
+  const t0 = cw.start; cw = null; lsSet("atem.coldRun", { start: t0, sec: s }); lockOff(); paintCold(); $("cdTime").textContent = fmt(s);
+  openColdLog(s, t0);
 });
 on("cdManual", () => openColdLog(120, false));
 on("kAdd", () => openColdLog(120, false));
@@ -3739,21 +3884,21 @@ on("cPlus", () => { cDur = Math.min(3600, cDur + 10); paintColdM(); });
 document.querySelectorAll("[data-cd]").forEach(b => b.addEventListener("click", () => { cDur = Math.min(3600, Math.max(5, cDur + Number(b.dataset.cd))); paintColdM(); }));
 on("cType", e => { const b = e.target.closest("button"); if (!b) return; cType = b.dataset.v; lsSet("atem.coldType", cType); paintColdM(); renderKalt(); });
 on("cSave", () => {
-  const t = cAuto ? Date.now() : fromLoc($("cWhen").value);
+  const t = cAuto || fromLoc($("cWhen").value);
   if (!t) { $("cErr").textContent = "Bitte Datum und Uhrzeit wählen."; return; }
   if (t > Date.now() + 6e4) { $("cErr").textContent = "Der Zeitpunkt liegt in der Zukunft."; return; }
-  $("coldM").classList.remove("on");
+  $("coldM").classList.remove("on"); if (cAuto) lsSet("atem.coldRun", null);
   const e = { id: rid(), t, sec: cDur, type: cType };
   if (!cAuto && dkey(new Date(t)) !== todayK()) e.late = Date.now();
   if (cType === "Eisbad") { e.temp = cTemp; lsSet("atem.iceTemp", cTemp); }
-  edit(dkey(new Date(t)), d => d.cold.push(e));
+  edit(dkey(new Date(t)), d => d.cold.push(e)); say("Eingetragen.");
   $("cdTime").textContent = "00:00";
 });
-on("cCancel", () => { $("coldM").classList.remove("on"); $("cdTime").textContent = "00:00"; });
+on("cCancel", () => { if (cAuto) lsSet("atem.coldRun", null); $("coldM").classList.remove("on"); $("cdTime").textContent = "00:00"; });
 const coldSec = (k, type) => D(k).cold.filter(x => type === "Eisbad" ? x.type === "Eisbad" : x.type !== "Eisbad").reduce((a, x) => a + (x.sec || 0), 0);
 function renderKalt() {
   const h = H("kalt"), s = streakOf(h), b = bestOf(h);
-  $("kStreak").innerHTML = flame(s); $("kBestStreak").textContent = "Rekord " + b + " " + unit(h, b);
+  $("kStreak").innerHTML = flame(s); $("kStreakL").textContent = unit(h, s) + " in Folge"; $("kBestStreak").textContent = "Rekord " + b + " " + unit(h, b);
   let wk = 0; const m = monday(new Date());
   for (let i = 0; i < 7; i++) D(dkey(addDays(m, i))).cold.forEach(x => wk += x.sec || 0);
   $("kWeek").textContent = fmtMS(wk);
@@ -3769,7 +3914,7 @@ function renderKalt() {
     const row = mk("div", "sess"), left = mk("div");
     left.appendChild(mk("div", "t", dayLbl(k) + " · " + hhmm(x.t) + " · " + (x.type === "Eisbad" ? "Eisbad" : x.type === "Dusche" ? "Kalte Dusche" : (x.type || "Kälte"))));
     left.appendChild(mk("div", "r", (x.sec ? fmtMS(x.sec) + " min" : "ohne Dauer") + (x.type === "Eisbad" && x.temp != null ? " · " + x.temp + " °C" : "")));
-    const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(k, "cold", x.id));
+    const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => askDel(() => removeEntry(k, "cold", x.id)));
     row.appendChild(left); row.appendChild(acts(() => openEdit(k, "cold", x.id), del)); L.appendChild(row);
   });
 }
@@ -3905,7 +4050,7 @@ function mxCell(row, col, all, lag) {
   lag = lag == null ? (col.sym ? 0 : mxLag) : lag; all = all || mxDays();
   const i0 = all.findIndex(k => row.val(k) === 1); if (i0 < 0) return { yes: [], no: [] };
   const yes = [], no = [], seq = [];
-  all.slice(i0).forEach(k => { const x = row.val(k), y = x == null ? null : mxY(col, k, lag); seq.push(y == null ? null : [x ? 1 : 0, y]); if (y != null) (x ? yes : no).push(y); });
+  all.slice(i0).forEach(k => { const x = row.val(k), y = x == null ? null : once("mx|" + col.k + "|" + lag + "|" + k, () => mxY(col, k, lag)); seq.push(y == null ? null : [x ? 1 : 0, y]); if (y != null) (x ? yes : no).push(y); });
   const r = { yes, no };
   if (yes.length < MX_MIN || no.length < MX_MIN) return r;
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length, va = (a, m) => a.reduce((s, v) => s + (v - m) * (v - m), 0) / Math.max(1, a.length - 1);
@@ -4015,6 +4160,7 @@ function openEmomReps(info) {
     if (st.last) nm.appendChild(mk("small", "", "letztes Mal " + st.last.join(" · ")));
     hd.appendChild(nm);
     const stp = mk("div", "stp"), mi = mk("button", "", "−"), val = mk("b"), pl = mk("button", "", "+");
+    mi.setAttribute("aria-label", st.n + ", eine Wdh. weniger"); pl.setAttribute("aria-label", st.n + ", eine Wdh. mehr"); val.setAttribute("aria-live", "polite");
     stp.appendChild(mi); stp.appendChild(val); stp.appendChild(pl); hd.appendChild(stp); w.appendChild(hd);
     const rds = mk("div", "rds"), ins = [];
     st.rd.forEach((v, r) => {
@@ -4096,7 +4242,7 @@ function renderIntervall() {
     const row = mk("div", "sess"), left = mk("div");
     left.appendChild(mk("div", "t", dayLbl(k) + " · " + hhmm(x.t) + " · " + trainLbl(x)));
     left.appendChild(mk("div", "r", (x.name ? x.name + " · " : "") + (x.sec ? fmtMS(x.sec) + " min" : "ohne Dauer")));
-    const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(k, "train", x.id));
+    const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => askDel(() => removeEntry(k, "train", x.id)));
     row.appendChild(left); row.appendChild(acts(() => openEdit(k, "train", x.id), del)); L.appendChild(row);
   });
 }
@@ -4195,7 +4341,7 @@ function renderDay() {
       hd.appendChild(add);
     } else if (!done) hd.appendChild(mk("span", "muted", "–"));
     sec.appendChild(hd);
-    const item = (txt, del, onEdit) => { const it = mk("div", "it"); it.appendChild(mk("span", "", txt)); if (onEdit) { const e = mk("button", "edt", "Bearbeiten"); e.addEventListener("click", onEdit); it.appendChild(e); } const b = mk("button", "del", "Löschen"); b.addEventListener("click", del); it.appendChild(b); sec.appendChild(it); };
+    const item = (txt, del, onEdit) => { const it = mk("div", "it"); it.appendChild(mk("span", "", txt)); if (onEdit) { const e = mk("button", "edt", "Bearbeiten"); e.addEventListener("click", onEdit); it.appendChild(e); } const b = mk("button", "del", "Löschen"); b.addEventListener("click", () => askDel(del)); it.appendChild(b); sec.appendChild(it); };
     if (h.id === "checkin" && d.checkin) {
       const c = d.checkin;
       item((hasSlp(c) ? "Schlaf " + hm(c.bed) + "–" + hm(c.up) + " · Rhythmus " + n1(sleepScore(k).score) + " · " : "") + QS.concat(LOAD).filter(q => c[q.k]).map(q => q.short + " " + c[q.k]).join(" · ") + YN.filter(y => c[y.k] === 1).map(y => " · " + y.short).join("") + symTxt(c).map(t => " · " + t).join("") + (c.sick === 1 ? " · krank" + (c.sickNote ? " (" + c.sickNote + ")" : "") : ""), () => edit(k, x => { x.checkin = null; }), () => { $("dayM").classList.remove("on"); openCheckin(k); });
@@ -4412,7 +4558,7 @@ function renderCombo() {
   const rows = [];
   HS.forEach(h => {
     const foc = CB.f === h.id, dim = CB.f && !foc, cnt = keys.filter(k => h.has(k)).length, lb = h.lbl && n === 7, rh = lb ? 15 : 9;
-    let g = '<g class="hrow" data-h="' + h.id + '"' + (dim ? ' opacity=".4"' : '') + '><rect x="0" y="' + y + '" width="' + W + '" height="' + (rh + 21) + '" fill="transparent"/>';
+    let g = '<g class="hrow" data-h="' + esc(h.id) + '"' + (dim ? ' opacity=".4"' : '') + '><rect x="0" y="' + y + '" width="' + W + '" height="' + (rh + 21) + '" fill="transparent"/>';
     g += '<text class="cap" x="' + L + '" y="' + (y + 10.5) + '"' + (foc ? ' style="fill:#fff;font-weight:600"' : '') + '>' + esc(h.name) + (h.sub && !foc ? '<tspan fill="#8f8881"> · ' + esc(h.sub) + '</tspan>' : "") + (foc ? " · hervorgehoben" : "") + '</text><text class="cnt" x="' + W + '" y="' + (y + 15 + rh / 2 + 4) + '" text-anchor="end">' + cnt + "/" + n + '</text></g>';
     y += 15;
     // one soft capsule per run of days; days of a week whose goal is reached are a shade lighter
@@ -4527,8 +4673,13 @@ function renderAll() {
     if (open) {
       back.set(m, document.activeElement);
       const h = box.querySelector("h3"); set(box, "role", "dialog"); set(box, "aria-modal", "true"); if (h) set(box, "aria-label", (h.querySelector("span") || h).textContent);
-      box.tabIndex = -1; if (!box.contains(document.activeElement)) box.focus({ preventScroll: true });
-    } else { const b = back.get(m); back.delete(m); if (b && b.isConnected && b !== document.body && !document.querySelector(".modal.on,.sheet.on")) b.focus({ preventScroll: true }); }
+      box.tabIndex = -1; if (box.contains(document.activeElement)) back.set(m, null); else box.focus({ preventScroll: true });
+    } else {
+      // back to the button that opened it; if a redraw replaced it, to the pop-up below or the title of the screen
+      const b = back.get(m), o = [...document.querySelectorAll(".modal.on,.sheet.on")].pop(); back.delete(m);
+      const t = b && b.isConnected && b !== document.body && (!o || o.contains(b)) ? b : o ? o.querySelector(".box,.sh") : document.querySelector(".screen.on h1");
+      if (t && !(o && o.contains(document.activeElement))) { if (t !== b) t.tabIndex = -1; t.focus({ preventScroll: true }); }
+    }
   };
   new MutationObserver(L => {
     const seen = new Set();
@@ -4539,6 +4690,15 @@ function renderAll() {
     seen.forEach(e => { if (e.isConnected) sync(e.closest(".q,.set") || e); });
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
   sync(document.body);
+  // Escape = the button that closes without saving; Enter/Space opens a fold card
+  document.addEventListener("keydown", e => {
+    const f = e.target.closest && e.target.closest(".fh");
+    if (f && e.target === f && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); f.click(); return; }
+    if (e.key !== "Escape") return;
+    const m = [...document.querySelectorAll(".modal.on,.sheet.on")].pop(); if (!m) return;
+    const b = m.id === "gAskM" ? m.querySelector(".gAskBtn.dark") : m.id === "confirmM" ? $("noBtn") : MX[m.id] ? $(MX[m.id]) : m.querySelector("[data-close]");
+    if (b) { e.preventDefault(); b.click(); }
+  });
 }
 
 /* ================= audio ================= */
@@ -4748,15 +4908,35 @@ function panDuck(sec) {   // keep the cue tones on top
 
 /* ================= wake lock ================= */
 let wl = null;
-async function lockOn() { try { if (navigator.wakeLock && !wl) { wl = await navigator.wakeLock.request("screen"); wl.addEventListener("release", () => { wl = null; }); } } catch (e) {} }
-function lockOff() { try { wl && wl.release().catch(() => {}); } catch (e) {} wl = null; }
+let wlWant = false, wlAsk = false;   // the lock arrives a moment later; it may not be needed any more by then
+async function lockOn() {
+  wlWant = true; if (!navigator.wakeLock || wl || wlAsk) return;
+  wlAsk = true;
+  try { const l = await navigator.wakeLock.request("screen"); if (wlWant) { wl = l; l.addEventListener("release", () => { if (wl === l) wl = null; }); } else l.release().catch(() => {}); } catch (e) {}
+  wlAsk = false;
+}
+function lockOff() { wlWant = false; try { wl && wl.release().catch(() => {}); } catch (e) {} wl = null; }
+/* another window (or tab) of the app stored something: take it over, otherwise the next save here would overwrite it */
+function winSync(k) {
+  const raw = localStorage.getItem("atem.days"), ch = raw !== null && raw !== daysRaw;
+  if (ch) { daysLoad(); nemTC = null; memo = null; }
+  if (k === "atem.fastActive") FA = faGet(); else if (k === "atem.gymActive") { GA = lsGet(k, null); grBuilt = null; } else if (k === "atem.coldRun") { cw = lsGet(k, null); paintCold(); }
+  if (k || ch) renderAll();
+}
+window.addEventListener("storage", e => { if (["atem.days", "atem.fastActive", "atem.gymActive", "atem.coldRun"].includes(e.key) && e.newValue !== null) winSync(e.key); });
+let lastDay = todayK();
+/* half-filled check-in, open pop-up or running unit: don't redraw or reload underneath it */
+const ciTouched = () => ciEditing || QS.some(q => ciDraft[q.k]) || !!ciDraft.lateSet;
+const appBusy = () => ciTouched() || !!document.querySelector(".modal.on,.sheet.on,#tour.on") || st.phase !== "idle" || !!(window.HT_timerRunning && window.HT_timerRunning());
+// new day while the app stayed open → re-render and ask for today's check-in
+function newDay() { lastDay = todayK(); ciEditing = false; ciDraft = ciBlank(); renderAll(); if (!D(lastDay).checkin && st.phase === "idle" && !GA && !(window.HT_timerRunning && window.HT_timerRunning())) showTab("tab-checkin"); }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   if (st.phase !== "idle" || cw) lockOn();
-  // new day while the app stayed open → re-render and ask for today's check-in
-  if (lastDay !== todayK()) { lastDay = todayK(); ciEditing = false; ciDraft = ciBlank(); renderAll(); if (!D(lastDay).checkin && st.phase === "idle" && !(window.HT_timerRunning && window.HT_timerRunning())) showTab("tab-checkin"); }
+  winSync();
+  if (lastDay !== todayK()) newDay();
 });
-let lastDay = todayK();
+setInterval(() => { if (lastDay !== todayK() && document.visibilityState === "visible" && !appBusy()) newDay(); }, 5000);   // midnight while it is on screen
 
 /* ================= breathing session engine ================= */
 const st = { phase: "idle", round: 1, breath: 0, t0: 0, holds: [], sid: null, dayKey: null, raf: 0, lastCycle: -1, min: 0, lg: -1 };
@@ -4881,6 +5061,8 @@ function finish(completed) {
 }
 /* double tap: only on the session stage, never on the buttons above it */
 let lastTap = 0;
+/* VoiceOver and keyboard cannot double tap the stage: the same step as a button that is only read out */
+on("stageBtn", () => { pkCheck(); if (st.phase === "breath") { drawBreath(0, 0); startHold(); } else if (st.phase === "hold") startRecover(); });
 $("stage").addEventListener("pointerdown", e => {
   if (st.phase === "idle") return;
   pkCheck();
@@ -4897,7 +5079,7 @@ on("noBtn", () => $("confirmM").classList.remove("on"));
 on("yesBtn", () => { $("confirmM").classList.remove("on"); finish(false); });
 /* Fertig: react on the finger lifting as well as on click, so it never depends on a delayed or swallowed click */
 const closeSum = () => { $("sumM").classList.remove("on"); showTab("tab-atem"); };
-on("sumOk", closeSum); $("sumOk").addEventListener("pointerup", closeSum);
+on("sumOk", closeSum); $("sumOk").addEventListener("pointerup", () => setTimeout(() => { if ($("sumM").classList.contains("on")) closeSum(); }, 350));   // later, or the click lands on what is below
 
 /* tap on the dark backdrop closes info dialogs */
 ["sumM", "setM", "dayM"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("on"); if (id === "dayM") dayK = null; } }));
@@ -5032,11 +5214,11 @@ const topOf = sets => sets.reduce((b, s) => !b || e1(s) > e1(b) ? s : b, null);
 const durT = sec => { const m = Math.round(sec / 60); return m >= 60 ? Math.floor(m / 60) + " h " + (m % 60) + " min" : m + " min"; };
 const pauseT = p => Math.floor(p / 60) + ":" + pad(p % 60);
 const agoT = t => { const d = Math.round((kdate(todayK()) - kdate(dkey(new Date(t)))) / 864e5); if (d <= 0) { const h = Math.round((Date.now() - t) / 36e5); return h < 1 ? "Gerade eben" : "Vor " + h + (h === 1 ? " Stunde" : " Stunden"); } return d === 1 ? "Gestern" : "Vor " + d + " Tagen"; };
-function gymAll() {
+const gymAll = () => once("gym", () => {   // shared list, never sort or change it in place
   const out = [];
   Object.keys(days).forEach(k => D(k).gym.forEach(e => out.push({ k, e })));
   return out.sort((a, b) => b.e.t - a.e.t);
-}
+});
 /* last comparable performance of an exercise (skips "nicht vergleichbar" entries) */
 function lastOf(x, before) {
   for (const { k, e } of gymAll()) {
@@ -5083,7 +5265,7 @@ function lastNoteEl(ln) {
    onDel(): called after the × cleared and saved the note (e.g. to fold back to "+ Notiz"). Returns the wrapper; wrapper._t = textarea */
 function noteIn(val, ph, onSave, live, onDel) {
   const w = mk("div", "gNoteW"), t = mk("textarea", "gNoteIn"), x = mk("button", "gNoteDel", "×");
-  t.rows = 1; t.maxLength = NOTE_MAX; t.placeholder = ph; t.value = val || "";
+  t.rows = 1; t.maxLength = NOTE_MAX; t.placeholder = ph; t.setAttribute("aria-label", ph); t.value = val || "";
   x.setAttribute("aria-label", "Notiz löschen");
   const grow = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
   const paintX = () => { x.style.visibility = t.value.trim() || onDel ? "" : "hidden"; };
@@ -5112,7 +5294,7 @@ const cleanNote = v => String(v || "").trim().slice(0, NOTE_MAX);
 
 /* ---------- running workout (kept in localStorage so closing the app loses nothing) ---------- */
 let GA = lsGet("atem.gymActive", null), grBuilt = null, grPh = [], gMenuI = null;
-if (GA && (!GA.ex || !PLAN(GA.plan) || GA.ex.length !== PLAN(GA.plan).ex.length)) GA = null;
+if (GA && (!Array.isArray(GA.ex) || !GA.ex.every(e => e && Array.isArray(e.sets)) || !(GA.t0 > 0) || !PLAN(GA.plan) || GA.ex.length !== PLAN(GA.plan).ex.length)) GA = null;
 const gaSave = () => lsSet("atem.gymActive", GA);
 function gBeep(f, len, at, vol) {
   try {
@@ -5130,6 +5312,8 @@ function gAsk(icon, title, text, btns) {
   btns.forEach(b => { const e = mk("button", "gAskBtn " + (b.cls || ""), b.t); e.addEventListener("click", () => { $("gAskM").classList.remove("on"); b.fn && b.fn(); }); B.appendChild(e); });
   $("gAskM").classList.add("on");
 }
+/* every "Löschen" of a single entry asks first */
+const askDel = fn => gAsk("", "Eintrag löschen?", "Das lässt sich nicht rückgängig machen.", [{ t: "Löschen", cls: "red", fn: () => { fn(); say("Gelöscht."); } }, { t: "Abbrechen", cls: "dark" }]);
 function gaSets(pe, dl) {
   const k = kindOf(pe.x), n = dl && (k === "w" || k === "plus" || k === "reps") ? Math.max(1, Math.ceil(pe.s / 2)) : pe.s;
   const pv = dl && (k === "w" || k === "plus") ? lastOf(pe.x) : null, w = pv ? dlW(Math.max(0, ...pv.sets.map(q => q.w || 0))) : 0;
@@ -5578,7 +5762,7 @@ function bwPaint() {
   const L = $("bwList"); L.textContent = "";
   BW.slice().reverse().forEach(b => {
     const row = mk("div", "sess"), del = mk("button", "del", "Löschen"); row.appendChild(mk("div", "t", kdate(b.d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" }) + " · " + kgT(b.kg) + " kg"));
-    del.addEventListener("click", () => { BW = BW.filter(x => x !== b); lsSet("atem.bw", BW); bwPaint(); renderAll(); }); row.appendChild(del); L.appendChild(row);
+    del.addEventListener("click", () => askDel(() => { BW = BW.filter(x => x !== b); lsSet("atem.bw", BW); bwPaint(); renderAll(); })); row.appendChild(del); L.appendChild(row);
   });
 }
 on("bwBtn", () => { const c = BW[BW.length - 1]; $("bwKg").value = c ? kgT(c.kg) : ""; $("bwD").value = $("bwD").max = todayK(); $("bwErr").textContent = ""; bwPaint(); $("bwM").classList.add("on"); });
@@ -5658,7 +5842,7 @@ function tfDelta(r, all) {
   });
   return n >= 2 ? (Math.exp(s / n) - 1) * 100 : null;
 }
-const pcT = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + n1(Math.abs(v)) + " %";
+const pcT = v => (n1(Math.abs(v)) === "0" ? "±" : v > 0 ? "+" : "−") + n1(Math.abs(v)) + " %";
 /* the Ja/Nein questions for one workout into box; untapped auto answers carry a grey hint */
 function tfForm(box, k, id) {
   const e = D(k).gym.find(z => z.id === id); if (!e) return;
@@ -5689,8 +5873,8 @@ function renderTF() {
   if (!rows.length) { B.appendChild(mk("div", "muted", "Alle Trainingsfaktoren sind im Zahnrad abgeschaltet.")); return; }
   if (!pts.length) { B.appendChild(mk("div", "muted", "Sobald ein Workout zum zweiten Mal importiert ist, vergleicht die App das Volumen mit dem letzten Mal und zeigt hier, was dein Training stärkt.")); return; }
   const cell = f => {
-    const i0 = pts.findIndex(p => tfVal(f, p.r) === 1), yes = [], no = [];
-    if (i0 >= 0) pts.slice(i0).forEach(p => { const x = tfVal(f, p.r); if (x === 1) yes.push(p.d); else if (x === 0) no.push(p.d); });
+    const xs = pts.map(p => tfVal(f, p.r)), i0 = xs.indexOf(1), yes = [], no = [];
+    if (i0 >= 0) for (let i = i0; i < xs.length; i++) { if (xs[i] === 1) yes.push(pts[i].d); else if (xs[i] === 0) no.push(pts[i].d); }
     const o = { yes, no }, mean = a => a.reduce((s, v) => s + v, 0) / a.length;
     if (yes.length) o.a = mean(yes); if (no.length) o.b = mean(no);
     if (yes.length >= MX_MIN && no.length >= MX_MIN) {
@@ -5828,7 +6012,7 @@ function renderZ2() {
     left.appendChild(mk("div", "t", dayLbl(r.k) + " · " + hhmm(r.t) + (r.e ? " · im " + planName(r.e.plan, r.e) : "")));
     left.appendChild(mk("div", "r", z2Txt(r) + (r.nc ? " · nicht vergleichbar" : "")));
     row.appendChild(left);
-    if (r.z) { const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(r.k, "z2", r.z.id)); row.appendChild(acts(() => openEdit(r.k, "z2", r.z.id), del)); }
+    if (r.z) { const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => askDel(() => removeEntry(r.k, "z2", r.z.id))); row.appendChild(acts(() => openEdit(r.k, "z2", r.z.id), del)); }
     else { const b = mk("button", "edt", "Workout"); b.addEventListener("click", () => openGymDet(r.k, r.e.id)); const w = mk("div", "acts"); w.appendChild(b); row.appendChild(w); }
     L.appendChild(row);
   });
@@ -5885,7 +6069,7 @@ function csvRows(txt) {
   if (f !== "" || row.length) { row.push(f); rows.push(row); }
   return rows.filter(r => r.some(x => String(x).trim() !== ""));
 }
-function scNum(v) { const s = String(v == null ? "" : v).trim(); if (!s) return 0; const n = parseFloat(s.includes(",") && !s.includes(".") ? s.replace(",", ".") : s.replace(/,/g, "")); return isFinite(n) ? n : 0; }
+function scNum(v) { const s = String(v == null ? "" : v).trim(); if (!s) return 0; const n = parseFloat(s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "")); return isFinite(n) ? n : 0; }
 function scDur(v) {
   const s = String(v == null ? "" : v).trim(); if (!s) return 0;
   if (/^\d+(\.\d+)?$/.test(s)) return Math.round(+s);
@@ -6100,7 +6284,7 @@ function scApply() {
     if (have && have.src !== "strong") {
       if (!have.quick) { own++; return; }   // logged in the app with its sets: that entry stays as it is
       // nachgetragen without sets: now it gets them
-      delete have.quick; Object.assign(have, { t: w.t, end: w.t + w.dur * 1000, src: "strong", name: w.name, ex: exAll(w.ex.map(exOf)) }); saveDay(k); n++; return;
+      delete have.quick; Object.assign(have, { t: w.t, end: w.t + w.dur * 1000, src: "strong", name: w.name, ex: exAll(w.ex.map(exOf)) }); saveDay(k, true); n++; return;
     }
     if (have) {   // imported before: only follow a changed exercise choice
       let ch = false;
@@ -6110,11 +6294,12 @@ function scApply() {
         if (have.xn && have.xn[i.x]) { have.xn[x] = have.xn[i.x]; delete have.xn[i.x]; }
         i.x = x; if (x === "s:" + nm) delete i.n; else i.n = nm; ch = true;
       });
-      if (ch) saveDay(k); return;
+      if (ch) saveDay(k, true); return;
     }
     const entry = { id: "sc-" + scHash(w.key), t: w.t, end: w.t + w.dur * 1000, plan: pid, name: w.name, src: "strong", ex: exAll(w.ex.map(exOf)) };
-    days[k] = mergeDay({ gym: [entry] }, days[k]); saveDay(k); n++;
+    days[k] = mergeDay({ gym: [entry] }, days[k]); saveDay(k, true); n++;
   });
+  daysSave();
   SC = null; $("scM").classList.remove("on");
   renderAll();
   $("gMyNote").textContent = n + (n === 1 ? " Workout" : " Workouts") + " aus Strong übernommen." + (own ? " " + own + " hattest du schon in der App getrackt, " + (own === 1 ? "es bleibt" : "sie bleiben") + " unverändert." : "");
@@ -6146,7 +6331,9 @@ const PHASES = [
   [120, "Langzeitfasten", "Nur mit ärztlicher Begleitung. Auf Elektrolyte achten und sanft wieder anfangen zu essen."]
 ];
 let fGoal = lsGet("atem.fastGoal", 16), wGoal = lsGet("atem.waterGoal", 72), fSub = lsGet("atem.fastSub", "if");
-let FA = lsGet("atem.fastActive", null);   // running fast
+if (!FGOALS.some(x => x[0] === fGoal)) fGoal = 16; if (!WGOALS.some(x => x[0] === wGoal)) wGoal = 72;
+const faGet = () => { const f = lsGet("atem.fastActive", null); return f && f.start > 0 && f.goal > 0 ? f : null; };
+let FA = faGet();   // running fast
 const faSave = () => lsSet("atem.fastActive", FA);
 const hT = ms => { const m = Math.max(0, Math.floor(ms / 6e4)); return Math.floor(m / 60) + ":" + pad(m % 60); };
 const hmsT = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 3600) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); };
@@ -6163,9 +6350,21 @@ function fastsAll(withActive) {
   return out.sort((a, b) => a.t - b.t);
 }
 const needH = f => f.kind === "water" ? 12 : (f.goal || fGoal);
+/* a day counts when a fast that reached its goal ended on it, or when one covered it completely. All days of a list are
+   worked out once; every caller builds a fresh list per redraw, so the set never gets old */
+const okDays = new WeakMap();
 function fastOK(k, L) {
-  const s = dS(k), e = dE(k);
-  return L.some(f => (f.end >= s && f.end < e && f.end - f.t >= needH(f) * HR) || (f.t <= s && f.end >= e));
+  let S = okDays.get(L);
+  if (!S) {
+    okDays.set(L, S = new Set());
+    L.forEach(f => {
+      if (!(f.end >= f.t)) return;
+      if (f.end - f.t >= needH(f) * HR) S.add(dkey(new Date(f.end)));
+      let d = addDays(new Date(f.t), 0); if (d.getTime() < f.t) d = addDays(d, 1);
+      for (let e = addDays(d, 1); f.end >= e.getTime(); d = e, e = addDays(e, 1)) S.add(dkey(d));
+    });
+  }
+  return S.has(k);
 }
 function fStreak(L) {
   let d = new Date(); if (!fastOK(dkey(d), L)) d = addDays(d, -1);
@@ -6302,7 +6501,7 @@ function fastRow(L, f) {
   const w = f.w || [];
   if (w.length > 1) r += " · " + (w[w.length - 1].kg - w[0].kg > 0 ? "+" : "−") + kgT2(Math.abs(w[w.length - 1].kg - w[0].kg)) + " kg";
   left.appendChild(mk("div", "r", r));
-  const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => removeEntry(f.k, "fast", f.id));
+  const del = mk("button", "del", "Löschen"); del.addEventListener("click", () => askDel(() => removeEntry(f.k, "fast", f.id)));
   row.appendChild(left); row.appendChild(acts(() => openFastEd("edit", f), del)); L.appendChild(row);
 }
 function renderFast() {
@@ -6328,7 +6527,7 @@ function renderFast() {
   goalBtns($("fWGoal"), WGOALS, wGoal, null, v => { wGoal = v; lsSet("atem.waterGoal", v); renderFast(); });
   // timeline
   const T = $("fTl"); T.textContent = "";
-  const pct = (x, s0) => ((x - s0) / 864e5 * 100).toFixed(2) + "%";
+  const pct = (x, s0) => ((x - s0) / (addDays(new Date(s0), 1) - s0) * 100).toFixed(2) + "%";   // 23 or 25 h when the clocks change
   // last 14 days, but only back to the day of the first tracked fast (no empty rows before tracking started)
   let first = -1;
   for (let i = 0; i < 14; i++) { const k = dkey(addDays(new Date(), -i)), s0 = dS(k), e0 = dE(k); if (L.some(f => f.t < e0 && f.end > s0) || eatWin(k, P)) first = i; }
@@ -6426,6 +6625,7 @@ on("fEdOk", () => {
     if (s == null) return err("Bitte einen Beginn wählen.");
     if (s > now) return err("Der Beginn liegt in der Zukunft.");
     const live = m === "start" || m === "active" || (m === "late" && fEd.f.live && !$("fEdEnd").value);
+    if (live && now - s > 40 * 864e5) return err("Das sind über 40 Tage. Bitte die Daten prüfen.");
     const cl = s < (live ? now : e || 0) ? fastClash(s, live ? now : e, m === "edit" ? fEd.f.id : "", !live && m !== "end") : ""; if (cl) return err(cl);
     if (m === "late" && live) { FA = { kind: "if", start: s, goal: fGoal }; faSave(); }
     else if (m === "start") { FA = { kind: fSub, start: s, goal: fSub === "water" ? wGoal : fGoal }; faSave(); }
@@ -6595,7 +6795,7 @@ function openNem(n) {
   nEd = { n, days: v ? v.days.slice() : [0, 1, 2, 3, 4, 5, 6], times: v ? v.times.slice() : ["08:00"], rem: n ? n.rem : 1,
     mode: v ? (v.opt ? "opt" : v.every ? "ev" : "wd") : "wd", every: v && v.every || 2, a: v && v.every ? nemNext(n) : todayK() }; nEd.a0 = nEd.a;
   if (!nEd.times.length) nEd.times = ["12:00"]; if (!nEd.days.length) nEd.days = [0, 1, 2, 3, 4, 5, 6];
-  $("nemMT").textContent = n ? "Bearbeiten" : "Hinzufügen";
+  $("nemMT").textContent = n ? "NEM bearbeiten" : "NEM hinzufügen";
   $("nemName").value = n ? n.name : ""; $("nemDose").value = n ? n.dose || "" : ""; $("nemErr").textContent = ""; $("nemDel").style.display = n ? "" : "none";
   paintNemEd(); $("nemM").classList.add("on");
 }
@@ -6659,6 +6859,9 @@ on("nemOk", () => {
   else {
     const o = n.v[n.v.length - 1];
     if (sig(o, nEd.a0) !== sig(nv, nEd.a)) { if (o.from === tk) n.v.pop(); n.v.push(nv); }
+    // already taken today at a time that is gone now: the tick moves to a new time, else it would be asked for again
+    const L = D(tk).nem.filter(x => x.n === n.id), free = nv.opt ? [] : times.filter(tm => !L.some(x => x.tm === tm));
+    L.filter(x => o.times.includes(x.tm) && !times.includes(x.tm)).forEach(x => { if (free.length) x.tm = free.shift(); }); saveDay(tk);
   }
   n.name = name; n.dose = dose; n.rem = nEd.rem; nemSave(); nemClose(); renderAll();
 });
@@ -6711,7 +6914,16 @@ function pushJobs() {
   }
   return J.sort((a, b) => a.at - b.at);
 }
+// switched off: the server deletes this device. Offline the signature stays, so the next start tries again
+async function pushOff() {
+  try {
+    const s = await pushSub(false);
+    if (s && !(await fetch(PUSH_URL + "/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: s.toJSON(), jobs: [] }) })).ok) return;
+    lsSet("atem.pushSig", "");
+  } catch (e) {}
+}
 async function syncPush(force) {
+  if (PUSH_URL && !PS.on && pushOK() && lsGet("atem.pushSig", "")) return pushOff();
   if (!PUSH_URL || !PS.on || !pushOK() || Notification.permission !== "granted") return;
   try {
     const sub = await pushSub(false); if (!sub) return;
@@ -6754,7 +6966,7 @@ function paintPush() {
   const row = (txt, on, fn) => { const r = mk("button", "fPRow" + (on ? " on" : "")); r.appendChild(mk("span", "", txt)); r.appendChild(mk("i")); r.addEventListener("click", fn); B.appendChild(r); };
   const on0 = PS.on && Notification.permission === "granted";
   row("Erinnerungen", on0, async () => {
-    if (on0) { PS.on = 0; psSave(); try { const s = await pushSub(false); if (s) { await fetch(PUSH_URL + "/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: s.toJSON(), jobs: [] }) }); } } catch (e) {} lsSet("atem.pushSig", ""); paintPush(); return; }
+    if (on0) { PS.on = 0; psSave(); await pushOff(); paintPush(); return; }
     pushMsg = "Wird eingeschaltet …"; paintPush();
     try {
       const p = await Notification.requestPermission();
@@ -6799,6 +7011,8 @@ else if (location.hash === "#nem" && tabOn("tab-nem")) showTab("tab-nem");
 else if (location.hash === "#fasten" && tabOn("tab-fast")) showTab("tab-fast");
 else if (D(todayK()).checkin) showTab(lsGet("atem.lastTab", "tab-checkin"));
 else showTab("tab-checkin");
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);   // used up: a later reload must not open the Kurz-Check-in again
+window.HT_ready = 1;
 document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => lsSet("atem.lastTab", b.dataset.tab === "tab-gym" && isIv(gSub) && !GA ? "timer" : btnTab(b))));
 
 /* ================= Einführung =================
@@ -6922,7 +7136,7 @@ const DEF_PRESETS=[
 ];
 const PRESETS=(()=>{let pl=null;try{pl=JSON.parse(localStorage.getItem("atem.plan"))}catch(e){}const p=pl&&Array.isArray(pl.presets)?pl.presets.filter(c=>c&&Array.isArray(c.ex)&&c.ex.length):[];
  return DEF_PRESETS.concat(p.filter(c=>!DEF_PRESETS.some(d=>d.name===c.name)));})();
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem(k);const x=v?JSON.parse(v):null;return x==null||(d!=null&&typeof x!==typeof d)?d:x}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 /* two sub tabs, HIIT and EMOM, each with its own settings (emom.cfgs {hiit, emom}); the round rest is gone */
 const isEm=n=>/emom|calisthenics/i.test(n||"");
@@ -7009,10 +7223,11 @@ function elapsed(){return((run.paused?run.pAt:performance.now())-run.t0)/1000}
 function doneSecs(){if(!run)return 0;let a=0;for(let i=0;i<run.k;i++)if(run.seg[i].t!=="prep")a+=run.seg[i].d;const s=run.seg[run.k];if(s&&s.t!=="prep")a+=Math.min(s.d,elapsed());return a}
 function tick(){
  if(!run)return;
- let s=run.seg[run.k],e=elapsed();
+ let s=run.seg[run.k],e=elapsed(),k0=run.k;
  while(e>=s.d){run.t0+=s.d*1000;run.k++;
   if(run.k>=run.seg.length)return finish();
-  s=run.seg[run.k];e=elapsed();enter()}
+  s=run.seg[run.k];e=elapsed()}
+ if(run.k!==k0)enter();   // after the background only the current step is announced, not every one that was skipped
  const rem=s.d-e,sec=Math.ceil(rem);
  if(sec!==run.lastSec){run.lastSec=sec;
   if(sec<=3&&sec>=1&&s.d>4){beep(880,.15);say(String(sec),true)}
