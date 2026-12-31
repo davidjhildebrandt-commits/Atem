@@ -167,7 +167,6 @@
   .chartBox svg{width:100%;height:110px;display:block;overflow:visible;touch-action:pan-y}
   .chartBox .ax{font-size:12px;fill:#9a928b}
   .chartBox .gl{stroke:#ffffff12;stroke-width:1}
-  .tip{position:fixed;z-index:40;pointer-events:none;background:#17120d;border:1px solid #4a4540;border-radius:8px;padding:6px 9px;font-size:var(--t12);display:none;white-space:nowrap}
   table.ct{width:100%;border-collapse:collapse;font-size:var(--t12);margin-top:8px}
   table.ct th,table.ct td{padding:5px 4px;text-align:center;border-bottom:1px solid #ffffff10}
   table.ct th{color:var(--mute);font-weight:500}
@@ -1038,8 +1037,24 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 @media (max-width:359px){.tabbar button{font-size:10px;letter-spacing:-.01em}.tabbar{padding-left:6px;padding-right:6px}}
 html.shortvp{--tabpad:4px}
 .iconBtn,#abBar{background:var(--glass),var(--card);box-shadow:var(--rimlight)}
+/* glass bubble with the values of a day or a habit (showTipAt): grows out of the tapped spot and shrinks back into it */
+.tip{position:fixed;z-index:40;pointer-events:none;display:none;scroll-margin-top:env(safe-area-inset-top);/* read by showTipAt */width:max-content;max-width:min(300px,calc(100vw - 24px));padding:12px 16px 13px;border-radius:22px;font-size:var(--t13);line-height:1.35;color:var(--txt);
+  background:linear-gradient(160deg,#ffffff24,#ffffff0a 45%,#ffffff12),color-mix(in srgb,#2a2624 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  box-shadow:inset 0 1px 0 #ffffff4d,inset 0 0 0 .5px #ffffff33,inset 0 -8px 16px -10px #ffffff1f,0 14px 36px #0000008c}
+.tH{display:flex;align-items:baseline;justify-content:space-between;gap:16px;font-size:var(--t15);font-weight:600}
+.tH small{font-size:var(--t12);font-weight:400;color:#cfc8c1;white-space:nowrap}
+.tR{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:2px 8px;margin-top:8px}
+.tR.two{grid-template-columns:8px minmax(0,1fr) auto auto;column-gap:10px}
+.tR i{width:8px;height:8px;border-radius:50%}
+.tR b,.tR em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.tR b{font-weight:600}.tR em{color:#cfc8c1}
+.tR small{font-size:var(--t11);color:#cfc8c1;text-align:right}
+.tC{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:9px}.tH+.tC,.tH+.tN{margin-top:6px}
+.tR+.tC{padding-top:9px;border-top:.5px solid #ffffff2e}
+.tC span{display:inline-flex;align-items:center;gap:5px}.tC i{width:8px;height:8px;border-radius:3px}
+.tN{margin-top:8px;color:#cfc8c1}
+@media (prefers-reduced-motion:no-preference){.tip.mv{transition:left .2s ease-out,top .2s ease-out}}
 #abBar{border-radius:24px}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.tabbar .in{background:#2a2624;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.tabbar .in,.tip{background:#2a2624;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-motion:no-preference){
   .seg button,.tabbar button{transition:color .2s}
   .tabbar button svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
@@ -1061,6 +1076,43 @@ html.shortvp{--tabpad:4px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-property:opacity,color,background-color!important}
   .modal,#timer .sheet{transition-property:opacity,display!important}
+}
+/* ---------- Einführung (first start and Einstellungen › Einführung) ----------
+   The real app stays visible behind a dim layer: .tourSpot is a hole in it (its huge shadow is the dim layer), the tab bar is lifted
+   above it, the explanation sits in a glass card just above the tab bar. */
+#tour{position:fixed;inset:0;z-index:55;display:none;overflow:hidden}
+#tour.on{display:block}
+.tourSpot{position:absolute;border-radius:24px;box-shadow:0 0 0 1.5px #ffffff59,0 0 0 200vmax #0b0a09b8;pointer-events:none}
+#tour.mid .tourSpot{left:50%;top:45%;width:0;height:0;box-shadow:0 0 0 200vmax #0b0a09d1}
+.tourCard{position:absolute;left:16px;right:16px;bottom:calc(var(--tabh) + var(--tabpad) + 14px);max-width:528px;margin:0 auto;padding:18px;border-radius:28px;background:linear-gradient(180deg,#ffffff1f,#ffffff0d),color-mix(in srgb,#2a2624 84%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:inset 0 1px 0 #ffffff3d,inset 0 0 0 .5px #ffffff2b,0 16px 44px #000000a6}
+#tour.mid .tourCard{top:calc(env(safe-area-inset-top) + 28px);bottom:calc(env(safe-area-inset-bottom) + 20px);height:fit-content;max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 48px);margin:auto;max-width:400px;display:flex;flex-direction:column;padding:24px 20px 14px}
+.tourCard:focus{outline:none}
+.tourCard h2{margin:0 0 6px;font-size:var(--t20);font-weight:600;letter-spacing:-.012em;line-height:1.25}
+#tour.mid .tourCard h2{font-size:var(--t22)}
+.tourCard p{margin:0;font-size:var(--t15);line-height:1.45;color:#d8d1ca}
+.tourLogo{width:64px;height:64px;border-radius:15px;margin-bottom:16px}
+.tourList{overflow-y:auto;overscroll-behavior:contain;min-height:0;margin-top:12px}
+.tourList .featRow .tx small{display:none}
+.tourList .featRow .tx b{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
+.tourCard .pbtn{margin-top:18px;flex:none}
+.tourCard .tourSkip{width:100%;min-height:44px;margin-top:4px;flex:none;color:var(--mute);font-size:var(--t15)}
+.tourFoot{display:flex;align-items:center;gap:8px;margin-top:14px}
+.tourFoot .tourN{flex:1;font-size:var(--t13);color:var(--mute);font-variant-numeric:tabular-nums}
+.tourFoot button{min-height:44px;padding:0 18px;border-radius:22px;font-size:var(--t15);font-weight:600;background:#ffffff1a}
+.tourFoot .go{background:var(--act);color:var(--onact)}
+.tourX{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;color:var(--mute)}
+.tourX svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tourCard.hasX h2{padding-right:36px}
+html.tour .tabbar{z-index:56}html.tour .tabbar::before{display:none}
+html.tourMid .tabbar{z-index:15}
+html.tour #abBar{display:none}html.tour #settings.on{animation:none}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.tourCard{background:#2a2624;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:no-preference){
+  .tourSpot{transition:left .34s cubic-bezier(.2,.8,.2,1),top .34s cubic-bezier(.2,.8,.2,1),width .34s cubic-bezier(.2,.8,.2,1),height .34s cubic-bezier(.2,.8,.2,1)}
+  #tour.on{animation:tourFade .2s ease-out}
+  .tourCard.pop{animation:tourPop .32s cubic-bezier(.3,1.35,.5,1)}
+  @keyframes tourFade{from{opacity:0}}
+  @keyframes tourPop{from{opacity:0;transform:scale(.95) translateY(8px)}}
 }
 </style>
 </head>
@@ -1525,6 +1577,10 @@ html.shortvp{--tabpad:4px}
         <button class="sbtn" id="abListBtn" style="margin-top:10px">Sicherungen auf diesem Gerät</button>
       </div>
     </div>
+    <div class="card">
+      <h3><span>Einführung</span></h3>
+      <button class="ghost full" id="tourAgain">Tour noch einmal ansehen</button>
+    </div>
   </div>
   <div class="tabspace"></div>
 </section>
@@ -1568,6 +1624,8 @@ html.shortvp{--tabpad:4px}
 </div></nav>
 
 <!-- ================= MODALS ================= -->
+<div id="tour"><div class="tourSpot"></div><div class="tourCard" id="tourCard" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+
 <div class="modal" id="confirmM">
   <div class="box">
     <h3>Übung beenden</h3>
@@ -1922,7 +1980,7 @@ html.shortvp{--tabpad:4px}
   </div>
 </div>
 
-<div class="tip" id="tip"></div>
+<div class="tip" id="tip" role="status"></div>
 <script>
 /* one shared AudioContext for all timers (Atem, Kälte, Gym, Intervall). iOS puts a context into
    "suspended" or "interrupted" after the app was in the background, the screen was locked or another
@@ -1966,6 +2024,9 @@ const todayK = () => dkey(new Date());
 const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const lsGet = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+/* First start = this app has never saved anything here. Must run before the first lsSet. atem.tour stays "open" until the tour is
+   finished or skipped, so a reload in between shows it again; people who already use the app never get it by themselves. */
+try { if (!Object.keys(localStorage).some(k => /^(atem|emom)\./.test(k))) lsSet("atem.tour", "open"); } catch (e) {}
 const on = (id, fn) => $(id).addEventListener("click", fn);
 const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 /* line icons of the habits (24 px grid, stroke = currentColor); own habits get the star */
@@ -2035,7 +2096,7 @@ setNote("");
    install (or a re-added home-screen app) gets everything back. Keys added later are included automatically.
    Not included: atem.pushSig (belongs to this device's push subscription) and the IndexedDB of the daily backup
    (it only holds older copies of this same file and the folder handle of this browser). */
-const BAK_PRE = ["atem.", "emom."], BAK_SKIP = ["atem.pushSig"];
+const BAK_PRE = ["atem.", "emom."], BAK_SKIP = ["atem.pushSig", "atem.tour"];
 function bakKeys() {
   const o = {};
   for (let i = 0; i < localStorage.length; i++) {
@@ -3551,14 +3612,11 @@ function trackChart(box, o) {
   keys.forEach((k, i) => { const d = kdate(k); if (i === n - 1 || (i % 7 === 1 && i < n - 4)) s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (Hh - 5) + '" text-anchor="middle">' + d.getDate() + "." + (d.getMonth() + 1) + '.</text>'; });
   box.innerHTML = s + "</svg>";
   const svg = box.querySelector("svg"), xh = svg.querySelector(".xh");
-  const hover = ev => {
-    const q = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor(((ev.clientX - q.left) / q.width * CW - CL) / slot))), v = vals[i];
+  tipDays(svg, ev => { const q = svg.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.floor(((ev.clientX - q.left) / q.width * CW - CL) / slot))); }, i => {
+    const q = svg.getBoundingClientRect(), v = vals[i], L = o.series.map((z, j) => v[j] ? tipRow(z.color, z.name, o.yFmt(v[j])) : "").join("");
     xh.setAttribute("x", (CL + slot * i).toFixed(1)); xh.setAttribute("width", slot.toFixed(1)); xh.style.display = "";
-    const L = o.series.map((z, j) => v[j] ? esc(z.name) + ": <b>" + o.yFmt(v[j]) + "</b>" : "").filter(Boolean);
-    showTipAt(q.left + X(i) / CW * q.width, q.top + 20, kdate(keys[i]).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" }) + "<br>" + (L.join("<br>") || (done[i] ? "gemacht, ohne Zeit" : "nicht gemacht")));
-  };
-  svg.addEventListener("pointermove", hover); svg.addEventListener("pointerdown", hover);
-  svg.addEventListener("pointerleave", () => { xh.style.display = "none"; hideTip(); });
+    showTipAt(q.left + X(i) / CW * q.width, q.top, tipHead(tipDay(keys[i])) + (L ? '<div class="tR">' + L + "</div>" : '<div class="tN">' + (done[i] ? "gemacht, ohne Zeit" : "nicht gemacht") + "</div>"), { el: svg, off: () => { xh.style.display = "none"; } });
+  });
 }
 on("atManual", () => openEdit(todayK(), "sessions", null));
 
@@ -3735,8 +3793,7 @@ function consCal(C, g, keys, tk) {
     const b = mk("button", k === tk ? "td" : "", String(kdate(k).getDate())); b.style.background = CAL_C[l]; b.style.color = l > 2 ? "#1d0d02" : "#f6f2ec";
     const day = kdate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
     b.setAttribute("aria-label", day + ": " + (on.join(", ") || "nichts"));
-    b.addEventListener("click", () => { const q = b.getBoundingClientRect(); showTipAt(q.left + q.width / 2, q.top - 6, esc(day) + "<br>" + (on.length ? "✓ " + esc(on.join(", ")) : "nichts erledigt")); });
-    b.addEventListener("blur", hideTip);
+    b.addEventListener("click", () => { const q = b.getBoundingClientRect(); if (tipO && tipO.el === b) return hideTip(); showTipAt(q.left + q.width / 2, q.top, tipHead(day, on.length + " von " + g.has.length) + '<div class="tN">' + (on.length ? esc(on.join(", ")) : "nichts erledigt") + "</div>", { el: b, h: q.height }); });
     G.appendChild(b);
   });
   C.appendChild(G);
@@ -4084,8 +4141,46 @@ on("dayOk", () => { $("dayM").classList.remove("on"); dayK = null; });
 
 /* ================= Statistik: month charts ================= */
 const tip = $("tip");
-function hideTip() { tip.style.display = "none"; }
-function showTipAt(x, y, html) { tip.innerHTML = html; tip.style.display = "block"; const w = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, x - w / 2)) + "px"; tip.style.top = (y - 44) + "px"; }
+let tipO = null, tipA = null;   // open bubble {el: what it belongs to, off: clean up}, running animation
+function hideTip() {
+  const o = tipO; if (!o) return; tipO = null; if (o.off) o.off();
+  if (tipA) tipA.cancel();
+  const a = tipA = tip.animate(calmMotion.matches ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: "none" }, { opacity: 1, transform: "scale(1.03)", offset: .25 }, { opacity: 0, transform: "scale(.3)", borderRadius: "60px" }], { duration: 200, easing: "ease-in" });
+  a.onfinish = () => { if (tipA === a) { tipA = null; tip.style.display = "none"; tip.classList.remove("mv"); } };
+}
+/* USER 2026-12-31: glass bubble instead of a plain label. x, y = the tapped spot; it opens above it, else (o.h = height of the
+   tapped thing) below it or beside it. o.el = element it belongs to: a tap anywhere else closes it. o.off runs when it closes */
+function showTipAt(x, y, html, o = {}) {
+  const was = tip.style.display === "block"; if (tipO && tipO.off && tipO.el !== o.el) tipO.off();
+  tipO = o; tip.innerHTML = html; tip.style.display = "block"; tip.classList.toggle("mv", was);
+  const w = tip.offsetWidth, h = tip.offsetHeight, vw = window.innerWidth, vh = window.innerHeight, min = 12 + (parseFloat(getComputedStyle(tip).scrollMarginTop) || 0), max = vh - h - 12;
+  let l = x - w / 2, t = y - h - 10;
+  if (t < min) { if (o.h != null && y + o.h + 10 <= max) t = y + o.h + 10; else { t = min; l = x > vw / 2 ? x - w - 26 : x + 26; } }
+  l = Math.max(12, Math.min(vw - w - 12, l)); t = Math.max(min, Math.min(max, t));
+  tip.style.left = l + "px"; tip.style.top = t + "px"; tip.style.transformOrigin = (x - l) + "px " + (y - t) + "px";
+  if (was && !tipA) return;
+  if (tipA) tipA.cancel();
+  const a = tipA = tip.animate(calmMotion.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(.2)", borderRadius: "60px" }, { opacity: 1, transform: "scale(1.05,1.03)", borderRadius: "26px", offset: .6 }, { transform: "scale(.99)", offset: .82 }, { opacity: 1, transform: "none" }], { duration: calmMotion.matches ? 160 : 340, easing: "ease-out" });
+  a.onfinish = () => { if (tipA === a) tipA = null; };
+}
+const tipDay = k => kdate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+const tipHead = (t, sub) => '<div class="tH"><span>' + esc(t) + "</span>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div>";
+const tipRow = (c, name, v, v2) => '<i style="background:' + c + '"></i><span>' + esc(name) + "</span><b>" + esc(v) + "</b>" + (v2 != null ? "<em>" + esc(v2) + "</em>" : "");
+/* chart with one column per day: mouse = follow, finger = tap or pull sideways; the bubble then stays until the next tap elsewhere.
+   idx(event) → day or -1, show(day) */
+function tipDays(svg, idx, show) {
+  let d = null, last = -1;
+  const go = i => { if (i < 0 || i === last && tipO && tipO.el === svg) return; last = i; show(i); };
+  svg.addEventListener("pointerdown", ev => { d = { x: ev.clientX, y: ev.clientY, on: false }; });
+  svg.addEventListener("pointermove", ev => {
+    if (ev.pointerType === "mouse") return go(idx(ev));
+    if (d && !d.on && Math.abs(ev.clientX - d.x) > 8 && Math.abs(ev.clientX - d.x) > Math.abs(ev.clientY - d.y)) d.on = true;
+    if (d && d.on) go(idx(ev));
+  });
+  svg.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse" && tipO && tipO.el === svg) hideTip(); });
+  svg.addEventListener("click", ev => { const i = idx(ev); if (i < 0 || d && d.on) return; if (i === last && tipO && tipO.el === svg && ev.pointerType !== "mouse") hideTip(); else go(i); });
+}
+document.addEventListener("pointerdown", ev => { if (tipO && !(tipO.el && tipO.el.contains(ev.target))) hideTip(); }, true);
 document.addEventListener("scroll", hideTip, true);
 /* ================= Profil: Habits und Befinden (combined card) =================
    One shared time axis (last 7 or 30 days), no labels left of the chart:
@@ -4147,6 +4242,7 @@ function cbRows() {
   }
   return rows;
 }
+let cbHabitTip = null;   // set by renderCombo
 let cbOrd = null;   // {group: [marker keys in drawing order]}
 /* fills line after line as full as possible (the widest chip left, then the best fitting mix); the caption opens the first line,
    "Alle aus" (key "") closes the last one. Returns the keys in order. */
@@ -4266,40 +4362,32 @@ function renderCombo() {
   s += '<rect class="xh" x="0" y="' + (LT - 2) + '" width="0" height="' + (HH - LT - 12) + '" fill="#ffffff14" pointer-events="none" style="display:none"/></svg>';
   box.innerHTML = s.replace("HH", HH);
   const svg = box.querySelector("svg"), xh = svg.querySelector(".xh");
-  svg.querySelectorAll(".hrow").forEach(g => g.addEventListener("click", e => { e.stopPropagation(); hideTip(); CB.f = CB.f === g.dataset.h ? null : g.dataset.h; cbSave(); renderCombo(); }));
+  svg.querySelectorAll(".hrow").forEach(g => g.addEventListener("click", e => { e.stopPropagation(); const id = g.dataset.h; hideTip(); CB.f = CB.f === id ? null : id; cbSave(); renderCombo(); if (CB.f) cbHabitTip(id); }));
   const tipFor = k => {
-    const out = [];
+    let R = "";
     MS.forEach(m => {
-      if (CB.off[m.k]) return; const v = cbVal(m, k);
-      if (m.kind === "line") { if (v != null) out.push(esc(m.name) + ": <b>" + n1(v) + "</b>"); }
-      else if (m.k === "late") { const g = mealGap(dkey(addDays(kdate(k), 1))); if (g) out.push("Letzte Mahlzeit: <b>" + gapTxt(g.ms) + "</b> vor dem Einschlafen" + (v === 1 ? " (" + esc(m.name) + ")" : "")); else if (v === 1) out.push(esc(m.name) + ": <b>ja</b>"); }
-      else if (v === 1) out.push(esc(m.name) + ": <b>ja</b>");
+      if (CB.off[m.k]) return; const v = cbVal(m, k), g = m.k === "late" ? mealGap(dkey(addDays(kdate(k), 1))) : null;
+      if (m.kind === "line") { if (v != null) R += tipRow(m.color, m.name, n1(v)); }
+      else if (g) R += tipRow(m.color, "Letzte Mahlzeit vor dem Einschlafen", gapTxt(g.ms));
+      else if (v === 1) R += tipRow(m.color, m.name, "ja");
     });
-    const hd = HS.filter(h => h.has(k)).map(h => esc(h.short || h.name) + (h.lbl ? " (" + esc(h.lbl(k)) + ")" : ""));
-    out.push(hd.length ? "✓ " + hd.join(", ") : "keine Habits");
-    return out.join("<br>");
+    const hd = HS.filter(h => h.has(k)).map(h => '<span><i style="background:' + h.color + '"></i>' + esc(h.short || h.name) + (h.lbl ? " (" + esc(h.lbl(k)) + ")" : "") + "</span>").join("");
+    return tipHead(tipDay(k)) + (R ? '<div class="tR">' + R + "</div>" : "") + '<div class="tC">' + (hd || '<span>keine Habits</span>') + "</div>";
   };
-  const hover = ev => {
-    if (ev.target.closest && ev.target.closest(".hrow")) return;
-    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
-    const i = Math.max(0, Math.min(n - 1, Math.floor((px - L) / slot)));
+  tipDays(svg, ev => { if (ev.target.closest && ev.target.closest(".hrow")) return -1; const r = svg.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.floor(((ev.clientX - r.left) / r.width * W - L) / slot))); }, i => {
+    const r = svg.getBoundingClientRect();
     xh.setAttribute("x", (L + slot * i).toFixed(1)); xh.setAttribute("width", slot.toFixed(1)); xh.style.display = "";
-    showTipAt(r.left + X(i) / W * r.width, r.top + 20, kdate(keys[i]).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" }) + "<br>" + tipFor(keys[i]));
+    showTipAt(r.left + X(i) / W * r.width, r.top, tipFor(keys[i]), { el: svg, off: () => { xh.style.display = "none"; } });
+  });
+  // a tapped habit: its days are highlighted, the bubble compares the shown ratings on days with and without it
+  cbHabitTip = id => {
+    const h = HS.find(x => x.id === id), g = [...svg.querySelectorAll(".hrow")].find(x => x.dataset.h === id); if (!h || !g) return;
+    const yes = keys.filter(k => h.has(k)), no = keys.filter(k => !h.has(k)), av = a => a.reduce((x, z) => x + z, 0) / a.length, q = g.getBoundingClientRect();
+    const R = lines.map(m => { const a = yes.map(k => cbVal(m, k)).filter(v => v != null), b = no.map(k => cbVal(m, k)).filter(v => v != null); return a.length && b.length ? tipRow(m.color, m.name, n1(av(a)), n1(av(b))) : ""; }).join("");
+    showTipAt(q.left + q.width / 2, q.top, tipHead(h.name, "an " + yes.length + " von " + n + " Tagen") + (R ? '<div class="tR two"><i></i><small></small><small>Ø mit</small><small>ohne</small>' + R + "</div>" : '<div class="tN">Für einen Vergleich fehlen in diesem Zeitraum noch Check-ins mit und ohne.</div>'), { el: svg, h: q.height });
   };
-  svg.addEventListener("pointermove", hover); svg.addEventListener("pointerdown", hover);
-  svg.addEventListener("pointerleave", () => { xh.style.display = "none"; hideTip(); });
-  // focus summary: Ø of the shown ratings on days with / without the highlighted habit
   const F = $("cbFocus"); F.textContent = "";
-  if (CB.f) {
-    const h = RF, yes = keys.filter(k => h.has(k)), no = keys.filter(k => !h.has(k));
-    const parts = lines.map(m => {
-      const a = yes.map(k => cbVal(m, k)).filter(v => v != null), b = no.map(k => cbVal(m, k)).filter(v => v != null);
-      if (!a.length || !b.length) return null;
-      const av = a.reduce((x, z) => x + z, 0) / a.length, bv = b.reduce((x, z) => x + z, 0) / b.length;
-      return esc(m.name) + " <b>" + n1(av) + "</b> mit, " + n1(bv) + " ohne";
-    }).filter(Boolean);
-    F.innerHTML = "<b>" + esc(h.name) + "</b> an " + yes.length + " von " + n + " Tagen. " + (parts.length ? "Ø " + parts.join(" · ") + "." : "Für einen Vergleich fehlen in diesem Zeitraum noch Check-ins mit und ohne.");
-  } else if (lines.length && HS.length) F.innerHTML = '<span class="muted">Tippe auf ein Habit, um seine Tage oben im Befinden hervorzuheben.</span>';
+  if (lines.length && HS.length) F.appendChild(mk("span", "muted", CB.f ? "Tippe das Habit noch einmal an, um die Hervorhebung zu beenden." : "Tippe auf ein Habit, um seine Tage hervorzuheben und zu vergleichen."));
 }
 on("cbSeg", e => { const b = e.target.closest("button"); if (!b) return; CB.r = Number(b.dataset.r); cbSave(); hideTip(); renderCombo(); });
 
@@ -6639,6 +6727,92 @@ else if (location.hash === "#fasten" && tabOn("tab-fast")) showTab("tab-fast");
 else if (D(todayK()).checkin) showTab(lsGet("atem.lastTab", "tab-checkin"));
 else showTab("tab-checkin");
 document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => lsSet("atem.lastTab", b.dataset.tab === "tab-gym" && isIv(gSub) && !GA ? "timer" : btnTab(b))));
+
+/* ================= Einführung =================
+   Welcome, choice of functions, then a short walk through the real screens. Only switched-on tabs are shown. New tabs: add a step.
+   Every step: {tab, at: selector of what the light falls on, t: title, p: text}. Keep p to two or three short sentences. */
+{
+  const T = $("tour"), C = $("tourCard"), spot = T.querySelector(".tourSpot"), root = document.documentElement;
+  const behind = () => document.querySelectorAll(".screen,#tabbar,#abBar");
+  let steps = [], n = 0, was = null;
+  const tourSteps = () => {
+    const w = navTabs(NAVG[0]).map(t => t[0]), f = navTabs(NAVG[1]).map(t => t[0]), nm = g => { const ts = navTabs(g); return ts.length === 1 ? ts[0][1] : g.name; };
+    const tr = [];
+    if (subOn("gym")) tr.push("Gym-Workouts übernimmst du aus der App Strong.");
+    if (ivOn()) tr.push("Für " + ["emom", "hiit"].filter(subOn).map(x => x.toUpperCase()).join(" und ") + " gibt es einen Timer.");
+    return [
+      { tab: "tab-checkin", at: "#ciFormCard,#ciDoneCard", t: "Dein Check-in", p: "Jeden Morgen beantwortest du hier ein paar kurze Fragen, zum Beispiel zu Schlaf, Energie und Stimmung." },
+      { tab: "tab-checkin", at: "#ciView,#todayCard,#weekCard", t: "Deine Habits", p: "Unter „Heute“ siehst du, was ansteht, und hakst es ab. „Woche“ zeigt dir alle Tage auf einen Blick." },
+      { tab: "tab-checkin", at: "#ciSetBtn", t: "Zahnrad: Reiter anpassen", p: "Hier wählst du, welche Fragen der Check-in stellt. Auch andere Reiter haben oben rechts ein Zahnrad mit eigenen Einstellungen." },
+      w.length && { tab: w[0], at: "#" + w[0] + " .wrap", t: nm(NAVG[0]), p: [w.includes("tab-atem") && "Die Atemübung führt dich durch alle Runden. Runden, Tempo und Klang stellst du über das Zahnrad ein.", w.includes("tab-kalt") && "Für Eisbad und kalte Dusche gibt es einen Timer."].filter(Boolean).join(" ") },
+      f.length && { tab: f[0], at: "#" + f[0] + " .wrap", t: nm(NAVG[1]), p: [f.includes("tab-nem") && "Unter NEM planst du deine Nahrungsergänzungsmittel und hakst sie ab.", f.includes("tab-fast") && "Beim Fasten läuft ein Timer bis zu deinem Ziel."].filter(Boolean).join(" ") },
+      tabOn("tab-gym") && { tab: "tab-gym", at: "#tab-gym .wrap,#timer.on", t: "Training", p: tr.concat("Welche Bereiche du siehst, legst du über das Zahnrad fest.").join(" ") },
+      { tab: "tab-stats", at: "#cbCard", t: "Profil", p: "Hier läuft alles zusammen: dein Verlauf, wie regelmäßig du dranbleibst und was dir gut tut. Je mehr Tage du einträgst, desto mehr siehst du." },
+      { tab: "settings", at: "#featList", card: true, t: "Mach die App zu deiner", p: "Das Zahnrad im Profil öffnet diese Seite: Funktionen, eigene Habits, Ziele und Backup. Mehr zu einer Karte erklärt dir das kleine „i“." },
+    ].filter(Boolean);
+  };
+  const place = () => {
+    const s = steps[n]; if (!T.classList.contains("on") || !s || !s.tab) return;
+    const scr = document.querySelector(".screen.on"), top = parseFloat(getComputedStyle(scr.querySelector(".wrap") || scr).paddingTop) || 28, end = C.offsetTop - 14;
+    const find = () => [...document.querySelectorAll(s.at)].map(e => (s.card ? e.closest(".card") : e).getBoundingClientRect()).filter(r => r.width && r.height);
+    scr.scrollTop = 0; let R = find(); if (!R.length) { spot.style.cssText = "left:50%;top:0;width:0;height:0"; return; }
+    if (Math.max(...R.map(r => r.bottom)) > end) { scr.scrollTop = Math.min(...R.map(r => r.top)) - top; R = find(); }
+    const pad = 6, W = innerWidth, x = Math.max(6, Math.min(...R.map(r => r.left)) - pad), x2 = Math.min(W - 6, Math.max(...R.map(r => r.right)) + pad);
+    const y = Math.max(top - 14, Math.min(...R.map(r => r.top)) - pad), y2 = Math.max(y + 44, Math.min(end, Math.max(...R.map(r => r.bottom)) + pad));
+    spot.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + (x2 - x) + "px;height:" + (y2 - y) + "px";
+  };
+  const btn = (txt, cls, fn) => { const b = mk("button", cls, txt); b.addEventListener("click", fn); return b; };
+  const paint = () => {
+    const s = steps[n], bar = document.querySelector("#tabbar .in"); C.textContent = "";
+    T.classList.toggle("mid", !s.tab); root.classList.toggle("tourMid", !s.tab); C.classList.toggle("hasX", !!s.tab);
+    const h = mk("h2", "", s.t); h.id = "tourT"; C.setAttribute("aria-labelledby", "tourT");
+    if (!s.tab) {
+      spot.style.cssText = "";
+      if (s.logo) { const i = mk("img", "tourLogo"); i.src = "icon-180.png"; i.alt = ""; C.appendChild(i); }
+      C.append(h, mk("p", "", s.p));
+      if (s.pick) C.appendChild(pick());
+      C.append(btn(s.go, "pbtn org", () => { if (s.pick) steps = steps.slice(0, n + 1).concat(tourSteps()); step(1); }), btn("Überspringen", "tourSkip", close));
+    } else {
+      const o = !calmMotion.matches ? glNote(bar) : null;
+      if (s.tab === "tab-gym" && isIv(gSub) && !GA) showTab("timer"); else if (curTab !== s.tab) { showTab(s.tab); if (s.tab === "tab-gym") renderGym(); }
+      if (o) glPlay(o);
+      const X = btn("", "tourX", close); X.setAttribute("aria-label", "Tour beenden"); X.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      const first = steps.findIndex(x => x.tab), F = mk("div", "tourFoot"), num = mk("span", "tourN", (n - first + 1) + " von " + (steps.length - first));
+      F.appendChild(num); if (n) F.appendChild(btn("Zurück", "", () => step(-1)));
+      F.appendChild(btn(n === steps.length - 1 ? "Fertig" : "Weiter", "go", () => n === steps.length - 1 ? close() : step(1)));
+      C.append(X, h, mk("p", "", s.p), F); place();
+    }
+    C.classList.remove("pop"); void C.offsetWidth; C.classList.add("pop"); C.scrollTop = 0; C.focus({ preventScroll: true });
+  };
+  const step = d => { n += d; paint(); };
+  const pick = () => {
+    const L = mk("div", "tourList");
+    FEATURES.forEach(f => {
+      const r = mk("button", "featRow"), dot = mk("span", "dot"), tx = mk("span", "tx"); dot.style.background = f.color; tx.append(mk("b", "", f.id === "nem" ? "Nahrungsergänzungsmittel" : f.name));
+      const show = () => { r.classList.toggle("on", featOn(f.id)); r.setAttribute("aria-checked", featOn(f.id) ? "true" : "false"); };
+      r.setAttribute("role", "switch"); r.append(dot, tx, mk("span", "sw")); show(); L.appendChild(r);
+      r.addEventListener("click", () => { if (featOn(f.id)) featOff[f.id] = false; else delete featOff[f.id]; lsSet("atem.features", featOff); show(); paintFeatures(); renderAll(); });
+    });
+    return L;
+  };
+  const open = first => {
+    was = { nav: Object.assign({}, navLast), again: !first }; n = 0;
+    steps = first ? [
+      { logo: true, t: "Willkommen bei Habits", p: "Hier hältst du fest, was du für dich tust, und siehst mit der Zeit, was dir gut tut. Eine kurze Tour zeigt dir, wo du was findest.", go: "Los geht’s" },
+      { pick: true, t: "Was möchtest du nutzen?", p: "Schalte aus, was du nicht brauchst. In den Einstellungen kannst du das jederzeit ändern.", go: "Weiter" },
+    ] : tourSteps();
+    behind().forEach(e => e.inert = true); root.classList.add("tour"); T.classList.add("on"); paint();
+  };
+  function close() {
+    lsSet("atem.tour", "done"); T.classList.remove("on"); root.classList.remove("tour", "tourMid"); behind().forEach(e => e.inert = false);
+    navLast = was.nav; lsSet("atem.navSub", navLast);   // the tour only visits the tabs, the sub tabs used last stay
+    showTab(was.again ? "settings" : "tab-checkin");
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && T.classList.contains("on")) close(); });
+  window.addEventListener("resize", place);
+  on("tourAgain", () => open(false));
+  if (lsGet("atem.tour", "") === "open" && !Object.keys(days).length && !location.hash) open(true);
+}
 })();
 </script>
 <script>
