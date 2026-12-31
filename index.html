@@ -2148,7 +2148,10 @@ let lsBad = false;
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { if (!lsBad) { lsBad = true; setTimeout(() => { abBar(); abSnap().catch(() => {}); }, 0); } return false; } };
 /* First start = this app has never saved anything here. Must run before the first lsSet. atem.tour stays "open" until the tour is
    finished or skipped, so a reload in between shows it again; people who already use the app never get it by themselves. */
-try { if (!Object.keys(localStorage).some(k => /^(atem|emom)\./.test(k))) lsSet("atem.tour", "open"); } catch (e) {}
+try { if (!Object.keys(localStorage).some(k => /^(atem|emom)\./.test(k))) { lsSet("atem.tour", "open"); lsSet("atem.neu", 1); } } catch (e) {}
+/* atem.neu = 1: started without any data after 31.12.2026, gets neutral defaults (some questions and Kaisernatron off, plain timer names).
+   Everyone else has no such key and keeps the old defaults. It travels in the backup; a full backup without it removes it (importBackup). */
+const NEU = lsGet("atem.neu", 0) === 1;
 const on = (id, fn) => $(id).addEventListener("click", fn);
 const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 /* line icons of the habits (24 px grid, stroke = currentColor); own habits get the star */
@@ -2327,6 +2330,8 @@ function importBackup(j) {
     ["hiit", "emom"].forEach(m => { const c = ps.find(x => isEm(x.name) === (m === "emom")); if (c) cf[m] = JSON.parse(JSON.stringify(c)); });
     w["emom.cfgs"] = cf; pre = ps.length;
   }
+  // a full backup of someone with the old defaults brings those back
+  if (isObj(j.ls) && !("atem.neu" in j.ls) && localStorage.getItem("atem.neu") !== null) w["atem.neu"] = 0;
   const reload = Object.keys(w).length > 0, out = {};
   Object.entries(w).forEach(([k, v]) => out[k] = JSON.stringify(v));
   lsAll(Object.assign({ "atem.days": JSON.stringify(nd) }, fa ? { "atem.fastActive": JSON.stringify(fa) } : {}, out));
@@ -3137,8 +3142,8 @@ const YN = [
   { k: "noout", q: "Warst du gestern weniger als 30 Minuten draußen?", short: "Nicht draußen gewesen" },
   { k: "caf", q: "Hattest du gestern nach 14 Uhr Koffein?", short: "Koffein spät" },
   { k: "alc", q: "Hast du gestern Alkohol getrunken?", short: "Alkohol" },
-  { k: "smoke", q: "Hast du gestern geraucht?", short: "Geraucht" },
-  { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft" },
+  { k: "smoke", q: "Hast du gestern geraucht?", short: "Geraucht", offNeu: true },
+  { k: "weed", q: "Hast du gestern gekifft?", short: "Gekifft", offNeu: true },
 ];
 const cuMark = c => c.type === "yn" ? { k: c.k, q: c.q || "Gestern: " + c.name + "?", short: c.name, yest: true, cust: true }
   : { k: c.k, q: c.q || "Wie war gestern: " + c.name + "?", lo: "gar nicht", hi: "sehr", short: c.name, yest: true, neg: !!c.neg, cust: true };
@@ -3151,7 +3156,7 @@ const quickMean = (k, m) => { const v = D(k).quick.map(x => Number(x[m])).filter
 const CI_FIXED = [];   // USER (2026-12-07): every question can be switched off, Energie and Stimmung too
 let ciQs = lsGet("atem.ciQs", {}) || {};
 if ("out" in ciQs) { if (!("noout" in ciQs)) ciQs.noout = ciQs.out; delete ciQs.out; lsSet("atem.ciQs", ciQs); }   // key renamed out → noout
-const qOn = k => CI_FIXED.includes(k) || (k in ciQs ? !!ciQs[k] : !([...QS, ...YN].find(q => q.k === k) || {}).off);
+const qOn = k => { if (CI_FIXED.includes(k)) return true; if (k in ciQs) return !!ciQs[k]; const q = [...QS, ...YN].find(q => q.k === k) || {}; return !q.off && !(NEU && q.offNeu); };
 const QSon = () => QS.filter(q => qOn(q.k)), YNon = () => YN.filter(y => qOn(y.k));
 /* previous check-in before day k (up to 14 days back), for values that carry over */
 const loadOn = () => qOn("work") && qOn("workL");
@@ -5820,7 +5825,8 @@ const TF = [
   { k: "alc", short: "Alkohol am Vortag", on: () => qOn("alc"), auto: r => { const c = D(r.k).checkin; return c && (c.alc === 0 || c.alc === 1) ? c.alc : null; } },
 ];
 let tfOff = lsGet("atem.tf", {}) || {};
-const tfOn = f => tfOff[f.k] !== true && (!f.on || f.on());
+const tfSw = f => f.k in tfOff ? tfOff[f.k] !== true : !(NEU && f.k === "natron");   // switch in the Training gear
+const tfOn = f => tfSw(f) && (!f.on || f.on());
 const tfAsks = e => e && !e.quick && !notGym(e.plan);
 /* fast running at the start → 1; fasting tracked around the workout but none running → 0 (eating window); else unknown */
 function tfFast(e) {
@@ -5927,11 +5933,11 @@ let tfSel = null;
 function paintTFSet() {
   const B = $("tfSet"); if (!B) return; B.textContent = "";
   TF.filter(f => !f.on || f.on()).forEach(f => {
-    const on = tfOff[f.k] !== true, r = mk("button", "featRow" + (on ? " on" : "")); r.setAttribute("role", "switch"); r.setAttribute("aria-checked", on ? "true" : "false");
+    const on = tfSw(f), r = mk("button", "featRow" + (on ? " on" : "")); r.setAttribute("role", "switch"); r.setAttribute("aria-checked", on ? "true" : "false");
     const tx = mk("span", "tx"); tx.appendChild(mk("b", "", f.short));
     tx.appendChild(mk("small", "", f.ask ? (f.k === "fast" ? "Antwort im Workout, vorbelegt aus dem Fasten" : f.k === "stretch" ? "Antwort im Workout, vorbelegt aus deinen Mobility-Einheiten" : "Antwort im Workout unter „Letzte Workouts“") : f.k === "alc" ? "Automatisch aus dem Check-in" : "Automatisch: Einheit am selben Tag vor dem Workout"));
     r.appendChild(tx); r.appendChild(mk("span", "sw"));
-    r.addEventListener("click", () => { if (on) tfOff[f.k] = true; else delete tfOff[f.k]; lsSet("atem.tf", tfOff); paintTFSet(); renderGym(); });
+    r.addEventListener("click", () => { tfOff[f.k] = on; lsSet("atem.tf", tfOff); paintTFSet(); renderGym(); });
     B.appendChild(r);
   });
 }
@@ -7165,10 +7171,11 @@ document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("cli
 {
 const T=document.getElementById("timer");
 const $=id=>document.getElementById("t-"+id);
-/* the user's own interval templates (USER: may live in the repo) */
+/* the user's own interval templates (USER: may live in the repo); new users get them under plain names */
+const NEU=localStorage.getItem("atem.neu")==="1";
 const DEF_PRESETS=[
- {name:"Samstag EMOM (Calisthenics)",work:35,rest:25,rounds:5,ex:[{n:"Chin Ups, 4 bis 6"},{n:"Dips und Push-ups, je 5 bis 8"},{n:"Walking Lunges, 16 Schritte"},{n:"Side Plank, 20 bis 25 Sekunden je Seite",sw:1}]},
- {name:"Park HIIT",work:40,rest:50,rounds:3,ex:[{n:"Jump Squats"},{n:"Burpees"},{n:"High Knees"}]}
+ {name:NEU?"EMOM":"Samstag EMOM (Calisthenics)",work:35,rest:25,rounds:5,ex:[{n:"Chin Ups, 4 bis 6"},{n:"Dips und Push-ups, je 5 bis 8"},{n:"Walking Lunges, 16 Schritte"},{n:"Side Plank, 20 bis 25 Sekunden je Seite",sw:1}]},
+ {name:NEU?"HIIT":"Park HIIT",work:40,rest:50,rounds:3,ex:[{n:"Jump Squats"},{n:"Burpees"},{n:"High Knees"}]}
 ];
 const PRESETS=(()=>{let pl=null;try{pl=JSON.parse(localStorage.getItem("atem.plan"))}catch(e){}const p=pl&&Array.isArray(pl.presets)?pl.presets.filter(c=>c&&Array.isArray(c.ex)&&c.ex.length):[];
  return DEF_PRESETS.concat(p.filter(c=>!DEF_PRESETS.some(d=>d.name===c.name)));})();

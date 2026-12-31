@@ -131,3 +131,19 @@ pruefe("Alte Daten bleiben lesbar", { ls: { "atem.features": { "training.timer":
   await a.reiter("Training"); await a.unter("EMOM");
   assert.match(await a.text("ivList"), /Calisthenics EMOM/);
 });
+
+/* Neutrale Voreinstellungen nur für neue Nutzer; ein volles Backup ohne atem.neu bringt die alten zurück */
+const vorgaben = a => a.s.evaluate(() => { document.getElementById("gSetBtn").click(); document.getElementById("gSetM").classList.remove("on"); return { fragen: document.getElementById("ciFormCard").innerText.match(/geraucht|gekifft|Alkohol/g), hiit: JSON.parse(localStorage.getItem("emom.cfgs")).hiit.name, natron: [...document.querySelectorAll("#tfSet button")].find(b => b.textContent.includes("Kaisernatron")).getAttribute("aria-checked") === "true" }; });
+pruefe("Voreinstellungen: neu neutral, nach altem Backup wie bisher", { leer: true }, async a => {
+  await a.s.locator("#tour.on").waitFor(); await a.s.keyboard.press("Escape");
+  assert.deepEqual(await vorgaben(a), { fragen: ["Alkohol"], hiit: "HIIT", natron: false });
+  await a.neuLaden(); assert.deepEqual((await vorgaben(a)).fragen, ["Alkohol"]);
+  await oeffnen(a); const neu = a.s.waitForEvent("load");
+  await a.id("impFile").setInputFiles({ name: "b.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ app: "atem", v: 4, days: { [tag(1)]: { sessions: [atem(tag(1))] } }, ls: { "emom.cfgs": { hiit: { name: "Park HIIT", work: 40, rest: 50, rounds: 3, ex: [{ n: "Burpees" }] }, emom: { name: "EMOM", work: 40, rest: 20, rounds: 5, ex: [{ n: "Dips" }] } } } })) });
+  await neu; await a.reiter("Check-in");
+  assert.deepEqual(await vorgaben(a), { fragen: ["Alkohol", "geraucht", "gekifft"], hiit: "Park HIIT", natron: true });
+});
+
+pruefe("Voreinstellungen: wer die App schon nutzt, behält alles", { ls: { "atem.days": { [tag(1)]: { checkin: ci() } } } }, async a => {
+  assert.deepEqual(await vorgaben(a), { fragen: ["Alkohol", "geraucht", "gekifft"], hiit: "Park HIIT", natron: true });
+});
