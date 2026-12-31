@@ -63,7 +63,7 @@ async function oeffne({ ls = {}, zeit = JETZT, leer = false } = {}) {   // leer:
 /* ein Test = eine frische App; am Ende darf nichts in der Konsole stehen */
 function pruefe(name, opt, fn) {
   if (!fn) { fn = opt; opt = {}; }
-  nodeTest.test(name, { timeout: 60000 }, async () => {
+  nodeTest.test(name, { timeout: 60000, skip: opt.nurChromium && MOTOR !== "chromium" ? "braucht CDP, das gibt es nur in Chromium" : false }, async () => {
     const a = await oeffne(typeof opt === "function" ? opt() : opt);
     try { await fn(a); assert.deepEqual(a.fehler, [], "Fehler in der Konsole"); }
     catch (e) {

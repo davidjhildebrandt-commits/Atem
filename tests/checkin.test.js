@@ -106,7 +106,7 @@ pruefe("Check-in: Fragen abschalten und eigene Frage", async a => {
   assert.equal(c[k], 2); assert.equal(c.wake, undefined);
 });
 
-pruefe("Schlafrad: daneben scrollen verstellt nichts, Ziehen am Griff und am Bogen schon", async a => {
+pruefe("Schlafrad: daneben scrollen verstellt nichts, Ziehen am Griff und am Bogen schon", { nurChromium: true }, async a => {
   const rad = a.s.locator("#ciForm .slpDial"), zeit = () => a.s.locator("#ciForm .slpCol b").allInnerTexts();
   const cdp = await a.ctx.newCDPSession(a.s), oben = async () => (await rad.boundingBox()).y;
   // Punkt auf dem Rad: Uhrzeit in Stunden, Abstand zur Mitte in Einheiten der Zeichnung (Ring = 112)
