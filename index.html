@@ -905,6 +905,7 @@ body{-webkit-font-smoothing:antialiased}
 .poT svg{display:block;width:100%;height:52px;margin-top:6px}
 .poT.big svg{height:64px}
 .gStH{font-size:var(--t13);text-transform:none;letter-spacing:0;margin:18px 0 0}
+.gStd{font-size:var(--t17);font-weight:600;margin:26px 0 0;overflow-wrap:anywhere}.gStd:first-child{margin-top:6px}.gStd+.gStH{margin-top:4px}
 .gSpark{height:auto;overflow:visible}
 .gSpark text{font-size:12px;fill:var(--mute)}
 .cbChips{gap:5px;margin-bottom:10px}
@@ -1362,7 +1363,7 @@ body:has(#abBar.on) #say{bottom:calc(var(--tabh) + var(--tabpad) + 84px)}
         </div>
         <div class="card">
           <h3><span>Progressive Overload</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Dein bester Satz pro Workout, verglichen mit dem Stand vor 60 Tagen. Mit Gewicht zählt das geschätzte One-Rep-Max (was du genau einmal schaffst), sonst Wdh. oder Zeit. Orange = stärker, Blau = schwächer. Antippen zeigt Gewichte und Verlauf.</div>
+          <div class="muted info" style="margin-bottom:6px">Dein bester Satz pro Workout, verglichen mit dem Stand vor 60 Tagen, für jedes Fitnessstudio getrennt. Das Studio kommt aus dem Workout-Namen in Strong, z. B. „Full Body A @ Studio“. Orange = stärker, Blau = schwächer. Antippen zeigt Gewichte und Verlauf.</div>
           <div class="muted" id="ovGymSub"></div>
           <div id="ovGym"></div>
           <div class="muted" id="bwHint" style="margin-top:8px"></div>
@@ -2275,7 +2276,7 @@ const BAK_LISTS = {
   "atem.ailments": [x => x.id, x => x.id && x.name && isDay(x.start || "")], "atem.periods": [x => x.id, x => x.id && isDay(x.from || "") && isDay(x.to || "") && x.goals && typeof x.goals === "object"],
   "atem.amrap": [x => x.t, x => x.t > 0 && Array.isArray(x.r)]
 };
-const BAK_MAPS = ["atem.goals", "atem.keep", "atem.ciQs", "atem.exMap", "atem.wkMap", "atem.poSel", "atem.wkOff"];   // key by key, the backup wins
+const BAK_MAPS = ["atem.goals", "atem.keep", "atem.ciQs", "atem.exMap", "atem.wkMap", "atem.poSel", "atem.stdMap", "atem.wkOff"];   // key by key, the backup wins
 const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
 const bakUnion = (have, add, key) => have.concat(add.filter(x => !have.some(y => key(y) === key(x))));
 /* writes all values or none: on an error (storage full) everything is put back and it throws */
@@ -5217,7 +5218,7 @@ const setT = (x, s) => { const k = kindOf(x);
 const e1 = s => s.km != null ? s.km : s.w ? s.w * (s.r > 1 ? 1 + s.r / 30 : 1) : (s.r || s.sec || 0);   // Epley estimate; bodyweight by reps, cardio by km
 const volOf = (x, sets) => kindOf(x) === "cardio" ? sets.reduce((a, s) => a + (s.km || 0), 0) : sets.reduce((a, s) => a + (s.w ? s.w * s.r : s.r || s.sec || 0), 0);
 /* sets that count as "best set": with weight only the weighted ones (kg and bare reps can't be compared), if the exercise ever had any */
-const poW = x => kindOf(x) === "w" && gymAll().some(({ e }) => (e.ex || []).some(it => it.x === x && !it.nc && it.sets.some(s => s.w)));
+const poW = (x, std) => kindOf(x) === "w" && gymAll().some(({ e }) => stdIs(e, std) && (e.ex || []).some(it => it.x === x && !it.nc && it.sets.some(s => s.w)));
 const poSets = (x, sets, wt) => wt ? sets.filter(s => s.w) : sets;
 /* Body weight (USER 2026-12-30): atem.bw [{ d:"YYYY-MM-DD", kg }], a workout uses the last one up to its day, before the first one that.
    Pull-ups, chin-ups, dips, muscle-ups lift body weight + the logged weight; "Assisted" lifts body weight − the logged help.
@@ -5234,7 +5235,7 @@ function poLoad(x, sets, t) {
   const b = bwKind(x), kg = b ? bwAt(t) : 0; if (!b) return sets; if (!kg) return b < 0 ? [] : sets;
   return sets.filter(s => s.r).map(s => ({ w: kg + b * (s.w || 0), r: s.r, o: s })).filter(s => s.w > 0);
 }
-const poWt = x => bwKind(x) && BW.length ? true : poW(x);
+const poWt = (x, std) => bwKind(x) && BW.length ? true : poW(x, std);
 /* USER 2026-12-30: progressive overload = best set of the workout: estimated 1RM (Epley), without weight the most reps, holds the longest time */
 const poBest = (x, sets, wt) => { const k = kindOf(x); return Math.max(0, ...poSets(x, sets, wt).map(s => wt || k === "cardio" ? e1(s) : k === "hold" ? s.sec || 0 : s.r || s.sec || 0)); };
 const topOf = sets => sets.reduce((b, s) => !b || e1(s) > e1(b) ? s : b, null);
@@ -5626,7 +5627,7 @@ function paintGymDet() {
   }
   (e.ex || []).forEach(it => {
     const w = mk("div", "gDx" + (it.nc ? " nc" : "")), h = mk("div", "gDxH");
-    const nb = mk("button", "gExN", exName(it.x)); nb.addEventListener("click", () => openExHist(it.x)); h.appendChild(nb);
+    const nb = mk("button", "gExN", exName(it.x)); nb.addEventListener("click", () => openExHist(it.x, notGym(e.plan) ? undefined : stdOf(e).s)); h.appendChild(nb);
     if (kindOf(it.x) !== "time") {
       const t = mk("button", "gNc" + (it.nc ? " on" : "")); t.appendChild(mk("span", "sw")); t.appendChild(document.createTextNode("Nicht vergleichbar"));
       t.setAttribute("role", "switch"); t.setAttribute("aria-checked", it.nc ? "true" : "false");
@@ -5644,12 +5645,13 @@ on("gDetDel", () => {
   if (!gDet) return; const g = gDet;
   gAsk("", "Eintrag löschen?", "Dieses Workout wird aus dem Verlauf entfernt.", [{ t: "Löschen", cls: "red", fn: () => { $("gDetM").classList.remove("on"); gDet = null; removeEntry(g.k, "gym", g.id); say("Gelöscht."); } }, { t: "Abbrechen", cls: "dark" }]);
 });
-function openExHist(x) {
-  const ex = EX[x] || {}; $("gExT").textContent = exName(x); $("gExS").textContent = ex.note || "";
+/* std: studio key, "" = workouts without a studio, left out = all workouts (Mobility, EMOM) */
+function openExHist(x, std) {
+  const ex = EX[x] || {}; $("gExT").textContent = exName(x); $("gExS").textContent = [std == null || !stdReg().size ? "" : stdName(std), ex.note].filter(Boolean).join(" · ");
   const B = $("gExB"); B.textContent = "";
   const rows = [];
-  gymAll().forEach(({ k, e }) => (e.ex || []).forEach(it => { if (it.x === x && it.sets.length) rows.push({ k, e, it }); }));
-  const wt = poWt(x), bk = bwKind(x), comp = rows.filter(r => !r.it.nc).map(r => poSets(x, poLoad(x, r.it.sets, r.e.t), wt)).filter(S => S.length);
+  gymAll().forEach(({ k, e }) => (stdIs(e, std) && e.ex || []).forEach(it => { if (it.x === x && it.sets.length) rows.push({ k, e, it }); }));
+  const wt = poWt(x, std), bk = bwKind(x), comp = rows.filter(r => !r.it.nc).map(r => poSets(x, poLoad(x, r.it.sets, r.e.t), wt)).filter(S => S.length);
   if (!rows.length) B.appendChild(mk("div", "muted", "Noch keine Sätze gespeichert."));
   else {
     if (kindOf(x) !== "time") {
@@ -5770,17 +5772,19 @@ const volT = (x, v) => { const k = kindOf(x); if (k === "cardio") return kgT(Mat
 function renderGymStats() {
   const B = $("ovGym"); B.textContent = "";
   // USER 2026-12-30: per chosen workout the exercises of its latest version, i.e. of the last time it was done (cycling counts for
-  // Zone 2). The history of an exercise takes in all its sets, from the app and from Strong.
+  // Zone 2). USER 2026-12-31: every gym (studio) has its own progressive overload. Inside a studio the history of an exercise takes in
+  // the sets of all workouts there; workouts without a studio stay among themselves. Studios: last visited first, "Ohne Studio" last.
   const cut = Date.now() - 60 * 864e5, gs = new Map(), done = new Set(), all = gymAll().filter(r => !notGym(r.e.plan));
   $("poPick").style.display = all.length ? "" : "none";
   const rec = all.filter(r => r.e.t >= cut);
   rec.filter(r => poShown(r.e)).forEach(({ e }) => {
-    const k = poKey(e), xs = e.dl || e.quick ? [] : [...new Set((e.ex || []).filter(it => it.x !== "cycling" && it.sets.length).map(it => it.x))]; if (done.has(k) || !xs.length) return;
-    done.add(k); gs.set(planName(e.plan, e), xs);
+    const o = stdOf(e), k = tfKey(e), xs = e.dl || e.quick ? [] : [...new Set((e.ex || []).filter(it => it.x !== "cycling" && it.sets.length).map(it => it.x))]; if (done.has(k) || !xs.length) return;
+    done.add(k); if (!gs.has(o.s)) gs.set(o.s, []); gs.get(o.s).push([stdSplit(planName(e.plan, e)).base, xs, o.s]);
   });
-  $("ovGymSub").textContent = poRows(B, [...gs]) ? "" : rec.length && !rec.some(r => poShown(r.e)) ? "Von den ausgewählten Workouts gibt es in den letzten 60 Tagen keins." : all.length ? "Kein Workout in den letzten 60 Tagen. Importiere deinen aktuellen Strong-Export." : "Sobald du deinen Strong-Export importierst, siehst du hier deinen Fortschritt.";
+  const L = [...gs].sort((a, b) => !a[0] - !b[0]).flatMap(([s, G]) => G.map((g, i) => i || (gs.size === 1 && !s) ? g : [...g, stdName(s)]));
+  $("ovGymSub").textContent = poRows(B, L) ? "" : rec.length && !rec.some(r => poShown(r.e)) ? "Von den ausgewählten Workouts gibt es in den letzten 60 Tagen keins." : all.length ? "Kein Workout in den letzten 60 Tagen. Importiere deinen aktuellen Strong-Export." : "Sobald du deinen Strong-Export importierst, siehst du hier deinen Fortschritt.";
   // body weight: only offered when a listed exercise needs it
-  const need = [...gs.values()].flat().some(bwKind), bb = $("bwBtn"), cur = BW[BW.length - 1];
+  const need = L.flatMap(g => g[1]).some(bwKind), bb = $("bwBtn"), cur = BW[BW.length - 1];
   bb.style.display = need || BW.length ? "" : "none"; bb.textContent = cur ? "Körpergewicht: " + kgT(cur.kg) + " kg" : "Körpergewicht eintragen";
   $("bwHint").textContent = need && !cur ? "Für Klimmzüge und Dips braucht die App dein Körpergewicht. Ohne zählt nur das Zusatzgewicht, Übungen mit Unterstützung (Assisted) haben noch keinen Wert." : "";
   renderTF();
@@ -5854,8 +5858,8 @@ function tfVal(f, r) {
 function tfSet(k, id, key, v) {
   edit(k, d => { const y = d.gym.find(z => z.id === id); if (!y) return; y.f = Object.assign({}, y.f); if (v == null) delete y.f[key]; else y.f[key] = v; if (!Object.keys(y.f).length) delete y.f; });
 }
-/* workouts of the same kind: same former plan or same name, also across app and Strong when linked in the import (poKey) */
-const tfKey = e => poKey(e);
+/* workouts of the same kind: same former plan or same name, also across app and Strong when linked in the import (poKey), and only in the same studio */
+const tfKey = e => { const o = stdOf(e); return o.s + "|" + o.b; };
 /* % volume change against the last comparable workout of the same plan, or null */
 function tfDelta(r, all) {
   const e = r.e; if (!tfAsks(e) || e.dl || !e.ex) return null;
@@ -5949,20 +5953,21 @@ function renderEmomStats() {
   const any = xs.length && poRows(B, [[null, xs]], true);
   $("ovEmomSub").textContent = any ? "" : "Sobald du EMOM-Wiederholungen speicherst, siehst du hier deinen Fortschritt.";
 }
-/* groups: [[title|null, [exercise ids]]] → one tile per exercise; returns whether any row has data.
+/* groups: [[title|null, [exercise ids], studio key (left out = all workouts), studio heading]] → one tile per exercise; returns whether any row has data.
    Value = best set of a workout (poBest); sum: all rounds together (EMOM, where holding the reps over the rounds is the point) */
 function poRows(B, groups, sum) {
   let any = false;
   const DAYS = 60, now = Date.now(), cut = now - DAYS * 864e5;
-  groups.forEach(([title, xs]) => {
+  groups.forEach(([title, xs, std, head]) => {
+    if (head) B.appendChild(mk("div", "gStd", head));
     if (title) B.appendChild(mk("div", "gStH", title));
     xs.forEach(x => {
-      const pts = [], wt = !sum && poWt(x);   // newest first: { t, v }
+      const pts = [], wt = !sum && poWt(x, std);   // newest first: { t, v }
       gymAll().forEach(({ e }) => {
-        if (e.dl) return; const S = (e.ex || []).filter(it => it.x === x && !it.nc).flatMap(it => it.sets), v = S.length ? (sum ? volOf(x, S) : poBest(x, poLoad(x, S, e.t), wt)) : 0;
+        if (e.dl || !stdIs(e, std)) return; const S = (e.ex || []).filter(it => it.x === x && !it.nc).flatMap(it => it.sets), v = S.length ? (sum ? volOf(x, S) : poBest(x, poLoad(x, S, e.t), wt)) : 0;
         if (v > 0) pts.push({ t: e.t, v });
       });
-      if (poRow(B, exName(x), pts, v => wt ? "≈ " + kgT(Math.round(v * 2) / 2) + " kg" : !sum && kindOf(x) === "w" ? Math.round(v) + " Wdh." : volT(x, v), () => openExHist(x))) any = true;
+      if (poRow(B, exName(x), pts, v => wt ? "≈ " + kgT(Math.round(v * 2) / 2) + " kg" : !sum && kindOf(x) === "w" ? Math.round(v) + " Wdh." : volT(x, v), () => openExHist(x, std))) any = true;
     });
   });
   poDraw(B);
@@ -6189,7 +6194,7 @@ const exNorm = n => String(n).toLowerCase().replace(/\s+/g, " ").trim();
 const exAuto = n => Object.keys(EX).find(id => exNorm(EX[id].n) === exNorm(n));
 const exId = n => exMap[n] && EX[exMap[n]] ? exMap[n] : exMap[n] === "" ? "s:" + n : exAuto(n) || "s:" + n;
 /* which kind of session a workout is: a known plan by name, stretching routines → Mobility, else a gym workout ("X") */
-const scPlan = w => { const p = [...PLANS, ...(MY && MY.plans || [])].find(p => scKey(p.name) === scKey(w.raw)); return p ? p.id : /stretch|dehn|mobility/i.test(w.raw) ? "S" : "X"; };
+const scPlan = w => { const at = stdAt(w.raw), n = at ? at[1] : w.raw, p = [...PLANS, ...(MY && MY.plans || [])].find(p => scKey(p.name) === scKey(w.raw)); if (at && !p) { const m = PLANS.find(p => isMobP(p.id) && scKey(p.name) === scKey(n)); if (m) return m.id; } return p ? p.id : /stretch|dehn|mobility/i.test(n) ? "S" : "X"; };
 const scCls = id => isMobP(id) ? "m" : id === "E" ? "e" : "g";
 /* The entries the workouts of a file already have here (Map workout → entry): imported before, or logged in the app. App entries are
    never overwritten or doubled, however often a file is imported: same time first, then the same day with the same workout name or at
@@ -6218,7 +6223,7 @@ function scSugEx(n, own) {
 }
 /* workout: same start of the name ("Full Body A: …" / "Full Body A (…)"), else the one with most exercises in common (at least half) */
 function scSugWk(k, ws, X) {
-  const F = [...new Set(ws.filter(w => scCls(scPlan(w)) === "g").slice().reverse().map(w => scKey(w.name)))], st = n => n.split(/[:(–-]/)[0].trim(), a = F.filter(f => st(f) === st(k));
+  const F = [...new Set(ws.filter(w => scCls(scPlan(w)) === "g" && !stdAt(w.name)).slice().reverse().map(w => scKey(w.name)))], st = n => n.split(/[:(–-]/)[0].trim(), a = F.filter(f => st(f) === st(k));
   if (a.length && st(k)) return a[0];
   const me = gymAll().find(r => wkOwn(r.e) === k && r.e.ex && r.e.ex.length); if (!me) return "";
   const xs = me.e.ex.map(i => i.x); let best = "", sc = 0;
@@ -6226,19 +6231,57 @@ function scSugWk(k, ws, X) {
   return best;
 }
 /* USER 2026-12-30: which workouts (by name) are tracked, atem.poSel {name key: 1|0}. Progressive Overload lists only the exercises of
-   these; the history of an exercise still takes in its sets from every other workout. No choice yet or a new name = shown. */
+   these; the history of an exercise still takes in its sets from the other workouts in the same studio. No choice yet or a new name = shown. */
 let poSel = lsGet("atem.poSel", {}) || {};
 /* A workout logged in the app and the same one in Strong may have different names: atem.wkMap {app name key: Strong name key, "" = own} */
 let wkMap = lsGet("atem.wkMap", {}) || {};
-const wkOwn = e => scKey((PLANS.find(p => p.id === e.plan) || { name: planName(e.plan, e) }).name);
+const wkOwn = e => scKey(e.name && e.name.includes("@") ? e.name : (PLANS.find(p => p.id === e.plan) || { name: planName(e.plan, e) }).name);
 const wkTo = (k, M) => { for (let i = 0; i < 5 && M[k]; i++) k = M[k]; return k; };
+/* ---------- Fitnessstudio (USER 2026-12-31) ----------
+   The studio stands in the workout name in Strong: "Full Body A @ Studio". Once a studio is known, its name is also found without the @
+   ("Full Body A – Studio", "Studio: Full Body A"). Names without one can be assigned by hand: atem.stdMap {name key: studio, "" = none}.
+   Spelling differences in case, spaces and hyphens don't matter (stdK). */
+let stdMap = lsGet("atem.stdMap", {}) || {};
+const stdK = s => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "") || String(s).trim().toLowerCase();
+const stdTrim = s => s.replace(/^[\s\-–—|:,;·/]+|[\s\-–—|:,;·/]+$/g, "").replace(/\(\s*\)/g, "").trim();
+/* "@" spelling → [studio, rest of the name] or null; a name that starts with "@" has the studio as its first word */
+function stdAt(name) {
+  const n = scClean(name), i = n.lastIndexOf("@"); if (i < 0) return null;
+  let a = n.slice(0, i).trim(), b = n.slice(i + 1).trim();
+  if (/[([]$/.test(a)) { a = a.slice(0, -1); b = b.replace(/[)\]]$/, ""); }
+  a = stdTrim(a); b = stdTrim(b); if (!b) return null;
+  if (!a) { const m = /^(\S+)\s+(.+)$/.exec(b); return m ? [stdTrim(m[1]), stdTrim(m[2])] : [b, "Workout"]; }
+  return [b, a];
+}
+/* all known studios {key: name as written}, names = workout names of an open import, newest first */
+const stdReg = names => names ? stdRegOf(names) : once("stdReg", () => stdRegOf([]));
+function stdRegOf(names) {
+  const R = new Map(), add = s => { if (s && !R.has(stdK(s))) R.set(stdK(s), s); };
+  [...names, ...gymAll().map(r => r.e.name || "")].forEach(n => { if (n.includes("@")) add((stdAt(n) || [])[0]); });
+  Object.values(stdMap).forEach(s => add(typeof s === "string" ? s.trim() : "")); return R;
+}
+const stdName = s => s ? stdReg().get(s) || s : "Ohne Studio";
+/* workout name → { s: studio key or "", base: name without the studio }; hand: false leaves out what was assigned by hand */
+function stdSplit(name, R = stdReg(), hand = true) {
+  const at = stdAt(name); if (at) return { s: stdK(at[0]), base: at[1] };
+  const n = scClean(name), set = hand ? stdMap[scKey(name)] : undefined; if (set === "") return { s: "", base: n };
+  let o = { s: "", base: n };
+  for (const [k, d] of [...R].sort((a, b) => b[0].length - a[0].length)) {
+    const w = d.match(/[\p{L}\p{N}]+/gu); if (k.length < 3 || !w) continue;
+    const m = new RegExp("(^|[^\\p{L}\\p{N}])" + w.join("[^\\p{L}\\p{N}]*") + "(?![\\p{L}\\p{N}])", "iu").exec(n);
+    if (m) { o = { s: k, base: stdTrim(n.slice(0, m.index) + m[1] + n.slice(m.index + m[0].length)) || n }; break; }
+  }
+  return typeof set === "string" ? { s: stdK(set), base: o.base } : o;
+}
+const stdOf = e => { const k = poKey(e); return once("std:" + k, () => { const o = stdSplit(k); return { s: o.s, b: scKey(o.base) }; }); };
+const stdIs = (e, std) => std == null || stdOf(e).s === std;
 const poKey = e => wkTo(wkOwn(e), wkMap), poShown = e => poSel[poKey(e)] !== 0;
-/* names to choose from: of the file and of the app's own log of the last 60 days */
+/* names to choose from: of the file and of the app's own log of the last 60 days (without a file: all) */
 function scNames(ws, M) {
   const N = new Map(), add = (k, name, t, c) => { const o = N.get(k) || { k, name, n: 0, t: 0 }; o.n += c; if (t > o.t) { o.t = t; o.name = name; } N.set(k, o); };
   ws.filter(w => scCls(scPlan(w)) === "g").forEach(w => add(wkTo(scKey(w.name), M), w.name, w.t, 1));
   const inF = new Set(N.keys()), cut = Date.now() - 60 * 864e5;
-  gymAll().filter(r => !notGym(r.e.plan) && (!ws.length || r.e.t >= cut)).forEach(({ e }) => { const k = wkTo(wkOwn(e), M); if (!inF.has(k)) add(k, planName(e.plan, e), e.t, 1); });
+  gymAll().filter(r => !notGym(r.e.plan) && (!ws.length || (r.e.src !== "strong" && r.e.t >= cut))).forEach(({ e }) => { const k = wkTo(wkOwn(e), M); if (!inF.has(k)) add(k, planName(e.plan, e), e.t, 1); });
   const L = [...N.values()].sort((a, b) => b.t - a.t), last = L.length ? L[0].t : 0, first = !Object.keys(poSel).length;
   // first time: what was done in the last 60 days before the newest workout; later the saved choice
   return L.map(o => Object.assign(o, { on: o.k in poSel ? poSel[o.k] === 1 : !first || o.t > last - 60 * 864e5 }));
@@ -6246,21 +6289,35 @@ function scNames(ws, M) {
 function scSelUI(L) {
   if (!SC.sel.length) return;
   L.appendChild(mk("div", "scH", "Welche Workouts möchtest du verfolgen?"));
-  L.appendChild(mk("div", "muted scAsk", "Progressive Overload zeigt nur die Übungen dieser Workouts. Machst du eine davon auch in einem anderen Workout, zählt das mit."));
+  L.appendChild(mk("div", "muted scAsk", "Progressive Overload zeigt nur die Übungen dieser Workouts. Machst du eine davon im selben Studio auch in einem anderen Workout, zählt das mit."));
+  const R = stdReg((SC.ws || []).map(w => w.name).reverse()), stdV = o => o.k in SC.std ? SC.std[o.k] : R.get(stdSplit(o.name, R).s) || "", subs = new Map();
   const box = mk("div", "scPick"); L.appendChild(box);
   SC.sel.forEach(o => {
     const b = mk("button", "hrow"), c = mk("span", "chk"), nm = mk("span", "nm", o.name); c.innerHTML = CHECK;
-    nm.appendChild(mk("small", "", o.n + "× · zuletzt " + new Date(o.t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" })));
+    const sm = mk("small"), sub = () => { sm.textContent = o.n + "× · zuletzt " + new Date(o.t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "numeric" }) + (stdV(o) ? " · Studio: " + stdV(o) : ""); }; sub(); subs.set(o.k, sub); nm.appendChild(sm);
     const paint = () => { c.classList.toggle("on", o.on); c.style.background = o.on ? "var(--org)" : ""; b.setAttribute("aria-checked", o.on ? "true" : "false"); };
     b.setAttribute("role", "checkbox"); b.appendChild(c); b.appendChild(nm); b.addEventListener("click", () => { o.on = !o.on; paint(); }); paint(); box.appendChild(b);
   });
+  // names without "@": the studio can be typed in
+  const H = SC.sel.filter(o => !stdAt(o.name)); if (!H.length) return;
+  const d = mk("details", "scOld scStd"), dl = mk("datalist"), m = mk("div", "scMap"); d.open = !!SC.stdOpen; d.addEventListener("toggle", () => { SC.stdOpen = d.open; });
+  d.appendChild(mk("summary", "", "Fitnessstudio zuordnen"));
+  d.appendChild(mk("div", "muted scAsk", "Jedes Studio hat sein eigenes Progressive Overload. Schreib es in Strong mit @ in den Workout-Namen, z. B. „Full Body A @ Studio“. Für Workouts ohne @ trägst du es hier ein."));
+  dl.id = "stdL"; R.forEach(v => { const p = mk("option"); p.value = v; dl.appendChild(p); }); d.appendChild(dl);
+  H.forEach(o => {
+    const w = mk("div", "set"), i = mk("input", "fIn"); i.type = "text"; i.maxLength = 40; i.placeholder = "Ohne Studio"; i.autocomplete = "off"; i.setAttribute("list", "stdL"); i.setAttribute("aria-label", "Studio für " + o.name); i.value = stdV(o);
+    i.addEventListener("input", () => { SC.std[o.k] = i.value.replace(/@/g, "").replace(/\s+/g, " ").trim(); subs.get(o.k)(); });
+    w.appendChild(mk("label", "", o.name)); w.appendChild(i); m.appendChild(w);
+  });
+  d.appendChild(m); L.appendChild(d);
 }
-const scSelSave = () => { SC.sel.forEach(o => { poSel[o.k] = o.on ? 1 : 0; }); lsSet("atem.poSel", poSel); };
-on("poPick", () => { SC = { pick: 1, sel: scNames([], wkMap) }; $("scT").textContent = "Workouts auswählen"; $("scSum").textContent = ""; $("scGo").textContent = "Speichern"; $("scList").textContent = ""; scSelUI($("scList")); $("scM").classList.add("on"); });
+const scSelSave = () => { SC.sel.forEach(o => { poSel[o.k] = o.on ? 1 : 0; }); lsSet("atem.poSel", poSel);
+  Object.entries(SC.std).forEach(([k, v]) => { stdMap[k] = v; }); if (Object.keys(SC.std).length) lsSet("atem.stdMap", stdMap); memo = null; };
+on("poPick", () => { SC = { pick: 1, std: {}, sel: scNames([], wkMap) }; $("scT").textContent = "Workouts auswählen"; $("scSum").textContent = ""; $("scGo").textContent = "Speichern"; $("scList").textContent = ""; scSelUI($("scList")); $("scM").classList.add("on"); });
 let SC = null;   // pending import shown in the dialog
 function scOpen(txt) {
   const ws = parseStrong(txt), end = ws[ws.length - 1].t, isG = r => scCls(r.e.plan) === "g";
-  SC = { ws, kinds: scKinds(ws), map: {}, wk: {}, sel: [], ask: [], askW: [], known: new Set() };
+  SC = { ws, kinds: scKinds(ws), std: {}, map: {}, wk: {}, sel: [], ask: [], askW: [], known: new Set() };
   $("scT").textContent = "Aus Strong übernehmen"; $("scGo").textContent = "Übernehmen";
   // exercises of the last 90 days without a known name: ask whether they continue an exercise from the app's own log
   SC.own = [...new Set(gymAll().filter(isG).flatMap(r => (r.e.ex || []).map(i => i.x)))].filter(x => EX[x] && x !== "cycling").sort((a, b) => exName(a).localeCompare(exName(b)));
@@ -6280,7 +6337,7 @@ function scPaint() {
   const M = scMatch(ws, scW1(), scX1), nw = ws.filter(w => !M.has(w) || M.get(w).quick).length, own = ws.filter(w => M.has(w) && M.get(w).src !== "strong" && !M.get(w).quick).length;
   $("scSum").textContent = ws.length + (ws.length === 1 ? " Workout" : " Workouts") + " vom " + f(ws[0].t) + " bis " + f(ws[ws.length - 1].t) + " gefunden, davon " + nw + " neu." + (own ? " " + own + (own === 1 ? " hast du schon in der App getrackt, es bleibt" : " hast du schon in der App getrackt, sie bleiben") + " unverändert." : "");
   const old = new Map(SC.sel.map(o => [o.k, o.on])); SC.sel = scNames(ws, scW1()).map(o => old.has(o.k) ? Object.assign(o, { on: old.get(o.k) }) : o);
-  const open = L.querySelector("details[open]"); L.textContent = ""; scSelUI(L);
+  const open = L.querySelector("details[open]:not(.scStd)"); L.textContent = ""; scSelUI(L);
   const pick = (id, label, opts, val, set) => { const r = mk("div", "set"), s = mk("select", "fIn"); s.setAttribute("aria-label", label); opts.forEach(([v, t]) => { const o = mk("option", "", t); o.value = v; s.appendChild(o); }); s.value = val; s.addEventListener("change", () => { set(s.value); scPaint(); }); r.appendChild(mk("label", "", label)); r.appendChild(s); return { id, r }; };
   const W = SC.askW.map(o => pick("w:" + o.k, o.name, [["", "Eigenes Workout"], ...SC.inF], SC.wk[o.k], v => { SC.wk[o.k] = v; }));
   const E = SC.ask.map(n => pick(n, n, [["", "Eigene Übung"], ...SC.own.map(x => [x, exName(x)])], SC.map[n], v => { SC.map[n] = v; }));
@@ -6306,16 +6363,16 @@ function scApply() {
   const exOf = e => { const x = exId(e.n), o = { x, nc: false, sets: e.sets.map(s => scSet(s, kindOf(x))) }; if (x !== "s:" + e.n) o.n = e.n; return o; };
   // two Strong exercises that belong to the same one here become one item, so nothing is counted twice
   const exAll = L => { const out = []; L.forEach(i => { const h = out.find(o => o.x === i.x); if (h) h.sets = h.sets.concat(i.sets); else out.push(i); }); return out; };
-  let n = 0, own = 0;
+  let n = 0, own = 0, ren = 0;
   ws.forEach(w => {
     const k = dkey(new Date(w.t)), m = M.get(w), have = m && D(k).gym.find(e => e.id === m.id), pid = scPlan(w);
     if (have && have.src !== "strong") {
       if (!have.quick) { own++; return; }   // logged in the app with its sets: that entry stays as it is
       // nachgetragen without sets: now it gets them
-      delete have.quick; Object.assign(have, { t: w.t, end: w.t + w.dur * 1000, src: "strong", name: w.name, ex: exAll(w.ex.map(exOf)) }); saveDay(k, true); n++; return;
+      delete have.quick; Object.assign(have, { t: w.t, end: w.t + w.dur * 1000, src: "strong", name: w.name, ex: exAll(w.ex.map(exOf)) }, pid === "X" ? { plan: pid } : {}); saveDay(k, true); n++; return;
     }
-    if (have) {   // imported before: only follow a changed exercise choice
-      let ch = false;
+    if (have) {   // imported before: only follow a changed exercise choice and a new name in Strong (e.g. the studio added)
+      let ch = false; if (have.name !== w.name) { have.name = w.name; have.plan = pid; ch = true; ren++; }
       (have.ex || []).forEach(i => {
         const nm = i.n || (String(i.x).startsWith("s:") ? i.x.slice(2) : null); if (!nm) return;
         const x = exId(nm); if (x === i.x || have.ex.some(o => o !== i && o.x === x)) return;
@@ -6330,7 +6387,7 @@ function scApply() {
   daysSave();
   SC = null; $("scM").classList.remove("on");
   renderAll();
-  $("gMyNote").textContent = n + (n === 1 ? " Workout" : " Workouts") + " aus Strong übernommen." + (own ? " " + own + " hattest du schon in der App getrackt, " + (own === 1 ? "es bleibt" : "sie bleiben") + " unverändert." : "");
+  $("gMyNote").textContent = n + (n === 1 ? " Workout" : " Workouts") + " aus Strong übernommen." + (own ? " " + own + " hattest du schon in der App getrackt, " + (own === 1 ? "es bleibt" : "sie bleiben") + " unverändert." : "") + (ren ? " " + ren + (ren === 1 ? " Workout hat" : " Workouts haben") + " den neuen Namen aus Strong." : "");
 }
 on("gMyImp", () => $("gMyFile").click());
 $("gMyFile").addEventListener("change", async e => {
