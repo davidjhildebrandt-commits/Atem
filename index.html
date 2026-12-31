@@ -350,7 +350,8 @@
   .cons .trk i{display:block;height:100%;border-radius:5px}
   .cons .pc{text-align:right;color:#ddd}
   .cons .pc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
-  .scoreIn{font-weight:600;color:var(--org);margin-left:6px}
+  .scoreIn{white-space:nowrap;font-weight:600;color:var(--org);margin-left:6px}
+  .card h3 .scoreIn small{font-size:var(--t14);font-weight:500;color:var(--txt)}
   .cbSeg small{opacity:.65;font-size:var(--t11);white-space:nowrap}
   .qkT{width:100%;border-collapse:collapse;font-size:var(--t13);margin-bottom:8px}
   .qkT th,.qkT td{padding:6px 3px;text-align:center;border-bottom:1px solid #ffffff10;font-variant-numeric:tabular-nums}
@@ -914,7 +915,6 @@ body{-webkit-font-smoothing:antialiased}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:4px 0 0}
 .cal span{font-size:var(--t12);color:#8f8881;text-align:center}
 .cal .fu{display:grid;place-items:center;min-height:44px;font-variant-numeric:tabular-nums;opacity:.6}
-.calL b{margin-right:auto;font-size:var(--t13);font-weight:600;color:var(--txt)}
 .moNav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .moNav b{font-size:var(--t15);font-weight:600}
 .cal button{height:34px;padding:0;border-radius:10px;font-size:var(--t12);font-variant-numeric:tabular-nums}
@@ -1472,7 +1472,7 @@ html.shortvp{--tabpad:4px}
     </div>
     <div class="card">
       <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span></h3>
-      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele im gewählten Monat erreicht hast, im laufenden Monat bis heute. Je heller ein Tag, desto mehr geschafft. Tippe auf einen Tag für Details. Wasserfasten zählt über 12 Monate.</div>
+      <div class="muted info" style="margin-bottom:8px">Die Prozentzahl zeigt, wie gut du die Ziele des gewählten Reiters in diesem Monat erreicht hast, im laufenden Monat bis heute. Je heller ein Tag, desto mehr geschafft. Tippe auf einen Tag für Details. Wasserfasten zählt über 12 Monate.</div>
       <div class="nav moNav">
         <button id="ovPrev" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <b id="ovMon" aria-live="polite"></b>
@@ -3703,10 +3703,10 @@ function renderCons() {
   $("ovMon").textContent = m0.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
   $("ovPrev").disabled = consOff <= minOff; $("ovNext").disabled = consOff >= 0;
   const G = [["habits", "Habits"], ["training", "Training"], ["food", "Ernährung"]].map(([id, name]) => ({ id, name, rows: [], pcs: [], has: [] }));
-  let grp = G[0]; const pcs = [];
-  // pc null = nothing was due yet (first days of a month): no share, left out of the averages
+  let grp = G[0];
+  // pc null = nothing was due yet (first days of a month): no share, left out of the average
   const consRow = (name, color, pc, lbl) => {
-    if (pc != null) { pcs.push(pc); grp.pcs.push(pc); }
+    if (pc != null) grp.pcs.push(pc);
     const r = mk("div", "cons"); r.appendChild(mk("span", "", name));
     const trk = mk("span", "trk"), bar = mk("i"); bar.style.width = (pc || 0) + "%"; bar.style.background = color; trk.appendChild(bar); r.appendChild(trk);
     r.appendChild(mk("span", "pc", pc == null ? "–" : lbl)); if (pc != null) r.title = pc + " %"; grp.rows.push(r);
@@ -3742,16 +3742,16 @@ function renderCons() {
   const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) + " %" : "–", GS = G.filter(g => g.rows.length), cg = GS.find(g => g.id === consTab) || GS[0];
   const S = $("ovSeg"); S.textContent = ""; S.style.display = GS.length > 1 ? "" : "none";
   GS.forEach(g => { const b = mk("button", g === cg ? "on" : "", g.name); b.addEventListener("click", () => { consTab = g.id; lsSet("atem.consTab", consTab); renderCons(); }); S.appendChild(b); });
-  // USER 2026-12-31: no percentages in the tabs (too wide); the share of the open group stands under its calendar
-  const C = $("ovCons"); C.textContent = ""; if (cg && cg.has.length) consCal(C, cg, month, tk, cg.name + " " + avg(cg.pcs)); if (cg) cg.rows.forEach(r => C.appendChild(r));
-  $("ovScore").textContent = avg(pcs);
+  // USER 2026-12-31: no percentages in the tabs (too wide); the one beside the title belongs to the open group
+  const C = $("ovCons"); C.textContent = ""; if (cg && cg.has.length) consCal(C, cg, month, tk); if (cg) cg.rows.forEach(r => C.appendChild(r));
+  const sc = $("ovScore"); sc.textContent = ""; if (cg) { sc.appendChild(mk("small", "", cg.name + " ")); sc.appendChild(document.createTextNode(avg(cg.pcs))); }
 }
 on("ovPrev", () => { consOff--; hideTip(); renderCons(); });
 on("ovNext", () => { if (consOff < 0) { consOff++; hideTip(); renderCons(); } });
 
 /* calendar of the month: the more of the group was done on a day, the brighter. Training: one kind of training a day = medium, two = full */
 const CAL_C = ["#2a2725", "#4d3a29", "#7d5630", "#b88446", "#e8a56b"];
-function consCal(C, g, keys, tk, share) {
+function consCal(C, g, keys, tk) {
   const G = mk("div", "cal"), max = g.id === "training" ? Math.min(2, g.has.length) : g.has.length;
   ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].forEach(d => G.appendChild(mk("span", "", d)));
   for (let i = (kdate(keys[0]).getDay() + 6) % 7; i > 0; i--) G.appendChild(mk("span"));
@@ -3766,7 +3766,7 @@ function consCal(C, g, keys, tk, share) {
     G.appendChild(b);
   });
   C.appendChild(G);
-  const L = mk("div", "calL"); L.innerHTML = '<b>' + esc(share) + "</b>nichts" + CAL_C.map(c => '<i style="background:' + c + '"></i>').join("") + (g.id === "training" ? "viel" : "alles"); C.appendChild(L);
+  const L = mk("div", "calL"); L.innerHTML = "nichts" + CAL_C.map(c => '<i style="background:' + c + '"></i>').join("") + (g.id === "training" ? "viel" : "alles"); C.appendChild(L);
 }
 
 /* ================= Profil: Was dir gut tut (matrix) =================
