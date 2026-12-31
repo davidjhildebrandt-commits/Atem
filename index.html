@@ -720,6 +720,12 @@
 .backBtn{display:flex;align-items:center;gap:2px;color:var(--org);font-size:var(--t17);min-height:44px;padding-right:10px;margin-left:-6px}
 .backBtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pgT{font-size:var(--t28);font-weight:500;margin:-6px 0 16px;letter-spacing:.2px}
+.featRow .goTo{width:20px;height:20px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#aboutCard .featRow{border-top:0;margin-top:-8px}
+.abText h4{font-size:var(--t15);font-weight:600;color:var(--org);margin:16px 0 4px}
+.abText p,.donTx{font-size:var(--t15);line-height:1.45;margin:0 0 10px}.abText p:last-child{margin-bottom:0}
+.abText .abBy{color:var(--mute);font-size:var(--t13);margin-top:14px}
+.donTx{margin:12px 2px 0}.donGo{text-align:center;text-decoration:none;margin:14px 0 10px;display:grid;place-items:center}
 .featRow.sub{padding-left:24px;min-height:46px;border-top-color:#ffffff08}
 .featRow.sub .tx b{font-size:var(--t15)}
 .featRow.sub .sw{transform:scale(.85)}
@@ -1580,6 +1586,44 @@ html.tour #abBar{display:none}html.tour #settings.on{animation:none}
     <div class="card">
       <h3><span>Einführung</span></h3>
       <button class="ghost full" id="tourAgain">Tour noch einmal ansehen</button>
+    </div>
+    <div class="card" id="aboutCard">
+      <h3><span>Über die App</span></h3>
+      <button class="featRow" id="toAbout"><span class="tx"><b>Philosophie und Entwickler</b><small id="toAboutSub">Warum es diese App gibt</small></span><svg class="goTo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <div class="tabspace"></div>
+</section>
+
+<!-- ================= ÜBER DIE APP (from Einstellungen) =================
+     The developer's own words. Statements about data must match the code: only the optional reminders use a server (syncPush, push/). -->
+<section id="about" class="screen">
+  <div class="wrap">
+    <div class="hello">
+      <button class="backBtn" id="aboutBack" aria-label="Zurück zu den Einstellungen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Einstellungen</button>
+    </div>
+    <h1 class="pgT">Über die App</h1>
+    <div class="card abText">
+      <h3><span>Meine Philosophie</span></h3>
+      <h4>Deine Daten gehören dir</h4>
+      <p>Deine Einträge bleiben auf deinem Gerät. Es gibt kein Konto, keine Werbung und keine Auswertung durch andere. Nicht einmal ich kann deine Einträge sehen.</p>
+      <h4>Dein Empfinden zählt</h4>
+      <p>Wie du geschlafen hast und wie viel Energie du hast, sagst du selbst und nicht ein Fitness-Tracker. Ich möchte, dass du auf dich hörst und nicht auf gemessene Werte.</p>
+      <h4>Kostenlos für alle</h4>
+      <p>Ich bin überzeugt, dass die Zeit des Zahlens für Software zu Ende geht. Deshalb kostet diese App nichts.<span id="donHint" style="display:none"> Wer sie unterstützen möchte, kann freiwillig spenden.</span></p>
+      <p class="abBy">Der Entwickler</p>
+    </div>
+    <div class="card" id="donCard" style="display:none">
+      <h3><span>App unterstützen</span></h3>
+      <div class="seg" id="donSeg"><button data-v="once">Einmalig</button><button data-v="month">Monatlich</button></div>
+      <p class="donTx" id="donTx"></p>
+      <a class="pbtn org donGo" id="donGo" target="_blank" rel="noopener noreferrer"></a>
+      <div class="muted" id="donNote"></div>
+    </div>
+    <div class="card abText">
+      <h3><span>Datenschutz im Detail</span></h3>
+      <p>Deine Einträge liegen im Speicher dieser App auf deinem Gerät. Backup-Dateien liegen dort, wo du sie speicherst.</p>
+      <p>Einzige Ausnahme sind die Erinnerungen, falls du sie einschaltest. Dann kennt ein kleiner Server die Mitteilungsadresse deines Geräts sowie Art und Uhrzeit der nächsten Erinnerungen, zum Beispiel für das Fasten. Deine übrigen Einträge bekommt er nicht.</p>
     </div>
   </div>
   <div class="tabspace"></div>
@@ -2494,7 +2538,7 @@ function showTab(id) {
   const ng = navOf(id); if (ng && navLast[ng.id] !== id) { navLast[ng.id] = id; lsSet("atem.navSub", navLast); }
   paintNav();
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
-  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", (ng ? b.dataset.nav === ng.id : b.dataset.tab === id) || (id === "timer" && b.dataset.tab === "tab-gym") || (id === "settings" && b.dataset.tab === "tab-stats")));
+  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", (ng ? b.dataset.nav === ng.id : b.dataset.tab === id) || (id === "timer" && b.dataset.tab === "tab-gym") || ((id === "settings" || id === "about") && b.dataset.tab === "tab-stats")));
   $("tabbar").classList.remove("hide");
   if (stale.has(id)) renderView(id);
   const s = $(id); if (s) s.scrollTop = 0;
@@ -2886,6 +2930,28 @@ Object.entries(MX).forEach(([m, btn]) => {
 });
 on("toProfSet", () => { paintGoals(); showTab("settings"); });
 on("setBack", () => { showTab("tab-stats"); const s = $("tab-stats"); s.classList.add("popBack"); setTimeout(() => s.classList.remove("popBack"), 320); });
+
+/* ================= Über die App =================
+   DONATE: links to the developer's donation page at a payment provider. The card stays hidden as long as both are empty.
+   One provider page may serve both (Ko-fi: same address twice). The app only opens the link and sends nothing along. */
+const DONATE = { by: "", once: "", month: "" };
+{
+  const has = k => /^https:\/\//.test(DONATE[k]), ks = ["once", "month"].filter(has);
+  let v = ks[0];
+  const paint = () => {
+    $("donSeg").style.display = ks.length > 1 ? "" : "none";
+    $("donSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+    $("donTx").textContent = v === "month" ? "Mit einem kleinen Betrag jeden Monat hilfst du, dass die App kostenlos bleibt. Du kannst jederzeit kündigen." : "Mit einer Spende hilfst du, dass die App kostenlos bleibt. Den Betrag wählst du selbst.";
+    $("donGo").textContent = v === "month" ? "Monatlich spenden" : "Einmalig spenden"; $("donGo").href = DONATE[v];
+    $("donNote").textContent = "Öffnet " + (DONATE.by || "die Spendenseite") + " im Browser. Die App gibt keine Daten weiter und erfährt nicht, ob du gespendet hast. Alle Funktionen bleiben für jeden gleich.";
+  };
+  if (ks.length) {
+    $("donCard").style.display = $("donHint").style.display = ""; $("toAbout").querySelector("b").textContent = "Philosophie und Spenden"; $("toAboutSub").textContent = "Warum die App kostenlos ist"; paint();
+    on("donSeg", e => { const b = e.target.closest("button"); if (b) { v = b.dataset.v; paint(); } });
+  }
+  on("toAbout", () => showTab("about"));
+  on("aboutBack", () => { showTab("settings"); const s = $("settings"); s.scrollTop = s.scrollHeight; s.classList.add("popBack"); setTimeout(() => s.classList.remove("popBack"), 320); $("toAbout").focus({ preventScroll: true }); });
+}
 
 /* ================= daily check-in ================= */
 const QS = [
