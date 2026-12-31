@@ -167,7 +167,6 @@
   .chartBox svg{width:100%;height:110px;display:block;overflow:visible;touch-action:pan-y}
   .chartBox .ax{font-size:12px;fill:#9a928b}
   .chartBox .gl{stroke:#ffffff12;stroke-width:1}
-  .tip{position:fixed;z-index:40;pointer-events:none;background:#17120d;border:1px solid #4a4540;border-radius:8px;padding:6px 9px;font-size:var(--t12);display:none;white-space:nowrap}
   table.ct{width:100%;border-collapse:collapse;font-size:var(--t12);margin-top:8px}
   table.ct th,table.ct td{padding:5px 4px;text-align:center;border-bottom:1px solid #ffffff10}
   table.ct th{color:var(--mute);font-weight:500}
@@ -1038,8 +1037,24 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 @media (max-width:359px){.tabbar button{font-size:10px;letter-spacing:-.01em}.tabbar{padding-left:6px;padding-right:6px}}
 html.shortvp{--tabpad:4px}
 .iconBtn,#abBar{background:var(--glass),var(--card);box-shadow:var(--rimlight)}
+/* glass bubble with the values of a day or a habit (showTipAt): grows out of the tapped spot and shrinks back into it */
+.tip{position:fixed;z-index:40;pointer-events:none;display:none;scroll-margin-top:env(safe-area-inset-top);/* read by showTipAt */width:max-content;max-width:min(300px,calc(100vw - 24px));padding:12px 16px 13px;border-radius:22px;font-size:var(--t13);line-height:1.35;color:var(--txt);
+  background:linear-gradient(160deg,#ffffff24,#ffffff0a 45%,#ffffff12),color-mix(in srgb,#2a2624 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  box-shadow:inset 0 1px 0 #ffffff4d,inset 0 0 0 .5px #ffffff33,inset 0 -8px 16px -10px #ffffff1f,0 14px 36px #0000008c}
+.tH{display:flex;align-items:baseline;justify-content:space-between;gap:16px;font-size:var(--t15);font-weight:600}
+.tH small{font-size:var(--t12);font-weight:400;color:#cfc8c1;white-space:nowrap}
+.tR{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:2px 8px;margin-top:8px}
+.tR.two{grid-template-columns:8px minmax(0,1fr) auto auto;column-gap:10px}
+.tR i{width:8px;height:8px;border-radius:50%}
+.tR b,.tR em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.tR b{font-weight:600}.tR em{color:#cfc8c1}
+.tR small{font-size:var(--t11);color:#cfc8c1;text-align:right}
+.tC{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:9px}.tH+.tC,.tH+.tN{margin-top:6px}
+.tR+.tC{padding-top:9px;border-top:.5px solid #ffffff2e}
+.tC span{display:inline-flex;align-items:center;gap:5px}.tC i{width:8px;height:8px;border-radius:3px}
+.tN{margin-top:8px;color:#cfc8c1}
+@media (prefers-reduced-motion:no-preference){.tip.mv{transition:left .2s ease-out,top .2s ease-out}}
 #abBar{border-radius:24px}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.tabbar .in{background:#2a2624;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.tabbar .in,.tip{background:#2a2624;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-motion:no-preference){
   .seg button,.tabbar button{transition:color .2s}
   .tabbar button svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
@@ -1922,7 +1937,7 @@ html.shortvp{--tabpad:4px}
   </div>
 </div>
 
-<div class="tip" id="tip"></div>
+<div class="tip" id="tip" role="status"></div>
 <script>
 /* one shared AudioContext for all timers (Atem, Kälte, Gym, Intervall). iOS puts a context into
    "suspended" or "interrupted" after the app was in the background, the screen was locked or another
@@ -3551,14 +3566,11 @@ function trackChart(box, o) {
   keys.forEach((k, i) => { const d = kdate(k); if (i === n - 1 || (i % 7 === 1 && i < n - 4)) s += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (Hh - 5) + '" text-anchor="middle">' + d.getDate() + "." + (d.getMonth() + 1) + '.</text>'; });
   box.innerHTML = s + "</svg>";
   const svg = box.querySelector("svg"), xh = svg.querySelector(".xh");
-  const hover = ev => {
-    const q = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor(((ev.clientX - q.left) / q.width * CW - CL) / slot))), v = vals[i];
+  tipDays(svg, ev => { const q = svg.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.floor(((ev.clientX - q.left) / q.width * CW - CL) / slot))); }, i => {
+    const q = svg.getBoundingClientRect(), v = vals[i], L = o.series.map((z, j) => v[j] ? tipRow(z.color, z.name, o.yFmt(v[j])) : "").join("");
     xh.setAttribute("x", (CL + slot * i).toFixed(1)); xh.setAttribute("width", slot.toFixed(1)); xh.style.display = "";
-    const L = o.series.map((z, j) => v[j] ? esc(z.name) + ": <b>" + o.yFmt(v[j]) + "</b>" : "").filter(Boolean);
-    showTipAt(q.left + X(i) / CW * q.width, q.top + 20, kdate(keys[i]).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" }) + "<br>" + (L.join("<br>") || (done[i] ? "gemacht, ohne Zeit" : "nicht gemacht")));
-  };
-  svg.addEventListener("pointermove", hover); svg.addEventListener("pointerdown", hover);
-  svg.addEventListener("pointerleave", () => { xh.style.display = "none"; hideTip(); });
+    showTipAt(q.left + X(i) / CW * q.width, q.top, tipHead(tipDay(keys[i])) + (L ? '<div class="tR">' + L + "</div>" : '<div class="tN">' + (done[i] ? "gemacht, ohne Zeit" : "nicht gemacht") + "</div>"), { el: svg, off: () => { xh.style.display = "none"; } });
+  });
 }
 on("atManual", () => openEdit(todayK(), "sessions", null));
 
@@ -3735,8 +3747,7 @@ function consCal(C, g, keys, tk) {
     const b = mk("button", k === tk ? "td" : "", String(kdate(k).getDate())); b.style.background = CAL_C[l]; b.style.color = l > 2 ? "#1d0d02" : "#f6f2ec";
     const day = kdate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
     b.setAttribute("aria-label", day + ": " + (on.join(", ") || "nichts"));
-    b.addEventListener("click", () => { const q = b.getBoundingClientRect(); showTipAt(q.left + q.width / 2, q.top - 6, esc(day) + "<br>" + (on.length ? "✓ " + esc(on.join(", ")) : "nichts erledigt")); });
-    b.addEventListener("blur", hideTip);
+    b.addEventListener("click", () => { const q = b.getBoundingClientRect(); if (tipO && tipO.el === b) return hideTip(); showTipAt(q.left + q.width / 2, q.top, tipHead(day, on.length + " von " + g.has.length) + '<div class="tN">' + (on.length ? esc(on.join(", ")) : "nichts erledigt") + "</div>", { el: b, h: q.height }); });
     G.appendChild(b);
   });
   C.appendChild(G);
@@ -4084,8 +4095,46 @@ on("dayOk", () => { $("dayM").classList.remove("on"); dayK = null; });
 
 /* ================= Statistik: month charts ================= */
 const tip = $("tip");
-function hideTip() { tip.style.display = "none"; }
-function showTipAt(x, y, html) { tip.innerHTML = html; tip.style.display = "block"; const w = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, x - w / 2)) + "px"; tip.style.top = (y - 44) + "px"; }
+let tipO = null, tipA = null;   // open bubble {el: what it belongs to, off: clean up}, running animation
+function hideTip() {
+  const o = tipO; if (!o) return; tipO = null; if (o.off) o.off();
+  if (tipA) tipA.cancel();
+  const a = tipA = tip.animate(calmMotion.matches ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: "none" }, { opacity: 1, transform: "scale(1.03)", offset: .25 }, { opacity: 0, transform: "scale(.3)", borderRadius: "60px" }], { duration: 200, easing: "ease-in" });
+  a.onfinish = () => { if (tipA === a) { tipA = null; tip.style.display = "none"; tip.classList.remove("mv"); } };
+}
+/* USER 2026-12-31: glass bubble instead of a plain label. x, y = the tapped spot; it opens above it, else (o.h = height of the
+   tapped thing) below it or beside it. o.el = element it belongs to: a tap anywhere else closes it. o.off runs when it closes */
+function showTipAt(x, y, html, o = {}) {
+  const was = tip.style.display === "block"; if (tipO && tipO.off && tipO.el !== o.el) tipO.off();
+  tipO = o; tip.innerHTML = html; tip.style.display = "block"; tip.classList.toggle("mv", was);
+  const w = tip.offsetWidth, h = tip.offsetHeight, vw = window.innerWidth, vh = window.innerHeight, min = 12 + (parseFloat(getComputedStyle(tip).scrollMarginTop) || 0), max = vh - h - 12;
+  let l = x - w / 2, t = y - h - 10;
+  if (t < min) { if (o.h != null && y + o.h + 10 <= max) t = y + o.h + 10; else { t = min; l = x > vw / 2 ? x - w - 26 : x + 26; } }
+  l = Math.max(12, Math.min(vw - w - 12, l)); t = Math.max(min, Math.min(max, t));
+  tip.style.left = l + "px"; tip.style.top = t + "px"; tip.style.transformOrigin = (x - l) + "px " + (y - t) + "px";
+  if (was && !tipA) return;
+  if (tipA) tipA.cancel();
+  const a = tipA = tip.animate(calmMotion.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(.2)", borderRadius: "60px" }, { opacity: 1, transform: "scale(1.05,1.03)", borderRadius: "26px", offset: .6 }, { transform: "scale(.99)", offset: .82 }, { opacity: 1, transform: "none" }], { duration: calmMotion.matches ? 160 : 340, easing: "ease-out" });
+  a.onfinish = () => { if (tipA === a) tipA = null; };
+}
+const tipDay = k => kdate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+const tipHead = (t, sub) => '<div class="tH"><span>' + esc(t) + "</span>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div>";
+const tipRow = (c, name, v, v2) => '<i style="background:' + c + '"></i><span>' + esc(name) + "</span><b>" + esc(v) + "</b>" + (v2 != null ? "<em>" + esc(v2) + "</em>" : "");
+/* chart with one column per day: mouse = follow, finger = tap or pull sideways; the bubble then stays until the next tap elsewhere.
+   idx(event) → day or -1, show(day) */
+function tipDays(svg, idx, show) {
+  let d = null, last = -1;
+  const go = i => { if (i < 0 || i === last && tipO && tipO.el === svg) return; last = i; show(i); };
+  svg.addEventListener("pointerdown", ev => { d = { x: ev.clientX, y: ev.clientY, on: false }; });
+  svg.addEventListener("pointermove", ev => {
+    if (ev.pointerType === "mouse") return go(idx(ev));
+    if (d && !d.on && Math.abs(ev.clientX - d.x) > 8 && Math.abs(ev.clientX - d.x) > Math.abs(ev.clientY - d.y)) d.on = true;
+    if (d && d.on) go(idx(ev));
+  });
+  svg.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse" && tipO && tipO.el === svg) hideTip(); });
+  svg.addEventListener("click", ev => { const i = idx(ev); if (i < 0 || d && d.on) return; if (i === last && tipO && tipO.el === svg && ev.pointerType !== "mouse") hideTip(); else go(i); });
+}
+document.addEventListener("pointerdown", ev => { if (tipO && !(tipO.el && tipO.el.contains(ev.target))) hideTip(); }, true);
 document.addEventListener("scroll", hideTip, true);
 /* ================= Profil: Habits und Befinden (combined card) =================
    One shared time axis (last 7 or 30 days), no labels left of the chart:
@@ -4147,6 +4196,7 @@ function cbRows() {
   }
   return rows;
 }
+let cbHabitTip = null;   // set by renderCombo
 let cbOrd = null;   // {group: [marker keys in drawing order]}
 /* fills line after line as full as possible (the widest chip left, then the best fitting mix); the caption opens the first line,
    "Alle aus" (key "") closes the last one. Returns the keys in order. */
@@ -4266,40 +4316,32 @@ function renderCombo() {
   s += '<rect class="xh" x="0" y="' + (LT - 2) + '" width="0" height="' + (HH - LT - 12) + '" fill="#ffffff14" pointer-events="none" style="display:none"/></svg>';
   box.innerHTML = s.replace("HH", HH);
   const svg = box.querySelector("svg"), xh = svg.querySelector(".xh");
-  svg.querySelectorAll(".hrow").forEach(g => g.addEventListener("click", e => { e.stopPropagation(); hideTip(); CB.f = CB.f === g.dataset.h ? null : g.dataset.h; cbSave(); renderCombo(); }));
+  svg.querySelectorAll(".hrow").forEach(g => g.addEventListener("click", e => { e.stopPropagation(); const id = g.dataset.h; hideTip(); CB.f = CB.f === id ? null : id; cbSave(); renderCombo(); if (CB.f) cbHabitTip(id); }));
   const tipFor = k => {
-    const out = [];
+    let R = "";
     MS.forEach(m => {
-      if (CB.off[m.k]) return; const v = cbVal(m, k);
-      if (m.kind === "line") { if (v != null) out.push(esc(m.name) + ": <b>" + n1(v) + "</b>"); }
-      else if (m.k === "late") { const g = mealGap(dkey(addDays(kdate(k), 1))); if (g) out.push("Letzte Mahlzeit: <b>" + gapTxt(g.ms) + "</b> vor dem Einschlafen" + (v === 1 ? " (" + esc(m.name) + ")" : "")); else if (v === 1) out.push(esc(m.name) + ": <b>ja</b>"); }
-      else if (v === 1) out.push(esc(m.name) + ": <b>ja</b>");
+      if (CB.off[m.k]) return; const v = cbVal(m, k), g = m.k === "late" ? mealGap(dkey(addDays(kdate(k), 1))) : null;
+      if (m.kind === "line") { if (v != null) R += tipRow(m.color, m.name, n1(v)); }
+      else if (g) R += tipRow(m.color, "Letzte Mahlzeit vor dem Einschlafen", gapTxt(g.ms));
+      else if (v === 1) R += tipRow(m.color, m.name, "ja");
     });
-    const hd = HS.filter(h => h.has(k)).map(h => esc(h.short || h.name) + (h.lbl ? " (" + esc(h.lbl(k)) + ")" : ""));
-    out.push(hd.length ? "✓ " + hd.join(", ") : "keine Habits");
-    return out.join("<br>");
+    const hd = HS.filter(h => h.has(k)).map(h => '<span><i style="background:' + h.color + '"></i>' + esc(h.short || h.name) + (h.lbl ? " (" + esc(h.lbl(k)) + ")" : "") + "</span>").join("");
+    return tipHead(tipDay(k)) + (R ? '<div class="tR">' + R + "</div>" : "") + '<div class="tC">' + (hd || '<span>keine Habits</span>') + "</div>";
   };
-  const hover = ev => {
-    if (ev.target.closest && ev.target.closest(".hrow")) return;
-    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
-    const i = Math.max(0, Math.min(n - 1, Math.floor((px - L) / slot)));
+  tipDays(svg, ev => { if (ev.target.closest && ev.target.closest(".hrow")) return -1; const r = svg.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.floor(((ev.clientX - r.left) / r.width * W - L) / slot))); }, i => {
+    const r = svg.getBoundingClientRect();
     xh.setAttribute("x", (L + slot * i).toFixed(1)); xh.setAttribute("width", slot.toFixed(1)); xh.style.display = "";
-    showTipAt(r.left + X(i) / W * r.width, r.top + 20, kdate(keys[i]).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" }) + "<br>" + tipFor(keys[i]));
+    showTipAt(r.left + X(i) / W * r.width, r.top, tipFor(keys[i]), { el: svg, off: () => { xh.style.display = "none"; } });
+  });
+  // a tapped habit: its days are highlighted, the bubble compares the shown ratings on days with and without it
+  cbHabitTip = id => {
+    const h = HS.find(x => x.id === id), g = [...svg.querySelectorAll(".hrow")].find(x => x.dataset.h === id); if (!h || !g) return;
+    const yes = keys.filter(k => h.has(k)), no = keys.filter(k => !h.has(k)), av = a => a.reduce((x, z) => x + z, 0) / a.length, q = g.getBoundingClientRect();
+    const R = lines.map(m => { const a = yes.map(k => cbVal(m, k)).filter(v => v != null), b = no.map(k => cbVal(m, k)).filter(v => v != null); return a.length && b.length ? tipRow(m.color, m.name, n1(av(a)), n1(av(b))) : ""; }).join("");
+    showTipAt(q.left + q.width / 2, q.top, tipHead(h.name, "an " + yes.length + " von " + n + " Tagen") + (R ? '<div class="tR two"><i></i><small></small><small>Ø mit</small><small>ohne</small>' + R + "</div>" : '<div class="tN">Für einen Vergleich fehlen in diesem Zeitraum noch Check-ins mit und ohne.</div>'), { el: svg, h: q.height });
   };
-  svg.addEventListener("pointermove", hover); svg.addEventListener("pointerdown", hover);
-  svg.addEventListener("pointerleave", () => { xh.style.display = "none"; hideTip(); });
-  // focus summary: Ø of the shown ratings on days with / without the highlighted habit
   const F = $("cbFocus"); F.textContent = "";
-  if (CB.f) {
-    const h = RF, yes = keys.filter(k => h.has(k)), no = keys.filter(k => !h.has(k));
-    const parts = lines.map(m => {
-      const a = yes.map(k => cbVal(m, k)).filter(v => v != null), b = no.map(k => cbVal(m, k)).filter(v => v != null);
-      if (!a.length || !b.length) return null;
-      const av = a.reduce((x, z) => x + z, 0) / a.length, bv = b.reduce((x, z) => x + z, 0) / b.length;
-      return esc(m.name) + " <b>" + n1(av) + "</b> mit, " + n1(bv) + " ohne";
-    }).filter(Boolean);
-    F.innerHTML = "<b>" + esc(h.name) + "</b> an " + yes.length + " von " + n + " Tagen. " + (parts.length ? "Ø " + parts.join(" · ") + "." : "Für einen Vergleich fehlen in diesem Zeitraum noch Check-ins mit und ohne.");
-  } else if (lines.length && HS.length) F.innerHTML = '<span class="muted">Tippe auf ein Habit, um seine Tage oben im Befinden hervorzuheben.</span>';
+  if (lines.length && HS.length) F.appendChild(mk("span", "muted", CB.f ? "Tippe das Habit noch einmal an, um die Hervorhebung zu beenden." : "Tippe auf ein Habit, um seine Tage hervorzuheben und zu vergleichen."));
 }
 on("cbSeg", e => { const b = e.target.closest("button"); if (!b) return; CB.r = Number(b.dataset.r); cbSave(); hideTip(); renderCombo(); });
 
