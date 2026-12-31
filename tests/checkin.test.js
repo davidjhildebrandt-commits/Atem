@@ -105,3 +105,42 @@ pruefe("Check-in: Fragen abschalten und eigene Frage", async a => {
   const c = (await a.tagDaten()).checkin, k = (await a.lies("atem.custom")).marks[0].k;
   assert.equal(c[k], 2); assert.equal(c.wake, undefined);
 });
+
+pruefe("Schlafrad: daneben scrollen verstellt nichts, Ziehen am Griff und am Bogen schon", async a => {
+  const rad = a.s.locator("#ciForm .slpDial"), zeit = () => a.s.locator("#ciForm .slpCol b").allInnerTexts();
+  const cdp = await a.ctx.newCDPSession(a.s), oben = async () => (await rad.boundingBox()).y;
+  // Punkt auf dem Rad: Uhrzeit in Stunden, Abstand zur Mitte in Einheiten der Zeichnung (Ring = 112)
+  const punkt = async (h, r) => { const b = await rad.boundingBox(), w = h / 12 * Math.PI, f = b.width / 264; return [b.x + b.width / 2 + Math.sin(w) * r * f, b.y + b.height / 2 - Math.cos(w) * r * f]; };
+  const wisch = async (von, nach) => {
+    const t = (type, p) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] });
+    await t("touchStart", von);
+    for (let i = 1; i <= 12; i++) await t("touchMove", [von[0] + (nach[0] - von[0]) * i / 12, von[1] + (nach[1] - von[1]) * i / 12]);
+    await t("touchEnd");
+  };
+  const mitte = () => rad.evaluate(e => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  await mitte();
+  assert.deepEqual(await zeit(), ["23:00", "07:00"]);
+
+  // rechts neben dem Ring und in der Mitte: die Seite scrollt, die Zeiten bleiben
+  for (const p of [[6, 142], [6, 20]]) {
+    await mitte(); const y = await oben(), v = await punkt(...p);
+    await wisch(v, [v[0], v[1] - 120]);
+    await a.s.waitForTimeout(300);
+    assert.ok(await oben() < y - 40, "Seite scrollt nicht");
+    assert.deepEqual(await zeit(), ["23:00", "07:00"]);
+  }
+  // Antippen und leichtes Wackeln auf Griff und Bogen verstellt nichts, auch neben der Griffmitte
+  await mitte();
+  for (const p of [[7.6, 112], [3, 112]]) { const v = await punkt(...p); await wisch(v, [v[0], v[1] + 5]); }
+  assert.deepEqual(await zeit(), ["23:00", "07:00"]);
+
+  // Ziehen: die Seite steht still
+  const y = await oben();
+  await wisch(await punkt(7, 112), await punkt(9, 112));
+  const [b1, u1] = await zeit();
+  assert.equal(b1, "23:00"); assert.ok(u1 >= "08:00" && u1 <= "09:10", u1);
+  await wisch(await punkt(3, 112), await punkt(4.5, 112));
+  const [b2, u2] = await zeit();
+  assert.ok(b2 >= "00:00" && b2 < "01:00", b2); assert.ok(u2 > u1, u2);
+  assert.equal(await oben(), y);
+});
