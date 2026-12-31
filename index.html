@@ -142,6 +142,7 @@
   /* ---------- Week view ---------- */
   .wkHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
   .wkHead h3{margin:0}
+  #wkLabel{display:block}#wkLabel small{display:block;margin-top:2px}
   .nav{display:flex;gap:6px}
   .nav button{width:40px;height:40px;border-radius:10px;background:var(--card2);display:grid;place-items:center}
   .nav svg{width:16px;height:16px;stroke:var(--txt);fill:none;stroke-width:2;stroke-linecap:round}
@@ -906,6 +907,10 @@ body{-webkit-font-smoothing:antialiased}
 .cbBox .ax,.cbBox .cnt{fill:#9a928b}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:4px 0 0}
 .cal span{font-size:var(--t12);color:#8f8881;text-align:center}
+.cal .fu{display:grid;place-items:center;min-height:44px;font-variant-numeric:tabular-nums;opacity:.6}
+.calL b{margin-right:auto;font-size:var(--t13);font-weight:600;color:var(--txt)}
+.moNav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.moNav b{font-size:var(--t15);font-weight:600}
 .cal button{height:34px;padding:0;border-radius:10px;font-size:var(--t12);font-variant-numeric:tabular-nums}
 .cal button.td{box-shadow:0 0 0 1.5px var(--card),0 0 0 3px var(--txt)}
 .calL{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin:10px 0 14px;font-size:var(--t12);color:var(--mute)}
@@ -976,6 +981,11 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .mxCols button::after{content:"";position:absolute;inset:-4px -3px}
 /* the tab bar keeps its size, like the one of iOS */
 .tabbar button{font-size:11px}
+/* legend of Habits und Befinden: two groups (Befinden, Habits) */
+#cbChips{display:block}
+.cbG{display:flex;flex-wrap:wrap;gap:6px 5px}.cbG+.cbG{margin-top:10px}
+.cbG button{padding:2px 8px}.cbG button::after{inset:-3px -2px}
+.cbCap{align-self:center;font-size:var(--t12);font-weight:600;color:var(--txt);margin-right:3px}
 /* contrast */
 .cbChips button.off,.cal span,.mxR.na{color:#a19a93}
 .tabbar button{color:#9a928b}
@@ -1005,7 +1015,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .fold.opening>:not(.fh):not(.keep){animation:fi .2s ease-out}
 /* ---------- Liquid Glass (navigation only, content stays plain) ----------
    The selected field is .glass both at rest and while gliding (.glz, see "Liquid Glass" in the script), so nothing jumps at the end. */
-:root{--glass:linear-gradient(180deg,#ffffff2e,#ffffff17);--rimlight:inset 0 1px 0 #ffffff3d,inset 0 -1px 0 #ffffff14,inset 0 0 0 .5px #ffffff26,0 2px 8px #0000004d;--tabh:58px}
+:root{--glass:linear-gradient(180deg,#ffffff2e,#ffffff17);--rimlight:inset 0 1px 0 #ffffff3d,inset 0 -1px 0 #ffffff14,inset 0 0 0 .5px #ffffff26,0 2px 8px #0000004d;--tabh:62px;--ov:6px}
 .seg button.on,.seg.line .ln,.glz,.tabbar button.on::before{background:var(--glass);box-shadow:var(--rimlight)}
 .seg.line .ln>button.on,.seg.line .lk button.on{background:none;box-shadow:none}
 .seg,.tabbar .in{position:relative}
@@ -1014,15 +1024,19 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .gliding.seg button.on,.gliding.seg .ln,.gliding button.on::before{background:none!important;box-shadow:none!important}
 .glz.ul{background:var(--org);box-shadow:none;z-index:2}
 .sliding .lk .on span{border-color:transparent!important}
-.tabbar{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;padding:0 12px var(--tabpad);pointer-events:none}
+.tabbar{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;padding:0 16px var(--tabpad);pointer-events:none}
 .tabbar::before{content:"";position:absolute;inset:-14px 0 0;background:linear-gradient(transparent,var(--bg) 72%);opacity:.94}
-.tabbar .in{pointer-events:auto;padding:4px;border-radius:29px;background:color-mix(in srgb,#2a2624 88%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 0 #ffffff33,inset 0 0 0 .5px #ffffff2b,0 8px 24px #00000073}
+/* measured like the bar of iOS 26: 62 px high, the glass 4 px inside it and wider than its tab (--ov on both sides), so the
+   name stays clear of the round ends */
+.tabbar .in{pointer-events:auto;touch-action:none;padding:4px calc(4px + var(--ov));border-radius:31px;background:color-mix(in srgb,#2a2624 88%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 0 #ffffff33,inset 0 0 0 .5px #ffffff2b,0 8px 24px #00000073}
 .tabbar button{height:calc(var(--tabh) - 8px);z-index:1;color:#cfc8c1}
-.tabbar button.on::before{display:block;top:0;left:0;right:0;bottom:0;height:auto;border-radius:25px;z-index:-1}
-.tabbar .badge{top:4px}
+.tabbar button.on::before{display:block;top:0;left:calc(-1*var(--ov));right:calc(-1*var(--ov));bottom:0;height:auto;border-radius:27px;z-index:-1}
+.tabbar .badge{top:5px}
+.tabbar .drag button.on:not(.hot){color:#cfc8c1}.tabbar .drag button.hot{color:#ffb061}
+@media (max-width:389px){.tabbar{padding-left:12px;padding-right:12px}}
 .tabbar button{white-space:nowrap}
 .tabbar button.on{color:#ffb061}
-@media (max-width:359px){.tabbar button{font-size:10px;letter-spacing:-.01em}.tabbar{padding-left:8px;padding-right:8px}}
+@media (max-width:359px){.tabbar button{font-size:10px;letter-spacing:-.01em}.tabbar{padding-left:6px;padding-right:6px}}
 html.shortvp{--tabpad:4px}
 .iconBtn,#abBar{background:var(--glass),var(--card);box-shadow:var(--rimlight)}
 #abBar{border-radius:24px}
@@ -1092,10 +1106,10 @@ html.shortvp{--tabpad:4px}
     </div>
     <div class="card" id="weekCard" style="display:none">
       <div class="wkHead">
-        <h3 id="wkLabel">Letzte 7 Tage</h3>
+        <h3 id="wkLabel">Diese Woche</h3>
         <div class="nav">
-          <button id="wkPrev" aria-label="7 Tage zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button id="wkNext" aria-label="7 Tage vor"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button id="wkPrev" aria-label="Vorherige Woche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button id="wkNext" aria-label="Nächste Woche"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
       <div class="muted info" style="margin-bottom:8px">Der Ring zeigt, wie viel du geschafft hast. Tag wählen, dann Felder an- oder abwählen. Roter Punkt = krank.</div>
@@ -1273,12 +1287,6 @@ html.shortvp{--tabpad:4px}
       <div id="gSubStr" style="display:none">
         <div id="gStrPlans"></div>
         <div class="muted" id="gStrWk" style="text-align:center;margin:-4px 0 14px"></div>
-        <div class="card" id="ovSehC">
-          <h3><span>Progressive Overload Sehnen</span><small>letzte 60 Tage</small></h3>
-          <div class="muted info" style="margin-bottom:6px">Dein bester Satz pro Übung, verglichen mit dem Stand vor 60 Tagen. Orange = stärker, Blau = schwächer. Antippen zeigt den Verlauf.</div>
-          <div class="muted" id="ovSehSub"></div>
-          <div id="ovSeh"></div>
-        </div>
         <div class="card fold" data-fold="strhist">
           <h3 class="fh"><span>Letzte Einheiten</span></h3>
           <div id="gStrHist"></div>
@@ -1457,8 +1465,13 @@ html.shortvp{--tabpad:4px}
       <div class="cbFocus" id="cbFocus"></div>
     </div>
     <div class="card">
-      <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span><small>letzte 30 Tage</small></h3>
-      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele in 30 Tagen erreicht hast. Je heller ein Tag, desto mehr geschafft. Tippe auf einen Tag für Details. Wasserfasten zählt über 12 Monate.</div>
+      <h3><span>Konsistenz <b id="ovScore" class="scoreIn">0 %</b></span></h3>
+      <div class="muted info" style="margin-bottom:8px">Wie gut du deine Ziele im gewählten Monat erreicht hast, im laufenden Monat bis heute. Je heller ein Tag, desto mehr geschafft. Tippe auf einen Tag für Details. Wasserfasten zählt über 12 Monate.</div>
+      <div class="nav moNav">
+        <button id="ovPrev" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <b id="ovMon" aria-live="polite"></b>
+        <button id="ovNext" aria-label="Nächster Monat"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
       <div class="seg cbSeg" id="ovSeg"></div>
       <div id="ovCons"></div>
     </div>
@@ -2460,27 +2473,33 @@ function showOverlay(id) {
 /* ---------- Liquid Glass: the selected field glides to the tapped tab ----------
    Before the tap is handled the positions are noted, afterwards the new ones are compared (rows are rebuilt and may sit on another
    screen by then). The new page is drawn before the movement starts, and only one small layer moves, so it stays smooth. */
-const GLIDE = 420;
+const GLIDE = 420, GLUP = 1.26;   // GLUP: how much higher the glass gets while it moves over the tab bar
 const glPill = g => g && [...g.querySelectorAll(".ln,button.on")].find(e => e.offsetParent && !e.parentNode.closest(".ln"));
 const glRow = t => t.closest && t.closest(".seg,.tabbar .in");
 const glShown = g => g && g.isConnected && g.offsetParent !== null || !!(g && g.closest(".tabbar") && g.getClientRects().length);
 const glLine = g => { const x = g.querySelector(".lk .on span"); if (!x) return null; const r = x.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, top: r.bottom - 2, height: 2 }; };
+/* the field in the tab bar is wider than its tab (--ov) */
+const GLOV = 6, glBar = g => g.classList.contains("in");
+const glRect = (g, p) => { const r = p.getBoundingClientRect(), o = glBar(g) ? GLOV : 0; return { left: r.left - o, right: r.right + o, width: r.width + 2 * o, top: r.top, height: r.height }; };
 function glNote(g) {
   const p = glPill(g); if (!p) return null;
   const w = {}; g.querySelectorAll("button").forEach(b => { w[b.textContent] = b.getBoundingClientRect().left; });
-  return { g, kind: ["navSeg", "subSeg"].find(c => g.classList.contains(c)), r: p.getBoundingClientRect(), u: glLine(g), w };
+  return { g, kind: ["navSeg", "subSeg"].find(c => g.classList.contains(c)), r: glRect(g, p), u: glLine(g), w };
 }
-function glide(g, a, n, rad, cls) {
+function glide(g, a, n, rad, cls, big) {
   const G = g.getBoundingClientRect(), e = mk("i", cls === "sliding" ? "glz ul" : "glz"); e.setAttribute("aria-hidden", "true");
   e.style.cssText = "left:" + (n.left - G.left - g.clientLeft + g.scrollLeft) + "px;top:" + (n.top - G.top - g.clientTop) + "px;width:" + n.width + "px;height:" + n.height + "px;border-radius:" + rad + ";transform-origin:0 50%";
   g.appendChild(e); g.classList.add(cls);
   // the leading edge runs ahead with a small overshoot, the trailing edge follows: the drop stretches and settles
-  const fast = t => 1 + 1.9 * Math.pow(t - 1, 3) + .9 * Math.pow(t - 1, 2), slow = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
-  const right = n.left + n.right > a.left + a.right, K = [], sq = cls === "sliding" ? 0 : .07;
+  const fast = t => 1 + 1.9 * Math.pow(t - 1, 3) + .9 * Math.pow(t - 1, 2), late = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
+  const slow = glBar(g) ? t => .6 * fast(t) + .4 * late(t) : late;   // the drop in the tab bar stays compact, as on iOS
+  const right = n.left + n.right > a.left + a.right, K = [], sq = cls === "sliding" ? 0 : .07, bar = glBar(g);
   for (let i = 0; i <= 20; i++) {
-    const t = i / 20, L = a.left + (n.left - a.left) * (right ? slow(t) : fast(t)), R = a.right + (n.right - a.right) * (right ? fast(t) : slow(t));
+    // in the tab bar the glass lifts off like on iOS: it grows past the bar on the way and settles into it (big = it starts lifted, after pulling)
+    const t = i / 20, up = !bar ? 0 : big ? Math.cos(Math.PI * t / 2) : Math.sin(Math.PI * t), sy = bar ? 1 + (GLUP - 1) * up : 1 - sq * Math.sin(Math.PI * t);
+    const L = a.left + (n.left - a.left) * (right ? slow(t) : fast(t)) - GLOV * up, R = a.right + (n.right - a.right) * (right ? fast(t) : slow(t)) + GLOV * up;
     const sx = Math.max(8, R - L) / n.width;   // the radius is divided by the stretch, so the ends stay round
-    K.push({ borderRadius: (parseFloat(rad) / sx).toFixed(2) + "px / " + rad, transform: "translateX(" + (L - n.left).toFixed(2) + "px) scale(" + sx.toFixed(4) + "," + (1 - sq * Math.sin(Math.PI * t)).toFixed(4) + ")" });
+    K.push({ borderRadius: (parseFloat(rad) * (bar ? sy : 1) / sx).toFixed(2) + "px / " + rad, transform: "translateX(" + (L - n.left).toFixed(2) + "px) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")" });
   }
   const an = e.animate(K, { duration: GLIDE, easing: "linear" }), end = () => { if (!e.isConnected) return; e.remove(); g.classList.remove(cls); };
   an.onfinish = end; an.oncancel = end;
@@ -2489,13 +2508,13 @@ function glPlay(o) {
   let g = o.g;
   if (!glShown(g) && o.kind) g = [...document.querySelectorAll(".screen.on ." + o.kind)].find(glShown);
   const p = glShown(g) && glPill(g); if (!p) return;
-  const n = p.getBoundingClientRect(), a = o.r, u = glLine(g);
+  const n = glRect(g, p), a = o.r, u = glLine(g);
   g.querySelectorAll(".glz").forEach(x => x.remove()); g.classList.remove("gliding", "sliding");
-  if (Math.abs(n.left - a.left) < 1 && Math.abs(n.width - a.width) < 1) {   // only the sub tab changed: its line glides
+  if (!o.big && Math.abs(n.left - a.left) < 1 && Math.abs(n.width - a.width) < 1) {   // only the sub tab changed: its line glides
     if (u && o.u && Math.abs(u.left - o.u.left) > 1) glide(g, o.u, u, "1px", "sliding");
     return;
   }
-  glide(g, a, n, g.classList.contains("in") ? "25px" : getComputedStyle(p).borderRadius, "gliding");
+  glide(g, a, n, glBar(g) ? "27px" : getComputedStyle(p).borderRadius, "gliding", o.big);
   if (g.classList.contains("line")) {
     g.querySelectorAll("button").forEach(b => {
       const x = o.w[b.textContent], d = x == null ? 0 : x - b.getBoundingClientRect().left;
@@ -2508,6 +2527,36 @@ function glPlay(o) {
 let glO = null;
 document.addEventListener("click", ev => { const g = !calmMotion.matches && ev.target.closest && ev.target.closest("button") && glRow(ev.target); glO = g ? glNote(g) : null; }, true);
 window.addEventListener("click", () => { const o = glO; glO = null; if (o) glPlay(o); });
+/* like on iOS the glass can also be pulled along the bar with the finger; letting go opens the tab below it */
+{
+  const g = document.querySelector("#tabbar .in"); let d = null, skip = 0;
+  const drop = go => {
+    const o = d; d = null; if (!o || !o.e) return;
+    o.e.remove(); g.classList.remove("gliding", "drag"); o.b.classList.remove("hot"); skip = Date.now() + 300;
+    if (go && !o.b.classList.contains("on")) o.b.click();
+    glO = null; glPlay({ g, r: o.r, big: true });
+  };
+  g.addEventListener("pointerdown", ev => { const p = ev.isPrimary && !calmMotion.matches && glPill(g); d = p ? { x: ev.clientX, n: glRect(g, p) } : null; });
+  g.addEventListener("pointermove", ev => {
+    if (!d || !d.e && Math.abs(ev.clientX - d.x) < 10) return;
+    const G = g.getBoundingClientRect(), w = d.n.width;
+    if (!d.e) {
+      g.querySelectorAll(".glz").forEach(x => x.remove());
+      const e = d.e = mk("i", "glz"); e.setAttribute("aria-hidden", "true"); e.style.cssText = "left:0;top:4px;width:" + w + "px;height:" + d.n.height + "px;border-radius:27px";
+      g.appendChild(e); g.classList.add("gliding", "drag"); try { g.setPointerCapture(ev.pointerId); } catch (x) {}
+    }
+    const L = Math.max(G.left + 4, Math.min(G.right - 4 - w, ev.clientX - w / 2)), mid = L + w / 2;
+    d.r = { left: L, right: L + w, width: w, top: d.n.top, height: d.n.height };
+    d.e.style.transform = "translateX(" + (L - G.left).toFixed(1) + "px) scale(" + ((w + 2 * GLOV) / w).toFixed(3) + "," + GLUP + ")";
+    const far = b => { const r = b.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - mid); };
+    d.b = [...g.querySelectorAll("button")].filter(b => b.offsetWidth).sort((a, b) => far(a) - far(b))[0];
+    g.querySelectorAll("button").forEach(b => b.classList.toggle("hot", b === d.b));
+  });
+  g.addEventListener("pointerup", () => drop(true));
+  g.addEventListener("pointercancel", () => drop(false));
+  // the tap the browser reports after pulling must not open a second tab
+  g.addEventListener("click", ev => { if (ev.isTrusted && Date.now() < skip) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+}
 
 function fixSub() { if (!subOn(gSub)) { const t = TSUBS.find(t => subOn(t.id)); if (t) { gSub = t.id; lsSet("atem.gymSub", gSub); } } }
 function paintFeatures() {
@@ -3610,61 +3659,47 @@ function renderImmune() {
   });
 }
 let consTab = lsGet("atem.consTab", "habits");
-function renderOverview() {
-  const tk = todayK(), now = new Date(), keys = last30();
-  // consistency
+let consOff = 0;   // shown month: 0 = the current one, -1 = the one before
+function renderOverview() { cbOrd = null; renderCons(); renderCombo(); renderMatrix(); }
+/* USER 2026-12-31: Konsistenz shows one calendar month, arrows go back to the month of the first record. The running month counts up to today */
+function renderCons() {
+  const tk = todayK(), now = new Date(), k0 = Object.keys(days).sort()[0], f0 = k0 ? kdate(k0) : now;
+  const minOff = Math.min(0, (f0.getFullYear() - now.getFullYear()) * 12 + f0.getMonth() - now.getMonth()); consOff = Math.max(minOff, consOff);
+  const m0 = new Date(now.getFullYear(), now.getMonth() + consOff, 1), mEnd = new Date(m0.getFullYear(), m0.getMonth() + 1, 0), month = [];
+  for (let d = m0; d <= mEnd; d = addDays(d, 1)) month.push(dkey(d));
+  const keys = month.filter(k => k <= tk);
+  $("ovMon").textContent = m0.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+  $("ovPrev").disabled = consOff <= minOff; $("ovNext").disabled = consOff >= 0;
   const G = [["habits", "Habits"], ["training", "Training"], ["food", "Ernährung"]].map(([id, name]) => ({ id, name, rows: [], pcs: [], has: [] }));
   let grp = G[0]; const pcs = [];
-  const hRow = h => {
-    grp.has.push([h.name, k => doneOn(h, k)]);
-    let done = 0, tot = 0, lbl;
-    if (h.freq === "day") {
-      keys.forEach(k => { const d = doneOn(h, k); if (k !== tk || d) { tot++; if (d) done++; } });
-      lbl = done + "/" + keys.length;
-    } else {
-      // n× per week: days done in the last 30 days against n × 30/7 (more than the goal is fine, the bar stops at 100 %)
-      done = keys.filter(k => doneOn(h, k)).length; tot = Math.max(1, Math.round(h.n * 30 / 7));
-      lbl = done + "/" + tot;
-    }
-    const pc = tot ? Math.min(100, Math.round(done / tot * 100)) : 0; pcs.push(pc); grp.pcs.push(pc);
-    const r = mk("div", "cons"), nm = mk("span", "", h.name); r.appendChild(nm);
-    const trk = mk("span", "trk"), bar = mk("i"); bar.style.width = pc + "%"; bar.style.background = h.color; trk.appendChild(bar); r.appendChild(trk);
-    r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %";
-    grp.rows.push(r);
+  // pc null = nothing was due yet (first days of a month): no share, left out of the averages
+  const consRow = (name, color, pc, lbl) => {
+    if (pc != null) { pcs.push(pc); grp.pcs.push(pc); }
+    const r = mk("div", "cons"); r.appendChild(mk("span", "", name));
+    const trk = mk("span", "trk"), bar = mk("i"); bar.style.width = (pc || 0) + "%"; bar.style.background = color; trk.appendChild(bar); r.appendChild(trk);
+    r.appendChild(mk("span", "pc", pc == null ? "–" : lbl)); if (pc != null) r.title = pc + " %"; grp.rows.push(r);
   };
+  // daily goal: today only counts once it is done
+  const dayRow = (name, color, has) => { const done = keys.filter(has).length, tot = keys.filter(k => k !== tk || has(k)).length; consRow(name, color, tot ? Math.round(done / tot * 100) : null, done + "/" + keys.length); };
+  // n× per week: sessions against goal × days / 7; the count may pass the goal, the bar stops at 100 %
+  const sesRow = (name, color, n, per) => { const exp = Math.round(per * keys.length / 7); consRow(name, color, exp ? Math.min(100, Math.round(n / exp * 100)) : n ? 100 : null, exp ? n + "/" + exp : String(n)); };
+  const goalRow = (name, color, has, per) => { grp.has.push([name, has]); if (per === 7) dayRow(name, color, has); else sesRow(name, color, keys.filter(has).length, per); };
+  const hRow = h => goalRow(h.name, h.color, k => doneOn(h, k), h.freq === "day" ? 7 : h.n);
   AH().filter(h => !TRH.includes(h.id)).forEach(hRow);
   grp = G[1];
   // Training in the order of the tab: Gym, EMOM, Mobility, HIIT, Zone 2 (each only when switched on)
-  const consRow = (name, color, pc, lbl) => {
-    pcs.push(pc); grp.pcs.push(pc);
-    const r = mk("div", "cons"); r.appendChild(mk("span", "", name));
-    const trk = mk("span", "trk"), bar = mk("i"); bar.style.width = pc + "%"; bar.style.background = color; trk.appendChild(bar); r.appendChild(trk);
-    r.appendChild(mk("span", "pc", lbl)); r.title = pc + " %"; grp.rows.push(r);
-  };
-  // Gym and Mobility with their goals: sessions in the last 30 days against goal × 30/7; the count may pass the goal, the bar stops at 100 %
-  const sesRow = (name, color, n, per) => { const exp = Math.max(1, Math.round(per * 30 / 7)); consRow(name, color, Math.min(100, Math.round(n / exp * 100)), n + "/" + exp); };
   if (subOn("gym")) grp.has.push(["Gym", k => D(k).gym.some(e => !notGym(e.plan))]);
   if (subOn("gym")) sesRow("Gym", "var(--c-gymc)", keys.reduce((a, k) => a + D(k).gym.filter(e => !notGym(e.plan)).length, 0), goalN("gym"));
   if (subOn("emom")) hRow(H("emom"));
-  if (subOn("stretch")) {
-    grp.has.push(["Mobility", k => D(k).gym.some(e => e.plan === "S")]);
-    const per = goalN("stretch"), nS = keys.filter(k => D(k).gym.some(e => e.plan === "S")).length;
-    if (per === 7) { let done = 0, tot = 0; keys.forEach(k => { const d = D(k).gym.some(e => e.plan === "S"); if (k !== tk || d) { tot++; if (d) done++; } }); consRow("Mobility", "var(--c-stretch)", tot ? Math.round(done / tot * 100) : 0, done + "/" + keys.length); }
-    else sesRow("Mobility", "var(--c-stretch)", nS, per);
-  }
+  if (subOn("stretch")) goalRow("Mobility", "var(--c-stretch)", k => D(k).gym.some(e => e.plan === "S"), goalN("stretch"));
   if (subOn("hiit")) hRow(H("hiit"));
   if (subOn("z2")) hRow(H("z2"));
   grp = G[2];
-  // Fasten with its goals (only once the kind was tracked): Intervallfasten days in 30 days like a habit, Wasserfasten days in the last 12 months against the yearly goal
+  // Fasten with its goals (only once the kind was tracked): Intervallfasten days like a habit, Wasserfasten days in the last 12 months against the yearly goal
   if (featOn("fasten")) {
     const FL = fastsAll(true), WA = FL.filter(f => f.kind === "water");
-    if (FL.some(f => f.kind === "if")) {
-      grp.has.push(["Intervallfasten", k => fastOK(k, FL)]);
-      const per = goalN("if");
-      if (per === 7) { let done = 0, tot = 0; keys.forEach(k => { const d = fastOK(k, FL); if (k !== tk || d) { tot++; if (d) done++; } }); consRow("Intervallfasten", "var(--c-fast)", tot ? Math.round(done / tot * 100) : 0, done + "/" + keys.length); }
-      else sesRow("Intervallfasten", "var(--c-fast)", keys.filter(k => fastOK(k, FL)).length, per);
-    }
-    if (WA.length) { const n = waterYearN(WA), g = goalN("water"); consRow("Wasserfasten", "#b6d3ea", Math.min(100, Math.round(n / g * 100)), n + "/" + g); }
+    if (FL.some(f => f.kind === "if")) goalRow("Intervallfasten", "var(--c-fast)", k => fastOK(k, FL), goalN("if"));
+    if (WA.length) { const n = waterYearN(WA, consOff ? mEnd : now), g = goalN("water"); consRow("Wasserfasten", "#b6d3ea", Math.min(100, Math.round(n / g * 100)), n + "/" + g); }
   }
   if (featOn("nem")) {
     let due = 0, done = 0; const now2 = Date.now(); keys.forEach(k => nemRows(k).forEach(x => { if (x.log) { due++; done++; } else if (nemAt(k, x.tm) <= now2) due++; }));
@@ -3672,24 +3707,24 @@ function renderOverview() {
     if (due) consRow("NEM", "var(--c-nem)", Math.round(done / due * 100), done + "/" + due);
   }
   // one tab per group (only groups with rows); atem.consTab remembers the choice
-  const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length), GS = G.filter(g => g.rows.length), cg = GS.find(g => g.id === consTab) || GS[0];
+  const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) + " %" : "–", GS = G.filter(g => g.rows.length), cg = GS.find(g => g.id === consTab) || GS[0];
   const S = $("ovSeg"); S.textContent = ""; S.style.display = GS.length > 1 ? "" : "none";
-  GS.forEach(g => { const b = mk("button", g === cg ? "on" : "", g.name + " "); b.appendChild(mk("small", "", avg(g.pcs) + " %")); b.addEventListener("click", () => { consTab = g.id; lsSet("atem.consTab", consTab); renderOverview(); }); S.appendChild(b); });
-  const C = $("ovCons"); C.textContent = ""; if (cg && cg.has.length) consCal(C, cg, keys, tk); if (cg) cg.rows.forEach(r => C.appendChild(r));
-  const score = pcs.length ? Math.round(pcs.reduce((a, b) => a + b, 0) / pcs.length) : 0;
-  $("ovScore").textContent = score + " %";
-  // habits per day (stacked) + energy/mood
-  renderCombo();
-  renderMatrix();
+  GS.forEach(g => { const b = mk("button", g === cg ? "on" : "", g.name); b.addEventListener("click", () => { consTab = g.id; lsSet("atem.consTab", consTab); renderCons(); }); S.appendChild(b); });
+  // USER 2026-12-31: no percentages in the tabs (too wide); the share of the open group stands under its calendar
+  const C = $("ovCons"); C.textContent = ""; if (cg && cg.has.length) consCal(C, cg, month, tk, cg.name + " " + avg(cg.pcs)); if (cg) cg.rows.forEach(r => C.appendChild(r));
+  $("ovScore").textContent = avg(pcs);
 }
+on("ovPrev", () => { consOff--; hideTip(); renderCons(); });
+on("ovNext", () => { if (consOff < 0) { consOff++; hideTip(); renderCons(); } });
 
-/* calendar of the last 30 days: the more of the group was done on a day, the brighter. Training: one kind of training a day = medium, two = full */
+/* calendar of the month: the more of the group was done on a day, the brighter. Training: one kind of training a day = medium, two = full */
 const CAL_C = ["#2a2725", "#4d3a29", "#7d5630", "#b88446", "#e8a56b"];
-function consCal(C, g, keys, tk) {
+function consCal(C, g, keys, tk, share) {
   const G = mk("div", "cal"), max = g.id === "training" ? Math.min(2, g.has.length) : g.has.length;
   ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].forEach(d => G.appendChild(mk("span", "", d)));
   for (let i = (kdate(keys[0]).getDay() + 6) % 7; i > 0; i--) G.appendChild(mk("span"));
   keys.forEach(k => {
+    if (k > tk) { G.appendChild(mk("span", "fu", String(kdate(k).getDate()))); return; }
     const on = g.has.filter(h => h[1](k)).map(h => h[0]), v = Math.min(1, on.length / max), l = on.length ? Math.max(1, Math.round(v * 4)) : 0;
     const b = mk("button", k === tk ? "td" : "", String(kdate(k).getDate())); b.style.background = CAL_C[l]; b.style.color = l > 2 ? "#1d0d02" : "#f6f2ec";
     const day = kdate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
@@ -3699,7 +3734,7 @@ function consCal(C, g, keys, tk) {
     G.appendChild(b);
   });
   C.appendChild(G);
-  const L = mk("div", "calL"); L.innerHTML = "nichts" + CAL_C.map(c => '<i style="background:' + c + '"></i>').join("") + (g.id === "training" ? "viel" : "alles"); C.appendChild(L);
+  const L = mk("div", "calL"); L.innerHTML = '<b>' + esc(share) + "</b>nichts" + CAL_C.map(c => '<i style="background:' + c + '"></i>').join("") + (g.id === "training" ? "viel" : "alles"); C.appendChild(L);
 }
 
 /* ================= Profil: Was dir gut tut (matrix) =================
@@ -3727,6 +3762,7 @@ function mxDays() {
    speaks for another cause (good days make the habit easier, weekend, …). */
 const MX_SURE = 10;
 let mxLag = lsGet("atem.mxLag", 0) ? 1 : 0;
+const mxSeg = mk("div", "seg cbSeg");
 const mxY = (col, k, lag) => {
   if (col.sym) { const j = addDays(kdate(k), lag), a = symAt(col.sym, dkey(j)), f = [1, 2, 3].map(i => symAt(col.sym, dkey(addDays(j, i)))).filter(v => v != null); return a == null || f.length < 2 ? null : f.reduce((x, y) => x + y, 0) / f.length - a; } const j = dkey(addDays(kdate(k), lag)); return cbVal(col, col.shift ? j : dkey(addDays(kdate(j), 1))); };
 function mxCell(row, col, all, lag) {
@@ -3761,7 +3797,8 @@ function renderMatrix() {
   cbMarkers().filter(m => m.load).forEach(m => rows.push({ id: "q:" + m.k, name: m.name + " ab " + LOAD_HI, color: m.color, yn: true, val: k => { const c = D(dkey(addDays(kdate(k), 1))).checkin; if (!c) return null; if (c.work === 0) return 0; const v = cbVal(m, k); return v == null ? null : v >= LOAD_HI ? 1 : 0; } }));
   const live = rows.filter(r => r.yn || all.some(k => r.val(k) === 1));
   if (!live.length || !cols.length) { E.appendChild(mk("div", "muted", "Noch keine Daten. Sobald du Habits abhakst und Check-ins machst, erscheinen hier die Wechselwirkungen.")); return; }
-  const sg = mk("div", "seg cbSeg");
+  // the row itself stays the same element, so the glass can glide from the old to the new choice
+  const sg = mxSeg; sg.querySelectorAll("button").forEach(b => b.remove());
   [["Derselbe Tag", 0], ["Folgetag", 1]].forEach(([t, v]) => { const b = mk("button", mxLag === v ? "on" : "", t); b.setAttribute("aria-pressed", mxLag === v); b.addEventListener("click", () => { mxLag = v; lsSet("atem.mxLag", v); renderMatrix(); }); sg.appendChild(b); });
   E.appendChild(sg);
   // one rating at a time (atem.mxCol), habits ranked from "tut gut" to "schadet"; too little data goes last
@@ -3955,15 +3992,16 @@ function toggleField(h, k) {
   }
   setNote(note);
 }
-let wkSel = null;   // chosen day; falls back to the newest day of the shown week
+let wkSel = null;   // chosen day; falls back to today, in an earlier week to its Sunday
 function renderWeek() {
-  // the last 7 days up to today (not the calendar week); arrows move by 7 days
-  const now = new Date(), m = addDays(now, wkOff * 7 - 6), end = addDays(m, 6), tk = todayK(), hs = CIH();
-  $("wkLabel").textContent = wkOff === 0 ? "Letzte 7 Tage" :
-    m.toLocaleDateString("de-DE", { day: "numeric", month: "short" }) + " – " + end.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
+  // USER 2026-12-31: the calendar week Monday to Sunday; arrows move by one week, days still to come can't be ticked
+  const now = new Date(), m = addDays(monday(now), wkOff * 7), end = addDays(m, 6), tk = todayK(), hs = CIH();
+  const f = d => d.toLocaleDateString("de-DE", { day: "numeric", month: "short", year: end.getFullYear() !== now.getFullYear() && wkOff && d === end ? "numeric" : undefined });
+  $("wkLabel").textContent = wkOff === 0 ? "Diese Woche" : wkOff === -1 ? "Letzte Woche" : "Vor " + -wkOff + " Wochen";
+  $("wkLabel").appendChild(mk("small", "", f(m) + " – " + f(end)));
   $("wkNext").disabled = wkOff >= 0;
   const ks = Array.from({ length: 7 }, (_, i) => dkey(addDays(m, i)));
-  if (!ks.includes(wkSel)) wkSel = ks[6];
+  if (!ks.includes(wkSel) || wkSel > tk) wkSel = ks.includes(tk) ? tk : ks[6];
   const long = k => kdate(k).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
   const g = $("wkGrid"), L = 2 * Math.PI * 16; g.textContent = "";
   const row = mk("div", "wkD"); g.appendChild(row);
@@ -3973,6 +4011,7 @@ function renderWeek() {
     b.innerHTML = "<span>" + WD[(d.getDay() + 6) % 7] + '</span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" stroke="#ffffff17"/>' +
       (n ? '<circle class="a" cx="20" cy="20" r="16" transform="rotate(-90 20 20)"' + (n < hs.length ? ' stroke-dasharray="' + (L * n / hs.length).toFixed(1) + " " + L.toFixed(1) + '"' : "") + "/>" : "") +
       '<text x="20" y="24.5">' + d.getDate() + "</text></svg>" + (sick ? '<i class="sick"></i>' : "");
+    if (k > tk) { b.disabled = true; b.setAttribute("aria-label", long(k) + ": kommt noch"); }
     b.addEventListener("click", () => { wkSel = k; setNote(""); renderWeek(); });
     row.appendChild(b);
   });
@@ -4102,6 +4141,23 @@ function cbRows() {
   }
   return rows;
 }
+let cbOrd = null;   // {group: [marker keys in drawing order]}
+/* fills line after line as full as possible (the widest chip left, then the best fitting mix); the caption opens the first line,
+   "Alle aus" (key "") closes the last one. Returns the keys in order. */
+function cbPack(items, cap, W, gap) {
+  let left = items.slice().sort((a, b) => b.w - a.w); const lines = [];
+  while (left.length) {
+    const first = !lines.length, seed = first ? [] : [left[0]], room = Math.floor(W - (first ? cap + gap : left[0].w + gap));
+    let best = new Map([[0, []]]);   // used width → chips
+    (first ? left : left.slice(1)).forEach(x => { const c = x.w + gap; [...best].forEach(([u, a]) => { if (u + c - gap <= room && !best.has(u + c)) best.set(u + c, a.concat(x)); }); });
+    const line = seed.concat(best.get(Math.max(...best.keys())));
+    if (!line.length && !first) line.push(left[0]);
+    lines.push(line); left = left.filter(x => !line.includes(x));
+  }
+  const i = lines.findIndex(l => l.some(x => x.k === ""));
+  if (i > 0) lines.push(lines.splice(i, 1)[0]);
+  const out = lines.flat().map(x => x.k); return i < 0 ? out : out.filter(k => k !== "").concat("");
+}
 function renderCombo() {
   const box = $("cbBox"); if (!box) return;
   const n = CB.r === 30 ? 30 : 7, t = new Date(), keys = []; for (let i = n - 1; i >= 0; i--) keys.push(dkey(addDays(t, -i)));
@@ -4113,13 +4169,23 @@ function renderCombo() {
   // one button to switch every marker and every Ja/Nein row off at once (or all back on)
   const anyOn = MS.some(m => !CB.off[m.k]), ab = mk("button", "all", anyOn ? "Alle aus" : "Alle an");
   ab.addEventListener("click", () => { if (anyOn) MS.forEach(m => CB.off[m.k] = 1); else CB.off = {}; cbSave(); renderCombo(); });
-  C.appendChild(ab);
-  MS.forEach(m => {
+  const chip = m => {
     const b = mk("button", CB.off[m.k] ? "off" : ""), i = mk("i", m.kind === "dot" ? "dot" : ""); i.style.background = m.color;
     b.appendChild(i); b.appendChild(document.createTextNode(CB_CHIP[m.k] || m.name));
     if (m.kind === "line" && !CB.off[m.k]) { const vs = keys.map(k => cbVal(m, k)).filter(v => v != null); if (vs.length) { b.appendChild(mk("b", "", n1(vs.reduce((a, z) => a + z, 0) / vs.length))); b.title = "Durchschnitt im Zeitraum"; } } b.setAttribute("aria-pressed", CB.off[m.k] ? "false" : "true");
     b.addEventListener("click", () => { if (CB.off[m.k]) delete CB.off[m.k]; else CB.off[m.k] = 1; cbSave(); renderCombo(); });
-    C.appendChild(b);
+    return b;
+  };
+  // USER 2026-12-31: two groups, each packed into as few lines as possible. The order is worked out when the tab opens and
+  // stays while chips are tapped (cbOrd), so nothing jumps under the finger.
+  const inB = m => m.kind === "line" || m.k === "sick", GR = [["Befinden", MS.filter(inB)], ["Habits", MS.filter(m => !inB(m))]].filter(g => g[1].length), fresh = !cbOrd; if (fresh) cbOrd = {};
+  GR.forEach(([name, ms], gi) => {
+    const box = mk("div", "cbG"), cap = mk("span", "cbCap", name), its = ms.map(m => ({ k: m.k, e: chip(m) }));
+    box.setAttribute("role", "group"); box.setAttribute("aria-label", name);
+    if (gi === GR.length - 1) its.push({ k: "", e: ab });
+    box.appendChild(cap); its.forEach(x => box.appendChild(x.e)); C.appendChild(box);
+    if (fresh && box.clientWidth) cbOrd[name] = cbPack(its.map(x => ({ k: x.k, w: Math.ceil(x.e.getBoundingClientRect().width) })), cap.getBoundingClientRect().width, box.clientWidth, parseFloat(getComputedStyle(box).columnGap) || 0);
+    const o = cbOrd[name] || []; its.filter(x => o.includes(x.k)).sort((a, b) => o.indexOf(a.k) - o.indexOf(b.k)).forEach(x => box.appendChild(x.e));
   });
   const HS = cbRows().filter(h => !h.noCb).filter(h => !h.arch || keys.some(h.has)); if (CB.f && !HS.some(h => h.id === CB.f)) CB.f = null;
   const RF = CB.f ? HS.find(h => h.id === CB.f) : null;
@@ -4921,7 +4987,7 @@ function openGymAdd(fix) {   // "S" Mobility, "I" HIIT / EMOM
   $("gAddPlW").style.display = opts.length > 1 ? "" : "none";
   $("gAddT").textContent = fix === "S" ? "Einheit nachtragen" : ivN + " nachtragen";
   $("gAddP").textContent = fix === "I" ? "Trägt eine komplette Einheit ein. Sie zählt für " + ivN + " und die Wochenübersicht. Wiederholungen werden nicht erfasst, darum zählt sie nicht für Progressive Overload."
-    : "Trägt eine ganze Einheit ohne einzelne Sätze ein. Sie zählt nicht für Progressive Overload, Sehnen-Einheiten auch nicht für das Mobility-Ziel.";
+    : "Trägt eine ganze Einheit ohne einzelne Sätze ein. Sehnen-Einheiten zählen nicht für das Mobility-Ziel.";
   const dur = fix === "S" ? 15 : 25, t = new Date(Date.now() - dur * 6e4); t.setMinutes(Math.floor(t.getMinutes() / 5) * 5);
   $("gAddWhen").value = toLoc(t.getTime()); $("gAddWhen").max = toLoc(Date.now());
   $("gAddDur").value = String(dur); $("gAddErr").textContent = "";
@@ -5300,11 +5366,6 @@ function renderGym() {
     const m = monday(now); let n = 0; for (let i = 0; i < 7; i++) if (D(dkey(addDays(m, i))).gym.some(e => e.plan === "S")) n++;
     $("gStrWk").textContent = "Mobility diese Woche an " + n + (n === 1 ? " Tag" : " Tagen") + ".";
     histList($("gStrHist"), all.filter(r => isMobP(r.e.plan)));
-    const SB = $("ovSeh"); SB.textContent = "";
-    const sg = [["Sehnen Schulter", ["R", "S"].flatMap(id => PLAN(id) ? PLAN(id).ex.map(pe => pe.x) : []).filter(x => x === "erhold")], ["Sehnenblock", PLAN("T") ? PLAN("T").ex.map(pe => pe.x) : []]].filter(g => g[1].length);
-    $("ovSehC").style.display = sg.length ? "" : "none";
-    const anyS = poRows(SB, sg);
-    $("ovSehSub").textContent = anyS ? "" : "Sobald du Sehnen-Einheiten speicherst, siehst du hier deinen Fortschritt.";
   } else {
     const m = monday(now); let n = 0; for (let i = 0; i < 7; i++) n += D(dkey(addDays(m, i))).gym.filter(e => !notGym(e.plan)).length;
     $("gWk").textContent = "Diese Woche " + n + (n === 1 ? " Workout" : " Workouts") + ", Ziel " + goalShort(goalN("gym")) + ".";
@@ -5951,7 +6012,7 @@ function ifWeekBest(L) {
   while (w <= end) { run = ifWeekN(L, w) >= n ? run + 1 : 0; best = Math.max(best, run); w = addDays(w, 7); }
   return best;
 }
-function waterYearN(WA) { let c = 0; for (let i = 0; i < 365; i++) if (fastOK(dkey(addDays(new Date(), -i)), WA)) c++; return c; }
+function waterYearN(WA, end = new Date()) { let c = 0; for (let i = 0; i < 365; i++) if (fastOK(dkey(addDays(end, -i)), WA)) c++; return c; }
 // eating periods: gaps between consecutive fasts (last meal → first meal). A gap with a night in it was no eating window:
 // the fast was not started in the evening. It counts as "offen" (openGaps) until the user fills it in.
 const EAT_MAX = 20 * HR, GAP_MAX = 48 * HR;
