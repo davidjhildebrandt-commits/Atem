@@ -53,6 +53,45 @@ pruefe("Strong-Import, deutsch: Komma, Meter, Mobility, Workouts auswählen", as
   assert.equal(await kachel(a, "Kniebeuge").count(), 1);
 });
 
+pruefe("Fitnessstudios: eigenes Progressive Overload je Studio", async a => {
+  const B = "Bench Press (Barbell)", csv = EN([
+    en(tag(40), "Push", B, 1, 200, 5),                       // ohne Studio
+    en(tag(30), "Push @ Halle Nord", B, 1, 60, 5),
+    en(tag(20), "Push @ Eisenhaus", B, 1, 100, 5),
+    en(tag(12), "Push – halle nord", B, 1, 66, 5),           // andere Schreibweise, Studio schon bekannt
+    en(tag(10), "Arme (@Eisenhaus)", B, 1, 90, 5),           // anderes Workout, gleiches Studio: zählt zusammen
+    en(tag(9), "Arme (@Eisenhaus)", "Curls", 1, 10, 5),
+  ]);
+  await a.reiter("Training");
+  await lade(a, csv); await a.id("scM").waitFor(); await a.tipp("scGo");
+  const koepfe = () => a.s.locator("#ovGym .gStd").allInnerTexts();
+  assert.deepEqual(await koepfe(), ["Eisenhaus", "Halle Nord", "Ohne Studio"]);
+  assert.deepEqual(await a.s.locator("#ovGym .gStH").allInnerTexts(), ["Arme", "Push", "Push", "Push"]);
+  const T = kachel(a, "Bench Press");
+  assert.match(await T.nth(0).innerText(), /−10 %/); assert.match(await T.nth(1).innerText(), /\+10 %/); assert.match(await T.nth(2).innerText(), /1 Workout/);
+  await T.nth(1).tap();
+  assert.equal(await a.text("gExS"), "Halle Nord"); assert.equal(await a.s.locator("#gExB .gDx").count(), 2, "nur Sätze aus diesem Studio");
+  await a.tipp("gExOk"); await a.id("gExM").waitFor({ state: "hidden" });
+  // Workout ohne @ von Hand zuordnen
+  await a.tipp("poPick"); await a.id("scList").getByText("Fitnessstudio zuordnen").tap();
+  await a.s.getByLabel("Studio für Push", { exact: true }).fill("halle-nord"); await a.tipp("scGo");
+  assert.deepEqual(await a.lies("atem.stdMap"), { push: "halle-nord" });
+  assert.deepEqual(await koepfe(), ["Eisenhaus", "Halle Nord"]);
+  assert.match(await kachel(a, "Bench Press").nth(1).innerText(), /−67 %/);
+  await a.neuLaden(); await a.reiter("Training"); assert.deepEqual(await koepfe(), ["Eisenhaus", "Halle Nord"]);
+});
+
+pruefe("Fitnessstudios: in Strong umbenanntes Workout bekommt den neuen Namen, nichts doppelt", async a => {
+  await a.reiter("Training");
+  await lade(a, EN([en(tag(3), "Push", "Bench Press (Barbell)", 1, 60, 5)])); await a.id("scM").waitFor(); await a.tipp("scGo");
+  assert.equal(await a.s.locator("#ovGym .gStd").count(), 0, "ohne Studio keine Überschrift");
+  await lade(a, EN([en(tag(3), "Push @ Halle Nord", "Bench Press (Barbell)", 1, 60, 5)])); await a.id("scSum").getByText("davon 0 neu").waitFor();
+  assert.equal(await a.id("scList").locator(".hrow").count(), 1); await a.tipp("scGo");
+  const g = (await a.tagDaten(tag(3))).gym; assert.equal(g.length, 1); assert.equal(g[0].name, "Push @ Halle Nord");
+  assert.equal(await a.text("gMyNote"), "0 Workouts aus Strong übernommen. 1 Workout hat den neuen Namen aus Strong.");
+  assert.deepEqual(await a.s.locator("#ovGym .gStd").allInnerTexts(), ["Halle Nord"]);
+});
+
 pruefe("Strong-Import: falsche Dateien", async a => {
   await a.reiter("Training");
   await lade(a, "Name;Preis\nApfel;1"); await a.id("gMyNote").getByText("Das sieht nicht nach einem Strong-Export aus").waitFor();

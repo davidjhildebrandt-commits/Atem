@@ -9,20 +9,19 @@ const ziel = (a, n) => a.s.locator("#goalList .goalRow").filter({ has: a.s.locat
 pruefe("Jede Funktion aus- und einschalten", async a => {
   await oeffnen(a);
   const leiste = () => a.s.locator("#tabbar button:visible").allInnerTexts();
-  for (const n of ["Atemübung", "Kälte", "NEM", "Fasten", "Training", "Infrarot", "Lesen", "Journaling"]) {
+  for (const n of ["Atem", "Kälte", "NEM", "Fasten", "Training", "Infrarot", "Lesen", "Journaling"]) {
     await schalter(a, n).tap();
     assert.equal(await schalter(a, n).getAttribute("aria-checked"), "false", n);
     assert.equal(await a.text("featSum"), "7 von 8 aktiv");
     // jeder Reiter lässt sich weiter öffnen
     for (const b of await a.s.locator("#tabbar button:visible").all()) { await b.tap(); assert.equal(await a.s.locator(".screen.on").count(), 1); }
     await a.reiter("Check-in");
-    if (["Atemübung", "Kälte", "Infrarot", "Lesen", "Journaling"].includes(n)) assert.equal(await a.s.locator("#todayList .nm", { hasText: n }).count(), 0, n);
-    if (n === "Atemübung") assert.ok((await leiste()).includes("Kälte"), "nur noch Kälte: der Reiter heißt so");
+    if (["Atem", "Kälte", "Infrarot", "Lesen", "Journaling"].includes(n)) assert.equal(await a.s.locator("#todayList .nm", { hasText: n }).count(), 0, n);
     if (n === "Training") assert.ok(!(await leiste()).includes("Training"));
     await oeffnen(a); await schalter(a, n).tap();
   }
   assert.equal(await a.text("featSum"), "alle aktiv");
-  for (const n of ["Atemübung", "Kälte", "NEM", "Fasten", "Training", "Infrarot", "Lesen", "Journaling"]) await schalter(a, n).tap();
+  for (const n of ["Atem", "Kälte", "NEM", "Fasten", "Training", "Infrarot", "Lesen", "Journaling"]) await schalter(a, n).tap();
   assert.deepEqual(await leiste(), ["Check-in", "Profil"]);
   await a.neuLaden(); assert.deepEqual(await leiste(), ["Check-in", "Profil"]);
   await a.reiter("Profil");
@@ -48,16 +47,16 @@ pruefe("Archivieren: Verlauf bleibt im Profil", { ls: { "atem.days": { [tag(1)]:
 
 pruefe("Ziele: ändern und festschreiben", async a => {
   await oeffnen(a);
-  await a.s.getByLabel("Atemübung seltener", { exact: true }).tap();
+  await a.s.getByLabel("Atem seltener", { exact: true }).tap();
   await a.s.getByLabel("Zone 2 öfter", { exact: true }).tap();
   assert.deepEqual(await a.lies("atem.goals"), { atem: 6, z2: 2 });
-  assert.match(await ziel(a, "Atemübung").innerText(), /6× pro Woche/);
-  await a.s.getByLabel("Atemübung festschreiben", { exact: true }).tap();
+  assert.match(await ziel(a, "Atem").innerText(), /6× pro Woche/);
+  await a.s.getByLabel("Atem festschreiben", { exact: true }).tap();
   await a.id("perBody").getByText("2 Wo.", { exact: true }).tap(); await a.tipp("perOk");
-  assert.match(await ziel(a, "Atemübung").innerText(), /fest bis 2\. Februar/);
-  assert.equal(await a.s.getByLabel("Atemübung seltener", { exact: true }).count(), 0);
+  assert.match(await ziel(a, "Atem").innerText(), /fest bis 2\. Februar/);
+  assert.equal(await a.s.getByLabel("Atem seltener", { exact: true }).count(), 0);
   await a.s.locator("#perBox .perNow").tap(); await a.tipp("perStop"); await a.antwort("Beenden"); await a.tipp("perResOk");
-  assert.equal(await a.s.getByLabel("Atemübung seltener", { exact: true }).count(), 1);
+  assert.equal(await a.s.getByLabel("Atem seltener", { exact: true }).count(), 1);
 });
 
 /* 14 Tage 5.–18.1., Ziel 7×: 7 Tage erreicht = 50 %, Vorschlag 4× (Schnitt 3,5 pro Woche) */
@@ -127,7 +126,7 @@ pruefe("Alte Daten bleiben lesbar", { ls: { "atem.features": { "training.timer":
   "2026-06-03": { checkin: { sleep: 4, wake: 3, energy: 5, mood: 2, out: 1 } }, "2026-06-04": { train: [{ id: "t", t: ms("2026-06-04"), name: "Calisthenics EMOM", sec: 600 }] } } } }, async a => {
   const d = await a.lies("atem.days");
   assert.equal(d["2026-06-02"].cold[0].type, "Eisbad"); assert.equal(d["2026-06-03"].checkin.energy, 10); assert.equal(d["2026-06-03"].checkin.noout, 0);
-  for (const r of ["Atem", "Ernährung", "Training", "Profil"]) await a.reiter(r);
+  for (const r of ["Atem", "Kälte", "Ernährung", "Training", "Profil"]) await a.reiter(r);
   await a.reiter("Training"); await a.unter("EMOM");
   assert.match(await a.text("ivList"), /Calisthenics EMOM/);
 });

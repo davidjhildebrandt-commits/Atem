@@ -10,6 +10,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
+    name: test (${{ matrix.motor }})
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, webkit]   # webkit = Technik von Safari
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -25,14 +30,15 @@ jobs:
           cache: npm
           cache-dependency-path: tests/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright install --with-deps --only-shell ${{ matrix.motor }}
       - run: npm test
         env:
           BILDER: bilder
+          MOTOR: ${{ matrix.motor }}
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: bilder
+          name: bilder-${{ matrix.motor }}
           path: tests/bilder
           if-no-files-found: ignore
           retention-days: 7

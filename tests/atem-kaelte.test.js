@@ -92,13 +92,13 @@ pruefe("Atem: Kennzahlen, nachtragen, ändern, löschen", { ls: { "atem.days": {
 });
 
 pruefe("Kälte: Stoppuhr, nachtragen, Kennzahlen", async a => {
-  await a.reiter("Atem"); await a.unter("Kälte");
+  await a.reiter("Kälte");
   await a.id("cdType").getByText("Eisbad").tap();
   await a.tipp("cdStart");
   assert.equal(await a.text("cdStart"), "Stopp");
   await a.s.clock.fastForward(125000);
   await a.neuLaden();   // läuft nach dem Schließen der App weiter
-  await a.reiter("Atem");
+  await a.reiter("Kälte");
   await a.tipp("cdStart");
   assert.match(await a.text("cVal"), /^2:0[5-9]$/);
   await a.tipp("cPlus"); await a.tipp("ctMinus");
@@ -118,4 +118,15 @@ pruefe("Kälte: Stoppuhr, nachtragen, Kennzahlen", async a => {
   const [m, s] = (await a.text("kWeek")).split(":").map(Number);
   assert.equal(m * 60 + s, c.sec + 180);
   assert.equal(await a.text("kN"), "an 2 von 30 Tagen");
+});
+
+pruefe("Atem und Kälte sind eigene Reiter, alle Namen passen auch auf das kleinste iPhone", async a => {
+  await a.reiter("Atem"); assert.equal(await a.s.locator(".screen.on h1").innerText(), "Atem"); assert.equal(await a.s.locator(".screen.on .navSeg").count(), 0);
+  await a.reiter("Kälte"); assert.equal(await a.s.locator(".screen.on h1").innerText(), "Kälte");
+  for (const width of [320, 375, 393]) {
+    await a.s.setViewportSize({ width, height: 700 });
+    const r = await a.s.locator("#tabbar button").evaluateAll(L => L.map(b => { const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let q; while ((q = w.nextNode()) && !q.data.trim()); const g = document.createRange(); g.selectNodeContents(q); const t = g.getBoundingClientRect(), x = b.getBoundingClientRect(); return { n: b.innerText.trim(), l: t.left - x.left, r: x.right - t.right }; }));
+    assert.deepEqual(r.map(x => x.n), ["Check-in", "Atem", "Kälte", "Ernährung", "Training", "Profil"]);
+    for (const x of r) assert.ok(x.l >= -1 && x.r >= -1, width + " px: " + JSON.stringify(x));
+  }
 });
