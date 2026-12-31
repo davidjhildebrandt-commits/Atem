@@ -1097,8 +1097,16 @@ html.shortvp{--tabpad:4px}
 #tour.mid .tourCard h2{font-size:var(--t22)}
 .tourCard p{margin:0;font-size:var(--t15);line-height:1.45;color:#d8d1ca}
 .tourLogo{width:64px;height:64px;border-radius:15px;margin-bottom:16px}
-.tourList{overflow-y:auto;overscroll-behavior:contain;min-height:0;margin-top:12px}
-.tourList .featRow .tx small{display:none}
+.tourList{overflow-y:auto;overscroll-behavior:contain;min-height:0;margin:14px -4px 0;padding:0 4px 20px;-webkit-mask:linear-gradient(#000 calc(100% - 28px),transparent);mask:linear-gradient(#000 calc(100% - 28px),transparent)}
+.tourList h3{margin:18px 4px 8px;font-size:var(--t15);font-weight:600}
+.tourList h3:first-child{margin-top:0}
+.tourGrp{border-radius:18px;padding:2px 12px;background:#0000003d}
+.tourList .featRow{min-height:56px}
+.tourList .featRow .tx small{color:#bdb5ad}
+.tourList .tourOwn{margin:8px 4px 0;font-size:var(--t13);line-height:1.4;color:#bdb5ad}
+#tour.mid .tourCard.wide{max-width:440px;padding:22px 16px 10px}
+.tourCard.wide>h2,.tourCard.wide>p{padding:0 4px}
+.tourCard.wide .pbtn{margin-top:8px}
 .tourList .featRow .tx b{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
 .tourCard .pbtn{margin-top:18px;flex:none}
 .tourCard .tourSkip{width:100%;min-height:44px;margin-top:4px;flex:none;color:var(--mute);font-size:var(--t15)}
@@ -6830,7 +6838,7 @@ document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("cli
   const btn = (txt, cls, fn) => { const b = mk("button", cls, txt); b.addEventListener("click", fn); return b; };
   const paint = () => {
     const s = steps[n], bar = document.querySelector("#tabbar .in"); C.textContent = "";
-    T.classList.toggle("mid", !s.tab); root.classList.toggle("tourMid", !s.tab); C.classList.toggle("hasX", !!s.tab);
+    T.classList.toggle("mid", !s.tab); root.classList.toggle("tourMid", !s.tab); C.classList.toggle("hasX", !!s.tab); C.classList.toggle("wide", !!s.pick);
     const h = mk("h2", "", s.t); h.id = "tourT"; C.setAttribute("aria-labelledby", "tourT");
     if (!s.tab) {
       spot.style.cssText = "";
@@ -6851,21 +6859,43 @@ document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("cli
     C.classList.remove("pop"); void C.offsetWidth; C.classList.add("pop"); C.scrollTop = 0; C.focus({ preventScroll: true });
   };
   const step = d => { n += d; paint(); };
+  /* groups of the choice: title, then [id, name, what it does]; "t:" = part of Training (TSUBS). A new FEATURES entry needs a row here. */
+  const PICK = [
+    ["Wim Hof", [["atem", "Atem", "Geführte Atemübung in mehreren Runden"], ["kalt", "Kälte", "Timer für Eisbad und kalte Dusche"]]],
+    ["Ernährung", [["nem", "Nahrungsergänzungsmittel", "Plan mit Uhrzeiten zum Abhaken"], ["fasten", "Fasten", "Timer für Intervall- und Wasserfasten"]]],
+    ["Training", [["t:gym", "Gym", "Fortschritt aus deinen Workouts in der App Strong"], ["t:emom", "EMOM", "Kraft-Timer: jede Minute ein neuer Satz"], ["t:stretch", "Mobility", "Dehnen und Beweglichkeit"], ["t:hiit", "HIIT", "Timer für kurze, harte Intervalle"], ["t:z2", "Zone 2", "Lockere Ausdauer mit Dauer und Strecke"]]],
+    ["Tägliche Habits zum Abhaken", [["infrarot", "Infrarot", "Infrarottherapie"], ["lesen", "Lesen", "10 Seiten am Tag"], ["journal", "Journaling", "Gedanken aufschreiben"]]],
+  ];
+  const pickOn = id => id.startsWith("t:") ? subOn(id.slice(2)) : featOn(id);
+  const pickFlip = id => {
+    if (!id.startsWith("t:")) { if (featOn(id)) featOff[id] = false; else delete featOff[id]; }
+    else {   // no part left = Training off as a whole, so that switching it on later in Einstellungen brings the parts back
+      const on = TSUBS.map(t => t.id).filter(x => subOn(x) !== (x === id.slice(2)));
+      if (on.length) delete featOff.training; else featOff.training = false;
+      TSUBS.forEach(t => { if (on.length && !on.includes(t.id)) featOff["training." + t.id] = false; else delete featOff["training." + t.id]; });
+    }
+    lsSet("atem.features", featOff); paintFeatures(); renderAll();
+  };
+  const pickCol = id => id.startsWith("t:") ? "var(--c-" + ({ gym: "gymc" }[id.slice(2)] || id.slice(2)) + ")" : FEATURES.find(f => f.id === id).color;
   const pick = () => {
     const L = mk("div", "tourList");
-    FEATURES.forEach(f => {
-      const r = mk("button", "featRow"), dot = mk("span", "dot"), tx = mk("span", "tx"); dot.style.background = f.color; tx.append(mk("b", "", f.id === "nem" ? "Nahrungsergänzungsmittel" : f.name));
-      const show = () => { r.classList.toggle("on", featOn(f.id)); r.setAttribute("aria-checked", featOn(f.id) ? "true" : "false"); };
-      r.setAttribute("role", "switch"); r.append(dot, tx, mk("span", "sw")); show(); L.appendChild(r);
-      r.addEventListener("click", () => { if (featOn(f.id)) featOff[f.id] = false; else delete featOff[f.id]; lsSet("atem.features", featOff); show(); paintFeatures(); renderAll(); });
+    PICK.forEach(([title, rows]) => {
+      const G = mk("div", "tourGrp"); G.setAttribute("role", "group"); G.setAttribute("aria-label", title); L.append(mk("h3", "", title), G);
+      rows.forEach(([id, name, sub]) => {
+        const r = mk("button", "featRow"), dot = mk("span", "dot"), tx = mk("span", "tx"); dot.style.background = pickCol(id); tx.append(mk("b", "", name), mk("small", "", sub)); r.append(dot, tx); G.appendChild(r);
+        const show = () => { r.classList.toggle("on", pickOn(id)); r.setAttribute("aria-checked", pickOn(id) ? "true" : "false"); };
+        r.setAttribute("role", "switch"); r.appendChild(mk("span", "sw")); show();
+        r.addEventListener("click", () => { pickFlip(id); show(); });
+      });
     });
+    L.appendChild(mk("div", "tourOwn", "Eigene Habits, zum Beispiel Spazieren, legst du später in den Einstellungen an."));
     return L;
   };
   const open = first => {
     was = { nav: Object.assign({}, navLast), again: !first }; n = 0;
     steps = first ? [
       { logo: true, t: "Willkommen bei Habits", p: "Hier hältst du fest, was du für dich tust, und siehst mit der Zeit, was dir gut tut. Eine kurze Tour zeigt dir, wo du was findest.", go: "Los geht’s" },
-      { pick: true, t: "Was möchtest du nutzen?", p: "Schalte aus, was du nicht brauchst. In den Einstellungen kannst du das jederzeit ändern.", go: "Weiter" },
+      { pick: true, t: "Was möchtest du nutzen?", p: "Der Check-in ist immer dabei. Alles andere kannst du abschalten und später in den Einstellungen ändern.", go: "Weiter" },
     ] : tourSteps();
     behind().forEach(e => e.inert = true); root.classList.add("tour"); T.classList.add("on"); paint();
   };
