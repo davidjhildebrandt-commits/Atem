@@ -2829,11 +2829,11 @@ const ciBlank = (k = todayK()) => {
    Schlafrhythmus = computed from the sleep window: checkin.bed / checkin.up = minutes after midnight (0–1439) of last night's
    bedtime and this morning's wake-up.
    Modelled on Apple's sleep score (Dauer 50, Einschlafzeit 30, without the 20 points for interruptions): points / 80 = s (0–1).
-   Apple publishes only the maximum points; the deductions follow the estimates of the5krunner.com (2025-10-06), see DUR_CUT,
-   LATE_CUT. Dauer: full from the target sleep length (Check-in gear, atem.slpGoal in minutes, default 7 h 50 min like Apple),
-   no deduction for long sleep. Einschlafzeit: compared with the average of the previous 13 nights that have sleep times;
-   without earlier nights only Dauer counts. The wake-up time counts only through Dauer.
-   Shown as 1 + 9·s → 1–10, one decimal, like every check-in rating. */
+   Apple publishes only the maximum points; both curves come from a private reconstruction fitted to one person's nights:
+   gist.github.com/MulletBoy/5025c85c276bb70854879ea5e57153dd. Dauer: full from 8.8 h, no deduction for long sleep.
+   Einschlafzeit: compared with the MEDIAN of the previous 13 nights that have sleep times (the user's choice, Apple probably
+   takes the mean); free up to 13 min later, earlier costs nothing; without earlier nights only Dauer counts.
+   The wake-up time counts only through Dauer. Shown as 1 + 9·s → 1–10, one decimal, like every check-in rating. */
 const SLP_ON = () => qOn("bedT");
 const n1 = v => (Math.round(v * 10) / 10).toFixed(1).replace(".", ",").replace(",0", "");   // 7,8 · 7
 const hm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
@@ -2841,24 +2841,18 @@ const slpDur = c => ((c.up - c.bed) % 1440 + 1440) % 1440;
 const durTxt = m => Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "");
 const bedRel = b => b >= 720 ? b - 1440 : b;   // minutes relative to midnight, negative = before
 const hasSlp = c => c && c.bed != null && c.up != null;
-let slpGoal = lsGet("atem.slpGoal", null);
-if (!(slpGoal >= 300 && slpGoal <= 660)) { const o = lsGet("atem.slpIdeal", null); slpGoal = o && o.on ? Math.min(660, Math.max(300, Math.round(slpDur(o) / 10) * 10)) : 470; }   // slpIdeal: setting of PR 92
 const clkDiff = (a, b) => ((a - b + 720) % 1440 + 1440) % 1440 - 720;   // a − b on the clock, negative = earlier
-const DUR_CUT = [[0, 0], [60, 6], [120, 13], [180, 34], [240, 50]], LATE_CUT = [[15, 0], [60, 10], [150, 30]];   // [minutes, points lost]
-const cutAt = (T, m) => {
-  if (m <= T[0][0]) return 0;
-  for (let i = 1; i < T.length; i++) if (m <= T[i][0]) { const [x0, y0] = T[i - 1], [x1, y1] = T[i]; return y0 + (y1 - y0) * (m - x0) / (x1 - x0); }
-  return T[T.length - 1][1];
-};
+const durPts = m => Math.max(0, 50 - 1.25 * Math.pow(Math.max(0, 8.8 - m / 60), 2.5));
+const bedPts = late => Math.max(0, 30 - .14 * Math.pow(Math.max(0, late - 13), 1.1));
 const offTxt = m => m == null ? "" : m ? durTxt(Math.abs(m)).replace(/^0 h /, "") + (m > 0 ? " später" : " früher") + " als üblich" : "wie üblich eingeschlafen";
 function sleepScore(k, cc) {
   const c = cc || D(k).checkin; if (!hasSlp(c)) return null;
-  const dur = slpDur(c), pD = 50 - cutAt(DUR_CUT, slpGoal - dur);
-  let n = 0, sum = 0; for (let i = 1; i <= 13; i++) { const p = D(dkey(addDays(kdate(k), -i))).checkin; if (hasSlp(p)) { n++; sum += bedRel(p.bed); } }
-  const ref = n ? Math.round(sum / n / 5) * 5 : null;
+  const dur = slpDur(c), pD = durPts(dur), prev = [];
+  for (let i = 1; i <= 13; i++) { const p = D(dkey(addDays(kdate(k), -i))).checkin; if (hasSlp(p)) prev.push(bedRel(p.bed)); }
+  prev.sort((a, b) => a - b);
+  const n = prev.length, ref = n ? Math.round((prev[(n - 1) >> 1] + prev[n >> 1]) / 2) : null;
   const off = ref == null ? null : clkDiff(c.bed, ref);
-  const lost = off == null ? 0 : off >= 0 ? cutAt(LATE_CUT, off) : Math.min(6, Math.max(0, (-off - 60) / 30));
-  const s = off == null ? pD / 50 : (pD + 30 - lost) / 80;
+  const s = off == null ? pD / 50 : (pD + bedPts(off)) / 80;
   return { score: Math.round((1 + 9 * s) * 10) / 10, dur, off };
 }
 /* ---------- Spät gegessen: last meal before falling asleep ----------
@@ -3054,16 +3048,6 @@ on("ciSave", () => {
   ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll();
 });
 on("ciCancel", () => { ciEditing = false; ciDraft = ciBlank(); ciKey = todayK(); renderAll(); });
-/* Check-in gear: target sleep length for the Schlafrhythmus */
-function slpGoalRow(G) {
-  const r = mk("div", "goalRow"), tx = mk("span", "tx"), st = mk("span", "gStp"), mi = mk("button", "", "−"), v = mk("b"), pl = mk("button", "", "+");
-  tx.appendChild(mk("b", "", "Schlafziel")); tx.appendChild(mk("small", "", "Ab dieser Dauer volle Punkte im Schlafrhythmus")); r.appendChild(tx);
-  v.id = "slpGoalV"; mi.type = pl.type = "button"; mi.setAttribute("aria-label", "Schlafziel 10 Minuten kürzer"); pl.setAttribute("aria-label", "Schlafziel 10 Minuten länger");
-  const paint = () => { v.textContent = Math.floor(slpGoal / 60) + ":" + String(slpGoal % 60).padStart(2, "0") + " h"; mi.disabled = slpGoal <= 300; pl.disabled = slpGoal >= 660; };
-  const set = d => { slpGoal = Math.max(300, Math.min(660, slpGoal + d)); lsSet("atem.slpGoal", slpGoal); paint(); if (ciEditing || !D(todayK()).checkin) buildCiForm(); renderAll(); };
-  mi.addEventListener("click", () => set(-10)); pl.addEventListener("click", () => set(10));
-  st.appendChild(mi); st.appendChild(v); st.appendChild(pl); r.appendChild(st); paint(); G.appendChild(r);
-}
 /* Check-in gear: choose the questions */
 function paintCiSet() {
   const L = $("ciQList"); L.textContent = "";
@@ -3084,7 +3068,6 @@ function paintCiSet() {
   const sec = t => { L.appendChild(mk("div", "setH", t)); G = L.appendChild(mk("div", "setGrp")); };
   sec("Schlaf");
   row("bedT", "Wann hast du geschlafen?", "Einschlaf- und Aufwachzeit, daraus berechnet die App den Schlafrhythmus (1–10)");
-  if (SLP_ON()) slpGoalRow(G);
   sec("Bewertung 1 bis 10");
   QS.forEach(q => row(q.k, q.q, "Im Profil: " + q.short));
   sec("Ja oder Nein");
@@ -3123,7 +3106,7 @@ function renderCheckin() {
       r.appendChild(m); const b = mk("b", "", n1(ss.score) + "/10"); b.style.minWidth = "40px"; b.style.textAlign = "right"; b.style.fontWeight = "500"; r.appendChild(b);
       box.appendChild(r);
       box.appendChild(mk("div", "vrSub", hm(c.bed) + "–" + hm(c.up) + " · " + durTxt(slpDur(c)) + (ss.off != null ? " · " + offTxt(ss.off) : "")));
-      const ex = mk("div", "vrSub vrInfo", "1 bis 10, wie bei Apple aus Schlafdauer (gut 60 %) und Einschlafzeit, verglichen mit dem Durchschnitt deiner letzten 13 Nächte. Dein Schlafziel stellst du über das Zahnrad ein."); ex.style.display = "none"; box.appendChild(ex);
+      const ex = mk("div", "vrSub vrInfo", "1 bis 10, wie bei Apple aus Schlafdauer (gut 60 %) und Einschlafzeit, verglichen mit dem Median deiner letzten 13 Nächte."); ex.style.display = "none"; box.appendChild(ex);
       ib.addEventListener("click", e => { e.stopPropagation(); const o = ex.style.display === "none"; ex.style.display = o ? "" : "none"; ib.classList.toggle("on", o); });
     }
     QS.concat(LOAD).filter(q => c[q.k]).forEach(q => {
