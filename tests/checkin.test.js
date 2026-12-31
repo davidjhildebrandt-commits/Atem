@@ -66,7 +66,7 @@ pruefe("Heute-Liste und Wochenansicht: abhaken und abwählen", { ls: { "atem.day
   // Mittwoch: Do bis So liegen in der Zukunft
   assert.equal(await a.s.locator("#wkGrid .wkD button:disabled").count(), 4);
   await a.s.locator("#wkGrid .wkD button").nth(1).tap();
-  const atemFeld = a.s.locator("#wkGrid .wkH button", { hasText: "Atem" });
+  const atemFeld = a.s.locator("#wkGrid .wkH button", { hasText: "Atemübung" });
   await atemFeld.tap();
   assert.equal(await a.tagDaten(tag(1)), undefined, "abgewählt");
   await atemFeld.tap();

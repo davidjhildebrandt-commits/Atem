@@ -14,12 +14,12 @@ pruefe("Konsistenz: Anteile, Ziele, Durchschnitt, Monate", { ls: { "atem.feature
   await a.reiter("Profil");
   assert.equal(await a.text("ovMon"), "Januar 2027");
   assert.deepEqual(await balken(a, "Check-in"), ["10/20", "50 %"]);
-  assert.deepEqual(await balken(a, "Atem"), ["15/20", "75 %"]);
+  assert.deepEqual(await balken(a, "Atemübung"), ["15/20", "75 %"]);
   assert.deepEqual(await balken(a, "Kälte"), ["6/9", "67 %"]);      // 3 × 20 / 7 = 8,6 → 9
   assert.equal(await a.text("ovScore"), "Habits 64 %");              // (50 + 75 + 67) / 3
   await a.tipp("ovPrev");
   assert.equal(await a.text("ovMon"), "Dezember 2026");
-  assert.deepEqual(await balken(a, "Atem"), ["2/2", "100 %"]);     // erst ab dem ersten Eintrag
+  assert.deepEqual(await balken(a, "Atemübung"), ["2/2", "100 %"]);     // erst ab dem ersten Eintrag
   assert.ok(await a.id("ovPrev").isDisabled(), "davor gibt es keine Einträge");
 });
 
@@ -30,15 +30,15 @@ const serien = { ls: { "atem.goals": { kalt: 2 }, "atem.days": zusammen(
   an([4, 8, 11, 16, 22], k => ({ cold: [{ id: "k" + k, t: ms(k), sec: 60, type: "Dusche" }] }))) } };
 pruefe("Serien: heute offen, Lücke, Wochenziel", serien, async a => {
   const serie = n => a.s.locator("#todayList .hrow", { hasText: n }).locator(".st").innerText().then(t => t.replace(/\s+/g, " ").trim());
-  assert.equal(await serie("Atem"), "3 Tage"); assert.equal(await serie("Kälte"), "2 Wochen");
-  await a.reiter("Wim Hof");
+  assert.equal(await serie("Atemübung"), "3 Tage"); assert.equal(await serie("Kälte"), "2 Wochen");
+  await a.reiter("Atem");
   assert.equal(await a.text("atBestStreak"), "Rekord 4 Tage");
   await a.unter("Kälte");
   assert.equal(await a.text("kStreak"), "2");
 });
 
 pruefe("Kälte mit Wochenziel: Rekord und Beschriftung", serien, async a => {
-  await a.reiter("Wim Hof"); await a.unter("Kälte");
+  await a.reiter("Atem"); await a.unter("Kälte");
   assert.equal(await a.text("kBestStreak"), "Rekord 2 Wochen", "nur Wochen, in denen das Ziel erreicht war");
   assert.match(await a.id("kStreak").locator("..").innerText(), /Wochen in Folge/, "die Zahl sind Wochen, nicht Tage");
 });
@@ -46,7 +46,7 @@ pruefe("Kälte mit Wochenziel: Rekord und Beschriftung", serien, async a => {
 /* 24 Tage: Atem jeden zweiten Tag, Energie danach 8, sonst 4 (steht im Check-in des Folgetags) */
 pruefe("Was dir gut tut: Mittelwerte mit und ohne", { ls: { "atem.days": zusammen(an(reihe(2, 24, 2), k => ({ sessions: [atem(k)] })), an(reihe(0, 23), (k, n) => ({ checkin: ci({ energy: n % 2 ? 8 : 4, mood: 5 }) }))) } }, async a => {
   await a.reiter("Profil");
-  const r = a.s.locator("#ovEffect .mxR", { hasText: "Atem" });
+  const r = a.s.locator("#ovEffect .mxR", { hasText: "Atemübung" });
   assert.equal(await r.locator(".v").innerText(), "+5");
   await r.tap();
   assert.match(await a.s.locator("#ovEffect .mxDet").innerText(), /Ø 8 an 12 Tagen mit, 4 an 12 Tagen ohne\. Bewertung \+5\./);
@@ -63,7 +63,7 @@ pruefe("Habits und Befinden: Woche, Monat, Kurz-Check-ins", { ls: { "atem.days":
   assert.equal(await chip(), "4,5");                                  // (8 + 4,5 + 1) / 3
   await a.id("cbSeg").getByText("Woche").tap();
   await a.s.locator('#cbBox [data-h="atem"]').tap();
-  assert.equal(await a.text("tip"), "Atem an 1 von 7 Tagen Ø mit ohne Energie 4,5 8");
+  assert.equal(await a.text("tip"), "Atemübung an 1 von 7 Tagen Ø mit ohne Energie 4,5 8");
 });
 
 pruefe("Gesundheit: Krankheitstage und Beschwerde", { ls: { "atem.days": an([3, 4, 5, 40, 41], () => ({ checkin: ci({ sick: 1, sickNote: "Erkältung" }) })) } }, async a => {

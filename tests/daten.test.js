@@ -56,7 +56,7 @@ pruefe("Backup mit eingeschleustem Code bleibt wirkungslos", async a => {
 });
 
 pruefe("Löschen fragt nach, Abbrechen behält den Eintrag", { ls: { "atem.days": { [HEUTE]: { cold: [{ id: "k", t: ms(HEUTE, "07:00"), sec: 90, type: "Dusche" }] } } } }, async a => {
-  await a.reiter("Wim Hof"); await a.unter("Kälte");
+  await a.reiter("Atem"); await a.unter("Kälte");
   const l = a.s.locator("#tab-kalt .card.fold", { hasText: "Letzte Einheiten" }); await l.locator(".fh").tap({ position: { x: 20, y: 12 } });
   await l.getByText("Löschen").tap(); await a.antwort("Abbrechen"); assert.equal((await a.tagDaten()).cold.length, 1);
   await l.getByText("Löschen").tap(); await a.antwort("Löschen"); assert.equal(await a.tagDaten(), undefined);
