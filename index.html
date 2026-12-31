@@ -360,9 +360,10 @@
   .hrow .nm small.trt{color:#ffb98a}
   .cuCols{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
   .cuCols button{aspect-ratio:1;border-radius:50%}.cuCols button.on{outline:2.5px solid #fff;outline-offset:2px}
-  .perG{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #ffffff10;font-size:var(--t15)}.perG .n{flex:1}
+  .perH{display:flex;align-items:center;justify-content:space-between;gap:10px}.perH button{min-height:44px;padding:0 2px;color:var(--org);font-size:var(--t15)}
   .perR{border-top:1px solid #ffffff10;padding:8px 0}.perR .muted{line-height:1.4}
   .perNow{display:flex;width:100%;text-align:left;background:var(--bar);border-radius:14px;padding:12px 14px;margin-bottom:8px}.perNow b{display:block;font-weight:600;font-size:var(--t15)}.perNow small{color:#b9cfcf;font-size:var(--t13);line-height:1.35;display:block;margin-top:2px}
+  .perSet+.perSet{border-top:1px solid #ffffff10;margin-top:14px;padding-top:14px}.perSet{display:block;width:100%;padding:0;text-align:left}.perSet>b{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:var(--t15);margin-bottom:8px}
   .perBar{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;margin-bottom:8px}.perBar i{display:block;height:100%;background:var(--org);border-radius:4px}
   .cuHint{margin-top:8px}
   .ailCh{gap:6px}.ailCh button{min-height:36px;padding:4px 10px;font-size:var(--t13);border-radius:9px}
@@ -691,6 +692,11 @@
 .gStp{display:flex;align-items:center;gap:4px}
 .gStp button{width:38px;height:38px;border-radius:50%;background:#ffffff14;font-size:var(--t20);font-weight:600;color:var(--txt)}
 .gStp button:disabled{opacity:.3}
+.goalRow .lkB{width:36px;height:44px;margin:0 -6px 0 -8px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.goalRow .lkB svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.goalRow .lkB.on{color:var(--org)}
+.goalRow .tx b{overflow-wrap:anywhere}
+.goalRow .fixN{font-size:var(--t15);font-weight:600;font-variant-numeric:tabular-nums}
 .gStp b{min-width:30px;text-align:center;font-size:var(--t15);font-variant-numeric:tabular-nums}
 .featRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 2px;border-top:1px solid #ffffff10;min-height:52px}
 .featRow:first-child{border-top:0}
@@ -1510,7 +1516,7 @@ html.shortvp{--tabpad:4px}
     </div>
     <div class="card" id="goalCard">
       <h3><span>Ziele</span></h3>
-      <div class="muted info" style="margin-bottom:8px">7× pro Woche heißt täglich. Wasserfasten zählt Tage pro Jahr.<br><br>Festgeschriebene Ziele kannst du bis zum Ende nicht ändern. Danach bekommst du eine Auswertung mit Vorschlägen.</div>
+      <div class="muted info" style="margin-bottom:8px">7× pro Woche heißt täglich. Wasserfasten zählt Tage pro Jahr.<br><br>Das Schloss schreibt ein einzelnes Ziel für einen Zeitraum fest. Bis zum Ende kannst du es nicht ändern, danach bekommst du eine Auswertung mit Vorschlägen.</div>
       <div id="perBox"></div>
       <div id="goalList"></div>
       <div id="perHist"></div>
@@ -1723,8 +1729,8 @@ html.shortvp{--tabpad:4px}
 
 <div class="modal" id="perM">
   <div class="box">
-    <h3>Ziele festschreiben</h3>
-    <p>Während der Periode kannst du deine Ziele nicht ändern. Am Ende bekommst du eine Auswertung.</p>
+    <h3 id="perT"></h3>
+    <p id="perS"></p>
     <div class="set" id="perBody"></div>
     <div class="fErr" id="perErr"></div>
     <button class="pbtn org" id="perOk">Festschreiben</button>
@@ -2646,21 +2652,23 @@ on("cuDel", () => {
       const out = (a, f) => { const i = a.findIndex(f); if (i >= 0) a.splice(i, 1); };
       Object.values(days).forEach(d => { if (hab) d.small = d.small.filter(x => x.h !== c.id); else { if (d.checkin) delete d.checkin[c.k]; d.quick.forEach(x => delete x[c.k]); d.quick = d.quick.filter(x => QS.some(q => x[q.k])); } });
       Object.keys(days).forEach(k => { if (isEmpty(days[k])) delete days[k]; }); lsSet("atem.days", days);
-      if (hab) { out(CU.habits, x => x.id === c.id); out(HABITS, x => x.id === c.id); out(FEATURES, f => f.id === "c." + c.id); delete goals[c.id]; lsSet("atem.goals", goals); delete featOff["c." + c.id]; lsSet("atem.features", featOff); setKeep("f.c." + c.id, 0); AIL.forEach(a => a.treat = (a.treat || []).filter(x => x !== c.id)); ailSave(); }
+      if (hab) { out(CU.habits, x => x.id === c.id); out(HABITS, x => x.id === c.id); out(FEATURES, f => f.id === "c." + c.id); delete goals[c.id]; lsSet("atem.goals", goals); periods.forEach(p => delete p.goals[c.id]); periods = periods.filter(p => Object.keys(p.goals).length); perSave(); delete featOff["c." + c.id]; lsSet("atem.features", featOff); setKeep("f.c." + c.id, 0); AIL.forEach(a => a.treat = (a.treat || []).filter(x => x !== c.id)); ailSave(); }
       else { out(CU.marks, x => x.k === c.k); out(QS, q => q.k === c.k); out(YN, q => q.k === c.k); delete ciQs[c.k]; lsSet("atem.ciQs", ciQs); setKeep("q." + c.k, 0); }
       cuSave(); cuDone();
     } }, { t: "Abbrechen", cls: "dark" }]);
 });
 on("cuAddH", () => openCu("habit"));
 /* ================= Ziel-Perioden (USER, package 7) =================
-   atem.periods [{id, from, to, goals:{goal id: n}, fg (Fasten-Intervall in h), stop?, seen?}] (day keys, to = last day). While a period
-   runs its goals can't be changed (perLocked); goals of things added later stay free. Results are computed from days[] each time,
+   atem.periods [{id, from, to, goals:{goal id: n}, fg (Fasten-Intervall in h), stop?, seen?}] (day keys, to = last day). A period
+   holds one, some or all goals and several can run side by side, but a goal is only ever in one running period (perOf). While it
+   runs its goals can't be changed (perLocked); all others stay free. Results are computed from days[] each time,
    so entries added afterwards still count. A period can be ended early (after asking), it is then marked as such.
    Recommendation: under 70 % → lower (to what was reached per week), from 95 % on → one more per week, else keep. */
 let periods = lsGet("atem.periods", []); if (!Array.isArray(periods)) periods = [];
 const perSave = () => lsSet("atem.periods", periods);
-const perNow = () => { const k = todayK(); return periods.find(p => !p.stop && p.from <= k && k <= p.to) || null; };
-const perLocked = id => { const p = perNow(); return !!p && id in p.goals; };
+const perRun = () => { const k = todayK(); return periods.filter(p => !p.stop && p.from <= k && k <= p.to); };
+const perOf = id => perRun().find(p => id in p.goals) || null;
+const perLocked = id => !!perOf(id);
 const perD = k => kdate(k).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: kdate(k).getFullYear() !== new Date().getFullYear() ? "numeric" : undefined });
 const dayDiff = (a, b) => Math.round((kdate(b) - kdate(a)) / 864e5);
 /* what a goal can be set for right now, in the order of the Ziele card */
@@ -2690,22 +2698,37 @@ function perEval(p) {
     return { id, n, done, exp: Math.max(1, Math.round(exp)), pc, wk, rec };
   });
   const r = rows.filter(x => x.pc != null);
-  return { rows, days: ks.length, total: dayDiff(p.from, p.to) + 1, pc: r.length ? Math.round(r.reduce((a, x) => a + x.pc, 0) / r.length) : 0 };
+  return { rows, days: ks.length, total: dayDiff(p.from, p.to) + 1, pc: r.length ? Math.round(r.reduce((a, x) => a + x.pc, 0) / r.length) : null };
 }
 const perEnded = p => !!p.stop || p.to < todayK();
-let pn = null;   // new period: {weeks|0, to}
-function openPer() { pn = { w: 4, to: dkey(addDays(new Date(), 27)) }; paintPerNew(); $("perM").classList.add("on"); }
+/* what a period is about: the habit itself, two names, or the number of goals */
+const perName = p => { const g = Object.keys(p.goals); return g.length < 3 ? g.map(goalName).join(" und ") : g.length + " Ziele"; };
+// only Wasserfasten in it: a goal per year, so there is no percentage
+const perPc = E => { if (E.pc != null) return E.pc + " % erreicht"; const n = E.rows.reduce((a, x) => a + x.done, 0); return n + (n === 1 ? " Tag" : " Tage") + " gefastet"; };
+const goalFull = (n, id) => goalTxt(n, id) + (id === "if" ? " · " + FGOALS.find(x => x[0] === fGoal)[1] : "");
+let pn = null;   // new period: {w: weeks|0, to, ids: chosen goals, one: goal id when opened from its lock}
+function openPer(id) { pn = { w: 4, to: dkey(addDays(new Date(), 27)), ids: new Set(id ? [id] : goalIds().filter(x => !perLocked(x))), one: id || "" };
+  $("perT").textContent = id ? goalName(id) + " festschreiben" : "Ziele festschreiben";
+  $("perS").textContent = id ? "Dein Ziel „" + goalFull(goalN(id), id) + "“ kannst du bis zum Ende nicht ändern. Danach bekommst du eine Auswertung." : "Ausgewählte Ziele kannst du bis zum Ende nicht ändern. Danach bekommst du eine Auswertung.";
+  $("perErr").textContent = ""; paintPerNew(); $("perM").classList.add("on"); }
 function paintPerNew() {
-  const B = $("perBody"); B.textContent = "";
+  const B = $("perBody"), free = goalIds().filter(id => !perLocked(id)), all = free.every(id => pn.ids.has(id)); B.textContent = "";
   B.appendChild(fieldSeg("Zeitraum ab heute", [[2, "2 Wo."], [4, "4 Wo."], [8, "8 Wo."], [12, "12 Wo."], [0, "Eigener"]], pn.w, w => { pn.w = w; if (w) pn.to = dkey(addDays(new Date(), w * 7 - 1)); paintPerNew(); }));
   if (pn.w) B.appendChild(mk("div", "muted cuHint", "Bis einschließlich " + perD(pn.to)));
   else { const w = mk("div"); w.appendChild(mk("label", "", "Letzter Tag")); const i = mk("input", "fIn"); i.type = "date"; i.min = dkey(addDays(new Date(), 6)); i.value = pn.to; i.addEventListener("input", () => pn.to = i.value); w.appendChild(i); B.appendChild(w); }
-  B.appendChild(mk("label", "", "Diese Ziele gelten dann fest"));
-  goalIds().forEach(id => { const r = mk("div", "perG"), d = mk("span", "dot"); d.style.background = goalCol(id); r.appendChild(d); r.appendChild(mk("span", "n", goalName(id))); r.appendChild(mk("span", "muted", goalTxt(goalN(id), id) + (id === "if" ? " · " + FGOALS.find(x => x[0] === fGoal)[1] : ""))); B.appendChild(r); });
+  if (pn.one) return;
+  const h = mk("div", "perH"), ab = mk("button", "", all ? "Alle abwählen" : "Alle auswählen"); h.appendChild(mk("label", "", "Diese Ziele festschreiben")); h.appendChild(ab); B.appendChild(h);
+  ab.addEventListener("click", () => { pn.ids = new Set(all ? [] : free); paintPerNew(); });
+  free.forEach(id => {
+    const on = pn.ids.has(id), r = mk("button", "featRow" + (on ? " on" : "")), d = mk("span", "dot"), t = mk("span", "tx"); r.setAttribute("role", "switch"); r.setAttribute("aria-checked", on ? "true" : "false");
+    d.style.background = goalCol(id); r.appendChild(d); t.appendChild(mk("b", "", goalName(id))); t.appendChild(mk("small", "", goalFull(goalN(id), id))); r.appendChild(t); r.appendChild(mk("span", "sw"));
+    r.addEventListener("click", () => { if (on) pn.ids.delete(id); else pn.ids.add(id); paintPerNew(); }); B.appendChild(r);
+  });
 }
 on("perOk", () => {
+  const g = {}; goalIds().forEach(id => { if (pn.ids.has(id) && !perLocked(id)) g[id] = goalN(id); });
+  if (!Object.keys(g).length) { $("perErr").textContent = "Wähle mindestens ein Ziel aus."; return; }
   if (!pn.to || dayDiff(todayK(), pn.to) < 6 || dayDiff(todayK(), pn.to) > 366) { $("perErr").textContent = "Der Zeitraum muss zwischen 7 Tagen und einem Jahr liegen."; return; }
-  const g = {}; goalIds().forEach(id => g[id] = goalN(id));
   periods.push({ id: rid(), from: todayK(), to: pn.to, goals: g, fg: fGoal }); perSave(); $("perErr").textContent = ""; $("perM").classList.remove("on"); paintGoals(); renderAll();
 });
 on("perNo", () => { $("perErr").textContent = ""; $("perM").classList.remove("on"); });
@@ -2713,9 +2736,9 @@ let pr = null;
 function openPerRes(p) { pr = p; paintPerRes(); $("perResM").classList.add("on"); }
 function paintPerRes() {
   const p = pr, E = perEval(p), end = perEnded(p), B = $("perResB"); B.textContent = "";
-  $("perResT").textContent = end ? "Auswertung" : "Zwischenstand";
+  $("perResT").textContent = (end ? "Auswertung" : "Zwischenstand") + (Object.keys(p.goals).length === 1 ? " " + perName(p) : "");
   $("perResS").textContent = perD(p.from) + " bis " + perD(p.stop || p.to) + (p.stop ? ", vorzeitig beendet" : end ? "" : ", Tag " + E.days + " von " + E.total);
-  const sc = mk("div", "score"); sc.appendChild(mk("b", "", E.pc + " %")); sc.appendChild(mk("span", "", "deiner Ziele erreicht")); B.appendChild(sc);
+  if (E.pc != null) { const sc = mk("div", "score"); sc.appendChild(mk("b", "", E.pc + " %")); sc.appendChild(mk("span", "", Object.keys(p.goals).length === 1 ? "deines Ziels erreicht" : "deiner Ziele erreicht")); B.appendChild(sc); }
   E.rows.forEach(x => {
     const r = mk("div", "perR"), c = mk("div", "cons"); c.appendChild(mk("span", "", goalName(x.id)));
     const t = mk("span", "trk"), i = mk("i"); i.style.width = (x.pc || 0) + "%"; i.style.background = goalCol(x.id); t.appendChild(i); c.appendChild(t);
@@ -2723,45 +2746,55 @@ function paintPerRes() {
     r.appendChild(mk("div", "muted", x.pc == null ? "Jahresziel " + goalTxt(x.n, x.id) + ", keine Bewertung für den Zeitraum" : "Ziel " + goalTxt(x.n, x.id) + ", erreicht " + x.pc + " %" + (!end ? "" : x.rec < x.n ? ". Vorschlag: senken auf " + goalTxt(x.rec, x.id) : x.rec > x.n ? ". Vorschlag: erhöhen auf " + goalTxt(x.rec, x.id) : ". Vorschlag: beibehalten")));
     B.appendChild(r);
   });
-  const ch = end && !perNow() ? E.rows.filter(x => x.rec && x.rec !== goalN(x.id) && x.rec !== x.n && goalIds().includes(x.id)) : [];
-  $("perApply").style.display = ch.length ? "" : "none"; $("perStop").style.display = end ? "none" : "";
+  const ch = end ? E.rows.filter(x => x.rec && !perLocked(x.id) && x.rec !== goalN(x.id) && x.rec !== x.n && goalIds().includes(x.id)) : [];
+  $("perApply").style.display = ch.length ? "" : "none"; $("perApply").textContent = ch.length === 1 ? "Vorschlag übernehmen" : "Vorschläge übernehmen"; $("perStop").style.display = end ? "none" : "";
   $("perApply").onclick = () => { ch.forEach(x => goals[x.id] = x.rec); lsSet("atem.goals", goals); applyGoals(); perClose(); };
 }
 const perClose = () => { if (pr && perEnded(pr) && !pr.seen) { pr.seen = 1; perSave(); } $("perResM").classList.remove("on"); pr = null; paintGoals(); renderAll(); };
 on("perResOk", perClose);
-on("perStop", () => gAsk("", "Periode vorzeitig beenden?", "Deine Ziele sind dann wieder änderbar. In den früheren Perioden steht sie als vorzeitig beendet.", [
+on("perStop", () => gAsk("", "Periode vorzeitig beenden?", "Was darin festgeschrieben ist, kannst du dann wieder ändern. In den früheren Perioden steht sie als vorzeitig beendet.", [
   { t: "Weitermachen", cls: "green" }, { t: "Beenden", cls: "redt", fn: () => { pr.stop = todayK(); perSave(); paintPerRes(); paintGoals(); renderAll(); } }]));
 function paintPer() {
-  const B = $("perBox"), HI = $("perHist"), p = perNow(); B.textContent = ""; HI.textContent = "";
-  if (p) {
-    const E = perEval(p), w = mk("button", "perNow"), t = mk("span", "tx"); t.appendChild(mk("b", "", "Festgeschrieben bis " + perD(p.to))); t.appendChild(mk("small", "", "Tag " + E.days + " von " + E.total + " · " + E.pc + " % erreicht · tippen für den Zwischenstand"));
+  const B = $("perBox"), HI = $("perHist"), run = perRun(); B.textContent = ""; HI.textContent = "";
+  run.forEach(p => {
+    const E = perEval(p), w = mk("button", "perNow"), t = mk("span", "tx"); t.appendChild(mk("b", "", perName(p) + " bis " + perD(p.to))); t.appendChild(mk("small", "", "Festgeschrieben · Tag " + E.days + " von " + E.total + " · " + perPc(E)));
     w.appendChild(t); w.addEventListener("click", () => openPerRes(p)); B.appendChild(w);
-  } else { const b = mk("button", "ghost full", "Ziele für einen Zeitraum festschreiben"); b.style.marginBottom = "8px"; b.addEventListener("click", openPer); B.appendChild(b); }
+  });
+  if (goalIds().some(id => !perLocked(id))) { const b = mk("button", "ghost full", run.length ? "Weitere Ziele festschreiben" : "Ziele für einen Zeitraum festschreiben"); b.style.marginBottom = "8px"; b.addEventListener("click", () => openPer()); B.appendChild(b); }
   const old = periods.filter(perEnded).sort((a, b) => a.from < b.from ? 1 : -1);
   if (old.length) {
     HI.appendChild(mk("div", "goalSec", "Frühere Perioden"));
-    old.forEach(o => { const r = mk("button", "featRow"), t = mk("span", "tx"); t.appendChild(mk("b", "", perD(o.from) + " bis " + perD(o.stop || o.to))); t.appendChild(mk("small", "", perEval(o).pc + " % erreicht" + (o.stop ? ", vorzeitig beendet" : ""))); r.appendChild(t); r.appendChild(mk("span", "muted", "Ansehen")); r.addEventListener("click", () => openPerRes(o)); HI.appendChild(r); });
+    old.forEach(o => { const r = mk("button", "featRow"), t = mk("span", "tx"); t.appendChild(mk("b", "", perName(o))); t.appendChild(mk("small", "", perD(o.from) + " bis " + perD(o.stop || o.to) + " · " + perPc(perEval(o)) + (o.stop ? ", vorzeitig beendet" : ""))); r.appendChild(t); r.appendChild(mk("span", "muted", "Ansehen")); r.addEventListener("click", () => openPerRes(o)); HI.appendChild(r); });
   }
 }
-/* Profil: running period or a finished one that wasn't looked at yet */
+/* Profil: finished periods that weren't looked at yet, then the running ones */
 function renderPer() {
-  const C = $("perCard"), p = perNow() || periods.filter(x => perEnded(x) && !x.seen && !x.stop).pop(); C.style.display = p ? "" : "none"; C.textContent = ""; if (!p) return;
-  const E = perEval(p), end = perEnded(p), h = mk("h3"); h.appendChild(mk("span", "", end ? "Ziel-Periode beendet" : "Ziel-Periode")); h.appendChild(mk("small", "", end ? perD(p.from) + " bis " + perD(p.to) : "Tag " + E.days + " von " + E.total)); C.appendChild(h);
-  const t = mk("div", "perBar"), i = mk("i"); i.style.width = Math.round(E.days / E.total * 100) + "%"; t.appendChild(i); C.appendChild(t);
-  C.appendChild(mk("div", "muted", E.pc + " % deiner Ziele erreicht" + (end ? "." : ", läuft bis " + perD(p.to) + ".")));
-  const b = mk("button", end ? "pbtn org" : "ghost full", end ? "Auswertung ansehen" : "Zwischenstand"); b.style.marginTop = "12px"; b.addEventListener("click", () => openPerRes(p)); C.appendChild(b);
+  const C = $("perCard"), L = [...periods.filter(x => perEnded(x) && !x.seen && !x.stop), ...perRun()]; C.style.display = L.length ? "" : "none"; C.textContent = ""; if (!L.length) return;
+  const h = mk("h3"); h.appendChild(mk("span", "", L.length > 1 ? "Ziel-Perioden" : "Ziel-Periode")); C.appendChild(h);
+  L.forEach(p => {
+    const E = perEval(p), end = perEnded(p), slim = !end && L.length > 1, S = mk(slim ? "button" : "div", "perSet"), n = mk("b", "", perName(p)); S.appendChild(n);
+    if (slim) { n.appendChild(mk("span", "muted", "Ansehen")); S.addEventListener("click", () => openPerRes(p)); }
+    const t = mk("div", "perBar"), i = mk("i"); i.style.width = Math.round(E.days / E.total * 100) + "%"; t.appendChild(i); S.appendChild(t);
+    S.appendChild(mk("div", "muted", (end ? "Beendet am " + perD(p.to) : "Tag " + E.days + " von " + E.total + ", bis " + perD(p.to)) + " · " + perPc(E)));
+    C.appendChild(S); if (slim) return;
+    const b = mk("button", end ? "pbtn org" : "ghost full", end ? "Auswertung ansehen" : "Zwischenstand"); b.style.marginTop = "12px"; b.addEventListener("click", () => openPerRes(p)); S.appendChild(b);
+  });
 }
+const lockSvg = on => '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"' + (on ? ' fill="currentColor"' : "") + '/><path d="M8 11V8a4 4 0 0 1 ' + (on ? "8 0v3" : "7.6-1.8") + '"/></svg>';
 function paintGoals() {
   const L = $("goalList"); if (!L) return; L.textContent = ""; paintPer();
   const row = (id, name, color) => {
-    const n = goalN(id), r = mk("div", "goalRow"), dot = mk("span", "dot"); dot.style.background = color; r.appendChild(dot);
-    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); tx.appendChild(mk("small", "", goalTxt(n, id))); r.appendChild(tx);
+    const n = goalN(id), P = perOf(id), r = mk("div", "goalRow"), dot = mk("span", "dot"); dot.style.background = color; r.appendChild(dot);
+    const tx = mk("span", "tx"); tx.appendChild(mk("b", "", name)); tx.appendChild(mk("small", "", goalFull(n, id) + (P ? ", fest bis " + perD(P.to) : ""))); r.appendChild(tx);
     const mx = goalMax(id), st = mk("span", "gStp"), mi = mk("button", "", "−"), v = mk("b", "", id === "water" ? String(n) : n + "×"), pl = mk("button", "", "+");
     mi.setAttribute("aria-label", name + " seltener"); pl.setAttribute("aria-label", name + " öfter");
-    mi.disabled = n <= 1 || perLocked(id); pl.disabled = n >= mx || perLocked(id);
+    mi.disabled = n <= 1; pl.disabled = n >= mx;
     const set = d => { goals[id] = Math.max(1, Math.min(mx, n + d)); lsSet("atem.goals", goals); applyGoals(); paintGoals(); renderAll(); };
     mi.addEventListener("click", () => set(-1)); pl.addEventListener("click", () => set(1));
-    st.appendChild(mi); st.appendChild(v); st.appendChild(pl); r.appendChild(st);
+    if (P) { v.className = "fixN"; r.appendChild(v); } else { st.appendChild(mi); st.appendChild(v); st.appendChild(pl); r.appendChild(st); }
+    // the lock fixes just this goal; closed it opens the running period
+    const lk = mk("button", "lkB" + (P ? " on" : "")); lk.innerHTML = lockSvg(!!P); lk.setAttribute("aria-label", P ? name + " ist festgeschrieben, Zwischenstand ansehen" : name + " festschreiben");
+    lk.addEventListener("click", () => P ? openPerRes(P) : openPer(id)); r.appendChild(lk);
     L.appendChild(r);
   };
   const hs = AH().filter(h => h.id !== "checkin" && !TRH.includes(h.id));
@@ -2776,7 +2809,6 @@ function paintGoals() {
   if (featOn("fasten")) {
     L.appendChild(mk("div", "goalSec", "Fasten")); row("if", "Intervallfasten", "var(--c-fast)");
     // the interval is the same setting as the Ziel card in the Fasten tab (atem.fastGoal): a day counts once a fast reaches it
-    L.lastChild.querySelector("small").textContent += " · " + FGOALS.find(x => x[0] === fGoal)[1];
     const iv = mk("div", "fGoal goalIv"); L.appendChild(iv);
     goalBtns(iv, FGOALS, fGoal, v => v === 23 ? "23:1" : v + " h", v => { if (setFGoal(v) === false) return; paintGoals(); renderAll(); });
     row("water", "Wasserfasten", "#b6d3ea");
@@ -6107,7 +6139,7 @@ function paintFastTop() {
 }
 
 function setFGoal(v) {
-  if (v !== fGoal && perLocked("if")) { gAsk("", "Ziel ist festgeschrieben", "Deine Ziel-Periode läuft noch bis " + perD(perNow().to) + ". Danach kannst du das Intervall wieder ändern.", [{ t: "OK", cls: "dark" }]); return false; }
+  if (v !== fGoal && perLocked("if")) { gAsk("", "Ziel ist festgeschrieben", "Deine Ziel-Periode läuft noch bis " + perD(perOf("if").to) + ". Danach kannst du das Intervall wieder ändern.", [{ t: "OK", cls: "dark" }]); return false; }
   fGoal = v; lsSet("atem.fastGoal", v); if (FA && FA.kind === "if") { FA.goal = v; faSave(); } }
 function goalBtns(box, list, cur, sub, fn) {
   box.textContent = "";
