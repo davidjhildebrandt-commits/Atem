@@ -15,6 +15,15 @@ const TEXT = {
   qc: ["Kurz-Check-in", "Wie geht es dir gerade? Tippe für einen Kurz-Check-in."],
   ee: ["Essfenster schließt in 1 Stunde", "Nach der letzten Mahlzeit „Fasten starten“ tippen."],
 };
+// only the push services of the browsers; the server must not send requests to any other address
+const PUSH_HOST = /^(web\.push\.apple\.com|([a-z0-9-]+\.)?push\.apple\.com|fcm\.googleapis\.com|([a-z0-9-]+\.)?push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
+const MAX_BODY = 16384, MAX_DEV = 5000, PER_MIN = 30;
+function okSub(s) {
+  if (!s || typeof s.endpoint !== "string" || s.endpoint.length > 1024 || !s.keys) return false;
+  let u; try { u = new URL(s.endpoint); } catch (e) { return false; }
+  return u.protocol === "https:" && !u.port && !u.username && !u.password && PUSH_HOST.test(u.hostname)
+    && /^[\w-]{87}=?$/.test(s.keys.p256dh) && /^[\w-]{22}(==)?$/.test(s.keys.auth);
+}
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ "Content-Type": "application/json" }, CORS) });
 
 export default {
@@ -55,7 +64,13 @@ async function encrypt(sub, payload) {
 }
 
 export class Hub {
-  constructor(state) { this.st = state.storage; }
+  constructor(state) { this.st = state.storage; this.hits = new Map(); this.min = 0; }
+
+  // requests per address and minute, only in memory, never stored
+  busy(ip) {
+    const m = Math.floor(Date.now() / 60e3); if (m !== this.min) { this.min = m; this.hits.clear(); }
+    const n = (this.hits.get(ip) || 0) + 1; this.hits.set(ip, n); return n > PER_MIN;
+  }
 
   async vapid() {
     let v = await this.st.get("vapid");
@@ -74,7 +89,7 @@ export class Hub {
     const key = await crypto.subtle.importKey("jwk", v.priv, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
     const sig = b64u(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(h + "." + c)));
     const body = await encrypt(sub, JSON.stringify(msg));
-    const r = await fetch(sub.endpoint, { method: "POST", body, headers: {
+    const r = await fetch(sub.endpoint, { method: "POST", body, redirect: "manual", signal: AbortSignal.timeout(10e3), headers: {
       "Authorization": "vapid t=" + h + "." + c + "." + sig + ", k=" + v.pub,
       "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", "TTL": "3600", "Urgency": "high" } });
     return r.status;
@@ -93,13 +108,15 @@ export class Hub {
       const due = v.jobs.filter(j => j.at <= now);
       if (!due.length) continue;
       v.jobs = v.jobs.filter(j => j.at > now);
+      // saved before sending: a new plan that arrives meanwhile must not be overwritten afterwards
+      if (v.jobs.length) await this.st.put(k, v); else await this.st.delete(k);
       let gone = false;
       for (const j of due) {
         if (Date.now() - j.at > 30 * 60e3) continue;   // missed by more than 30 min: skip
         const tx = TEXT[j.id] || ["Habit Tracker", "Erinnerung"];
         try { const s = await this.send(v.sub, { title: tx[0], body: tx[1], tag: j.id }); if (s === 404 || s === 410) gone = true; } catch (e) {}
       }
-      if (gone || !v.jobs.length) await this.st.delete(k); else await this.st.put(k, v);
+      if (gone) await this.st.delete(k);
     }
     await this.arm();
   }
@@ -109,14 +126,18 @@ export class Hub {
     try {
       if (url.pathname === "/vapid") return json({ key: (await this.vapid()).pub });
       if (req.method !== "POST") return json({ ok: true, app: "atem-push" });
-      const b = await req.json();
-      if (!b || !b.sub || typeof b.sub.endpoint !== "string" || !b.sub.keys) return json({ error: "sub fehlt" }, 400);
+      if (this.busy(req.headers.get("CF-Connecting-IP") || "")) return json({ error: "zu viele Anfragen" }, 429);
+      if (Number(req.headers.get("Content-Length")) > MAX_BODY) return json({ error: "zu groß" }, 413);
+      const txt = await req.text(); if (txt.length > MAX_BODY) return json({ error: "zu groß" }, 413);
+      let b; try { b = JSON.parse(txt); } catch (e) { return json({ error: "ungültig" }, 400); }
+      if (!b || !okSub(b.sub)) return json({ error: "sub ungültig" }, 400);
       const k = "s:" + await sha(b.sub.endpoint);
       if (url.pathname === "/schedule") {
         const jobs = (Array.isArray(b.jobs) ? b.jobs : []).slice(0, 80)
           .filter(j => j && Number(j.at) > 0)
-          .filter(j => TEXT[j.id] && Number(j.at) < Date.now() + 40 * 864e5)
+          .filter(j => Object.hasOwn(TEXT, j.id) && Number(j.at) < Date.now() + 40 * 864e5)
           .map(j => ({ id: String(j.id), at: Number(j.at) }));
+        if (jobs.length && !(await this.st.get(k)) && (await this.st.list({ prefix: "s:", limit: MAX_DEV })).size >= MAX_DEV) return json({ error: "voll" }, 503);
         if (jobs.length) await this.st.put(k, { sub: { endpoint: b.sub.endpoint, keys: { p256dh: b.sub.keys.p256dh, auth: b.sub.keys.auth } }, jobs });
         else await this.st.delete(k);
         await this.arm();
@@ -127,6 +148,6 @@ export class Hub {
         return json({ ok: s >= 200 && s < 300, status: s });
       }
       return json({ error: "unbekannt" }, 404);
-    } catch (e) { return json({ error: String(e && e.message || e) }, 500); }
+    } catch (e) { console.error(e); return json({ error: "Serverfehler" }, 500); }
   }
 }
