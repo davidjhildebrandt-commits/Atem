@@ -1458,7 +1458,7 @@ body:has(#abBar.on) #say{bottom:calc(var(--tabh) + var(--tabpad) + 84px)}
     </div>
     <div class="card fold" data-fold="nemplan">
       <h3 class="fh"><span>Mein Plan</span><small id="nemN"></small></h3>
-      <div class="muted info" style="margin-bottom:8px">Antippen zum Bearbeiten, Änderungen gelten ab heute. Außer der Reihe genommen? Oben unter „Heute nicht dran“ abhaken. Vergessen? Oben mit dem Pfeil einen Tag zurück.</div>
+      <div class="muted info" style="margin-bottom:8px">Antippen zum Bearbeiten. Was nicht täglich dran ist und verpasst wurde, steht am nächsten Tag zum Nachholen da. Doch genommen? Oben mit dem Pfeil zurück und abhaken. Außer der Reihe: „Heute nicht dran“.</div>
       <div id="nemList"></div>
       <button class="ghost full" id="nemAdd" style="margin-top:10px">+ NEM hinzufügen</button>
       <button class="ghost full" id="nemImp" style="margin-top:8px">Plan aus Datei laden</button>
@@ -4031,7 +4031,7 @@ function renderCons() {
     if (WA.length) { const n = waterYearN(WA, consOff ? mEnd : now), g = goalN("water"); consRow("Wasserfasten", "#b6d3ea", Math.min(100, Math.round(n / g * 100)), n + "/" + g); }
   }
   if (featOn("nem")) {
-    let due = 0, done = 0; const now2 = Date.now(); keys.forEach(k => nemRows(k).forEach(x => { if (x.log) { due++; done++; } else if (nemAt(k, x.tm) <= now2) due++; }));
+    let due = 0, done = 0; const now2 = Date.now(); keys.forEach(k => nemRows(k).forEach(x => { if (x.log) { due++; done++; } else if (!x.late && nemAt(k, x.tm) <= now2) due++; }));
     if (due) grp.has.push(["NEM", k => { const R = nemRows(k); return R.length > 0 && R.every(x => x.log); }]);
     if (due) consRow("NEM", "var(--c-nem)", Math.round(done / due * 100), done + "/" + due);
   }
@@ -6790,17 +6790,36 @@ function nemLast(id, k) {
   const L = nemTC[id] || []; for (let i = L.length - 1; i >= 0; i--) if (L[i] < k) return L[i];
   return "";
 }
+const nemBase = (v, k, n) => { const l = nemLast(n.id, k); return l && (v.z ? l > v.from : l >= v.from) ? l : ""; };
 function nemEvery(v, k, n) {
-  const l = nemLast(n.id, k), b = l && (v.z ? l > v.from : l >= v.from) ? l : v.a;
+  const b = nemBase(v, k, n) || v.a;
   return k >= b && dayDiff(b, k) % v.every === 0;
 }
 const nemDue = (v, k, n) => !v || v.opt ? false : v.every ? nemEvery(v, k, n) : v.days.includes((kdate(k).getDay() + 6) % 7);
+/* Catching up: times that were missed on the last planned day and not taken since. Open from the next day on until they are taken
+   or the next planned day comes. Never for daily ones (the next day is planned anyway) or "bei Bedarf". */
+function nemLate(v, k, n) {
+  if (!v || v.opt || nemDue(v, k, n)) return [];
+  const has = (d, tm) => D(d).nem.some(x => x.n === n.id && x.tm === tm);
+  if (v.every) {
+    const l = nemBase(v, k, n); if (!l) return k > v.a ? v.times : [];
+    return dayDiff(l, k) > v.every ? v.times : nemDue(v, l, n) ? v.times.filter(tm => !has(l, tm)) : [];
+  }
+  for (let i = 1, L = []; i < 7; i++) {
+    const d = dkey(addDays(kdate(k), -i)); if (d < v.from) break; L.push(d);
+    if (nemDue(v, d, n)) return v.times.filter(tm => !L.some(x => has(x, tm)));
+  }
+  return [];
+}
 /* "bei Bedarf" of a day, ticked or not */
 const nemOpt = k => nems.filter(n => (nemVer(n, k) || {}).opt).map(n => { const log = D(k).nem.find(x => x.n === n.id); return { n: n.id, tm: log ? log.tm : "12:00", name: n.name, dose: n.dose, log }; });
-/* rows of a day: planned ones plus ticks that are no longer in the plan */
+/* rows of a day: planned ones, ones to catch up (late:1; on past days only if taken, so a miss counts once) and ticks that are no longer in the plan */
 function nemRows(k) {
   const op = nemOpt(k), L = D(k).nem.filter(x => !op.some(o => o.log === x)), out = [];
-  nems.forEach(n => { const v = nemVer(n, k); if (nemDue(v, k, n)) v.times.forEach(tm => out.push({ n: n.id, tm, name: n.name, dose: n.dose, rem: n.rem, log: L.find(x => x.n === n.id && x.tm === tm) })); });
+  nems.forEach(n => {
+    const v = nemVer(n, k), add = (tm, late) => { const log = L.find(x => x.n === n.id && x.tm === tm); if (!late || log || k >= todayK()) out.push({ n: n.id, tm, name: n.name, dose: n.dose, rem: n.rem, log, late }); };
+    if (nemDue(v, k, n)) v.times.forEach(tm => add(tm, 0)); else nemLate(v, k, n).forEach(tm => add(tm, 1));
+  });
   L.forEach(x => { if (!out.some(r => r.log === x)) out.push({ n: x.n, tm: x.tm, name: x.name, dose: "", log: x, extra: 1 }); });
   return out.sort((a, b) => a.tm.localeCompare(b.tm));
 }
@@ -6821,7 +6840,7 @@ function nemStreak() {
 }
 function nemPct(days) {
   let due = 0, done = 0; const now = Date.now();
-  for (let i = 0; i < days; i++) { const k = dkey(addDays(new Date(), -i)); nemRows(k).forEach(r => { if (r.log) { due++; done++; } else if (nemAt(k, r.tm) <= now) due++; }); }
+  for (let i = 0; i < days; i++) { const k = dkey(addDays(new Date(), -i)); nemRows(k).forEach(r => { if (r.log) { due++; done++; } else if (!r.late && nemAt(k, r.tm) <= now) due++; }); }
   return due ? Math.round(done / due * 100) + " %" : "–";
 }
 const nemEvT = e => e === 2 ? "jeden 2. Tag" : "alle " + e + " Tage";
@@ -6829,6 +6848,7 @@ const nemVerT = v => v.opt ? "bei Bedarf" : (v.every ? nemEvT(v.every) : nemDays
 /* next day it is due, today only while something is still open */
 function nemNext(n) {
   const v = n.v[n.v.length - 1], tk = todayK();
+  if (nemLate(v, tk, n).some(tm => !D(tk).nem.some(x => x.n === n.id && x.tm === tm))) return tk;
   for (let i = 0; i < 61; i++) { const k = dkey(addDays(new Date(), i)); if (nemDue(v, k, n) && !(k === tk && v.times.every(tm => D(k).nem.some(x => x.n === n.id && x.tm === tm)))) return k; }
   return tk;
 }
@@ -6851,15 +6871,17 @@ function renderNem() {
     b.appendChild(c); b.appendChild(mk("span", "nm", r.name)); if (sub) b.appendChild(mk("span", "nemS", sub));
     b.addEventListener("click", () => { haptic(); nemTick(k, [r], !r.log); }); return b;
   };
+  // when it is next after a tick outside the rhythm, so the shift is visible
+  const again = r => { const n = nems.find(x => x.id === r.n), v = n && !n.end && n.v[n.v.length - 1]; return k === tk && v && v.every ? "wieder " + nemDayT(nemNext(n)) : ""; };
+  const lateT = r => !r.late ? "" : r.log ? again(r) || "nachgeholt" : "nachholen";
   const slot = (ttl, rows, all) => {
     const g = mk("div", "nemG"), l = mk("div", "nemL"), w = mk("div", "nemW"); l.appendChild(mk("span", "", ttl));
     if (all && all.length > 1) { const a = mk("button", "", "Alle"); a.setAttribute("aria-label", "Alle um " + ttl + " Uhr abhaken"); a.addEventListener("click", () => { haptic(); nemTick(k, all, true); }); l.appendChild(a); }
     rows.forEach(x => w.appendChild(x)); g.appendChild(l); g.appendChild(w); B.appendChild(g);
   };
   const PL = R.filter(r => !r.extra), X = R.filter(r => r.extra).concat(nemOpt(k).filter(o => o.log)), M = nemMore(k, R);
-  [...new Set(PL.map(r => r.tm))].forEach(tm => { const G = PL.filter(r => r.tm === tm); slot(tm, G.map(r => row(r)), G.filter(r => !r.log)); });
-  // taken although it was not due: says when it is next, so the shift is visible
-  if (X.length) slot("Extra", X.map(r => { const n = nems.find(x => x.id === r.n), v = n && !n.end && n.v[n.v.length - 1]; return row(r, k === tk && v && v.every ? "wieder " + nemDayT(nemNext(n)) : ""); }));
+  [...new Set(PL.map(r => r.tm))].forEach(tm => { const G = PL.filter(r => r.tm === tm); slot(tm, G.map(r => row(r, lateT(r))), G.filter(r => !r.log)); });
+  if (X.length) slot("Extra", X.map(r => row(r, again(r))));
   if (M.length) {
     const t = mk("button", "nemMore" + (nemOpen ? " on" : ""), "Heute nicht dran"); if (k !== tk) t.textContent = "An dem Tag nicht dran"; t.appendChild(mk("small", "", String(M.length))); t.setAttribute("aria-expanded", nemOpen ? "true" : "false");
     const ch = mk("span", "chev"); ch.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'; t.appendChild(ch);
@@ -6977,10 +6999,11 @@ on("nemDel", () => {
     { t: "Entfernen", cls: "red", fn: () => { n.end = todayK(); if (!Object.keys(days).some(k => D(k).nem.some(x => x.n === n.id))) nems = nems.filter(x => x !== n); nemSave(); nemClose(); renderAll(); } },
     { t: "Abbrechen", cls: "dark" }]);
 });
-/* reminders for the next 14 days, one per time of day with something open; they are renewed whenever the app is open */
+/* reminders for the next 14 days, one per time of day with something open; they are renewed whenever the app is open.
+   Something still open today is reminded of once more the day after, not on every day ahead */
 function nemJobs(now, J) {
   for (let i = 0, c = 0; i < 14 && c < 60; i++) {
-    const k = dkey(addDays(new Date(), i)), R = nemRows(k).filter(r => r.rem && !r.log);
+    const k = dkey(addDays(new Date(), i)), R = nemRows(k).filter(r => r.rem && !r.log && !(r.late && i > 1));
     [...new Set(R.map(r => r.tm))].forEach(tm => { const at = nemAt(k, tm); if (at > now && c < 60) { c++; J.push({ id: "ne", at, title: R.filter(r => r.tm === tm).map(r => r.name).join(", "), body: "" }); } });
   }
 }
