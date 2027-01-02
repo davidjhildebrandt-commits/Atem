@@ -34,7 +34,7 @@ pruefe("NEM: anlegen, abhaken, ändern, entfernen", async a => {
 
 pruefe("NEM: Wochentage, alle x Tage, bei Bedarf", { ls: {
   "atem.nems": [nem("Mittwochs", "Mittwochs", { days: [2] }), nem("Montags", "Montags", { days: [0] }), nem("Dritter", "Dritter", { every: 3, a: tag(10) }), nem("Bedarf", "Bedarf", { opt: 1, times: [] })],
-  "atem.days": { [tag(2)]: { nem: [log(tag(2), "Dritter")] } },
+  "atem.days": { [tag(2)]: { nem: [log(tag(2), "Dritter"), log(tag(2), "Montags")] } },
 } }, async a => {
   await a.reiter("Ernährung");
   assert.equal(await a.text("nemSum"), "0 von 1 genommen");
@@ -82,4 +82,37 @@ pruefe("NEM: Plan aus Datei", { ls: { "atem.nems": [nem("Z", "Zinkoid", { days: 
   assert.deepEqual(L.map(n => n.name), ["Zinkoid", "Testamin", "Notfall"]);
   assert.equal(L[1].v[0].every, 2); assert.equal(L[1].v[0].a, "2027-01-21");
   assert.match(await a.text("nemList"), /Testamin 2 g jeden 2. Tag nächste morgen/);
+});
+
+pruefe("NEM: Verpasstes am Folgetag nachholen", { ls: {
+  // heute ist Mittwoch, der 20.1.
+  "atem.nems": [
+    nem("Dienstags", "Dienstags", { days: [1] }), nem("Montags", "Montags", { days: [0] }), nem("Genommen", "Genommen", { days: [1] }),
+    nem("Zweimal", "Zweimal", { days: [1], times: ["08:00", "20:00"] }), nem("Vierter", "Vierter", { every: 4, a: tag(9) }), nem("Erster", "Erster", { every: 5, a: tag(1) }),
+    nem("Neu", "Neu", { from: HEUTE, days: [1] }), nem("Bedarf", "Bedarf", { opt: 1, times: [] }), nem("Weg", "Weg", { days: [1] }, { end: HEUTE })],
+  "atem.days": {
+    [tag(1)]: { nem: [log(tag(1), "Genommen"), log(tag(1), "Zweimal")] },
+    [tag(2)]: { nem: [] }, [tag(5)]: { nem: [log(tag(5), "Vierter")] } },
+} }, async a => {
+  await a.reiter("Ernährung");
+  const namen = async () => (await a.s.locator("#nemToday .nemG .hrow").allInnerTexts()).map(t => t.replace(/\s+/g, " ").trim());
+  assert.deepEqual((await namen()).sort(), ["Dienstags nachholen", "Erster nachholen", "Montags nachholen", "Vierter nachholen", "Zweimal nachholen"]);
+  assert.equal(await a.text("nemSum"), "0 von 5 genommen");
+  const vorher = await a.text("nem7");
+  await a.klapp("nemplan");
+  assert.match(await a.text("nemList"), /Vierter alle 4 Tage nächste heute/);
+  await zeile(a, "Dienstags").tap(); await zeile(a, "Vierter").tap();
+  assert.equal(await a.text("nemSum"), "2 von 5 genommen");
+  assert.ok((await namen()).includes("Dienstags nachgeholt"));
+  assert.ok((await namen()).includes("Vierter wieder So., 24.1."), "der Abstand zählt ab dem Nachholen");
+  assert.notEqual(await a.text("nem7"), vorher);
+  // gestern doch genommen und nachgetragen: heute nicht mehr offen
+  await a.tipp("nemPrev"); assert.equal(await zeile(a, "Montags").count(), 0, "vergangene Tage bekommen nichts Offenes dazu");
+  await zeile(a, "Erster").tap(); await a.tipp("nemNext");
+  assert.equal(await zeile(a, "Erster").count(), 0);
+});
+
+pruefe("NEM: offenes Nachholen drückt den Anteil nicht", { ls: { "atem.nems": [nem("A", "A", { days: [0] })], "atem.days": { [tag(9)]: { nem: [log(tag(9), "A")] } } } }, async a => {
+  await a.reiter("Ernährung");
+  assert.equal(await a.text("nem30"), "50 %", "ein verpasster Montag zählt einmal");
 });
